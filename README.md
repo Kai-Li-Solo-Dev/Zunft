@@ -60,6 +60,29 @@ In short: a weak `structure_map.md` produces a well-tested but weak product. A s
 
 ## Core Architecture: Separation of Powers
 
+Each role hands off through a deterministic keypoint. A failed keypoint stops the pipeline and sends the work back upstream (dotted arrows) instead of letting the next role patch around it.
+
+```mermaid
+flowchart TD
+  H["👤 Human (Owner)<br/>product direction · final acceptance"]
+  M["Maintainer<br/>structure-map · spec.md"]
+  KP1{{"KP1 · check-prep<br/>structure map · spec · acceptance"}}
+  A["Architect<br/>design.md + cases_*.json"]
+  KP2a{{"KP2a · check-design<br/>requirement coverage · function lock"}}
+  KP2b{{"KP2b · audit<br/>cold Auditor, no chat history"}}
+  B["Builder<br/>one function at a time<br/>blind to cases_*.json"]
+  KP3{{"KP3 · run cases in sandbox<br/>fail-stop on first failure"}}
+  KP4{{"KP4 · build + product_guard<br/>assemble · manifest · Git hook"}}
+  P["✅ Verified product"]
+
+  H --> M --> KP1 -->|pass| A --> KP2a -->|pass| KP2b -->|PASS| B --> KP3 -->|all pass| KP4 -->|pass| P
+  KP1 -.->|block| M
+  KP2a -.->|block| A
+  KP2b -.->|FLAG| M
+  KP3 -.->|stop · root cause upstream| A
+  KP4 -.->|block| M
+```
+
 | Role | Responsibility | Default Model Slot |
 |---|---|---|
 | **Human (Owner)** | Product direction, Level-5 decisions, final acceptance | You |
