@@ -11,6 +11,8 @@
 
 Zunft 運作在你既有的 AI 開發代理**底層**（Claude Code、Antigravity、Cursor、Codex、OpenCode 皆可）。它只強制執行確定性門禁（`KP1 → KP4`）、角色分權與可設定的 Git 防護（`product_guard`），**絕不綁死你的軟體架構**。
 
+**Zunft 不取代工程判斷，而是把判斷固定下來，讓 AI 沒辦法繞過去。**
+
 ---
 
 ## 真實範例（全雲端 vs. 混合本機）
@@ -40,6 +42,19 @@ Zunft 運作在你既有的 AI 開發代理**底層**（Claude Code、Antigravit
    - **純粹的思考迴圈執行器**：每個模型槽只拿極窄的任務視窗，讓受過古典思辨訓練的小模型（4B Code Builder、12B Cold Auditor）在嚴格紀律下也能發揮極高純度的判斷力。
 
 完整訓練哲學、失敗案例與實作 Q&A 見 **[`docs/lora-data-concept.zh-TW.md`](docs/lora-data-concept.zh-TW.md)** 與 **[`docs/cpt-authoring-template.zh-TW.md`](docs/cpt-authoring-template.zh-TW.md)**。
+
+---
+
+## Zunft 能做什麼、不能做什麼
+
+Zunft 是工具。做出來的產品好不好，仍然取決於使用的人：產品怎麼切、每個單元該做什麼、哪些取捨可以接受。這些決定 Zunft 沒辦法替你做。
+
+它改變的是「你的判斷如何落實到程式碼」：
+
+- **拉高下限**：`product_guard` 擋下未經驗證的改動，Builder 看不到用來評分的測試，冷啟動的 Auditor 會在寫程式之前檢查文件有沒有互相矛盾。就算經驗普通，也很難做出一團亂的程式碼。
+- **放大上限**：有經驗的工程師把判斷寫進 `structure_map.md`、規格和 `zunft rules`，Zunft 讓每個 AI 角色每一次都照著做，不會走偏。
+
+簡單說：`structure_map.md` 寫得弱，得到的是測試完整但設計弱的產品；寫得好，得到的是設計好、而且長期改得動的產品。
 
 ---
 
