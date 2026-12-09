@@ -67,6 +67,12 @@ def signature(code, name):
     rust = re.search(r"\bfn\s+{}\b[^{{]*".format(re.escape(name)), code)
     if rust is not None:
         return " ".join(rust.group(0).split())
+    ts = re.search(r"(?:export\s+)?(?:async\s+)?function\s+{}\b[^{{]*".format(re.escape(name)), code)
+    if ts is not None:
+        return " ".join(ts.group(0).split())
+    go = re.search(r"\bfunc\s+(?:\([^)]*\)\s*)?{}\b[^{{]*".format(re.escape(name)), code)
+    if go is not None:
+        return " ".join(go.group(0).split())
     c = re.search(r"(?m)^[ \t]*((?:static\s+|inline\s+)*[A-Za-z_][\w \t\*]*?\b{}\s*\([^;{{}}]*\))\s*\{{".format(re.escape(name)), code)
     if c is not None:   # C 的程式（11/29）：開頭那一行到 { 以前原樣，例 float dot_q8_avx2(const uint8_t *row, const int8_t *x, int groups)
         return " ".join(c.group(1).split())

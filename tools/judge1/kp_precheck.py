@@ -231,6 +231,53 @@ def precheck_all(folder):
         total_q = sum(len(c["題"]) for _, c in case_map.values())
         return f"PASS precheck（C，{len(case_map)} 個函式，共 {total_q} 題）"
 
+    if lang == "typescript":
+        for name, (fn, cdata) in case_map.items():
+            raw_p = fn["params"].strip()
+            has_rest = "..." in raw_p
+            param_cnt = 0 if not raw_p else len([x for x in raw_p.split(",") if x.strip()])
+            for idx, item in enumerate(cdata["題"], 1):
+                if not isinstance(item, dict) or "名字" not in item or "參數" not in item or "預期" not in item:
+                    errors.append(f"cases_{name}.json 第 {idx} 題缺少 名字／參數／預期")
+                    continue
+                if not isinstance(item["參數"], list):
+                    errors.append(f"cases_{name}.json 第 {idx} 題「參數」必須是 JSON list")
+                elif not has_rest and len(item["參數"]) > param_cnt:
+                    errors.append(f"cases_{name}.json 第 {idx} 題給了 {len(item['參數'])} 個參數，但 {name} 最多接受 {param_cnt} 個")
+            errors.extend(case_contract_check.check_exception_format(name, cdata["題"]))
+            errors.extend(case_contract_check.check_spec_key_coverage(name, fn.get("raw_section") or "", cdata["題"]))
+        types_ts = folder / "types.ts"
+        if types_ts.is_file():
+            import shutil
+            node_bin = shutil.which("node")
+            if node_bin:
+                with tempfile.NamedTemporaryFile("w", suffix=".ts", delete=False, encoding="utf-8") as tf:
+                    tf.write(types_ts.read_text(encoding="utf-8"))
+                    tmp_ts = Path(tf.name)
+                try:
+                    done = subprocess.run([node_bin, str(tmp_ts)], capture_output=True, text=True, timeout=10)
+                    if done.returncode != 0:
+                        errors.append(f"types.ts 語法或執行錯誤：\n{(done.stderr or done.stdout).strip()}")
+                finally:
+                    tmp_ts.unlink(missing_ok=True)
+        if errors:
+            raise ValueError("TypeScript 空殼預檢失敗：\n- " + "\n- ".join(errors))
+        total_q = sum(len(c["題"]) for _, c in case_map.values())
+        return f"PASS precheck（TypeScript，{len(case_map)} 個函式，共 {total_q} 題）"
+
+    if lang == "go":
+        for name, (fn, cdata) in case_map.items():
+            for idx, item in enumerate(cdata["題"], 1):
+                if not isinstance(item, dict) or "名字" not in item or "參數" not in item or "預期" not in item:
+                    errors.append(f"cases_{name}.json 第 {idx} 題缺少 名字／參數／預期")
+                    continue
+                if not isinstance(item["參數"], list):
+                    errors.append(f"cases_{name}.json 第 {idx} 題「參數」必須是 JSON list")
+        if errors:
+            raise ValueError("Go 空殼預檢失敗：\n- " + "\n- ".join(errors))
+        total_q = sum(len(c["題"]) for _, c in case_map.values())
+        return f"PASS precheck（Go，{len(case_map)} 個函式，共 {total_q} 題）"
+
     raise ValueError(f"不支援的預檢語言：{lang}")
 
 

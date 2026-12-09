@@ -1,0 +1,160 @@
+"""Unit & sandbox integration tests for TypeScript and Go language support."""
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+for _p in (str(HERE), str(HERE / "core")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import 關鍵點 as KP  # noqa: E402
+import 考  # noqa: E402
+import 簡單分數  # noqa: E402
+import zunft_init  # noqa: E402
+
+
+def test_ts_and_go_complexity_measures():
+    ts_code = """
+export function addPositive(a: number, b: number): number {
+  if (a < 0 || b < 0) {
+    throw new Error("negative");
+  }
+  return a + b;
+}
+"""
+    ts_rows = 簡單分數.measure_ts(ts_code, "addPositive")
+    assert len(ts_rows) == 1
+    assert ts_rows[0]["def"] == "addPositive"
+    assert ts_rows[0]["路數"] == 3
+    assert ts_rows[0]["巢狀"] == 1
+    assert ts_rows[0]["行數"] == 6
+
+    go_code = """
+func AddPositive(a int, b int) int {
+	if a < 0 || b < 0 {
+		return 0
+	}
+	return a + b
+}
+"""
+    go_rows = 簡單分數.measure_go(go_code, "AddPositive")
+    assert len(go_rows) == 1
+    assert go_rows[0]["def"] == "AddPositive"
+    assert go_rows[0]["路數"] == 3
+    assert go_rows[0]["巢狀"] == 1
+    assert go_rows[0]["行數"] == 6
+
+
+def test_ts_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    prod = tmp_path / "ts_app"
+    unit = prod / "units" / "math_core"
+    zunft_init.init_product(str(prod))
+    zunft_init.init_unit(str(unit), language="typescript")
+
+    assert (unit / "types.ts").is_file()
+    assert 考.language_of(unit) == "typescript"
+
+    (prod / "structure_map.md").write_text(
+        "# ts_app Structure Map\n\n"
+        "## 1. Reference Structure\n- Peer: lodash pure utils.\n\n"
+        "## 2. Current Structure\n- Fresh TS unit.\n\n"
+        "## 3. Target Structure\n- Pure TS functions.\n\n"
+        "## 4. Units\n1. math_core (lang: typescript | deps: none): Pure math helpers\n",
+        encoding="utf-8",
+    )
+    (unit / "design.md").write_text(
+        "# math_core Design\n\n## Functions\n\n### addPositive\n"
+        "- 拿到：a: number, b: number\n"
+        "- 交出：number\n"
+        "- 要做的事：Throw Error if a < 0 or b < 0; otherwise return a + b.\n"
+        "- 例子：addPositive(2, 3) -> 5; addPositive(-1, 2) -> Error\n",
+        encoding="utf-8",
+    )
+    cases_path = unit / "cases_addPositive.json"
+    cases_path.write_text(
+        json.dumps({
+            "函式": "addPositive",
+            "題": [
+                {"名字": "sum positive", "參數": [2, 3], "預期": 5},
+                {"名字": "reject negative", "參數": [-1, 2], "預期": {"丟出": "Error"}},
+            ],
+        }),
+        encoding="utf-8",
+    )
+
+    KP.scaffold_prompts(unit, overwrite=True)
+    assert "PASS check-design" in KP.check_design(unit)
+
+    if shutil.which("node") and shutil.which("bwrap"):
+        code = (
+            "export function addPositive(a: number, b: number): number {\n"
+            "  if (a < 0 || b < 0) { throw new Error('negative'); }\n"
+            "  return a + b;\n"
+            "}\n"
+        )
+        res = 考.check(code, str(cases_path))
+        if "Creating new namespace failed" in res.get("載入", ""):
+            pytest.skip("bwrap nested namespace unavailable in current sandbox")
+        assert res["過了"] == 2 and res["題數"] == 2, res
+
+
+def test_go_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    prod = tmp_path / "go_app"
+    unit = prod / "units" / "math_core"
+    zunft_init.init_product(str(prod))
+    zunft_init.init_unit(str(unit), language="go")
+
+    assert (unit / "types.go").is_file()
+    assert 考.language_of(unit) == "go"
+
+    (prod / "structure_map.md").write_text(
+        "# go_app Structure Map\n\n"
+        "## 1. Reference Structure\n- Peer: Go stdlib math helpers.\n\n"
+        "## 2. Current Structure\n- Fresh Go unit.\n\n"
+        "## 3. Target Structure\n- Pure Go functions.\n\n"
+        "## 4. Units\n1. math_core (lang: go | deps: none): Pure math helpers\n",
+        encoding="utf-8",
+    )
+    (unit / "design.md").write_text(
+        "# math_core Design\n\n## Functions\n\n### ClampInt\n"
+        "- 拿到：v int, lo int, hi int\n"
+        "- 交出：int\n"
+        "- 要做的事：If v < lo return lo; if v > hi return hi; otherwise return v.\n"
+        "- 例子：ClampInt(5, 0, 10) -> 5; ClampInt(-2, 0, 10) -> 0\n",
+        encoding="utf-8",
+    )
+    cases_path = unit / "cases_ClampInt.json"
+    cases_path.write_text(
+        json.dumps({
+            "函式": "ClampInt",
+            "題": [
+                {"名字": "in range", "參數": ["5", "0", "10"], "預期": "5"},
+                {"名字": "below min", "參數": ["-2", "0", "10"], "預期": "0"},
+            ],
+        }),
+        encoding="utf-8",
+    )
+
+    KP.scaffold_prompts(unit, overwrite=True)
+    assert "PASS check-design" in KP.check_design(unit)
+
+    if shutil.which("go") and shutil.which("bwrap"):
+        code = (
+            "func ClampInt(v int, lo int, hi int) int {\n"
+            "\tif v < lo {\n\t\treturn lo\n\t}\n"
+            "\tif v > hi {\n\t\treturn hi\n\t}\n"
+            "\treturn v\n"
+            "}\n"
+        )
+        res = 考.check(code, str(cases_path))
+        if "Creating new namespace failed" in res.get("載入", "") or res.get("載入", "").strip() == "go run 編不過／跑不起來：":
+            pytest.skip("bwrap nested namespace unavailable in current sandbox")
+        assert res["過了"] == 2 and res["題數"] == 2, res

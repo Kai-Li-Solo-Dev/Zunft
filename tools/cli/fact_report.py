@@ -159,6 +159,10 @@ def score_part(folder, code):
         arguments.append("--rust")
     if language == "c":   # judge1.0 的 C 場（11/29）：C 的量法，照 Rust 那一組標準
         arguments.append("--c")
+    if language == "typescript":
+        arguments.append("--ts")
+    if language == "go":
+        arguments.append("--go")
     return lines + [printed_by("簡單分數.py", arguments)]
 
 

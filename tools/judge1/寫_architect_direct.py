@@ -223,7 +223,13 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
     print(KP.check_prep(folder), flush=True)
     _require_real_structure_map(folder)
     lang = KP.parse_mode(folder)["language"]
-    shared_file = {"python": "import.txt", "rust": "型別.rs", "c": "型別.h"}[lang]
+    shared_file = {
+        "python": "import.txt",
+        "rust": "型別.rs",
+        "c": "型別.h",
+        "typescript": "types.ts",
+        "go": "types.go",
+    }[lang]
     locked = 函式清單.record_of(folder)
     law_note = f"\nLocked function list (do NOT add/remove/rename): {locked['函式']}" if locked else ""
     only_list = [x.strip() for x in (only_fns or []) if x.strip()]
@@ -326,8 +332,9 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         "Rules:\n"
         "- Emit one `===FILE: cases_<fn>.json===` block for EACH requested function (>= 2 cases each).\n"
         "- For Rust/C, every element of `參數` and `預期` MUST be a valid code expression string matching the exact parameter/return types in `設計.md` and `型別.rs`.\n"
-        "- For Python, use strictly valid JSON values (`null`, `true`, `false` — NEVER Python `None`/`True`/`False`).\n"
-        "- For Python exception cases, set `預期` to `{\"丟出\": \"<ExcType>\"}` (OMIT `\"訊息\"` unless that exact message string is written verbatim in `design.md`; NEVER use a plain string like `\"ValueError: ...\"`).\n"
+        "- For Python or TypeScript, use strictly valid JSON values (`null`, `true`, `false` — NEVER Python `None`/`True`/`False`).\n"
+        "- For Python/TypeScript exception cases, set `預期` to `{\"丟出\": \"<ExcType>\"}` (e.g. `ValueError` in Python or `Error` in TypeScript; OMIT `\"訊息\"` unless that exact message string is written verbatim in `design.md`).\n"
+        "- For Go, every element of `參數` and `預期` MUST be a valid Go expression string matching the exact parameter/return types in `design.md` and `types.go`.\n"
         "- ONLY assert exact strings that are explicitly specified in `設計.md`.\n"
         "- Trace EVERY case's `參數` through that function's validation rules and branches in `設計.md` so `預期` never contradicts the spec."
     )

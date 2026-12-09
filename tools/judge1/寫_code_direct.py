@@ -47,6 +47,12 @@ def _shared_text(cases_dir: Path, language: str) -> str:
             if p.exists():
                 return p.read_text(encoding="utf-8").strip()
         return ""
+    if language == "typescript":
+        p = cases_dir / "types.ts"
+        return p.read_text(encoding="utf-8").strip() if p.exists() else ""
+    if language == "go":
+        p = cases_dir / "types.go"
+        return p.read_text(encoding="utf-8").strip() if p.exists() else ""
     p = cases_dir / "import.txt"
     return p.read_text(encoding="utf-8").strip() if p.exists() else ""
 
@@ -54,7 +60,13 @@ def _shared_text(cases_dir: Path, language: str) -> str:
 def _extract_front_sigs(front_code: str, language: str) -> list[str]:
     if not front_code.strip():
         return []
-    pat = {"python": r"^def\s+.+:$", "rust": r"^(?:pub\s+)?fn\s+.+\{", "c": r"^[A-Za-z_][^\n;]*\([^)]*\)\s*\{"}.get(language, r"^def\s+.+:$")
+    pat = {
+        "python": r"^def\s+.+:$",
+        "rust": r"^(?:pub\s+)?fn\s+.+\{",
+        "c": r"^[A-Za-z_][^\n;]*\([^)]*\)\s*\{",
+        "typescript": r"^(?:export\s+)?(?:async\s+)?function\s+.+\{",
+        "go": r"^func\s+.+\{",
+    }.get(language, r"^def\s+.+:$")
     return [m.group(0).rstrip("{").strip() for m in re.finditer(pat, front_code, re.M)]
 
 

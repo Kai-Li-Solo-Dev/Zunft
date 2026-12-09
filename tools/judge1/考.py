@@ -106,15 +106,18 @@ def arguments_of(data, case):
 
 
 def language_of(folder):
-    """這支 py 用什麼語言：資料夾 模式.txt 的「語言：」那一格；沒有這個檔、沒有這一格就是 python。"""
-    path = Path(folder) / "模式.txt"
-    if not path.exists():
-        path = Path(folder).resolve().parent / "模式.txt"   # 引擎裡的一支：沒有自己的 模式.txt 就照引擎的
-    if not path.exists():
-        return "python"
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("語言：") or line.startswith("語言:"):
-            return line[3:].strip().lower()
+    """這支單元用什麼語言：讀 mode.txt 或 模式.txt 的 language/語言 欄位；沒有就是 python。"""
+    base = Path(folder).resolve()
+    alias = {"py": "python", "python": "python", "rust": "rust", "c": "c", "ts": "typescript", "typescript": "typescript", "go": "go"}
+    for cand in (base / "mode.txt", base / "模式.txt", base.parent / "mode.txt", base.parent / "模式.txt"):
+        if not cand.is_file():
+            continue
+        for line in cand.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            for prefix in ("language:", "lang:", "語言：", "語言:"):
+                if s.lower().startswith(prefix):
+                    raw = s[len(prefix):].strip().lower()
+                    return alias.get(raw, raw)
     return "python"
 
 
@@ -460,16 +463,167 @@ def check_c(code, data, cases, folder_of_py, front):
     return result
 
 
+TS_RUNNER_TAIL = r'''
+import fs from "node:fs";
+import util from "node:util";
+
+const job = JSON.parse(fs.readFileSync("job.json", "utf8"));
+const rows: Array<Record<string, unknown>> = [];
+const targetFn = __JUDGE1_TARGET__;
+
+function deepEq(a: unknown, b: unknown): boolean {
+  return util.isDeepStrictEqual(a, b);
+}
+
+for (const item of job.cases) {
+  const want = item["預期"];
+  const raises = want !== null && typeof want === "object" && !Array.isArray(want) && Object.prototype.hasOwnProperty.call(want, "丟出");
+  try {
+    const got = targetFn(...item["參數"]);
+    const plain = got === undefined ? null : JSON.parse(JSON.stringify(got));
+    const ok = !raises && deepEq(plain, want);
+    rows.push({ "名字": item["名字"], "對": ok, "給了": JSON.stringify(plain), "參數": item["參數"], "預期": want });
+  } catch (e: unknown) {
+    const err = e as { name?: string; message?: string };
+    const ename = err?.name || "Error";
+    const emsg = err?.message || String(e);
+    const wantType = raises ? String((want as Record<string, unknown>)["丟出"]) : "";
+    const hasMsg = raises && Object.prototype.hasOwnProperty.call(want, "訊息");
+    const ok = raises && (ename === wantType || wantType === "Error") && (!hasMsg || emsg === String((want as Record<string, unknown>)["訊息"]));
+    rows.push({ "名字": item["名字"], "對": ok, "給了": `threw ${ename}: ${emsg}`, "參數": item["參數"], "預期": want });
+  }
+}
+fs.writeFileSync("result.json", JSON.stringify({ rows }), "utf8");
+'''
+
+
+def _strip_ts_exports(src):
+    import re
+    return re.sub(r"(?m)^export\s+(?=(?:async\s+)?function\b|type\b|interface\b|const\b|let\b|class\b)", "", src)
+
+
+def check_typescript(code, data, cases, folder_of_unit, front):
+    """TypeScript 考法：利用 Node.js 原生 strip-types 在 bwrap 沙盒直接執行 .ts 並比對 JSON 結果。"""
+    import shutil
+    types_path = Path(folder_of_unit) / "types.ts"
+    types_txt = types_path.read_text(encoding="utf-8") if types_path.is_file() else ""
+    job = {"func": data["函式"], "cases": cases}
+    ts_src = "\n\n".join(p for p in (
+        _strip_ts_exports(types_txt).strip(),
+        _strip_ts_exports(front).strip(),
+        _strip_ts_exports(code).strip(),
+        TS_RUNNER_TAIL.replace("__JUDGE1_TARGET__", data["函式"]).strip(),
+    ) if p) + "\n"
+    folder = 入口.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
+    try:
+        (folder / "job.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
+        (folder / "run.ts").write_text(ts_src, encoding="utf-8")
+        printed, _ = 入口.execute_bash("node run.ts 2> err.txt", folder)
+        err_txt = (folder / "err.txt").read_text(encoding="utf-8") if (folder / "err.txt").exists() else ""
+        result_path = folder / "result.json"
+        try:
+            out = json.loads(result_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            out = {"load": "node 載入／語法失敗：\n" + (err_txt or printed).strip()[-3000:]}
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    if "load" in out:
+        rows = [{"名字": c["名字"], "對": False, "給了": "（程式載不進來）", "參數": c["參數"], "預期": c["預期"]} for c in cases]
+        return {"過了": 0, "題數": len(rows), "題": rows, "載入": out["load"]}
+    rows = out["rows"]
+    return {"過了": sum(1 for r in rows if r["對"]), "題數": len(rows), "題": rows}
+
+
+def _go_program(name, types_txt, front, code, cases):
+    import re
+    clean_types = re.sub(r"(?m)^\s*package\s+\w+\s*$", "", types_txt).strip()
+    extra_imports = []
+    body_types = []
+    in_imp = False
+    for line in clean_types.splitlines():
+        s = line.strip()
+        if s.startswith("import ("):
+            in_imp = True
+            continue
+        if in_imp:
+            if s == ")":
+                in_imp = False
+            elif s:
+                extra_imports.append(s)
+            continue
+        if s.startswith("import "):
+            extra_imports.append(s[len("import "):].strip())
+            continue
+        body_types.append(line)
+    all_imports = list(dict.fromkeys(['"fmt"', '"reflect"'] + extra_imports))
+    imp_block = "import (\n" + "\n".join(f"\t{i}" for i in all_imports) + "\n)"
+    case_lines = []
+    for idx, c in enumerate(cases, 1):
+        args = ", ".join(str(a) for a in c["參數"])
+        want = str(c["預期"])
+        case_lines.append(
+            f'\t{{\n'
+            f'\t\tgot := {name}({args})\n'
+            f'\t\twant := {want}\n'
+            f'\t\tok := reflect.DeepEqual(got, want)\n'
+            f'\t\tfmt.Printf("JUDGE1\\t{idx}\\t%v\\t%#v\\n", ok, got)\n'
+            f'\t}}'
+        )
+    parts = [
+        "package main",
+        imp_block,
+        "\n".join(body_types).strip(),
+        front.strip(),
+        code.strip(),
+        "func main() {\n" + "\n".join(case_lines) + "\n}",
+    ]
+    return "\n\n".join(p for p in parts if p) + "\n"
+
+
+def check_go(code, data, cases, folder_of_unit, front):
+    """Go 考法：組出臨時 main.go + go.mod，在 bwrap 沙盒裡用 go run 執行並比對每題結果。"""
+    import shutil
+    types_path = Path(folder_of_unit) / "types.go"
+    types_txt = types_path.read_text(encoding="utf-8") if types_path.is_file() else ""
+    folder = 入口.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
+    try:
+        (folder / "go.mod").write_text("module zunftcase\n\ngo 1.22\n", encoding="utf-8")
+        (folder / "main.go").write_text(_go_program(data["函式"], types_txt, front, code, cases), encoding="utf-8")
+        入口.execute_bash("GOCACHE=$PWD/.gocache GOPATH=$PWD/.gopath go run main.go > result.txt 2> compile.txt", folder)
+        said = (folder / "compile.txt").read_text(encoding="utf-8") if (folder / "compile.txt").exists() else ""
+        printed = (folder / "result.txt").read_text(encoding="utf-8") if (folder / "result.txt").exists() else ""
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    rows = [{"名字": c["名字"], "對": False, "給了": "（程式編不過）", "參數": c["參數"], "預期": c["預期"]} for c in cases]
+    if not any(line.startswith("JUDGE1\t") for line in printed.splitlines()):
+        return {"過了": 0, "題數": len(rows), "題": rows, "載入": "go run 編不過／跑不起來：\n" + (said or printed).strip()[-4000:]}
+    for line in printed.splitlines():
+        if not line.startswith("JUDGE1\t"):
+            continue
+        _, number, ok, gave = line.split("\t", 3)
+        row = rows[int(number) - 1]
+        row["對"] = ok == "true"
+        row["給了"] = gave
+    return {"過了": sum(1 for r in rows if r["對"]), "題數": len(rows), "題": rows}
+
+
 def check(code, cases_path, front="", fakes=""):
     """回 {"過了", "題數", "題": [{"名字", "對", "給了", "參數", "預期"}]}；程式載不進來時多一格 "載入"（錯誤的字），每一題都算不對。"""
     data = json.loads(Path(cases_path).read_text(encoding="utf-8"))
-    if language_of(Path(cases_path).resolve().parent) == "rust":
+    lang = language_of(Path(cases_path).resolve().parent)
+    if lang == "rust":
         cases = [{"名字": c["名字"], "參數": arguments_of(data, c), "預期": c.get("預期"), "差多少以內": c.get("差多少以內")} for c in data["題"]]
         return check_rust(code, data, cases, Path(cases_path).resolve().parent, front)
-    if language_of(Path(cases_path).resolve().parent) == "c":
+    if lang == "c":
         cases = [{"名字": c["名字"], "參數": arguments_of(data, c), "預期": c.get("預期"), "差多少以內": c.get("差多少以內"),
                   "準備": c.get("準備"), "看": c.get("看")} for c in data["題"]]
         return check_c(code, data, cases, Path(cases_path).resolve().parent, front)
+    if lang == "typescript":
+        cases = [{"名字": c["名字"], "參數": arguments_of(data, c), "預期": c.get("預期")} for c in data["題"]]
+        return check_typescript(code, data, cases, Path(cases_path).resolve().parent, front)
+    if lang == "go":
+        cases = [{"名字": c["名字"], "參數": arguments_of(data, c), "預期": c.get("預期")} for c in data["題"]]
+        return check_go(code, data, cases, Path(cases_path).resolve().parent, front)
     imports_path = Path(cases_path).resolve().parent / "import.txt"
     imports = imports_path.read_text(encoding="utf-8") if imports_path.exists() else ""
     job = {"func": data["函式"], "fakes": fakes, "front": imports + "\n" + front, "code": code,

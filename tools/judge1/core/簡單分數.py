@@ -313,6 +313,98 @@ def structure_c(code, name):
     return ""
 
 
+def _brace_functions(code, pat):
+    clean = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", code)
+    found = []
+    at = 0
+    while True:
+        m = re.search(pat, clean[at:], re.M)
+        if m is None:
+            return found
+        start = at + m.start()
+        brace = at + m.end() - 1
+        deep = 0
+        end = len(clean) - 1
+        for i in range(brace, len(clean)):
+            if clean[i] == "{":
+                deep += 1
+            elif clean[i] == "}":
+                deep -= 1
+                if deep == 0:
+                    end = i
+                    break
+        found.append((m.group(1), m.group(2), clean[start:end + 1].strip("\n")))
+        at = end + 1
+
+
+def ts_functions(code):
+    return _brace_functions(code, r"^[ \t]*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_]\w*)\s*(?:<[^>{}]*>)?\s*\(([^)]*)\)[^{;]*\{")
+
+
+def measure_ts(code, name=None):
+    rows = []
+    for fn_name, params, text in ts_functions(code):
+        if name is not None and fn_name != name:
+            continue
+        body = text[text.find("{"):]
+        count = 1
+        for word in (r"\bif\b", r"\bwhile\b", r"\bfor\b", r"&&", r"\|\|", r"\?(?!\.)", r"\bcatch\b"):
+            count += len(re.findall(word, body))
+        count += max(0, len(re.findall(r"\bcase\b", body)) - len(re.findall(r"\bswitch\b", body)))
+        declared = re.findall(r"\b(?:const|let|var)\s+[A-Za-z_]\w*", body)
+        rows.append({"def": fn_name, "路數": count, "巢狀": c_depth(body),
+                     "行數": sum(1 for line in text.splitlines() if line.strip()),
+                     "變數": len(declared) + len([x for x in params.split(",") if x.strip()])})
+    return rows
+
+
+def structure_ts(code, name):
+    for fn_name, _, text in ts_functions(code):
+        if fn_name != name:
+            continue
+        body = text[text.find("{"):]
+        return "結構：判斷 {}、迴圈 {}；最長的一行 {} 字".format(
+            len(re.findall(r"\bif\b|\bswitch\b", body)),
+            len(re.findall(r"\b(?:for|while)\b", body)),
+            max((len(line) for line in text.splitlines()), default=0),
+        )
+    return ""
+
+
+def go_functions(code):
+    return _brace_functions(code, r"^[ \t]*func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)\s*\(([^)]*)\)[^{;]*\{")
+
+
+def measure_go(code, name=None):
+    rows = []
+    for fn_name, params, text in go_functions(code):
+        if name is not None and fn_name != name:
+            continue
+        body = text[text.find("{"):]
+        count = 1
+        for word in (r"\bif\b", r"\bfor\b", r"&&", r"\|\|"):
+            count += len(re.findall(word, body))
+        count += max(0, len(re.findall(r"\bcase\b", body)) - len(re.findall(r"\bswitch\b|\bselect\b", body)))
+        declared = re.findall(r"\b[A-Za-z_]\w*\s*:=", body)
+        rows.append({"def": fn_name, "路數": count, "巢狀": c_depth(body),
+                     "行數": sum(1 for line in text.splitlines() if line.strip()),
+                     "變數": len(declared) + len([x for x in params.split(",") if x.strip()])})
+    return rows
+
+
+def structure_go(code, name):
+    for fn_name, _, text in go_functions(code):
+        if fn_name != name:
+            continue
+        body = text[text.find("{"):]
+        return "結構：判斷 {}、迴圈 {}；最長的一行 {} 字".format(
+            len(re.findall(r"\bif\b|\bswitch\b", body)),
+            len(re.findall(r"\bfor\b", body)),
+            max((len(line) for line in text.splitlines()), default=0),
+        )
+    return ""
+
+
 def over(row):
     """超過舒服範圍的那幾格：['路數 18 > 6', …]。"""
     return [f"{k} {row[k]} > {v}" for k, v in COMFORT.items() if row[k] > v]
@@ -327,6 +419,20 @@ if __name__ == "__main__":
             standard = "｜kai 的標準（C，跟 Rust 同一組）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
             beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
             print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_c(text, r["def"]))
+        sys.exit()
+    if "--ts" in sys.argv:
+        only = [a for a in sys.argv[2:] if a != "--ts"]
+        for r in measure_ts(text, only[0] if only else None):
+            standard = "｜kai 的標準（TypeScript）：" + "、".join(f"{k} {v}" for k, v in COMFORT.items())
+            beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT.items() if r[k] > v]
+            print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_ts(text, r["def"]))
+        sys.exit()
+    if "--go" in sys.argv:
+        only = [a for a in sys.argv[2:] if a != "--go"]
+        for r in measure_go(text, only[0] if only else None):
+            standard = "｜kai 的標準（Go）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
+            beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
+            print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_go(text, r["def"]))
         sys.exit()
     if "--rust" in sys.argv:   # Rust 的程式（judge1.0 的場，寫_設定.json 記「語言：rust」）：套 kai 給 Rust 的那一組標準
         only = [a for a in sys.argv[2:] if a != "--rust"]

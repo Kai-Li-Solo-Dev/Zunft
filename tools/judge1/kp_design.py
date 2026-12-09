@@ -33,7 +33,15 @@ import 考   # noqa: E402
 import 簡單分數   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
-VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
+VALID_LANGS = {
+    "python": "python",
+    "py": "python",
+    "rust": "rust",
+    "c": "c",
+    "typescript": "typescript",
+    "ts": "typescript",
+    "go": "go",
+}
 VALID_WRITERS = {"inkling", "inkling-unc", "gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "haiku", "flint", "flint-terse"}
 CHEAT_LINE_RE = re.compile(
     r"(?:at\s+most|under|max(?:imum)?|fewer\s+than|no\s+more\s+than|<=)\s*\d+\s*lines"
@@ -190,7 +198,7 @@ def parse_design_md(text, strict=False):
 
 
 def _comfort_for_lang(lang):
-    return 簡單分數.COMFORT_RUST if lang in ("rust", "c") else 簡單分數.COMFORT
+    return 簡單分數.COMFORT_RUST if lang in ("rust", "c", "go") else 簡單分數.COMFORT
 
 
 def _measure_code_for_lang(code, lang, fn_name=None):
@@ -201,6 +209,12 @@ def _measure_code_for_lang(code, lang, fn_name=None):
         elif lang == "c":
             rows = 簡單分數.measure_c(code, fn_name) if fn_name else 簡單分數.measure_c(code)
             sfn = 簡單分數.structure_c
+        elif lang == "typescript":
+            rows = 簡單分數.measure_ts(code, fn_name) if fn_name else 簡單分數.measure_ts(code)
+            sfn = 簡單分數.structure_ts
+        elif lang == "go":
+            rows = 簡單分數.measure_go(code, fn_name) if fn_name else 簡單分數.measure_go(code)
+            sfn = 簡單分數.structure_go
         else:
             rows = 簡單分數.measure(code)
             if fn_name:
@@ -220,6 +234,10 @@ def _lang_from_ext_or_folder(path, folder):
         return "rust"
     if ext in (".c", ".h"):
         return "c"
+    if ext in (".ts", ".tsx", ".mts"):
+        return "typescript"
+    if ext == ".go":
+        return "go"
     if ext == ".py":
         return "python"
     return parse_mode(folder)["language"]
@@ -227,7 +245,7 @@ def _lang_from_ext_or_folder(path, folder):
 
 def _compare_draft_limit(lang):
     """compare-save 事前草稿安全門檻（留緩衝給實作邊界，避免草稿貼紅線一進寫碼就超標）。"""
-    if lang in ("rust", "c"):
+    if lang in ("rust", "c", "go"):
         return {"路數": 8, "巢狀": 3, "行數": 35}
     return {"路數": 4, "巢狀": 3, "行數": 20}
 
@@ -366,6 +384,10 @@ def _canonical_def_sig(fn_info, lang):
         c_ret = ret if ret else "void"
         c_params = params if params else "void"
         return f"{c_ret} {name}({c_params})"
+    if lang == "typescript":
+        return f"export function {name}({params}): {ret}" if ret else f"export function {name}({params})"
+    if lang == "go":
+        return f"func {name}({params}) {ret}" if ret else f"func {name}({params})"
     # python: strip type annotations like `x: list[str]` -> `x`
     py_names = []
     if params:
@@ -511,15 +533,21 @@ def scaffold_prompts(folder, overwrite=False, only_fns=None):
         raise ValueError("設計.md 格式未過，無法編譯 Prompt：\n- " + "\n- ".join(parsed["errors"]))
 
     lang = parse_mode(folder)["language"]
-    speak = {"python": "Python", "rust": "Rust", "c": "C"}[lang]
+    speak = {"python": "Python", "rust": "Rust", "c": "C", "typescript": "TypeScript", "go": "Go"}[lang]
     imp_txt = ""
     if lang == "python" and (folder / "import.txt").is_file():
         imp_txt = " | Exact import.txt lines: " + "; ".join(
             l.strip() for l in (folder / "import.txt").read_text(encoding="utf-8").splitlines() if l.strip()
         )
+    elif lang == "typescript" and (folder / "types.ts").is_file():
+        imp_txt = " | Shared types.ts is already in scope (do NOT re-import or redefine types)."
+    elif lang == "go" and (folder / "types.go").is_file():
+        imp_txt = " | Shared package/imports/types from types.go are already in scope (do NOT write package or import declarations)."
     lang_rule = {
         "rust": "Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.",
         "c": "Shared headers and types from 型別.h are already in scope. Do NOT write `main()`, no extra comments, and do NOT invent filters/conditions not in must_do.",
+        "typescript": f"Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports){imp_txt} Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.",
+        "go": f"Write ONLY the Go function definition (`func <name>(...) ...`){imp_txt} Do NOT write `package`, `import`, or `main()`; NO extra comments, and do NOT invent filters/conditions not in must_do.",
         "python": f"Imports from import.txt are already in scope{imp_txt}. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.",
     }[lang]
 
@@ -564,7 +592,7 @@ def scaffold_prompts(folder, overwrite=False, only_fns=None):
                 + (f", {struct_detail}" if struct_detail else "")
                 + f"): {fn['compare']}"
             )
-            ext_map = {"python": ".py", "rust": ".rs", "c": ".c"}
+            ext_map = {"python": ".py", "rust": ".rs", "c": ".c", "typescript": ".ts", "go": ".go"}
             draft_path = folder / ".compare" / f"{name}{ext_map.get(lang, '.py')}"
             if draft_path.is_file():
                 draft_lines = [l.rstrip() for l in draft_path.read_text(encoding="utf-8").splitlines() if l.strip()]

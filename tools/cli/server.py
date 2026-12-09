@@ -303,8 +303,39 @@ def run_build(arguments):
     import 外面
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     import 考
-    if 考.language_of(folder_path) == "rust":
+    lang = 考.language_of(folder_path)
+    if lang == "rust":
         return build_rust(folder_path, start)
+    if lang in ("typescript", "go"):
+        import hashlib
+        import time
+        import 已有的函式
+        ext, shared_name = (".ts", "types.ts") if lang == "typescript" else (".go", "types.go")
+        shared_path = folder_path / shared_name
+        parts = [shared_path.read_text(encoding="utf-8").rstrip()] if shared_path.is_file() else []
+        placed, skipped = [], []
+        stages_dir = 外面.where() / "stages"
+        for fn_name, run_tag in 已有的函式.last_runs(folder_path, None).items():
+            cpath = stages_dir / run_tag / "寫_code.py"
+            if 已有的函式.passed(run_tag) and cpath.is_file():
+                parts.append(cpath.read_text(encoding="utf-8").strip())
+                placed.append(fn_name)
+            else:
+                skipped.append({"fn": fn_name, "reason": "not passed"})
+        if start != "":
+            parts.append(start)
+        out_path = folder_path / (folder_path.name + ext)
+        out_path.write_text("\n\n".join(p for p in parts if p) + "\n", encoding="utf-8")
+        manifest = {
+            "unit": folder_path.name,
+            "file": out_path.name,
+            "sha256": hashlib.sha256(out_path.read_bytes()).hexdigest(),
+            "built_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        (folder_path / ".build_manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        return json.dumps({"written": str(out_path), "placed": placed, "skipped": skipped}, ensure_ascii=False)
     out_path = folder_path / (folder_path.name + ".py")
     command = [sys.executable, str(ASSEMBLE), str(folder_path), str(外面.where() / "stages"), str(out_path)]
     if start != "":

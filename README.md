@@ -64,7 +64,7 @@ Every model slot speaks **standard OpenAI-compatible HTTP**:
 
 ## 5-Minute Full Cloud Quickstart (0 GPU)
 
-> **Platform Support**: The full `KP1 -> KP4` sandboxed build pipeline uses Linux `bwrap` (bubblewrap) and `bash`, so it runs natively on **Linux** and **Windows WSL2** (Python, Rust, and C units supported). `zunft board`, `doctor`, `rules`, and `KP1/KP2` checks also run natively on **Linux / macOS / Windows** (verified via GitHub Actions CI).
+> **Platform Support**: The full `KP1 -> KP4` sandboxed build pipeline uses Linux `bwrap` (bubblewrap) and `bash`, so it runs natively on **Linux** and **Windows WSL2** (**Python, TypeScript, Go, Rust, and C** units supported). `zunft board`, `doctor`, `rules`, and `KP1/KP2` checks also run natively on **Linux / macOS / Windows** (verified via GitHub Actions CI).
 
 ### 1. Install & Configure
 

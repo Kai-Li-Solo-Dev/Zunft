@@ -198,6 +198,10 @@ def init_unit(folder_str: str, language: str = "python") -> dict[str, Any]:
 
     if language == "python":
         _write_if_missing(unit / "import.txt", "from __future__ import annotations\n", created, skipped)
+    elif language in ("typescript", "ts"):
+        _write_if_missing(unit / "types.ts", "// Shared TypeScript types and constants (no function definitions).\n", created, skipped)
+    elif language == "go":
+        _write_if_missing(unit / "types.go", f"package {unit.name}\n\n// Shared Go types and imports (no function definitions).\n", created, skipped)
 
     return {
         "ok": True,

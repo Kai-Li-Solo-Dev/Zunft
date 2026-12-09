@@ -38,7 +38,15 @@ import 考   # noqa: E402
 import 簡單分數   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
-VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
+VALID_LANGS = {
+    "python": "python",
+    "py": "python",
+    "rust": "rust",
+    "c": "c",
+    "typescript": "typescript",
+    "ts": "typescript",
+    "go": "go",
+}
 VALID_WRITERS = {"inkling", "inkling-unc", "gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "haiku", "flint", "flint-terse"}
 CHEAT_LINE_RE = re.compile(
     r"(?:at\s+most|under|max(?:imum)?|fewer\s+than|no\s+more\s+than|<=)\s*\d+\s*lines"
@@ -297,8 +305,8 @@ def check_prep(folder):
 
     errors = []
     mode = parse_mode(folder)
-    if mode["language"] not in ("python", "rust", "c"):
-        errors.append(f"模式.txt 語言不合法：{mode['language_raw']}（只收 python / rust / c）")
+    if mode["language"] not in set(VALID_LANGS.values()):
+        errors.append(f"模式.txt 語言不合法：{mode['language_raw']}（只收 {' / '.join(sorted(set(VALID_LANGS.values())))}）")
     if mode["writer"] not in VALID_WRITERS:
         errors.append(f"模式.txt 誰寫不合法：{mode['writer']}（只收 {sorted(VALID_WRITERS)}）")
 
