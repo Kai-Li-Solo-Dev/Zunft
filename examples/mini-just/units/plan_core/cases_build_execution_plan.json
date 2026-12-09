@@ -1,0 +1,113 @@
+{
+ "函式": "build_execution_plan",
+ "題": [
+  {
+   "名字": "single recipe",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [],
+      "commands": [
+       "echo a"
+      ]
+     }
+    ],
+    "a"
+   ],
+   "預期": [
+    {
+     "step": 1,
+     "recipe": "a",
+     "commands": [
+      "echo a"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "linear dependencies",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b"
+      ],
+      "commands": [
+       "echo a"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [],
+      "commands": [
+       "echo b"
+      ]
+     }
+    ],
+    "a"
+   ],
+   "預期": [
+    {
+     "step": 1,
+     "recipe": "b",
+     "commands": [
+      "echo b"
+     ]
+    },
+    {
+     "step": 2,
+     "recipe": "a",
+     "commands": [
+      "echo a"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "invalid recipes",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b"
+      ]
+     }
+    ],
+    "a"
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "missing target",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     }
+    ],
+    "b"
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  }
+ ]
+}

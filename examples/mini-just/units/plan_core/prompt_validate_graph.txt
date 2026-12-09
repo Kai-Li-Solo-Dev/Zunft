@@ -1,0 +1,18 @@
+task = {
+    "def": 'def validate_graph(recipes)',
+    "gets": 'recipes: List[Dict]',
+    "returns": 'Dict[str, Dict]',
+    "example": '```python；validate_graph([{"name": "a", "deps": []}]) == {"a": {"name": "a", "deps": []}}；validate_graph([{"name": "a", "deps": ["b"]}])  # raises ValueError；validate_graph([{"name": "", "deps": []}])  # raises ValueError；validate_graph([{"name": "a", "deps": []}, {"name": "a", "deps": []}])  # raises ValueError；```',
+    "called_by": 'plan_order',
+}
+
+must_do = [
+    {"what": 'Initialize `graph, all_deps, ok = {}, set(), isinstance(recipes, list)`; inside a single `try: for r in recipes:` extract `name, deps = r["name"], r["deps"]`, update `ok = all((ok, isinstance(r, dict), isinstance(name, str), bool(name), name not in graph, isinstance(deps, list)))`, store `graph[name] = r`, and `all_deps.update(deps)`; catch `(KeyError, TypeError)` and raise `ValueError("invalid recipe")`; after loop, `if not all((ok, all_deps.issubset(graph))): raise ValueError("invalid recipe graph")` (do NOT use `and`/`or` chains); return `graph`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Dict, List. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=4, 巢狀=2, 行數=13, 結構：寫出來的判斷 1、迴圈 1；擠在一行裡的判斷 0、迴圈 0；最長的一行 125 字): 路數 4、巢狀 2、行數 13（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\ndef validate_graph(recipes):\n    graph, all_deps, ok = {}, set(), isinstance(recipes, list)\n    try:\n        for r in recipes:\n            name, deps = r["name"], r["deps"]\n            ok = all((ok, isinstance(r, dict), isinstance(name, str), bool(name), name not in graph, isinstance(deps, list)))\n            graph[name] = r\n            all_deps.update(deps)\n    except (KeyError, TypeError) as exc:\n        raise ValueError("invalid recipe") from exc\n    if not all((ok, all_deps.issubset(graph))):\n        raise ValueError("invalid recipe graph")\n    return graph',
+}
+
+# job: write the Python function in task. Do each item in must_do.

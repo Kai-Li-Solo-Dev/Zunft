@@ -1,0 +1,18 @@
+task = {
+    "def": 'def build_execution_plan(recipes, target)',
+    "gets": 'recipes: List[Dict], target: str',
+    "returns": 'List[Dict]',
+    "example": '```python；build_execution_plan([{"name": "a", "deps": [], "commands": ["echo a"]}], "a") == [{"step": 1, "recipe": "a", "commands": ["echo a"]}]；build_execution_plan([{"name": "a", "deps": ["b"], "commands": ["echo a"]}, {"name": "b", "deps": [], "commands": ["echo b"]}], "a") == [{"step": 1, "recipe": "b", "commands": ["echo b"]}, {"step": 2, "recipe": "a", "commands": ["echo a"]}]；```',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Call validate_graph(recipes) to get graph; call plan_order(graph, target) to get order; return list of step dicts {"step": idx, "recipe": name, "commands": list(graph[name].get("commands", []))} with 1-based step indices.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Dict, List. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def validate_graph(recipes); def plan_order(graph, target)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

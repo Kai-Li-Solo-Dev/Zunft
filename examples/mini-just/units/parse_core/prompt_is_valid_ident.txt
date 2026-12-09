@@ -1,0 +1,20 @@
+task = {
+    "def": 'pub fn is_valid_ident(name: &str) -> bool',
+    "gets": 'name: &str',
+    "returns": 'bool',
+    "example": '"valid_name" -> true；"invalid-name" -> true；"1invalid" -> false；"" -> false；"_valid" -> true',
+    "called_by": 'expand_vars',
+}
+
+must_do = [
+    {"what": '检查name是否非空'},
+    {"what": '检查第一个字符是否为ASCII字母或下划线'},
+    {"what": '检查剩余字符是否为ASCII字母数字、下划线或连字符'},
+    {"what": '返回true如果所有检查通过，否则false'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

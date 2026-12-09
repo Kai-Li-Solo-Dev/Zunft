@@ -1,0 +1,120 @@
+{
+ "函式": "summarizePlan",
+ "題": [
+  {
+   "名字": "empty steps array",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {
+    "total_steps": 0,
+    "total_commands": 0,
+    "recipes": []
+   }
+  },
+  {
+   "名字": "single step with one command",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "build",
+      "commands": [
+       "echo build"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "total_steps": 1,
+    "total_commands": 1,
+    "recipes": [
+     "build"
+    ]
+   }
+  },
+  {
+   "名字": "multiple steps with commands",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "lint",
+      "commands": [
+       "echo lint"
+      ]
+     },
+     {
+      "recipe": "build",
+      "commands": [
+       "echo build"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "total_steps": 2,
+    "total_commands": 2,
+    "recipes": [
+     "lint",
+     "build"
+    ]
+   }
+  },
+  {
+   "名字": "invalid steps (not array)",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    null
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "step with empty recipe",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "",
+      "commands": [
+       "echo build"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "step with non-array commands",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "build",
+      "commands": "echo build"
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  }
+ ]
+}

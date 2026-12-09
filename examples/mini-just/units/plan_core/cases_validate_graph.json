@@ -1,0 +1,114 @@
+{
+ "函式": "validate_graph",
+ "題": [
+  {
+   "名字": "valid single recipe",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": {
+    "a": {
+     "name": "a",
+     "deps": []
+    }
+   }
+  },
+  {
+   "名字": "missing dependency",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "empty name",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "name": "",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "duplicate names",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "valid multiple recipes",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "a": {
+     "name": "a",
+     "deps": []
+    },
+    "b": {
+     "name": "b",
+     "deps": [
+      "a"
+     ]
+    }
+   }
+  }
+ ]
+}

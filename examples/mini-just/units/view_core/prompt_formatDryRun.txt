@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function formatDryRun(steps: PlanStep[]): string',
+    "gets": '`steps: PlanStep[]`',
+    "returns": '`string`',
+    "example": r'`[]` -> `"(empty plan)"`；`[{ recipe: "build", commands: ["echo build"] }]` -> `"[1] build\n  $ echo build"`；`[{ recipe: "lint", commands: ["echo lint"] }, { recipe: "build", commands: ["echo build"] }]` -> `"[1] lint\n  $ echo lint\n[2] build\n  $ echo build"`',
+    "called_by": 'filterStepsByRecipe',
+}
+
+must_do = [
+    {"what": r'validate `steps` is array (else throw `Error`); if empty return `"(empty plan)"`; for each step format as `"[<step>] <recipe>"` followed by each command indented as `"  $ <cmd>"`; join formatted steps with `"\n"`'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

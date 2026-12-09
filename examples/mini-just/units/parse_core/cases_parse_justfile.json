@@ -1,0 +1,35 @@
+{
+ "函式": "parse_justfile",
+ "題": [
+  {
+   "名字": "vars comments and recipes with expansion",
+   "reqs": [3],
+   "參數": ["\"# header\\nver := \\\"1.0\\\"\\n\\nlint:\\n  echo lint\\nbuild: lint\\n  echo build-{{ver}}\\n\""],
+   "預期": "Ok(Justfile { vars: vec![(\"ver\".to_string(), \"1.0\".to_string())], recipes: vec![Recipe { name: \"lint\".to_string(), deps: vec![], commands: vec![\"echo lint\".to_string()] }, Recipe { name: \"build\".to_string(), deps: vec![\"lint\".to_string()], commands: vec![\"echo build-1.0\".to_string()] }] })"
+  },
+  {
+   "名字": "reject unquoted var",
+   "reqs": [3],
+   "參數": ["\"ver := 1.0\\n\""],
+   "預期": "Err(\"invalid justfile\".to_string())"
+  },
+  {
+   "名字": "reject duplicate recipe",
+   "reqs": [3],
+   "參數": ["\"lint:\\n  echo a\\nlint:\\n  echo b\\n\""],
+   "預期": "Err(\"invalid justfile\".to_string())"
+  },
+  {
+   "名字": "reject orphan command",
+   "reqs": [3],
+   "參數": ["\"  echo orphan\\n\""],
+   "預期": "Err(\"invalid justfile\".to_string())"
+  },
+  {
+   "名字": "reject undefined var in command",
+   "reqs": [3],
+   "參數": ["\"build:\\n  echo {{missing}}\\n\""],
+   "預期": "Err(\"invalid justfile\".to_string())"
+  }
+ ]
+}

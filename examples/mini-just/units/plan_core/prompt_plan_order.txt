@@ -1,0 +1,17 @@
+task = {
+    "def": 'def plan_order(graph, target)',
+    "gets": '`graph: dict`, `target: str`',
+    "returns": 'List[str]',
+    "example": '```python；plan_order({"a": {"name": "a", "deps": []}}, "a") == ["a"]；plan_order({"a": {"name": "a", "deps": ["b"]}, "b": {"name": "b", "deps": []}}, "a") == ["b", "a"]；plan_order({"a": {"name": "a", "deps": ["b"]}, "b": {"name": "b", "deps": ["a"]}}, "a")  # raises ValueError("cycle detected")；plan_order({"a": {"name": "a", "deps": ["b", "c"]}, "b": {"name": "b", "deps": ["c"]}, "c": {"name": "c", "deps": []}}, "a") == ["c", "b", "a"]；```',
+    "called_by": 'build_execution_plan',
+}
+
+must_do = [
+    {"what": 'Verify target is in graph (else raise ValueError); traverse dependencies in declared order using iterative DFS with visiting and visited sets; raise ValueError("cycle detected") if cycle found; return deduplicated post-order recipe names (dependencies before dependents, diamond dependencies appear only once).'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Dict, List. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

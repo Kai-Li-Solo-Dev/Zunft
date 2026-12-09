@@ -1,0 +1,24 @@
+task = {
+    "def": 'pub fn parse_justfile(source: &str) -> Result<Justfile, String>',
+    "gets": 'source: &str',
+    "returns": 'Result<Justfile, String>',
+    "example": '```；ver := "1.0"；lint:；echo lint；build: lint；echo build-{{ver}}；``` -> Ok(Justfile { vars: [("ver".to_string(), "1.0".to_string())], recipes: [Recipe { name: "lint".to_string(), dependencies: vec![], commands: vec!["echo lint".to_string()] }, Recipe { name: "build".to_string(), dependencies: vec!["lint".to_string()], commands: vec!["echo build-1.0".to_string()] }] })；```；invalid := 1.0；``` -> Err("invalid justfile".to_string())；```；lint:；echo lint；lint:；echo lint；``` -> Err("invalid justfile".to_string())；```；lint:；echo {{unknown}}；``` -> Err("invalid justfile".to_string())',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '逐行处理 `source`，跳过空行和 `#` 注释'},
+    {"what": '缩进行（前导空格或 tab）归属当前 recipe，trim 后调用 `expand_vars` 扩展并追加命令'},
+    {"what": '变量绑定行（`key := "value"`）检查 `is_valid_ident`、双引号包裹与不重复，存入 `vars`'},
+    {"what": 'recipe 头行（`name: dep1 dep2`）检查 `is_valid_ident` 与不重复，新增 `Recipe { name, deps, commands }`'},
+    {"what": '任何无效行／重复／无当前 recipe／扩展失败均返回 `Err("invalid justfile".to_string())`'},
+    {"what": '返回 `Ok(Justfile { vars, recipes })`'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn is_valid_ident(name: &str) -> bool; pub fn expand_vars(template: &str, vars: &[(String, String)]) -> Result<String, String>',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=8, 巢狀=3, 行數=31, 結構：判斷 4（if 4、match 0）、迴圈 1；? 3 個；unsafe 0 個；一句裡串起來的呼叫最多 6 個；最長的一行 138 字): 路數 8、巢狀 3、行數 31（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\npub fn parse_justfile(source: &str) -> Result<Justfile, String> {\n    let err = || "invalid justfile".to_string();\n    let (mut vars, mut recipes): (Vec<(String, String)>, Vec<Recipe>) = (Vec::new(), Vec::new());\n    for raw in source.lines().filter(|l| !l.trim().is_empty() && !l.trim().starts_with(\'#\')) {\n        if raw.starts_with([\' \', \'\\t\']) {\n            recipes.last_mut().ok_or_else(err)?.commands.push(expand_vars(raw.trim(), &vars).map_err(|_| err())?);\n        } else if let Some((k, v)) = raw.split_once(":=") {\n            let (key, val) = (k.trim(), v.trim());\n            let ok = [is_valid_ident(key), val.len() >= 2, val.starts_with(\'"\'), val.ends_with(\'"\'), !vars.iter().any(|(x, _)| x == key)];\n            if !ok.into_iter().all(|b| b) { return Err(err()); }\n            vars.push((key.to_string(), val[1..val.len() - 1].to_string()));\n        } else {\n            let (n, ds) = raw.split_once(\':\').ok_or_else(err)?;\n            let (name, deps): (&str, Vec<String>) = (n.trim(), ds.split_whitespace().map(str::to_string).collect());\n            let ok = [is_valid_ident(name), !recipes.iter().any(|r| r.name == name), deps.iter().all(|d| is_valid_ident(d))];\n            if !ok.into_iter().all(|b| b) { return Err(err()); }\n            recipes.push(Recipe { name: name.to_string(), deps, commands: Vec::new() });\n        }\n    }\n    Ok(Justfile { vars, recipes })\n}',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

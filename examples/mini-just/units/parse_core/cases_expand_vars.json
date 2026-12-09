@@ -1,0 +1,11 @@
+{
+ "函式": "expand_vars",
+ "題": [
+  {"名字": "basic substitution", "reqs": [2], "參數": ["\"echo {{ver}}\"", "&[(\"ver\".to_string(), \"1.0\".to_string())]"], "預期": "Ok(\"echo 1.0\".to_string())"},
+  {"名字": "trimmed key spaces", "reqs": [2], "參數": ["\"echo {{ ver }}!\"", "&[(\"ver\".to_string(), \"2.0\".to_string())]"], "預期": "Ok(\"echo 2.0!\".to_string())"},
+  {"名字": "no placeholders", "reqs": [2], "參數": ["\"echo hi\"", "&[]"], "預期": "Ok(\"echo hi\".to_string())"},
+  {"名字": "unclosed braces", "reqs": [2], "參數": ["\"echo {{ver\"", "&[(\"ver\".to_string(), \"1.0\".to_string())]"], "預期": "Err(\"invalid template\".to_string())"},
+  {"名字": "empty key", "reqs": [2], "參數": ["\"echo {{ }}\"", "&[]"], "預期": "Err(\"invalid template\".to_string())"},
+  {"名字": "undefined variable", "reqs": [2], "參數": ["\"echo {{missing}}\"", "&[(\"ver\".to_string(), \"1.0\".to_string())]"], "預期": "Err(\"invalid template\".to_string())"}
+ ]
+}

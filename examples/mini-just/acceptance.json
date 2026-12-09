@@ -1,0 +1,16 @@
+{
+  "case": "mini-just 3-language end-to-end pipeline (Rust parse_core -> Python plan_core -> TypeScript view_core)",
+  "method": "real_run",
+  "expected": {
+    "rust_passed": true,
+    "python_passed": true,
+    "ts_passed": true,
+    "total_steps": 3
+  },
+  "actual": {
+    "rust_passed": true,
+    "python_passed": true,
+    "ts_passed": true,
+    "total_steps": 3
+  }
+}

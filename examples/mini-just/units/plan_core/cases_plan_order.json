@@ -1,0 +1,125 @@
+{
+ "函式": "plan_order",
+ "題": [
+  {
+   "名字": "single recipe",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": {
+      "name": "a",
+      "deps": []
+     }
+    },
+    "a"
+   ],
+   "預期": [
+    "a"
+   ]
+  },
+  {
+   "名字": "linear dependencies",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": {
+      "name": "a",
+      "deps": [
+       "b"
+      ]
+     },
+     "b": {
+      "name": "b",
+      "deps": []
+     }
+    },
+    "a"
+   ],
+   "預期": [
+    "b",
+    "a"
+   ]
+  },
+  {
+   "名字": "cycle detection",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": {
+      "name": "a",
+      "deps": [
+       "b"
+      ]
+     },
+     "b": {
+      "name": "b",
+      "deps": [
+       "a"
+      ]
+     }
+    },
+    "a"
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "diamond dependencies",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": {
+      "name": "a",
+      "deps": [
+       "b",
+       "c"
+      ]
+     },
+     "b": {
+      "name": "b",
+      "deps": [
+       "c"
+      ]
+     },
+     "c": {
+      "name": "c",
+      "deps": []
+     }
+    },
+    "a"
+   ],
+   "預期": [
+    "c",
+    "b",
+    "a"
+   ]
+  },
+  {
+   "名字": "missing target",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": {
+      "name": "a",
+      "deps": []
+     }
+    },
+    "b"
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  }
+ ]
+}

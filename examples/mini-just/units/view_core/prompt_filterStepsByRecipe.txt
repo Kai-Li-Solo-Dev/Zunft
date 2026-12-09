@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function filterStepsByRecipe(steps: PlanStep[], prefix: string): PlanStep[]',
+    "gets": '`steps: PlanStep[]`, `prefix: string`',
+    "returns": '`PlanStep[]`',
+    "example": '`[]`, `"build"` -> `[]`；`[{ recipe: "build", commands: ["echo build"] }]`, `"build"` -> `[{ recipe: "build", commands: ["echo build"] }]`；`[{ recipe: "lint", commands: ["echo lint"] }, { recipe: "build", commands: ["echo build"] }]`, `"lint"` -> `[{ recipe: "lint", commands: ["echo lint"] }]`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'validate `steps` is array and `typeof prefix === "string"` (else throw `Error`); return new array of shallow-copied steps whose `recipe` starts with `prefix`, preserving order'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

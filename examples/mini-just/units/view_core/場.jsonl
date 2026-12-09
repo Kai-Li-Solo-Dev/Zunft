@@ -1,0 +1,3 @@
+{"函式": "summarizePlan", "場": "j1-summarizePlan-1210-052813-1", "時間": "2026-12-10 05:28", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "formatDryRun", "場": "j1-formatDryRun-1210-052815-1", "時間": "2026-12-10 05:28", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "filterStepsByRecipe", "場": "j1-filterStepsByRecipe-1210-052817-1", "時間": "2026-12-10 05:28", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}

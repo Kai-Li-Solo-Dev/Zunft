@@ -1,0 +1,105 @@
+{
+ "函式": "filterStepsByRecipe",
+ "題": [
+  {
+   "名字": "empty steps array",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    "build"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "single matching step",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "build",
+      "commands": [
+       "echo build"
+      ]
+     }
+    ],
+    "build"
+   ],
+   "預期": [
+    {
+     "recipe": "build",
+     "commands": [
+      "echo build"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "multiple steps with one match",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "lint",
+      "commands": [
+       "echo lint"
+      ]
+     },
+     {
+      "recipe": "build",
+      "commands": [
+       "echo build"
+      ]
+     }
+    ],
+    "lint"
+   ],
+   "預期": [
+    {
+     "recipe": "lint",
+     "commands": [
+      "echo lint"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "invalid steps (not array)",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    null,
+    "build"
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid prefix (not string)",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "build",
+      "commands": [
+       "echo build"
+      ]
+     }
+    ],
+    null
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  }
+ ]
+}

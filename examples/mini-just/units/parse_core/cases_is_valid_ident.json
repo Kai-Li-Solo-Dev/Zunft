@@ -1,0 +1,11 @@
+{
+ "函式": "is_valid_ident",
+ "題": [
+  {"名字": "valid alpha underscore", "reqs": [1], "參數": ["\"valid_name\""], "預期": "true"},
+  {"名字": "valid with hyphen and digit", "reqs": [1], "參數": ["\"build-v2\""], "預期": "true"},
+  {"名字": "valid leading underscore", "reqs": [1], "參數": ["\"_init\""], "預期": "true"},
+  {"名字": "reject empty", "reqs": [1], "參數": ["\"\""], "預期": "false"},
+  {"名字": "reject leading digit", "reqs": [1], "參數": ["\"1build\""], "預期": "false"},
+  {"名字": "reject space", "reqs": [1], "參數": ["\"my task\""], "預期": "false"}
+ ]
+}

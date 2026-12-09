@@ -1,0 +1,19 @@
+task = {
+    "def": 'pub fn expand_vars(template: &str, vars: &[(String, String)]) -> Result<String, String>',
+    "gets": 'template: &str, vars: &[(String, String)]',
+    "returns": 'Result<String, String>',
+    "example": '("hello {{name}}", &[("name".to_string(), "world".to_string())]) -> Ok("hello world")；("hello {{ name }}", &[("name".to_string(), "world".to_string())]) -> Ok("hello world")；("hello {{", &[]) -> Err("invalid template".to_string())；("hello {{}}", &[]) -> Err("invalid template".to_string())；("hello {{unknown}}", &[("name".to_string(), "world".to_string())]) -> Err("invalid template".to_string())',
+    "called_by": 'parse_justfile',
+}
+
+must_do = [
+    {"what": '遍历template查找所有{{key}}'},
+    {"what": 'trim key两边的空格'},
+    {"what": '如果{{未闭合或key为空返回Err("invalid template".to_string())；如果key不在vars中返回Err("invalid template".to_string())；用vars中对应的值替换{{key}}；返回Ok(替换后的字符串)'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

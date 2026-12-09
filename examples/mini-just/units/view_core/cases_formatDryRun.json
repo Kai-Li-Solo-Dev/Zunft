@@ -1,0 +1,67 @@
+{
+ "函式": "formatDryRun",
+ "題": [
+  {
+   "名字": "empty steps array",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    []
+   ],
+   "預期": "(empty plan)"
+  },
+  {
+   "名字": "single step with one command",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "build",
+      "commands": [
+       "echo build"
+      ]
+     }
+    ]
+   ],
+   "預期": "[1] build\n  $ echo build"
+  },
+  {
+   "名字": "multiple steps with commands",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "recipe": "lint",
+      "commands": [
+       "echo lint"
+      ]
+     },
+     {
+      "recipe": "build",
+      "commands": [
+       "echo build"
+      ]
+     }
+    ]
+   ],
+   "預期": "[1] lint\n  $ echo lint\n[2] build\n  $ echo build"
+  },
+  {
+   "名字": "invalid steps (not array)",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  }
+ ]
+}

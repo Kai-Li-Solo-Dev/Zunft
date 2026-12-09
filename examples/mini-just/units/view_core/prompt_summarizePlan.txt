@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function summarizePlan(steps: PlanStep[]): PlanSummary',
+    "gets": '`steps: PlanStep[]`',
+    "returns": '`PlanSummary`',
+    "example": '`[]` -> `{ total_steps: 0, total_commands: 0, recipes: [] }`；`[{ recipe: "build", commands: ["echo build"] }]` -> `{ total_steps: 1, total_commands: 1, recipes: ["build"] }`；`[{ recipe: "lint", commands: ["echo lint"] }, { recipe: "build", commands: ["echo build"] }]` -> `{ total_steps: 2, total_commands: 2, recipes: ["lint", "build"] }`',
+    "called_by": 'formatDryRun',
+}
+
+must_do = [
+    {"what": 'validate each step has non-empty trimmed `recipe` string and `Array.isArray(commands)` (else throw `Error`); calculate `total_steps` as `steps.length`; calculate `total_commands` as sum of `s.commands.length` across all steps; extract `recipes` as array of recipe names in order; return `{ total_steps, total_commands, recipes }`'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.
