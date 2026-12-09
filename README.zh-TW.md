@@ -1,5 +1,7 @@
 # Zunft
 
+[![Zunft CI](https://github.com/Kai-Li-Solo-Dev/Zunft/actions/workflows/ci.yml/badge.svg)](https://github.com/Kai-Li-Solo-Dev/Zunft/actions/workflows/ci.yml)
+
 > [English](README.md) | **繁體中文**
 
 > **Zunft**（德文：工藝行會；古高地德語 `zumft` —— 紀律、法度、合乎規範的秩序）
@@ -170,7 +172,8 @@ zunft board --lan --port 8765
 ## 測試與公開穩定標準驗證
 
 ```bash
-pytest -q tools/cli/test_cli_functional.py tools/cli/test_fact_report.py tools/judge1/test_stability_standards.py tools/product_guard/
+mkdir -p /tmp/zunft_test_data
+ZUNFT_DATA_DIR=/tmp/zunft_test_data pytest -q tools/
 ruff check --select F841,SIM115 tools/judge1 tools/cli tools/product_guard
 bandit -r -lll tools/judge1 tools/cli tools/product_guard tools/scout_bench
 ```

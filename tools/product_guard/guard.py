@@ -533,7 +533,8 @@ def main():
                 old, new, ref = row.rstrip().split(" ", 2)
                 if (ref.startswith("refs/heads/") or ref == "HEAD") and new.strip("0") and not new.startswith("ref:"):
                     tips.add((old if old.strip("0") and not old.startswith("ref:") else "", new))
-            guard(sorted(tips, reverse=True))
+            if tips:
+                guard(sorted(tips, reverse=True))
     elif args.action == "baseline":
         with connect() as db:
             if db.execute("SELECT count(*) FROM commits").fetchone()[0]:

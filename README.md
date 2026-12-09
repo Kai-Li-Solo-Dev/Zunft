@@ -1,5 +1,7 @@
 # Zunft
 
+[![Zunft CI](https://github.com/Kai-Li-Solo-Dev/Zunft/actions/workflows/ci.yml/badge.svg)](https://github.com/Kai-Li-Solo-Dev/Zunft/actions/workflows/ci.yml)
+
 > **English** | [繁體中文](README.zh-TW.md)
 
 > **Zunft** *(German: craft guild; Old High German `zumft` — discipline, order, proper standard)*
@@ -169,7 +171,8 @@ Zunft's local models (**Gemma 4 E4B CPT-LoRA** for Code Builder and **Gemma 4 12
 ## Running Tests & Public Stability Checks
 
 ```bash
-pytest -q tools/cli/test_cli_functional.py tools/cli/test_fact_report.py tools/judge1/test_stability_standards.py tools/product_guard/
+mkdir -p /tmp/zunft_test_data
+ZUNFT_DATA_DIR=/tmp/zunft_test_data pytest -q tools/
 ruff check --select F841,SIM115 tools/judge1 tools/cli tools/product_guard
 bandit -r -lll tools/judge1 tools/cli tools/product_guard tools/scout_bench
 ```

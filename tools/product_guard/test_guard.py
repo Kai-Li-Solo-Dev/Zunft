@@ -425,3 +425,17 @@ def test_init_product_installs_working_guard_hook(tmp_path):
     )
     assert blocked.returncode != 0
     assert "核心變更" in (blocked.stdout + blocked.stderr)
+
+
+def test_hook_skips_symbolic_ref_updates_such_as_git_init(tmp_path):
+    """During `git init`, reference-transaction receives a symbolic ref before `.git` is ready; hook must exit 0."""
+    not_a_repo = tmp_path / "fresh_dir"
+    not_a_repo.mkdir()
+    res = subprocess.run(
+        [sys.executable, str(GUARD), "hook", "prepared"],
+        cwd=not_a_repo,
+        input="0000000000000000000000000000000000000000 ref: refs/heads/main HEAD\n",
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, res.stderr

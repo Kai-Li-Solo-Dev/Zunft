@@ -28,7 +28,7 @@ jobs:
       - name: Verify non-editable wheel install
         run: |
           python -m venv /tmp/zunft_wheel_venv
-          /tmp/zunft_wheel_venv/bin/pip install --no-build-isolation --no-deps .
+          /tmp/zunft_wheel_venv/bin/pip install --no-deps .
           /tmp/zunft_wheel_venv/bin/zunft --version
       - name: Run ruff static checks
         run: |
