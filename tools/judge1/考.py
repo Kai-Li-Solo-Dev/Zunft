@@ -518,7 +518,8 @@ def check_typescript(code, data, cases, folder_of_unit, front):
     try:
         (folder / "job.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
         (folder / "run.ts").write_text(ts_src, encoding="utf-8")
-        printed, _ = 入口.execute_bash("node run.ts 2> err.txt", folder)
+        node_bin = shutil.which("node") or "node"
+        printed, _ = 入口.execute_bash(f'"{node_bin}" run.ts 2> err.txt', folder)
         err_txt = (folder / "err.txt").read_text(encoding="utf-8") if (folder / "err.txt").exists() else ""
         result_path = folder / "result.json"
         try:
@@ -599,7 +600,8 @@ def check_go(code, data, cases, folder_of_unit, front):
     try:
         (folder / "go.mod").write_text("module zunftcase\n\ngo 1.22\n", encoding="utf-8")
         (folder / "main.go").write_text(_go_program(data["函式"], types_txt, front, code, cases), encoding="utf-8")
-        入口.execute_bash("GOCACHE=$PWD/.gocache GOPATH=$PWD/.gopath go run main.go > result.txt 2> compile.txt", folder)
+        go_bin = shutil.which("go") or "go"
+        入口.execute_bash(f'GOCACHE=$PWD/.gocache GOPATH=$PWD/.gopath "{go_bin}" run main.go > result.txt 2> compile.txt', folder)
         said = (folder / "compile.txt").read_text(encoding="utf-8") if (folder / "compile.txt").exists() else ""
         printed = (folder / "result.txt").read_text(encoding="utf-8") if (folder / "result.txt").exists() else ""
     finally:
