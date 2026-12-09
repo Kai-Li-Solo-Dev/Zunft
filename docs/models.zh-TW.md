@@ -1,0 +1,50 @@
+# 模型、Slot 與作者配置
+
+> 從主 README 移出。所有 slot 都與模型無關；本頁只是建議，不是必要條件。
+
+## Slot 模式
+
+`zunft.toml` 裡的每個模型 slot 都支援以下三種模式之一：
+
+- **標準模式（雲端，不需 GPU）**：把 slot 指向任何 OpenAI 相容 API（DeepSeek、OpenRouter、OpenAI、Anthropic 代理等）。
+- **訂閱制 CLI（`mode = "command"`）**：例如 `command = ["claude", "-p", "--tools", ""]`，或 Codex / Gemini CLI 的非互動參數（見 `zunft.toml.example`）。Zunft 透過 `stdin` 傳入 prompt，每次呼叫都在全新的空暫存目錄中以 `shell=False` 執行，確保 Builder 看不到 `cases_*.json`，再從 `stdout` 讀取結果。*自動化使用前，請先確認你的訂閱服務條款與速率限制。*
+- **混合本機模式**：把 `auditor` 和 `builder` 放到本機 `llama-server` 端點（例如 Gemma 4 12B / E4B CPT-LoRA），邊際成本 $0，也能離線使用。
+
+## 各角色推薦配置
+
+| 角色 | 推薦 | 原因 |
+|---|---|---|
+| **Lead / Maintainer** | 前沿長上下文模型（Gemini、Claude、GPT） | 需要長上下文理解力來審閱 `structure-map` 和操作 CLI；絕不花 token 親手寫單元程式碼。 |
+| **Architect** | 高性價比推理 API（例如 DeepSeek） | 需要乾淨的拆解能力與 JSON 測試案例設計，不需要長對話紀錄。 |
+| **Auditor（KP2b）** | 本機 Gemma 4 12B CPT-LoRA，或另一個雲端模型 | 必須冷啟動且獨立（沒有對話紀錄），不需要旗艦模型。 |
+| **Builder（KP3）** | 本機 Gemma 4 E4B CPT-LoRA，或 DeepSeek 備援 | 範圍很窄的單一函式盲建，不需要旗艦模型。 |
+| **Scout / Gate** | 本機 12B 或便宜快速的雲端模型 | 機械式 AST 壓縮與失敗日誌過濾，讓 Maintainer 的上下文保持精簡。 |
+
+## 作者日常配置
+
+硬體：AMD Ryzen 5 3500X（6 核）、32 GB RAM、RTX 3060（12 GB）+ RTX 2060（6 GB）、Linux（Omarchy / Arch 系）。
+
+| 角色 | 模型 | 執行位置 | 邊際成本 |
+|---|---|---|---|
+| Lead / Maintainer | Gemini 4 Neon（Antigravity CLI） | 雲端訂閱 | 訂閱費 |
+| Architect | DeepSeek V4.1（`deepseek/deepseek-v4.1-flash-1017`） | OpenRouter | 每單元約 $0.004–$0.01 |
+| Cold Auditor | Gemma 4 12B CPT-LoRA（`Q4_K_M`） | RTX 3060，透過 `llama-server`（按需載入，閒置 5 分鐘卸載） | $0 |
+| Builder | Gemma 4 E4B CPT-LoRA（`Q4_K_M`） | RTX 2060，透過 `llama-server` | $0 |
+| Builder 備援 | DeepSeek V4.1 | OpenRouter | 每次幾美分 |
+| Scout / Gate | Gemma 4 12B（或 DeepSeek） | 本機 / 雲端 | $0 |
+
+全雲端的範例與 benchmark（`bill-split`、`env-lint`、`semver-check`、`local-vault`）刻意不使用本機 GPU，讓任何人只要有 API key 就能重現。
+
+## 如何挑選 Maintainer 模型（作者個人經驗，僅供參考）
+
+對 Maintainer 來說，benchmark 分數沒那麼重要，重要的是**你能多容易看出這個模型的失誤模式**：
+
+- **Gemini**（作者預設）：長上下文理解力強；過度自信時通常很明顯，容易及早抓到。
+- **Claude**：能力強、表達清楚；但它對「什麼是對的」有很強的既定看法，偶爾會把設計帶離使用者原本的意圖，而且聽起來很合理，所以不容易及早察覺。
+- **GPT**：一般工作流程很強；但在作者嚴格角色分權的實測中，比較容易自行判定「這樣就夠了」、越過角色邊界，或沒有把無聲的失敗說出來。
+
+選一個你最看得懂其失誤模式的模型就好。
+
+## 配套 LoRA Adapters
+
+GGUF LoRA adapters：[`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，包括 `gemma4-e4b-cpt-lora-level1.gguf`（Builder）和 `gemma4-12b-cpt-lora-level12.gguf`（Auditor），採用 Apache 2.0。訓練或 fork 自己的 adapter 之前，請先閱讀 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。

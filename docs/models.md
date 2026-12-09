@@ -1,0 +1,50 @@
+# Models, Slots and the Author's Setup
+
+> Moved out of the main README. All slots are model-agnostic; this page is guidance, not a requirement.
+
+## Slot Modes
+
+Every model slot in `zunft.toml` supports one of three modes:
+
+- **Standard (cloud, no GPU)**: point the slot at any OpenAI-compatible API (DeepSeek, OpenRouter, OpenAI, an Anthropic proxy, …).
+- **Subscription CLI (`mode = "command"`)**: for example `command = ["claude", "-p", "--tools", ""]`, or the Codex / Gemini CLI non-interactive flags (see `zunft.toml.example`). Zunft pipes the prompt via `stdin`, runs every call in a fresh empty temp directory with `shell=False` so the Builder stays blind to `cases_*.json`, and reads `stdout`. *Check your subscription's terms of service and rate limits before automated use.*
+- **Hybrid local**: run `auditor` and `builder` on local `llama-server` endpoints (e.g. Gemma 4 12B / E4B CPT-LoRA) for $0 marginal cost and offline use.
+
+## Recommended Presets by Role
+
+| Role | Recommended | Why |
+|---|---|---|
+| **Lead / Maintainer** | Frontier long-context model (Gemini, Claude, GPT) | Needs long-context comprehension for `structure-map` reviews and CLI orchestration. Never spends tokens hand-writing unit code. |
+| **Architect** | High-value reasoning API (e.g. DeepSeek) | Needs clean decomposition and JSON test-case design, not long chat history. |
+| **Auditor (KP2b)** | Local Gemma 4 12B CPT-LoRA, or a separate cloud model | Must be cold and independent (no chat history). No flagship needed. |
+| **Builder (KP3)** | Local Gemma 4 E4B CPT-LoRA, or DeepSeek fallback | Narrow, single-function, blind execution. No flagship needed. |
+| **Scout / Gate** | Local 12B or a cheap fast cloud model | Mechanical AST compression and failure-log filtering; keeps the Maintainer's context lean. |
+
+## Author's Daily Setup
+
+Hardware: AMD Ryzen 5 3500X (6-core), 32 GB RAM, RTX 3060 (12 GB) + RTX 2060 (6 GB), Linux (Omarchy / Arch-based).
+
+| Role | Model | Where | Marginal cost |
+|---|---|---|---|
+| Lead / Maintainer | Gemini 4 Neon (Antigravity CLI) | Cloud subscription | Subscription |
+| Architect | DeepSeek V4.1 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter | ~$0.004–$0.01 / unit |
+| Cold Auditor | Gemma 4 12B CPT-LoRA (`Q4_K_M`) | RTX 3060 via `llama-server` (on demand, 5 min idle unload) | $0 |
+| Builder | Gemma 4 E4B CPT-LoRA (`Q4_K_M`) | RTX 2060 via `llama-server` | $0 |
+| Builder fallback | DeepSeek V4.1 | OpenRouter | Cents per run |
+| Scout / Gate | Gemma 4 12B (or DeepSeek) | Local / cloud | $0 |
+
+All-cloud examples and benchmarks (`bill-split`, `env-lint`, `semver-check`, `local-vault`) deliberately skip local GPUs so anyone can reproduce them with an API key alone.
+
+## Choosing a Maintainer Model (Author's Experience, YMMV)
+
+For the Maintainer, benchmark scores matter less than **how easily you can spot the model's failure mode**:
+
+- **Gemini** (author's default): strong long-context comprehension; when it gets overconfident, it tends to be visible enough to catch quickly.
+- **Claude**: very capable and articulate; its strong sense of "what is right" can occasionally steer a design away from the user's intent in a way that sounds reasonable enough to be hard to notice early.
+- **GPT**: strong in general workflows; in the author's strict role-separated runs it was more prone to deciding "this is enough", crossing role boundaries, or not surfacing silent failures.
+
+Pick whichever model's failure modes you read best.
+
+## Companion LoRA Adapters
+
+GGUF LoRA adapters: [`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA) — `gemma4-e4b-cpt-lora-level1.gguf` (Builder) and `gemma4-12b-cpt-lora-level12.gguf` (Auditor). Apache 2.0. Read [`lora-data-concept.md`](lora-data-concept.md) before training or forking your own.
