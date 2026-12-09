@@ -39,6 +39,23 @@ jobs:
           (cd examples/env-lint && go test ./...)
           rustc --edition 2021 --test examples/semver-check/main.rs -o /tmp/test_semver_check
           /tmp/test_semver_check
+      - name: Run multi-language examples (mini-just, local-vault) and benchmark subjects (log-pulse, mini-tokei)
+        run: |
+          # mini-just (Rust + Python + TypeScript)
+          rustc --edition 2021 --test examples/mini-just/rust_cli.rs -o /tmp/mini_just_rust_test && /tmp/mini_just_rust_test
+          node examples/mini-just/test_view_core.ts
+          pytest -q examples/mini-just
+          # local-vault (Rust + TypeScript)
+          rustc --edition 2021 --test examples/local-vault/rust_cli.rs -o /tmp/local_vault_rust_test && /tmp/local_vault_rust_test
+          node examples/local-vault/test_local_vault.ts
+          # log-pulse (Rust + Python + TypeScript)
+          rustc --edition 2021 --test examples/log-pulse/rust_cli.rs -o /tmp/log_pulse_rust_test && /tmp/log_pulse_rust_test
+          node examples/log-pulse/test_view_core.ts
+          pytest -q examples/log-pulse
+          # mini-tokei (Go + Rust + TypeScript)
+          (cd examples/mini-tokei/core && go test ./...)
+          rustc --edition 2021 --test examples/mini-tokei/rust_cli.rs -o /tmp/mini_tokei_rust_test && /tmp/mini_tokei_rust_test
+          node examples/mini-tokei/test_report_core.ts
       - name: Verify non-editable wheel install
         run: |
           python -m venv /tmp/zunft_wheel_venv
