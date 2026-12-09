@@ -60,6 +60,29 @@ Zunft 是工具。做出來的產品好不好，仍然取決於使用的人：�
 
 ## 核心架構：角色分權（Separation of Powers）
 
+每個角色都透過一道確定性的關卡交接。關卡沒過，流程就停下來，把工作退回上游（虛線箭頭），而不是讓下一個角色自己想辦法繞過去。
+
+```mermaid
+flowchart TD
+  H["👤 人類（Owner）<br/>產品方向 · 最終驗收"]
+  M["Maintainer<br/>structure-map · spec.md"]
+  KP1{{"KP1 · check-prep<br/>結構圖 · 規格 · 驗收檔"}}
+  A["Architect<br/>design.md + cases_*.json"]
+  KP2a{{"KP2a · check-design<br/>需求覆蓋 · 函式清單鎖定"}}
+  KP2b{{"KP2b · audit<br/>冷啟動 Auditor · 無對話歷史"}}
+  B["Builder<br/>一次只寫一個函式<br/>看不到 cases_*.json"]
+  KP3{{"KP3 · 在沙盒裡跑 cases<br/>第一次失敗就停"}}
+  KP4{{"KP4 · build + product_guard<br/>組裝 · manifest · Git hook"}}
+  P["✅ 通過驗證的產品"]
+
+  H --> M --> KP1 -->|通過| A --> KP2a -->|通過| KP2b -->|PASS| B --> KP3 -->|全部通過| KP4 -->|通過| P
+  KP1 -.->|擋下| M
+  KP2a -.->|擋下| A
+  KP2b -.->|FLAG| M
+  KP3 -.->|停止 · 歸因交回上游| A
+  KP4 -.->|擋下| M
+```
+
 | 角色 | 職責 | 對應模型槽 |
 |---|---|---|
 | **人類（Owner）** | 產品方向、Level 5 關鍵拍板、最終驗收 | 你本人 |
