@@ -74,6 +74,27 @@ A useful next run: apply these fixes, rebuild `sub-ledger` through Zunft, and re
 - Different models per group (DeepSeek pipeline vs. Claude), by design: this compares setups, not models.
 - Only phase 1. Zunft's main claim — easier to change later — is tested in phase 2.
 
+## Update: Re-run After the Pipeline Fix (sub-ledger v2)
+
+After phase 1, the pipeline was changed (commit `9d417fa`): KP2a now enforces requirement traceability (`REQ-<n>` per `spec.md` clause), and the KP2b Auditor must give a `PASS`/`FLAG` line per requirement — a FLAG without a requirement number is invalid. `sub-ledger` was then rebuilt through Zunft. `spec.md` did not change, so the same 52 tests apply.
+
+| Group A (Zunft) | v1 (before) | v2 (after fix) |
+|---|---|---|
+| Spec conformance (52 tests) | 43 pass | **52 pass** |
+| Real bugs | 8 | **0** |
+| Cases in `cases_*.json` | 16 | 28 |
+| Mutation score (own tests) | 66% (43/65) | **88% (70/80)** |
+| Average complexity (radon) | B (7.6) | B (9.0) |
+
+Both phase-1 bugs are gone: `design.md` now spells out the `while due < as_of` loop, and `summarize_ledger` reuses `monthly_cost_cents`. Group B is unchanged (46/52, 0 real bugs, 91%).
+
+**Read this result with two caveats:**
+
+1. **Possible contamination.** This benchmark's tests were public in the repo before v2 was built, and several v2 case dates match dates in `spec_conformance.py` (for example `2024-02-29 → 2025-02-28` and `2026-03-31`). Many of these are natural edge cases, but we cannot rule out that the fix was tuned to these tests. **The clean check is a new example built without seeing its tests** (planned).
+2. **The Auditor is still shallow.** The v2 audit report now lists `REQ-1 … REQ-5: PASS`, but every line uses the same generic sentence ("described in detail and covered by many cases"). The format is enforced; the evidence is not. A next step is a deterministic check that each `PASS` line cites something verifiable, such as a case name from `cases_*.json` or a phrase that appears in `design.md`.
+
+`mutate.py` now counts a mutant that makes the code hang (for example an infinite `while` loop) as caught, with a 30-second limit.
+
 ## Re-run
 
 ```bash
