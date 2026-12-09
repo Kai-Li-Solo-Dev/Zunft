@@ -467,6 +467,21 @@ def test_true_ast_complexity_and_cost_ledger(tmp_path):
     rows = 簡單分數.measure(tricky, "f")
     assert len(rows) == 1 and rows[0]["路數"] >= 8
 
+    # 1b. Rust char/byte literals like b'"' must not poison string blanking in measure_rust
+    rs_quote = (
+        "pub fn scan(b: &[u8]) -> bool {\n"
+        "    for &c in b {\n"
+        "        if c == b'\"' {\n"
+        "            return true;\n"
+        "        }\n"
+        "    }\n"
+        "    let _ = \"ok\";\n"
+        "    false\n"
+        "}\n"
+    )
+    rs_rows = 簡單分數.measure_rust(rs_quote, "scan")
+    assert len(rs_rows) == 1 and rs_rows[0]["def"] == "scan" and rs_rows[0]["行數"] == 9 and rs_rows[0]["路數"] >= 3
+
     # 2. Verifiable usage.jsonl ledger + aggregation across units
     u1 = tmp_path / "units" / "u1"
     u2 = tmp_path / "units" / "u2"

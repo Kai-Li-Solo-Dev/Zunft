@@ -118,11 +118,12 @@ def structure(code, name):
 
 
 def rust_blank(code):
-    """Rust 的程式拿掉註解、把字串裡的字換成空白（括號和關鍵字才不會數到字串裡的）。行數不變。"""
+    """Rust 的程式拿掉註解、把字串與字元常值裡的字換成空白（括號和關鍵字才不會數到字串裡的）。行數不變。"""
     code = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), code, flags=re.S)
     code = re.sub(r"//[^\n]*", "", code)
+    # 先清字元／位元組常值（如 '"'、b'"'、'\''），避免內含雙引號誤觸發後面的字串比對吞掉整段程式
+    code = re.sub(r"b?'(\\.|[^'\\\n])'", lambda m: " " * len(m.group(0)), code)
     code = re.sub(r'"(\\.|[^"\\])*"', lambda m: '"' + " " * (len(m.group(0)) - 2) + '"', code)
-    code = re.sub(r"'(\\.|[^'\\])'", "' '", code)
     return code
 
 
