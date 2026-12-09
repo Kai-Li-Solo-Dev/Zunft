@@ -1,0 +1,18 @@
+task = {
+    "def": 'def format_daily_log(intervals, day)',
+    "gets": '`intervals: List[Dict]`, `day: str`',
+    "returns": '`str`',
+    "example": '`format_daily_log([{"start": "2026-12-10T09:00", "end": "2026-12-10T10:30", "tags": ["work"], "note": "Design"}], "2026-12-10")` -> `"- 09:00-10:30 (90m) #work — Design"`；`format_daily_log([{"start": "2026-12-10T09:00", "end": "2026-12-10T10:30", "tags": [], "note": ""}], "2026-12-10")` -> `"- 09:00-10:30 (90m)"`；`format_daily_log([], "2026-12-10")` -> `""`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": r'''Check `if not isinstance(day, str) or len(day) != 10: raise ValueError("invalid day")`; then call `datetime.strptime(day, "%Y-%m-%d")` as its own statement (do NOT compare its return value to `day`); iterate over `closed = [iv for iv in intervals if iv.get("end") is not None and iv["start"][:10] == day]`; for each `iv`, compute `mins = interval_minutes(iv)`, `tags = iv.get("tags") or []`, `tag_str = " " + " ".join(f"#{t}" for t in tags) if tags else ""`, `note_str = f" — {iv['note']}" if iv.get("note") else ""`, and append `f"- {iv['start'][11:16]}-{iv['end'][11:16]} ({mins}m){tag_str}{note_str}"`; return `"\n".join(lines)`.'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def interval_minutes(interval)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

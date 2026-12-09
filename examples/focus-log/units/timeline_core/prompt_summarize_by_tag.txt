@@ -1,0 +1,18 @@
+task = {
+    "def": 'def summarize_by_tag(intervals)',
+    "gets": '`intervals: List[Dict]`',
+    "returns": '`Dict[str, int]`',
+    "example": '`summarize_by_tag([{"start": "2026-12-10T09:00", "end": "2026-12-10T10:30", "tags": ["work"]}, {"start": "2026-12-10T11:00", "end": "2026-12-10T12:00", "tags": ["work"]}])` -> `{"work": 90}`；`summarize_by_tag([{"start": "2026-12-10T09:00", "end": "2026-12-10T10:30", "tags": []}])` -> `{"untagged": 90}`；`summarize_by_tag([])` -> `{}`',
+    "called_by": 'format_daily_log',
+}
+
+must_do = [
+    {"what": 'Initialize `totals = {}`; for each `iv` in `intervals` where `iv.get("end") is not None`: compute `mins = interval_minutes(iv)` and `tag_list = iv.get("tags") or ["untagged"]`, and for `t` in `tag_list` do `totals[t] = totals.get(t, 0) + mins`; return `dict(sorted(totals.items()))`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def interval_minutes(interval)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

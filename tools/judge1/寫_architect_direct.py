@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -20,6 +21,7 @@ sys.path.insert(0, str(HERE / "core"))
 import arch_structured  # noqa: E402
 import design_patcher  # noqa: E402
 import zunft_config  # noqa: E402
+import zunft_paths  # noqa: E402
 import 函式清單  # noqa: E402
 import 已有的函式  # noqa: E402
 import 關鍵點 as KP  # noqa: E402
@@ -122,24 +124,80 @@ def _parse_files(text: str) -> dict[str, str]:
     return out
 
 
-def _write_blocks(folder: Path, blocks: dict[str, str], allowed_shared: str) -> None:
+def _design_name(folder: Path) -> str:
+    if (folder / "設計.md").is_file() or (folder / "原話.md").is_file():
+        return "設計.md"
+    return "design.md"
+
+
+def _write_blocks(folder: Path, blocks: dict[str, str], allowed_shared: str, design_fname: str = "設計.md") -> None:
     for fname, body in blocks.items():
         base = Path(fname).name
-        if base not in (allowed_shared, "設計.md", "假的.py") and not (base.startswith("cases_") and base.endswith(".json")):
+        if base in ("design.md", "設計.md"):
+            base = design_fname
+        if base not in (allowed_shared, design_fname, "假的.py") and not (base.startswith("cases_") and base.endswith(".json")):
             continue
         if base.endswith(".json"):
             try:
                 obj = json.loads(body)
             except json.JSONDecodeError as e:
-                raise ValueError(f"[ARCHITECT] {base} JSON 格式錯誤：{e}") from e
+                try:
+                    cand = ast.literal_eval(body)
+                    if not isinstance(cand, dict):
+                        raise e
+                    obj = cand
+                except Exception:
+                    raise ValueError(f"[ARCHITECT] {base} JSON 格式錯誤：{e}") from e
             (folder / base).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         else:
             (folder / base).write_text(body.rstrip() + "\n", encoding="utf-8")
 
 
+PLACEHOLDER_SMAP_MARKERS = (
+    "Describe a well-built peer product's layering",
+    "請填寫一個成熟同類產品的結構拆法",
+)
+
+
+def _require_real_structure_map(folder: Path) -> Path | None:
+    smap = KP.find_structure_map(folder)
+    if smap is None or not smap.is_file():
+        return None
+    txt = smap.read_text(encoding="utf-8")
+    for marker in PLACEHOLDER_SMAP_MARKERS:
+        if marker in txt:
+            raise ValueError(
+                f"[MAINTAINER] {smap.name} still contains the unedited init-product placeholder ({marker!r}). "
+                "Follow skills/structure-map/SKILL.md first: study a real peer product's layering, "
+                "document the side-by-side target structure, and dry-run one real input to entry-function granularity "
+                "before running `zunft architect`."
+            )
+    return smap
+
+
+def _load_architect_skill_excerpt() -> str:
+    skill_path = HERE.parent.parent / "skills" / "architect" / "SKILL.md"
+    if not skill_path.is_file():
+        return ""
+    body = skill_path.read_text(encoding="utf-8").strip()
+    if body.startswith("---"):
+        parts = body.split("---", 2)
+        if len(parts) == 3:
+            body = parts[2].strip()
+    return body[:2400]
+
+
 def _pack_context(folder: Path) -> str:
-    parts = [f"## 原話.md\n{(folder / '原話.md').read_text(encoding='utf-8').strip()}"]
-    ext = folder / "外面"
+    parts: list[str] = []
+    smap = KP.find_structure_map(folder)
+    if smap is not None and smap.is_file():
+        smap_txt = smap.read_text(encoding="utf-8").strip()
+        if len(smap_txt) > 5000:
+            smap_txt = smap_txt[:5000] + "\n... (truncated)"
+        parts.append(f"## {smap.name}\n{smap_txt}")
+    spec_path = zunft_paths.find_spec(folder)
+    parts.append(f"## {spec_path.name}\n{spec_path.read_text(encoding='utf-8').strip()}")
+    ext = zunft_paths.find_external_dir(folder)
     if ext.is_dir():
         for p in sorted(ext.rglob("*")):
             if not p.is_file():
@@ -147,7 +205,7 @@ def _pack_context(folder: Path) -> str:
             txt = p.read_text(encoding="utf-8", errors="ignore")
             if len(txt) > 4000:
                 txt = txt[:4000] + "\n... (truncated)"
-            parts.append(f"## 外面/{p.relative_to(ext)}\n{txt.strip()}")
+            parts.append(f"## {ext.name}/{p.relative_to(ext)}\n{txt.strip()}")
     earlier = 已有的函式.earlier_parts(folder)
     if earlier:
         lines = []
@@ -163,12 +221,16 @@ def _pack_context(folder: Path) -> str:
 def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None = None) -> str:
     folder = Path(folder_str).expanduser().resolve()
     print(KP.check_prep(folder), flush=True)
+    _require_real_structure_map(folder)
     lang = KP.parse_mode(folder)["language"]
     shared_file = {"python": "import.txt", "rust": "型別.rs", "c": "型別.h"}[lang]
     locked = 函式清單.record_of(folder)
     law_note = f"\nLocked function list (do NOT add/remove/rename): {locked['函式']}" if locked else ""
     only_list = [x.strip() for x in (only_fns or []) if x.strip()]
-    orig_design = (folder / "設計.md").read_text(encoding="utf-8") if (only_list and (folder / "設計.md").is_file()) else ""
+    spec_path = zunft_paths.find_spec(folder)
+    design_fname = _design_name(folder)
+    design_path = folder / design_fname
+    orig_design = design_path.read_text(encoding="utf-8") if (only_list and design_path.is_file()) else ""
     url, model, key, label = _backend_cfg()
     use_structured_spec = (model == "gemma4")
     use_structured_cases = (model == "gemma4")
@@ -208,14 +270,14 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
                 pass
         return ok
 
-    # Step 1: Design (shared_file + 設計.md)
+    # Step 1: Design (shared_file + design_fname)
     if use_structured_spec and not orig_design:
-        total_reqs = len(re.findall(r"(?m)^\s*\d+\.\s+", (folder / "原話.md").read_text(encoding="utf-8")))
+        total_reqs = len(re.findall(r"(?m)^\s*\d+\.\s+", spec_path.read_text(encoding="utf-8")))
         sys1_e4b = (
             f"You are the judge1.0 Architect for unit `{folder.name}` ({lang}). Output ONLY JSON matching the schema.\n"
             "- `imports`: stdlib imports and static constants only (NEVER define functions).\n"
             "- `functions`: list every function with `name`, `gets` (comma-separated typed params like `a: str | None, b: int`, always mark `| None` when None is allowed), `returns`, `steps` (exact rules & exact error strings, NO code blocks), `example` (include None/edge cases).\n"
-            f"- `req_map`: cover ALL requirements 1..{total_reqs} from 原話.md."
+            f"- `req_map`: cover ALL requirements 1..{total_reqs} from {spec_path.name}."
         )
         spec_obj = _call_json(sys1_e4b, f"{ctx}{law_note}\n\n{feedback}\n\nOutput the unit spec JSON now.", arch_structured.spec_schema(True))
         design_md, missing_reqs = arch_structured.render_design_md(folder.name, spec_obj, total_reqs)
@@ -224,32 +286,37 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             spec_obj = _call_json(sys1_e4b, f"{ctx}{law_note}\n\nPrevious spec missed requirement IDs: {missing_reqs}. Cover ALL requirements 1..{total_reqs}.", arch_structured.spec_schema(True))
             design_md, _ = arch_structured.render_design_md(folder.name, spec_obj, total_reqs)
         (folder / shared_file).write_text((spec_obj.get("imports") or "").rstrip() + "\n", encoding="utf-8")
-        (folder / "設計.md").write_text(design_md, encoding="utf-8")
+        design_path.write_text(design_md, encoding="utf-8")
     else:
+        skill_excerpt = _load_architect_skill_excerpt()
+        skill_block = f"\n\n### Bundled Architect Skill (`skills/architect/SKILL.md`)\n{skill_excerpt}\n" if skill_excerpt else ""
         sys1 = (
             f"You are the judge1.0 Architect for unit `{folder.name}` ({lang}).\n"
-            f"Output ONLY file blocks formatted as:\n===FILE: {shared_file}===\n...\n===FILE: 設計.md===\n...\n===END===\n"
+            f"Output ONLY file blocks formatted as:\n===FILE: {shared_file}===\n...\n===FILE: {design_fname}===\n...\n===END===\n"
             "Critical downstream facts:\n"
             f"- `{shared_file}` MUST contain ONLY shared structs/enums/traits/imports — NEVER define functions in `{shared_file}`.\n"
-            f"- Code Builder ONLY sees `{shared_file}` and `prompt_<fn>.txt` (compiled from `設計.md`). It NEVER sees `cases_<fn>.json`.\n"
-            "- The test runner checks exact equality (`got == expected`). Any exact string (including `Err(...)` text or output format) you plan to assert in cases MUST be written explicitly in `設計.md`.\n"
+            f"- Code Builder ONLY sees `{shared_file}` and `prompt_<fn>.txt` (compiled from `{design_fname}`). It NEVER sees `cases_<fn>.json`.\n"
+            f"- The test runner checks exact equality (`got == expected`). Any exact string (including `Err(...)` text or output format) you plan to assert in cases MUST be written explicitly in `{design_fname}`.\n"
             "- Each `### <fn>` is compiled and tested in isolation — there is no hidden helper file; list EVERY function you plan to call as its own `### <fn>` with exact single-line headers `- 拿到：...`, `- 交出：...`, `- 要做的事：...`, `- 例子：...`. Always mark nullable params explicitly (e.g. `list | None`) in `- 拿到：` and include None/edge examples in `- 例子：`. Keep each function small and simple (Rust: <=40 lines, <=10 branches; Python: <=25 lines, <=6 branches).\n"
-            "- Micro-structure discipline (aligned with `architect` Skill): choose the simplest data representation using basic programming common sense and stdlib idioms (e.g., lookup dicts over branch chains, `sum()`/`next()`/comprehensions over verbose temp-var loops, compact dict literals over redundant 1-use variables) so Code Builder naturally lands well under the line/branch limit without cramming.\n"
-            "- Before finalizing `設計.md`, dry-run one concrete input end-to-end across your functions: if input format and display format differ (e.g. `YYYYMM` vs `YYYY-MM`), state explicitly which function converts it and keep all specs and examples 100% consistent."
+            "- NEVER write vague 1-line summaries in `- 要做的事：` (e.g. 'calculate streaks'). Because Code Builder is blind to `spec.md` and `cases_*.json`, `- 要做的事：` MUST be a concrete, semicolon-separated step list specifying: exact validation & defaults, exact data representation, which sibling helpers to call, and exact return shape.\n"
+            "- Micro-structure discipline (aligned with `architect` Skill): before writing each function's `- 要做的事：`, mentally compare two basic idioms (e.g., `if/elif/elif` chains vs lookup dict / `vals.count()` / `sum()` / `max()` / comprehensions) and explicitly name the simpler representation in `- 要做的事：` so Code Builder naturally lands well under the line/branch limit without cramming. If one function would exceed 25 lines or 6 branches (e.g. combining two unrelated modes), split it into small sibling functions.\n"
+            f"- Before finalizing `{design_fname}`, dry-run one concrete input end-to-end across your functions: if input format and display format differ (e.g. `YYYYMM` vs `YYYY-MM`), state explicitly which function converts it and keep all specs and examples 100% consistent."
+            + skill_block
         )
         only_note = (
-            f"\nPARTIAL UPDATE ONLY: Output ONLY the revised `### <fn>` sections for {only_list} in `設計.md` (and updated `{shared_file}` if needed). All other functions are locked verbatim.\nCurrent 設計.md:\n{orig_design}"
+            f"\nPARTIAL UPDATE ONLY: Output ONLY the revised `### <fn>` sections for {only_list} in `{design_fname}` (and updated `{shared_file}` if needed). All other functions are locked verbatim.\nCurrent {design_fname}:\n{orig_design}"
             if orig_design
             else ""
         )
-        usr1 = f"{ctx}{law_note}{only_note}\n\n{feedback}\n\nOutput `===FILE: {shared_file}===` and `===FILE: 設計.md===` now."
-        blocks1 = _call(sys1, usr1, effort="low")
-        if orig_design and "設計.md" in blocks1:
-            blocks1["設計.md"] = design_patcher.merge_design_sections(orig_design, blocks1["設計.md"], only_list)
-        _write_blocks(folder, blocks1, shared_file)
+        usr1 = f"{ctx}{law_note}{only_note}\n\n{feedback}\n\nOutput `===FILE: {shared_file}===` and `===FILE: {design_fname}===` now."
+        blocks1 = _call(sys1, usr1, effort="medium")
+        design_block_key = design_fname if design_fname in blocks1 else ("設計.md" if "設計.md" in blocks1 else "design.md")
+        if orig_design and design_block_key in blocks1:
+            blocks1[design_block_key] = design_patcher.merge_design_sections(orig_design, blocks1[design_block_key], only_list)
+        _write_blocks(folder, blocks1, shared_file, design_fname=design_fname)
 
     # Step 2: Cases (gemma4 走單函式 JSON Schema 多段續跑；DeepSeek 等維持 3 函式一批)
-    design_txt = (folder / "設計.md").read_text(encoding="utf-8")
+    design_txt = design_path.read_text(encoding="utf-8")
     shared_txt = (folder / shared_file).read_text(encoding="utf-8") if (folder / shared_file).is_file() else ""
     all_fns = [f["name"] for f in KP.parse_design_md(design_txt, strict=False)["functions"]]
     target_fns = [f for f in all_fns if f in set(only_list)] if orig_design else all_fns
@@ -259,8 +326,8 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         "Rules:\n"
         "- Emit one `===FILE: cases_<fn>.json===` block for EACH requested function (>= 2 cases each).\n"
         "- For Rust/C, every element of `參數` and `預期` MUST be a valid code expression string matching the exact parameter/return types in `設計.md` and `型別.rs`.\n"
-        "- For Python, use pure JSON values.\n"
-        "- For Python exception cases, set `預期` to `{\"丟出\": \"<ExcType>\", \"訊息\": \"<exact message>\"}` (NEVER a plain string like `\"ValueError: ...\"`).\n"
+        "- For Python, use strictly valid JSON values (`null`, `true`, `false` — NEVER Python `None`/`True`/`False`).\n"
+        "- For Python exception cases, set `預期` to `{\"丟出\": \"<ExcType>\"}` (OMIT `\"訊息\"` unless that exact message string is written verbatim in `design.md`; NEVER use a plain string like `\"ValueError: ...\"`).\n"
         "- ONLY assert exact strings that are explicitly specified in `設計.md`.\n"
         "- Trace EVERY case's `參數` through that function's validation rules and branches in `設計.md` so `預期` never contradicts the spec."
     )
@@ -281,7 +348,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             for i in range(0, len(fn_list), 3):
                 batch = fn_list[i:i + 3]
                 usr2 = f"## {shared_file}\n{shared_txt}\n\n## 設計.md\n{design_txt}\n\nOutput `cases_<fn>.json` blocks ONLY for these functions: {batch}"
-                _write_blocks(folder, _call(sys2, usr2, effort="low"), shared_file)
+                _write_blocks(folder, _call(sys2, usr2, effort="low"), shared_file, design_fname=design_fname)
 
     _emit_cases(target_fns, resume=not orig_design)
 
@@ -289,10 +356,10 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
     for attempt in range(2):
         try:
             scaf_msg = KP.scaffold_prompts(folder, overwrite=True, only_fns=only_list if orig_design else None)
-            all_now = [f["name"] for f in KP.parse_design_md((folder / "設計.md").read_text(encoding="utf-8"), strict=False)["functions"]]
+            all_now = [f["name"] for f in KP.parse_design_md(design_path.read_text(encoding="utf-8"), strict=False)["functions"]]
             missing_cases = arch_structured.pending_case_fns(all_now, _valid_case_fns(all_now))
             if missing_cases:
-                design_txt = (folder / "設計.md").read_text(encoding="utf-8")
+                design_txt = design_path.read_text(encoding="utf-8")
                 shared_txt = (folder / shared_file).read_text(encoding="utf-8") if (folder / shared_file).is_file() else ""
                 _emit_cases(missing_cases, resume=False)
             gate_msg = KP.check_design(folder)
@@ -305,18 +372,19 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
                 "Output ONLY the modified file blocks using `===FILE: <name>===` ... `===END===`."
             )
             rep_usr = (
-                f"Error:\n{err}\n\nCurrent {shared_file}:\n{shared_txt}\n\nCurrent 設計.md:\n{design_txt}\n\n"
+                f"Error:\n{err}\n\nCurrent {shared_file}:\n{shared_txt}\n\nCurrent {design_fname}:\n{design_txt}\n\n"
                 f"Existing case files: {sorted(p.name for p in folder.glob('cases_*.json'))}"
             )
             rep_blocks = _call(rep_sys, rep_usr)
-            if orig_design and "設計.md" in rep_blocks:
-                rep_blocks["設計.md"] = design_patcher.merge_design_sections(orig_design, rep_blocks["設計.md"], only_list)
-            _write_blocks(folder, rep_blocks, shared_file)
-            design_txt = (folder / "設計.md").read_text(encoding="utf-8")
+            rep_dkey = design_fname if design_fname in rep_blocks else ("設計.md" if "設計.md" in rep_blocks else "design.md")
+            if orig_design and rep_dkey in rep_blocks:
+                rep_blocks[rep_dkey] = design_patcher.merge_design_sections(orig_design, rep_blocks[rep_dkey], only_list)
+            _write_blocks(folder, rep_blocks, shared_file, design_fname=design_fname)
+            design_txt = design_path.read_text(encoding="utf-8")
             shared_txt = (folder / shared_file).read_text(encoding="utf-8") if (folder / shared_file).is_file() else ""
 
     dt = round(time.time() - t0, 1)
-    est = (tot_in * 0.27 + tot_out * 1.10) / 1_000_000 if "DeepSeek" in label else 0.0
+    est = (tot_in * 0.27 + tot_out * 1.10) / 1_000_000 if "deepseek" in label.lower() else 0.0
     mode_tag = f"｜only={','.join(only_list)}" if orig_design else ""
     return (
         f"{scaf_msg}\n{gate_msg}\n"

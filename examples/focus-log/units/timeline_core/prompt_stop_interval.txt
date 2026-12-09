@@ -1,0 +1,17 @@
+task = {
+    "def": 'def stop_interval(intervals, end_ts)',
+    "gets": '`intervals: List[Dict]`, `end_ts: str`',
+    "returns": '`List[Dict]`',
+    "example": '`stop_interval([{"start": "2026-12-10T09:00", "end": None, "tags": ["work"]}], "2026-12-10T10:30")` -> `[{"start": "2026-12-10T09:00", "end": "2026-12-10T10:30", "tags": ["work"]}]`；`stop_interval([], "2026-12-10T10:30")` -> raises `ValueError`；`stop_interval([{"start": "2026-12-10T09:00", "end": "2026-12-10T10:00", "tags": ["work"]}], "2026-12-10T10:30")` -> raises `ValueError`',
+    "called_by": 'interval_minutes',
+}
+
+must_do = [
+    {"what": 'Validate `isinstance(end_ts, str)` and `len(end_ts) == 16` and `datetime.strptime(end_ts, "%Y-%m-%dT%H:%M")`, else raise `ValueError`; check `if not intervals or intervals[-1].get("end") is not None or end_ts <= intervals[-1]["start"]: raise ValueError("cannot stop")`; return `[*intervals[:-1], {**intervals[-1], "end": end_ts}]`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>focus-log</title>
+<style>
+  :root { --bg:#0d1016; --card:#161b24; --line:#273041; --fg:#e8edf5; --muted:#8c98ad; --accent:#a78bfa; --ok:#22c55e; --stop:#ef4444; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--fg); padding:24px 16px; }
+  .wrap { max-width:860px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:18px; }
+  h1 { margin:0; font-size:1.35rem; }
+  .sub { color:var(--muted); font-size:0.84rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+  form.bar { display:flex; gap:8px; flex-wrap:wrap; }
+  input, button { background:#0f131b; color:var(--fg); border:1px solid var(--line); border-radius:7px; padding:8px 10px; font-size:0.9rem; }
+  button { background:var(--accent); color:#0d091a; font-weight:600; border:none; cursor:pointer; }
+  button.stop { background:var(--stop); color:#fff; }
+  .tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .pill { font-size:0.8rem; color:var(--fg); border:1px solid var(--line); border-radius:999px; padding:3px 10px; }
+  pre { background:#0a0d12; border:1px solid var(--line); border-radius:8px; padding:12px; white-space:pre-wrap; font-size:0.86rem; margin:8px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>focus-log</h1>
+    <span class="sub">Modeled after Timewarrior · Built with Zunft Hybrid Local (local Gemma 4 12B/4B LoRA $0)</span>
+  </header>
+
+  <div class="card" id="activeBox"></div>
+
+  <div class="card">
+    <form class="bar" id="startForm">
+      <input id="tags" placeholder="tags (e.g. deepwork, zunft)" style="flex:1;min-width:160px" />
+      <input id="note" placeholder="What are you focusing on?" style="flex:1.8;min-width:180px" />
+      <button type="submit">Start Focus</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="sub">Tracked Minutes by Tag</div>
+    <div class="tags" id="tagSummary"></div>
+  </div>
+
+  <div class="card">
+    <div class="sub" id="logTitle">Today's Worklog</div>
+    <pre id="dailyLog"></pre>
+  </div>
+</div>
+<script>
+async function load() {
+  const res = await fetch("/api/state");
+  const data = await res.json();
+  const box = document.getElementById("activeBox");
+  if (data.active) {
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><b>Active since ${data.active.start}</b> · ${(data.active.tags||[]).map(t=>"#"+t).join(" ")} ${data.active.note||""}</div>
+      <button class="stop" id="stopBtn" type="button">Stop Focus</button>
+    </div>`;
+    document.getElementById("stopBtn").onclick = async () => {
+      await fetch("/api/stop", { method:"POST", headers:{"Content-Type":"application/json"}, body:"{}" });
+      load();
+    };
+  } else {
+    box.innerHTML = `<span class="sub">No active focus interval. Start one below (Timewarrior invariant: at most 1 open interval).</span>`;
+  }
+  const ts = document.getElementById("tagSummary");
+  const entries = Object.entries(data.by_tag || {});
+  ts.innerHTML = entries.length ? entries.map(([k, v]) => `<span class="pill">#${k}: <b>${v}m</b></span>`).join("") : `<span class="sub">No closed intervals yet.</span>`;
+  document.getElementById("logTitle").textContent = `Worklog (${data.day})`;
+  document.getElementById("dailyLog").textContent = data.daily_log || "(no completed sessions today)";
+}
+
+document.getElementById("startForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const tags = document.getElementById("tags").value.split(",").map(s => s.trim()).filter(Boolean);
+  const note = document.getElementById("note").value.trim();
+  const res = await fetch("/api/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tags, note }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    alert(err.error || "Cannot start interval");
+  } else {
+    document.getElementById("tags").value = "";
+    document.getElementById("note").value = "";
+  }
+  load();
+};
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+ "函式": "validate_subscription",
+ "題": [
+  {
+   "名字": "valid subscription",
+   "參數": [
+    {
+     "id": "vps",
+     "name": "VPS Box",
+     "amount_cents": 1200,
+     "cycle": "yearly",
+     "next_due": "2026-01-31",
+     "category": "infra",
+     "active": true
+    }
+   ],
+   "預期": {
+    "id": "vps",
+    "name": "VPS Box",
+    "amount_cents": 1200,
+    "cycle": "yearly",
+    "next_due": "2026-01-31",
+    "category": "infra",
+    "active": true
+   }
+  },
+  {
+   "名字": "empty id and name",
+   "參數": [
+    {
+     "id": " ",
+     "name": " ",
+     "amount_cents": 0,
+     "cycle": "invalid",
+     "next_due": "2026-02-30",
+     "category": "",
+     "active": false
+    }
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "default category and active",
+   "參數": [
+    {
+     "id": "vps",
+     "name": "VPS Box",
+     "amount_cents": 1200,
+     "cycle": "yearly",
+     "next_due": "2026-01-31"
+    }
+   ],
+   "預期": {
+    "id": "vps",
+    "name": "VPS Box",
+    "amount_cents": 1200,
+    "cycle": "yearly",
+    "next_due": "2026-01-31",
+    "category": "general",
+    "active": true
+   }
+  }
+ ]
+}

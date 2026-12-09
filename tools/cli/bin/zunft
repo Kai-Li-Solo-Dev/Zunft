@@ -216,6 +216,8 @@ def main() -> None:
         given = [given[0], " ".join(given[1:])]
     elif wanted == "architect":
         given = [given[0], " ".join(given[1:])] if len(given) >= 1 else []
+    elif wanted == "build" and len(given) == 1:
+        given = [given[0], ""]
     elif wanted in OPTIONAL_ARG_CMDS:
         given = [shlex.join(given)]
 

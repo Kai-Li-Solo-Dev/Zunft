@@ -101,7 +101,8 @@ def covered(design):
 def look(folder_text):
     """回要印的整份字。"""
     folder = Path(folder_text).expanduser()
-    design_path = folder / "設計.md"
+    import zunft_paths
+    design_path = zunft_paths.find_design(folder)
     if not design_path.exists():
         return "{} 還沒有 設計.md。".format(folder)
     design = design_path.read_text(encoding="utf-8")
@@ -119,7 +120,7 @@ def look(folder_text):
 
     out.append("")
     out.append("== 二、原話.md 的範圍和要求（每一條是哪個函式在負責？）==")
-    words_path = folder / "原話.md"
+    words_path = zunft_paths.find_spec(folder)
     if not words_path.exists():
         out.append("這個資料夾沒有 原話.md。")
     else:

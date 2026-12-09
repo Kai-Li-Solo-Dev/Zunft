@@ -1,0 +1,36 @@
+{
+ "函式": "normalize_tags",
+ "題": [
+  {
+   "名字": "normalize tags",
+   "參數": [
+    [
+     "DeepWork",
+     " zunft "
+    ]
+   ],
+   "預期": [
+    "deepwork",
+    "zunft"
+   ]
+  },
+  {
+   "名字": "None tags",
+   "參數": [
+    null
+   ],
+   "預期": []
+  },
+  {
+   "名字": "deduplicate and drop empty",
+   "參數": [
+    "",
+    "test",
+    "test"
+   ],
+   "預期": [
+    "test"
+   ]
+  }
+ ]
+}

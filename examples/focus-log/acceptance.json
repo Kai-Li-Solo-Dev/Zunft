@@ -1,0 +1,53 @@
+{
+  "case": "focus-log end-to-end acceptance (Hybrid Local: Timewarrior structure-map + Gemma 4 12B/4B LoRA)",
+  "method": "real_run",
+  "expected": {
+    "pytest_passed": 3,
+    "timeline_core_functions": 5,
+    "ok": true
+  },
+  "actual": {
+    "pytest_passed": 3,
+    "timeline_core_functions": 5,
+    "architect_cost_usd": 0.0041,
+    "local_builder_cost_usd": 0.0,
+    "ok": true
+  },
+  "結構驗證": {
+    "單元": "timeline_core",
+    "歸屬理由": "core/timeline_core.py assembled verbatim by Zunft KP4 from units/timeline_core (5/5 verified on local Gemma 4 E4B LoRA at $0, modeled after Timewarrior); app.py + static/index.html is thin web shell.",
+    "變更檔案": [
+      ".gitignore",
+      "AGENTS.md",
+      "README.md",
+      "app.py",
+      "core/__init__.py",
+      "core/timeline_core.py",
+      "static/index.html",
+      "structure_map.md",
+      "test_focus_log.py",
+      "units/timeline_core/audit_report.md",
+      "units/timeline_core/audit_report_round1_flag.md",
+      "units/timeline_core/cases_format_daily_log.json",
+      "units/timeline_core/cases_interval_minutes.json",
+      "units/timeline_core/cases_normalize_tags.json",
+      "units/timeline_core/cases_start_interval.json",
+      "units/timeline_core/cases_stop_interval.json",
+      "units/timeline_core/cases_summarize_by_tag.json",
+      "units/timeline_core/cases_validate_timestamp.json",
+      "units/timeline_core/design.md",
+      "units/timeline_core/import.txt",
+      "units/timeline_core/mode.txt",
+      "units/timeline_core/prompt_format_daily_log.txt",
+      "units/timeline_core/prompt_interval_minutes.txt",
+      "units/timeline_core/prompt_start_interval.txt",
+      "units/timeline_core/prompt_stop_interval.txt",
+      "units/timeline_core/prompt_summarize_by_tag.txt",
+      "units/timeline_core/spec.md",
+      "units/timeline_core/timeline_core.py",
+      "units/timeline_core/場.jsonl",
+      "units/timeline_core/設計_送出時.json",
+      "zunft.toml"
+    ]
+  }
+}

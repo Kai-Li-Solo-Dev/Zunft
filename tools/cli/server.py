@@ -60,13 +60,14 @@ SENT_DESIGN = "設計_送出時.json"
 
 
 def design_section(folder, name):
-    """設計.md 裡一個函式的那一段（委託給 judge1/關鍵點.py 唯一解析器）。沒有就是 ""。"""
-    path = Path(folder) / "設計.md"
-    if not path.exists():
-        return ""
+    """設計.md / design.md 裡一個函式的那一段（委託給 judge1/關鍵點.py 唯一解析器）。沒有就是 ""。"""
     j1_dir = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1_dir not in sys.path:
         sys.path.insert(0, j1_dir)
+    import zunft_paths
+    path = zunft_paths.find_design(Path(folder))
+    if not path.exists():
+        return ""
     import 關鍵點
     parsed = 關鍵點.parse_design_md(path.read_text(encoding="utf-8"), strict=False)
     for fn in parsed["functions"]:
@@ -460,7 +461,8 @@ def run_build_unit(arguments):
     core_out = "\n".join(core_lines) if core_lines else "無需重建的函式（全已過線）"
 
     # 4. 記錄通過函式的設計快照（防設計改後未重送）
-    parsed = kp.parse_design_md((folder / "設計.md").read_text(encoding="utf-8"), strict=False)
+    import zunft_paths
+    parsed = kp.parse_design_md(zunft_paths.find_design(folder).read_text(encoding="utf-8"), strict=False)
     record_path = folder / SENT_DESIGN
     sent = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else {}
     for fn in parsed["functions"]:

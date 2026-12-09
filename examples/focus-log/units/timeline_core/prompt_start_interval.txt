@@ -1,0 +1,17 @@
+task = {
+    "def": 'def start_interval(intervals, start_ts, tags, note)',
+    "gets": '`intervals: List[Dict]`, `start_ts: str`, `tags: Optional[List[str]]`, `note: str = ""`',
+    "returns": '`List[Dict]`',
+    "example": '`start_interval([], "2026-12-10T09:00", ["DeepWork", " zunft "], "Design gates")` -> `[{"start": "2026-12-10T09:00", "end": None, "tags": ["deepwork", "zunft"], "note": "Design gates"}]`；`start_interval([{"start": "2026-12-10T09:00", "end": "2026-12-10T10:00", "tags": ["work"]}], "2026-12-10T10:30", None, "")` -> `[{"start": "2026-12-10T09:00", "end": "2026-12-10T10:00", "tags": ["work"]}, {"start": "2026-12-10T10:30", "end": None, "tags": [], "note": ""}]`；`start_interval([{"start": "2026-12-10T09:00", "end": None, "tags": ["work"]}], "2026-12-10T10:30", ["work"], "")` -> raises `ValueError`',
+    "called_by": 'stop_interval',
+}
+
+must_do = [
+    {"what": 'Validate all preconditions in a single check: `if not (isinstance(start_ts, str) and len(start_ts) == 16 and isinstance(note, str) and (tags is None or (isinstance(tags, list) and all(isinstance(t, str) for t in tags)))) or any(iv.get("end") is None for iv in intervals) or (intervals and start_ts < intervals[-1]["end"]): raise ValueError("invalid start")`; parse `datetime.strptime(start_ts, "%Y-%m-%dT%H:%M")`; compute `norm_tags = sorted({t.strip().lower() for t in (tags or []) if t.strip()})`; return `[*intervals, {"start": start_ts, "end": None, "tags": norm_tags, "note": note.strip()}]`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

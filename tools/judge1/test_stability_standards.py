@@ -365,7 +365,7 @@ def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="Unsupported language"):
         zunft_config.set_lang("fr-FR", target_path=cfg)
 
-    # 4. 英文模式 doctor 輸出英文檢查項
+    # 4. 英文模式 doctor 輸出英文檢查項（含無參數 discover_repos 回歸檢查）
     data_dir = tmp_path / "d"
     data_dir.mkdir()
     monkeypatch.setenv("ZUNFT_DATA_DIR", str(data_dir))
@@ -373,6 +373,20 @@ def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
     rep = zunft_doctor.run_doctor([str(tmp_path)])
     assert rep["lang"] == "en" and rep["ok"] is True
     assert "all guarded" in zunft_doctor.format_doctor(rep)
+    rep_default = zunft_doctor.run_doctor()
+    assert rep_default["lang"] == "en" and "checks" in rep_default
+
+    # 4b. 未改 structure_map.md 範本佔位字時，Architect 入口必 Fail-Closed 擋下（強制走 structure-map skill）
+    import zunft_init
+    import 寫_architect_direct as arch_direct
+    fresh_prod = tmp_path / "fresh_prod"
+    fresh_unit = fresh_prod / "units" / "core_unit"
+    zunft_init.init_product(str(fresh_prod))
+    zunft_init.init_unit(str(fresh_unit))
+    with pytest.raises(ValueError, match="structure-map/SKILL.md"):
+        arch_direct._require_real_structure_map(fresh_unit)
+    assert "skills/structure-map/SKILL.md" in (fresh_prod / "AGENTS.md").read_text(encoding="utf-8")
+    assert "Architect" in arch_direct._load_architect_skill_excerpt()
 
     # 5. CLI 英文模式下出錯不噴中文，且提供拼字建議與 --version
     import os

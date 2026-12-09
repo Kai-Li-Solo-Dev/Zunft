@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
 GUARD_PY = HERE.parent / "product_guard" / "guard.py"
 for _p in (str(HERE), str(HERE / "core")):
     if _p not in sys.path:
@@ -236,12 +237,18 @@ def discover_repos(paths: list[str] | None = None) -> list[Path]:
     if paths:
         return [Path(p).expanduser().resolve() for p in paths if Path(p).expanduser().is_dir()]
     found = []
-    if (ROOT / "結構圖.md").is_file():
+    if (ROOT / "結構圖.md").is_file() or (ROOT / "structure_map.md").is_file():
         found.append(ROOT)
     prod_root = zunft_config.get_products_dir()
     if prod_root.is_dir():
         for d in sorted(prod_root.iterdir()):
-            if d.is_dir() and ((d / "結構圖.md").is_file() or (d / "py工作").is_dir() or (d / ".git").exists()):
+            if d.is_dir() and (
+                (d / "結構圖.md").is_file()
+                or (d / "structure_map.md").is_file()
+                or (d / "py工作").is_dir()
+                or (d / "units").is_dir()
+                or (d / ".git").exists()
+            ):
                 found.append(d)
     return found
 

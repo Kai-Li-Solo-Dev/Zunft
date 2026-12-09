@@ -1,0 +1,22 @@
+task = {
+    "def": 'def upcoming_renewals(subs, as_of, within_days)',
+    "gets": '`subs: List[Dict]` (订阅列表), `as_of: str` (ISO 日期), `within_days: int` (天数)',
+    "returns": '`List[Dict]` (即将到期的订阅列表)',
+    "example": '```python；upcoming_renewals([{"id": "vps", "next_due": "2026-01-31", "active": True}], "2026-01-15", 30)；# 返回: [{"id": "vps", "next_due": "2026-01-31", "active": True, "days_until": 16}]；upcoming_renewals([{"id": "vps", "next_due": "2026-01-31", "active": False}], "2026-01-15", 30)；# 返回: []；upcoming_renewals([{"id": "vps", "next_due": "2026-01-31", "active": True}], "invalid", 30)；# 抛出 ValueError；```',
+    "called_by": 'summarize_ledger',
+}
+
+must_do = [
+    {"what": '验证 `as_of` 为有效的 ISO 日期'},
+    {"what": '验证 `within_days` 为非负整数'},
+    {"what": '过滤出 `active` 为 `True` 且 `next_due` 在 `as_of` 后 `within_days` 天内的订阅'},
+    {"what": '为每个订阅添加 `days_until` 字段'},
+    {"what": '按 `(next_due, id)` 排序'},
+    {"what": '返回过滤并排序后的列表。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, timedelta; from calendar import monthrange; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

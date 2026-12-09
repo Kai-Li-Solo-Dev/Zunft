@@ -84,7 +84,8 @@ def recorded(folder):
 def check(folder, sending=None):
     """收不收。回 (收了沒, 要印的字)。"""
     folder = Path(folder)
-    design = folder / "設計.md"
+    import zunft_paths
+    design = zunft_paths.find_design(folder)
     if not design.exists():
         return False, "不收：{} 沒有 設計.md（第 2 步的設計要先寫在這裡）".format(folder)
     now = names_in(design.read_text(encoding="utf-8"))

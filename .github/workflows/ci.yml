@@ -21,10 +21,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           zunft --version
-      - name: Run full test suite (CLI, stability, board security, judge1, product_guard)
+      - name: Run full test suite (CLI, stability, board security, judge1, product_guard, examples)
         run: |
           mkdir -p /tmp/zunft_ci_data
           ZUNFT_DATA_DIR=/tmp/zunft_ci_data pytest -q tools/
+          pytest -q examples/sub-ledger
+          pytest -q examples/focus-log
       - name: Verify non-editable wheel install
         run: |
           python -m venv /tmp/zunft_wheel_venv
@@ -48,3 +50,44 @@ jobs:
       - name: Run bandit High severity security scan
         run: |
           bandit -r -lll -q tools/judge1 tools/cli tools/product_guard tools/scout_bench
+
+  cross-platform:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install editable package and verify CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          zunft --version
+          zunft lang
+      - name: Smoke test KP1 scaffold and cross-platform suites
+        shell: python
+        run: |
+          import os, subprocess, sys, tempfile
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as td:
+              data_dir = Path(td) / "data"
+              data_dir.mkdir()
+              app_dir = Path(td) / "demo_app"
+              unit_dir = app_dir / "units" / "core_unit"
+              env = {**os.environ, "ZUNFT_DATA_DIR": str(data_dir), "ZUNFT_LANG": "en", "DEEPSEEK_API_KEY": "sk-ci-smoke"}
+              for cmd in (
+                  ["zunft", "init-product", str(app_dir)],
+                  ["zunft", "init-unit", str(unit_dir)],
+                  ["zunft", "check-prep", str(unit_dir)],
+                  ["zunft", "doctor", str(app_dir)],
+                  [sys.executable, "-m", "pytest", "-q", "tools/judge1/test_board_security.py"],
+                  [sys.executable, "-m", "pytest", "-q", "examples/sub-ledger"],
+                  [sys.executable, "-m", "pytest", "-q", "examples/focus-log"],
+              ):
+                  res = subprocess.run(cmd, env=env)
+                  if res.returncode != 0:
+                      raise SystemExit(res.returncode)

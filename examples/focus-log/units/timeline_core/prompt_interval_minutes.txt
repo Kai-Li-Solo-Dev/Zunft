@@ -1,0 +1,17 @@
+task = {
+    "def": 'def interval_minutes(interval)',
+    "gets": '`interval: Dict`',
+    "returns": '`int`',
+    "example": '`interval_minutes({"start": "2026-12-10T09:00", "end": "2026-12-10T10:30", "tags": ["work"]})` -> `90`；`interval_minutes({"start": "2026-12-10T09:00", "end": None, "tags": ["work"]})` -> raises `ValueError`；`interval_minutes({"start": "2026-12-10T09:00", "end": "2026-12-10T08:00", "tags": ["work"]})` -> raises `ValueError`',
+    "called_by": 'summarize_by_tag',
+}
+
+must_do = [
+    {"what": 'Validate `interval["start"]` and `interval["end"]` as strict `YYYY-MM-DDTHH:MM` strings; raise if `end is None` or `end <= start`; return integer duration in minutes `int((end_dt - start_dt).total_seconds() // 60)`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

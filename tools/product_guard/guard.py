@@ -459,8 +459,10 @@ def review(unit):
     folder = Path(unit).resolve()
     print(kp.check_prep(folder))
     map_path = kp.find_structure_map(folder)
-    report_path = map_path.with_name("產品驗收.json")
-    report = json.loads(report_path.read_text())
+    report_path = map_path.with_name("acceptance.json")
+    if not report_path.is_file():
+        report_path = map_path.with_name("產品驗收.json")
+    report = json.loads(report_path.read_text(encoding="utf-8"))
     expected_review = report.get("結構驗證", {})
     tree = git("write-tree").decode().strip()
     parent = head() or empty_tree()
@@ -475,7 +477,8 @@ def review(unit):
     if subprocess.run(["git", "diff", "--quiet", "--", *paths]).returncode:
         raise ValueError("待驗檔案的工作副本與暫存版本不同，請驗同一份內容")
     reason = expected_review.get("歸屬理由") if isinstance(expected_review, dict) else None
-    if (report.get("方式") != "實跑" or not paths or not isinstance(reason, str) or not reason.strip()
+    is_real_run = (report.get("方式") == "實跑" or report.get("method") == "real_run")
+    if (not is_real_run or not paths or not isinstance(reason, str) or not reason.strip()
             or expected_review.get("單元") != folder.name or expected_review.get("變更檔案") != paths):
         raise ValueError("需要本次實跑報告的結構驗證：單元、歸屬理由、變更檔案須符合暫存變更（驗收報告本身免列）")
     verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths)
@@ -495,7 +498,7 @@ def review(unit):
                 "[BLOCK] this is now over adding up layers："
                 f"{'、'.join(over_limit)} 已達 3 次上限，須先與 kai 討論重設計並在 結構驗證 填入「kai討論決議」才能放行"
             )
-        payload = {"歸屬理由": reason, "案例": report["案例"], "單元": folder.name}
+        payload = {"歸屬理由": reason, "案例": report.get("案例") or report.get("case", ""), "單元": folder.name}
         if isinstance(kai_note, str) and kai_note.strip():
             payload["kai討論決議"] = kai_note.strip()
         db.execute("INSERT OR REPLACE INTO reviews VALUES (?,?)", (acceptance_key(parent, tree), json.dumps(payload, ensure_ascii=False)))

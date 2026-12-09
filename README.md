@@ -64,6 +64,8 @@ Every model slot speaks **standard OpenAI-compatible HTTP**:
 
 ## 5-Minute Full Cloud Quickstart (0 GPU)
 
+> **Platform Support**: The full `KP1 -> KP4` sandboxed build pipeline uses Linux `bwrap` (bubblewrap) and `bash`, so it runs natively on **Linux** and **Windows WSL2** (Python, Rust, and C units supported). `zunft board`, `doctor`, `rules`, and `KP1/KP2` checks also run natively on **Linux / macOS / Windows** (verified via GitHub Actions CI).
+
 ### 1. Install & Configure
 
 ```bash
@@ -136,6 +138,17 @@ zunft rules reset ./my-app   # 1-command factory reset
 ```
 
 Swap domain architecture templates from [`templates/structure-map/`](templates/structure-map/) (`cli-tool.md`, `core-and-shell.md`, or contribute your own).
+
+---
+
+## Real Examples (All-Cloud vs. Hybrid Local)
+
+Want to see real everyday apps built end-to-end with Zunft — including peer-referenced `structure_map.md` (via `skills/structure-map`), `design.md`, `cases_*.json`, and real `KP2b` audit reports? See **[`examples/`](examples/README.md)**:
+
+| Example App | Peer Reference | Mode | Verified Core (Zero Hand-Edits) | Cloud API Cost |
+|---|---|---|---|---|
+| **[`examples/sub-ledger/`](examples/sub-ledger/)** — Subscription & Expense Tracker (local web UI) | Wallos | **All-Cloud (0 GPU)** | 5/5 functions (`core/ledger_core.py`) | **~\$0.02** (DeepSeek via OpenRouter) |
+| **[`examples/focus-log/`](examples/focus-log/)** — Developer Focus Timer & Worklog (local web UI) | Timewarrior | **Hybrid Local** | 5/5 functions (`core/timeline_core.py`) | **\$0.0041** (DeepSeek Architect + local Gemma 4 12B/4B LoRA at \$0) |
 
 ---
 

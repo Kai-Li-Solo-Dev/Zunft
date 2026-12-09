@@ -26,6 +26,7 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
         sys.path.insert(0, _p)
 
 import case_contract_check   # noqa: E402
+import zunft_paths   # noqa: E402
 import 函式清單   # noqa: E402
 import 已有的函式   # noqa: E402
 import 外面   # noqa: E402
@@ -93,7 +94,7 @@ def _parse_prompt_sections(text):
 def precheck_all(folder):
     """三語言統一空殼預檢（Rust / Python / C）：檢查所有 cases_<fn>.json 存在、>= 2 題、且語法與型別合法。"""
     folder = Path(folder).expanduser().resolve()
-    design_path = folder / "設計.md"
+    design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
         raise ValueError(f"找不到 {design_path}")
     parsed = parse_design_md(design_path.read_text(encoding="utf-8"), strict=True)
@@ -238,7 +239,7 @@ def check_design(folder):
     folder = Path(folder).expanduser().resolve()
     if not _is_legacy_pre_kp_unit(folder):
         check_prep(folder)
-    design_path = folder / "設計.md"
+    design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
         raise ValueError(f"缺少 {design_path}")
 
@@ -260,7 +261,7 @@ def check_design(folder):
         )
 
     # 2. 公開入口檢查（只卡原話明定的公開入口是否都在，不卡設計文件的排版章節）
-    words_path = folder / "原話.md"
+    words_path = zunft_paths.find_spec(folder)
     winfo = {"requirements": [], "required_entrypoints": []}
     upstream_names = {
         o_name

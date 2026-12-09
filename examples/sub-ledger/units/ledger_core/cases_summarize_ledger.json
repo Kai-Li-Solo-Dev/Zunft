@@ -1,0 +1,69 @@
+{
+ "函式": "summarize_ledger",
+ "題": [
+  {
+   "名字": "正常情况 - 单个订阅",
+   "參數": [
+    [
+     {
+      "id": "vps",
+      "amount_cents": 1200,
+      "cycle": "yearly",
+      "active": true,
+      "category": "infra"
+     }
+    ]
+   ],
+   "預期": {
+    "active_count": 1,
+    "monthly_total_cents": 100,
+    "yearly_total_cents": 1200,
+    "by_category": {
+     "infra": 100
+    }
+   }
+  },
+  {
+   "名字": "空列表 - 返回零值",
+   "參數": [
+    []
+   ],
+   "預期": {
+    "active_count": 0,
+    "monthly_total_cents": 0,
+    "yearly_total_cents": 0,
+    "by_category": {}
+   }
+  },
+  {
+   "名字": "多个订阅 - 正确汇总",
+   "參數": [
+    [
+     {
+      "id": "vps",
+      "amount_cents": 1200,
+      "cycle": "yearly",
+      "active": true,
+      "category": "infra"
+     },
+     {
+      "id": "music",
+      "amount_cents": 1200,
+      "cycle": "monthly",
+      "active": true,
+      "category": "entertainment"
+     }
+    ]
+   ],
+   "預期": {
+    "active_count": 2,
+    "monthly_total_cents": 1300,
+    "yearly_total_cents": 15600,
+    "by_category": {
+     "infra": 100,
+     "entertainment": 1200
+    }
+   }
+  }
+ ]
+}

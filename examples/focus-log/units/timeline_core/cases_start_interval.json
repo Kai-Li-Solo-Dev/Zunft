@@ -1,0 +1,122 @@
+{
+ "函式": "start_interval",
+ "題": [
+  {
+   "名字": "empty intervals with tags and note",
+   "參數": [
+    [],
+    "2026-12-10T09:00",
+    [
+     "DeepWork",
+     " zunft "
+    ],
+    "Design gates"
+   ],
+   "預期": [
+    {
+     "start": "2026-12-10T09:00",
+     "end": null,
+     "tags": [
+      "deepwork",
+      "zunft"
+     ],
+     "note": "Design gates"
+    }
+   ]
+  },
+  {
+   "名字": "non-empty intervals with null tags",
+   "參數": [
+    [
+     {
+      "start": "2026-12-10T09:00",
+      "end": "2026-12-10T10:00",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "2026-12-10T10:30",
+    null,
+    ""
+   ],
+   "預期": [
+    {
+     "start": "2026-12-10T09:00",
+     "end": "2026-12-10T10:00",
+     "tags": [
+      "work"
+     ]
+    },
+    {
+     "start": "2026-12-10T10:30",
+     "end": null,
+     "tags": [],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "名字": "invalid timestamp format",
+   "參數": [
+    [],
+    "2026/12/10 09:00",
+    [
+     "work"
+    ],
+    ""
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "invalid interval sequence",
+   "參數": [
+    [
+     {
+      "start": "2026-12-10T09:00",
+      "end": null,
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "2026-12-10T08:30",
+    [
+     "work"
+    ],
+    ""
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "invalid tags type",
+   "參數": [
+    [],
+    "2026-12-10T09:00",
+    "not-a-list",
+    ""
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "invalid note type",
+   "參數": [
+    [],
+    "2026-12-10T09:00",
+    [
+     "work"
+    ],
+    123
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  }
+ ]
+}

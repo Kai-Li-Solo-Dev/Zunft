@@ -89,6 +89,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
         ) + "\n"
         agents_tpl = f"""# AGENTS.md — {repo.name}
 
+- **Maintainer 第一關（必讀 `skills/structure-map/SKILL.md`）**：在呼叫 `zunft architect` 前，必須先完成三件事並寫入 `結構圖.md`：(1) 實際研究一個成熟同類產品的分層結構與來源、(2) 列出目前結構、(3) 並排整理目標結構，並拿一筆真實輸入乾跑到每個入口函式顆粒度（確認自然落在 `<=25 行 / <=6 路數` 內）。保留範本佔位字將被 `zunft architect` 直接擋下。
 - 本產品遵循 Zunft 工程紀律：所有 `py工作/<單元>/` 必須經由 `check-prep` → `architect` → `check-design` → `audit` → `build-unit` → `build` 產出，禁止直接手寫單元實作檔。
 - 進度與環境檢查請執行 `zunft doctor` 與 `zunft status {repo}`。
 """
@@ -115,6 +116,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
         ) + "\n"
         agents_tpl = f"""# AGENTS.md — {repo.name}
 
+- **Maintainer Gate 0 (REQUIRED — read `skills/structure-map/SKILL.md`)**: Before running `zunft architect`, complete all 3 steps in `structure_map.md`: (1) study a real, well-built peer product's layering and cite its source, (2) document the current structure, (3) align the target structure side-by-side and dry-run one real input down to entry-function granularity (confirming each function fits naturally under `<=25 lines, <=6 branches`). Unedited template placeholders are fail-closed blocked by `zunft architect`.
 - This repository follows Zunft engineering discipline: all `units/<unit>/` modules must go through `check-prep` -> `architect` -> `check-design` -> `audit` -> `build-unit` -> `build`. Never hand-write unit implementation files.
 - Check environment & progress with `zunft doctor` and `zunft status {repo}`.
 """

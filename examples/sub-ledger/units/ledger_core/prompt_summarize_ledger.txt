@@ -1,0 +1,21 @@
+task = {
+    "def": 'def summarize_ledger(subs)',
+    "gets": '`subs: List[Dict]` (订阅列表)',
+    "returns": '`Dict` (汇总信息)',
+    "example": '```python；summarize_ledger([{"id": "vps", "amount_cents": 1200, "cycle": "yearly", "active": True, "category": "infra"}])；# 返回: {"active_count": 1, "monthly_total_cents": 100, "yearly_total_cents": 1200, "by_category": {"infra": 100}}；summarize_ledger([])；# 返回: {"active_count": 0, "monthly_total_cents": 0, "yearly_total_cents": 0, "by_category": {}}；```',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '计算 `active_count` (活跃订阅数量)'},
+    {"what": '计算 `monthly_total_cents` (所有活跃订阅的每月成本总和)'},
+    {"what": '计算 `yearly_total_cents` (`monthly_total_cents * 12`)'},
+    {"what": '计算 `by_category` (按类别汇总的每月成本，按类别排序)'},
+    {"what": '返回汇总信息。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, timedelta; from calendar import monthrange; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

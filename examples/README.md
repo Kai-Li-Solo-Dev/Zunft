@@ -1,0 +1,30 @@
+# Real Examples Built End-to-End with Zunft
+
+Both apps below are everyday personal tools built from a clean clone of this repository following the **full Zunft workflow**:
+1. **Maintainer (`skills/structure-map/SKILL.md`)**: studied a mature open-source peer product first (**Wallos** / **Timewarrior**), aligned target layering side-by-side, and dry-ran one real input down to entry-function granularity (`<=25 lines, <=6 branches`).
+2. **Architect (`skills/architect/SKILL.md`)**: received both `structure_map.md` and `spec.md`, produced `design.md` and `cases_*.json`, and passed KP2a `check-design`.
+3. **Cold Auditor (KP2b)** & **Blind Code Builder (KP3)** & **KP4 `zunft build`**: every function in `core/*.py` was written by the blind builder (zero hand-edited lines) and committed through `product_guard` (`zunft product-review`).
+
+## Side-by-Side Comparison: All-Cloud vs. Hybrid Local
+
+| Example | Peer Reference (`structure-map`) | Mode | Cold Auditor (KP2b) | Code Builder (KP3) | Verified Core | Cloud API Cost |
+|---|---|---|---|---|---|---|
+| **[`sub-ledger/`](sub-ledger/)** (Personal Subscription & Recurring Expense Tracker) | **[Wallos](https://github.com/ellite/Wallos)** | **All-Cloud (0 GPU)** | DeepSeek (cloud) | DeepSeek (blind, fail-stop) | **5/5 functions** (`core/ledger_core.py`) | **~\$0.02** (Architect \$0.0049 + Builder) |
+| **[`focus-log/`](focus-log/)** (Developer Local Focus Timer & Markdown Worklog) | **[Timewarrior](https://github.com/GothenburgBitFactory/timewarrior)** | **Hybrid Local** | Local **Gemma 4 12B CPT-LoRA** (RTX 3060, \$0) — caught 3 real boundary issues | Local **Gemma 4 E4B CPT-LoRA** (RTX 2060, \$0) — **5/5 passed** | **5/5 functions** (`core/timeline_core.py`) | **\$0.0041** (Architect only; \$0 local audit & build) |
+
+## Try Them Locally (Zero External Dependencies)
+
+```bash
+# 1. Personal Subscription Ledger (http://127.0.0.1:8787)
+python3 examples/sub-ledger/app.py
+
+# 2. Local Developer Focus Timer (http://127.0.0.1:8788)
+python3 examples/focus-log/app.py
+```
+
+Run both test suites:
+
+```bash
+pytest -q examples/sub-ledger
+pytest -q examples/focus-log
+```

@@ -314,7 +314,8 @@ def compare_save(folder, fn_name, path_a, path_b):
     rec_path.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # 若 設計.md 已有該函式段落，自動同步 `- compare：` 那一行
-    design_path = folder / "設計.md"
+    import zunft_paths
+    design_path = zunft_paths.find_design(folder)
     if design_path.is_file():
         _sync_compare_line_in_design(design_path, fn_name, records[fn_name])
 
@@ -427,7 +428,8 @@ def auto_sort_design_functions(folder):
     folder = Path(folder).expanduser().resolve()
     if 函式清單.record_of(folder) is not None:
         return False
-    design_path = folder / "設計.md"
+    import zunft_paths
+    design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
         return False
     raw_text = design_path.read_text(encoding="utf-8")
@@ -499,7 +501,8 @@ def scaffold_prompts(folder, overwrite=False, only_fns=None):
     folder = Path(folder).expanduser().resolve()
     if not _is_legacy_pre_kp_unit(folder):
         check_prep(folder)
-    design_path = folder / "設計.md"
+    import zunft_paths
+    design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
         raise ValueError(f"找不到 {design_path}，請先寫好 設計.md")
     auto_sort_design_functions(folder)

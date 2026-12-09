@@ -1,0 +1,40 @@
+{
+ "函式": "monthly_cost_cents",
+ "題": [
+  {
+   "名字": "yearly active",
+   "參數": [
+    {
+     "amount_cents": 1200,
+     "cycle": "yearly",
+     "active": true
+    }
+   ],
+   "預期": 100
+  },
+  {
+   "名字": "invalid cycle",
+   "參數": [
+    {
+     "amount_cents": 1200,
+     "cycle": "invalid",
+     "active": true
+    }
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "inactive subscription",
+   "參數": [
+    {
+     "amount_cents": 1200,
+     "cycle": "yearly",
+     "active": false
+    }
+   ],
+   "預期": 0
+  }
+ ]
+}

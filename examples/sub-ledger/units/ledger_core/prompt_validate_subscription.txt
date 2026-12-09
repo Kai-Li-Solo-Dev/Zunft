@@ -1,0 +1,17 @@
+task = {
+    "def": 'def validate_subscription(sub)',
+    "gets": '`sub: Dict` (包含 `id`, `name`, `amount_cents`, `cycle`, `next_due`, `category`, `active`)',
+    "returns": '`Dict` (验证并标准化后的订阅字典)',
+    "example": '```python；validate_subscription({"id": "vps", "name": "VPS Box", "amount_cents": 1200, "cycle": "yearly", "next_due": "2026-01-31", "category": "infra", "active": True})；# 返回: {"id": "vps", "name": "VPS Box", "amount_cents": 1200, "cycle": "yearly", "next_due": "2026-01-31", "category": "infra", "active": True}；validate_subscription({"id": " ", "name": " ", "amount_cents": 0, "cycle": "invalid", "next_due": "2026-02-30", "category": "", "active": False})；# 抛出 ValueError；```',
+    "called_by": 'monthly_cost_cents',
+}
+
+must_do = [
+    {"what": 'Verify `isinstance(sub, dict)` else raise `ValueError`; assign `sid, name, amt, cycle, due = sub.get("id"), sub.get("name"), sub.get("amount_cents"), sub.get("cycle"), sub.get("next_due")` and `cat, active = sub.get("category", "general"), sub.get("active", True)` on 2 lines; validate in a single `if not (isinstance(sid, str) and sid.strip() and isinstance(name, str) and name.strip() and type(amt) is int and amt > 0 and cycle in ("weekly", "monthly", "yearly") and isinstance(due, str) and len(due) == 10 and isinstance(cat, str) and isinstance(active, bool)): raise ValueError("invalid subscription")`; call `date.fromisoformat(due)`; return `{"id": sid.strip(), "name": name.strip(), "amount_cents": amt, "cycle": cycle, "next_due": due, "category": cat.strip() or "general", "active": active}`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, timedelta; from calendar import monthrange; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

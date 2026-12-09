@@ -1,0 +1,48 @@
+{
+ "函式": "interval_minutes",
+ "題": [
+  {
+   "名字": "valid interval",
+   "參數": [
+    {
+     "start": "2026-12-10T09:00",
+     "end": "2026-12-10T10:30",
+     "tags": [
+      "work"
+     ]
+    }
+   ],
+   "預期": 90
+  },
+  {
+   "名字": "active interval",
+   "參數": [
+    {
+     "start": "2026-12-10T09:00",
+     "end": null,
+     "tags": [
+      "work"
+     ]
+    }
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "end before start",
+   "參數": [
+    {
+     "start": "2026-12-10T09:00",
+     "end": "2026-12-10T08:00",
+     "tags": [
+      "work"
+     ]
+    }
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  }
+ ]
+}

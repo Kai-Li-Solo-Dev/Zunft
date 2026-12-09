@@ -253,7 +253,9 @@ def sent_runs(folder):
 
 def scope_line(folder):
     """一支的 原話.md 裡「範圍」那一段的第一行字；沒有回空的字。"""
-    path = folder / "原話.md"
+    path = folder / "spec.md"
+    if not path.exists():
+        path = folder / "原話.md"
     if not path.exists():
         return ""
     lines = path.read_text(encoding="utf-8").splitlines()
@@ -348,7 +350,9 @@ def py_report(folder_text):
     if (folder / "型別.rs").exists() and not (folder / "場.jsonl").exists() and any((d / "場.jsonl").exists() for d in folder.iterdir() if d.is_dir()):
         return engine_report(folder)   # 這個資料夾是一個引擎（共用的 型別.rs，裡面每一支一個子資料夾）
     lines = ["py 的報告（{}）".format(folder)]
-    words = folder / "原話.md"
+    words = folder / "spec.md"
+    if not words.exists():
+        words = folder / "原話.md"
     lines.append("== 一、kai 的原話和要求（{}，整份）==".format(words))
     if words.exists():
         lines.append(words.read_text(encoding="utf-8").rstrip("\n"))
