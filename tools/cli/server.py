@@ -457,6 +457,16 @@ def run_scaffold_prompts(arguments):
     return _kp_mod().scaffold_prompts(arguments.get("folder", ""))
 
 
+def run_cost(arguments):
+    jdir = str(Path(__file__).resolve().parent.parent / "judge1")
+    if jdir not in sys.path:
+        sys.path.insert(0, jdir)
+    import cost_log
+    folder = str(arguments.get("folder") or ".").strip() or "."
+    summary = cost_log.summarize_cost(folder)
+    return cost_log.format_cost_report(summary)
+
+
 def run_check_design(arguments):
     """第 2 站檢查點：檢查 設計.md 單一格式、法、需求覆蓋、compare 門檻、標準 Prompt 與三語言 precheck，過關才放行給 Code Builder。"""
     return _kp_mod().check_design(arguments.get("folder", ""))
@@ -945,6 +955,18 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
             "required": ["folder"],
         },
         "function": run_audit,
+    },
+    {
+        "name": "cost",
+        "參數": ["folder"],
+        "一句": "匯總單元或整個產品資料夾底下所有 usage.jsonl 的 token 用量與估算費用",
+        "description": "從 usage.jsonl 實帳匯總 Architect / Auditor / Builder 的呼叫次數、輸入/輸出 token、耗時與估算美元費用。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"folder": {"type": "string", "description": "單元或產品資料夾（預設目前目錄）"}},
+            "required": [],
+        },
+        "function": run_cost,
     },
     {
         "name": "build-unit",

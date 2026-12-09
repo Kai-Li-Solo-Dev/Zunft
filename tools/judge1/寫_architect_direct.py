@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE / "core"))
 
 import arch_structured  # noqa: E402
 import command_backend  # noqa: E402
+import cost_log  # noqa: E402
 import design_patcher  # noqa: E402
 import zunft_config  # noqa: E402
 import zunft_paths  # noqa: E402
@@ -349,7 +350,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         "Output ONLY file blocks formatted as:\n===FILE: cases_<fn>.json===\n{\"函式\": \"<fn>\", \"題\": [{\"名字\": \"...\", \"reqs\": [1], \"參數\": [...], \"預期\": ...}]}\n===END===\n"
         "Rules:\n"
         "- Emit one `===FILE: cases_<fn>.json===` block for EACH requested function (>= 2 cases each).\n"
-        "- MANDATORY Requirement Coverage: EVERY case object MUST include `\"reqs\": [<int>, ...]` listing the numbered requirement ID(s) from `spec.md` it verifies. Every requirement mapped to `<fn>` in `## Requirement Coverage` MUST be covered by at least one case in `cases_<fn>.json`, especially conditional/loop clauses ('until', 'while', 'if', multi-step advance, already-satisfied boundary, cross-function consistency, invalid inputs).\n"
+        "- MANDATORY Requirement & Validation-Rule Coverage: EVERY case object MUST include `\"reqs\": [<int>, ...]` listing the numbered requirement ID(s) from `spec.md` it verifies. Every requirement mapped to `<fn>` in `## Requirement Coverage` MUST have thorough coverage: emit AT LEAST 1 dedicated test case for EACH validation rule, boundary value (min/max/zero/empty/reject-bool/wrong-type), conditional/loop branch ('until', 'while', 'if', multi-step advance, already-satisfied boundary), and cross-function delegation.\n"
         "- For Rust/C, every element of `參數` and `預期` MUST be a valid code expression string matching the exact parameter/return types in `設計.md` and `型別.rs`.\n"
         "- For Python or TypeScript, use strictly valid JSON values (`null`, `true`, `false` — NEVER Python `None`/`True`/`False`).\n"
         "- For Python/TypeScript exception cases, set `預期` to `{\"丟出\": \"<ExcType>\"}` (e.g. `ValueError` in Python or `Error` in TypeScript; OMIT `\"訊息\"` unless that exact message string is written verbatim in `design.md`).\n"
@@ -411,7 +412,17 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             shared_txt = (folder / shared_file).read_text(encoding="utf-8") if (folder / shared_file).is_file() else ""
 
     dt = round(time.time() - t0, 1)
-    est = (tot_in * 0.27 + tot_out * 1.10) / 1_000_000 if "deepseek" in label.lower() else 0.0
+    est = cost_log.estimate_cost_usd(label if not use_command else "command", tot_in, tot_out)
+    cost_log.record_usage(
+        folder,
+        role="architect",
+        model=label,
+        prompt_tokens=tot_in,
+        completion_tokens=tot_out,
+        cost_usd=est,
+        elapsed_s=dt,
+        detail=f"calls={calls}" + (f",only={','.join(only_list)}" if orig_design else ""),
+    )
     mode_tag = f"｜only={','.join(only_list)}" if orig_design else ""
     return (
         f"{scaf_msg}\n{gate_msg}\n"

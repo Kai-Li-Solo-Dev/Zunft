@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "core"))
 
 import command_backend  # noqa: E402
+import cost_log  # noqa: E402
 import direct_code_pack  # noqa: E402
 import zunft_config  # noqa: E402
 import 外面  # noqa: E402
@@ -71,11 +72,13 @@ def _extract_front_sigs(front_code: str, language: str) -> list[str]:
     return [m.group(0).rstrip("{").strip() for m in re.finditer(pat, front_code, re.M)]
 
 
-def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = None) -> tuple[str, int, float]:
+def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = None, fn_name: str = "") -> tuple[str, int, float]:
     explicit = os.environ.get("JUDGE1_DIRECT_BACKEND", "").strip().lower()
     slot = zunft_config.get_slot("builder", start_dir) if not explicit else {}
     if command_backend.is_command_slot(slot):
         content, elapsed = command_backend.run_command_slot(slot, sys_p, usr_p, label="builder")
+        if start_dir is not None:
+            cost_log.record_usage(start_dir, role="builder", model=f"command:{slot['command'][0]}", elapsed_s=elapsed, detail=fn_name)
         return content, round(elapsed), 0.0
     if slot.get("url") and slot.get("model"):
         url = zunft_config.validate_http_url(str(slot["url"]), "models.builder.url")
@@ -106,12 +109,24 @@ def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = 
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=180) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    dt = round(time.time() - t0)
+    elapsed = time.time() - t0
+    dt = round(elapsed)
     content = (data["choices"][0]["message"].get("content") or "").strip()
     u = data.get("usage") or {}
     in_tok = int(u.get("prompt_tokens") or 0)
     out_tok = int(u.get("completion_tokens") or 0)
-    cost = round((in_tok * 0.27 + out_tok * 1.10) / 1_000_000, 4) if backend == "deepseek" else 0.0
+    cost = round(cost_log.estimate_cost_usd(model if "deepseek" in model.lower() else backend, in_tok, out_tok), 4)
+    if start_dir is not None:
+        cost_log.record_usage(
+            start_dir,
+            role="builder",
+            model=model,
+            prompt_tokens=in_tok,
+            completion_tokens=out_tok,
+            cost_usd=cost,
+            elapsed_s=elapsed,
+            detail=fn_name,
+        )
     return content, dt, cost
 
 
@@ -150,7 +165,7 @@ def main():
         code, seconds, cost = 0, 0, 0.0
     else:
         try:
-            raw, seconds, cost = _call_direct(backend, sys_p, usr_p, start_dir=cases_dir)
+            raw, seconds, cost = _call_direct(backend, sys_p, usr_p, start_dir=cases_dir, fn_name=name)
             program = direct_code_pack.strip_code_fence(raw)
             code = 0
         except Exception as exc:

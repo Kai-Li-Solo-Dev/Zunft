@@ -449,3 +449,37 @@ def test_kp2_requirement_traceability_and_audit_enforcement(tmp_path):
         "REQ-1: PASS - checked\nREQ-2: PASS - checked\nVERDICT: PASS", req_ids=["1", "2"]
     )
     assert v_ok["ok"] is True and v_ok["verdict"] == "PASS" and not v_ok["invalid_flag"]
+
+    sys_p, _ = kp_audit_pack.build_audit_messages("u", "smap", "spec", "design", reqs=[("1", "r1")])
+    assert "規格自身矛盾" in sys_p
+
+
+def test_true_ast_complexity_and_cost_ledger(tmp_path):
+    import cost_log
+    import 簡單分數
+
+    # 1. True AST CC catches boolean chains + comprehensions that ruff C901 undercounts
+    tricky = (
+        "def f(items):\n"
+        "    ok = items and len(items) > 0 and all(x > 0 for x in items if x != 5)\n"
+        "    return [x for x in items if x > 1 or x < -1] if ok else []\n"
+    )
+    rows = 簡單分數.measure(tricky, "f")
+    assert len(rows) == 1 and rows[0]["路數"] >= 8
+
+    # 2. Verifiable usage.jsonl ledger + aggregation across units
+    u1 = tmp_path / "units" / "u1"
+    u2 = tmp_path / "units" / "u2"
+    cost_log.record_usage(u1, "architect", "deepseek/deepseek-chat", prompt_tokens=4000, completion_tokens=1000, elapsed_s=12.5)
+    cost_log.record_usage(u1, "auditor", "deepseek/deepseek-chat", prompt_tokens=2000, completion_tokens=500, elapsed_s=5.0)
+    cost_log.record_usage(u2, "builder", "deepseek/deepseek-chat", prompt_tokens=3000, completion_tokens=800, elapsed_s=4.2, detail="fn1")
+
+    summary = cost_log.summarize_cost(tmp_path)
+    assert summary["files"] == 2
+    assert summary["total"]["calls"] == 3
+    assert summary["total"]["prompt_tokens"] == 9000
+    assert summary["total"]["completion_tokens"] == 2300
+    assert summary["total"]["total_tokens"] == 11300
+    assert summary["total"]["cost_usd"] > 0
+    report = cost_log.format_cost_report(summary)
+    assert "architect" in report and "auditor" in report and "builder" in report and "TOTAL" in report

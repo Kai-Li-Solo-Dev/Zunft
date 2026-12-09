@@ -62,6 +62,29 @@ def paths(code):
     return got
 
 
+def ast_cyclomatic_complexity(func_node):
+    """True McCabe / radon-equivalent cyclomatic complexity for a Python function AST node.
+
+    Unlike ruff C901, this counts boolean operators (`and` / `or`), comprehension loops & filters,
+    ternary expressions, and `with` / `assert` / `match` branches so complex one-liners cannot
+    silently bypass the simplicity gate.
+    """
+    cc = 1
+    for node in ast.walk(func_node):
+        if isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.With, ast.AsyncWith, ast.IfExp, ast.Assert)):
+            cc += 1
+        elif isinstance(node, ast.comprehension):
+            cc += 1 + len(node.ifs)
+        elif isinstance(node, ast.BoolOp):
+            cc += max(0, len(node.values) - 1)
+        elif hasattr(ast, "match_case") and isinstance(node, ast.match_case):
+            pat = getattr(node, "pattern", None)
+            is_wildcard = isinstance(pat, getattr(ast, "MatchAs", ())) and pat.pattern is None and pat.name is None
+            if not is_wildcard:
+                cc += 1
+    return cc
+
+
 def measure(code, name=None):
     """回 [{def, 路數, 巢狀, 行數, 變數}]；name 有給就只回那一個。"""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "工具箱"))
@@ -72,7 +95,8 @@ def measure(code, name=None):
     for d in tree.body:
         if isinstance(d, ast.FunctionDef) and (name is None or d.name == name):
             seg = 拿掉註解.strip_comments(ast.get_source_segment(code, d))   # 行數不算註解（11/18 kai：註解拿掉也讀得懂結構；jm5-a 32 行裡 10 行是註解）
-            rows.append({"def": d.name, "路數": p.get(d.name, 1), "巢狀": depth(d),
+            true_cc = max(p.get(d.name, 1), ast_cyclomatic_complexity(d))
+            rows.append({"def": d.name, "路數": true_cc, "巢狀": depth(d),
                          "行數": sum(1 for line in seg.splitlines() if line.strip()),
                          "變數": len({n.id for n in ast.walk(d) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)})})
     return rows

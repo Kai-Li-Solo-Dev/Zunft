@@ -12,6 +12,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "core"))
 
 import command_backend  # noqa: E402
+import cost_log  # noqa: E402
 import gemma12b_zone  # noqa: E402
 import kp_audit_pack  # noqa: E402
 import zunft_config  # noqa: E402
@@ -88,8 +89,10 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
         chat_url = zunft_config.validate_http_url(gemma12b_zone.ensure_server(idle_s=idle_s), "auditor local url")
         model_name = str(slot.get("model") or "gemma12b").strip()
     t0 = time.time()
+    audit_in = audit_out = 0
 
     def _call_auditor(user_msg: str) -> str:
+        nonlocal audit_in, audit_out
         if use_command:
             content, _ = command_backend.run_command_slot(slot, sys_p, user_msg, label="auditor")
             return content
@@ -108,6 +111,9 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
             data = json.loads(resp.read().decode("utf-8"))
         if not use_cloud:
             gemma12b_zone.touch()
+        u = data.get("usage") or {}
+        audit_in += int(u.get("prompt_tokens") or 0)
+        audit_out += int(u.get("completion_tokens") or 0)
         return (data["choices"][0]["message"].get("content") or "").strip()
 
     raw = _call_auditor(usr_p)
@@ -121,7 +127,18 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
         )
         raw = _call_auditor(usr_p + retry_note)
         verdict = kp_audit_pack.parse_audit_verdict(raw, req_ids=req_ids)
-    summary = kp_audit_pack.format_audit_summary(folder.name, verdict, time.time() - t0)
+    elapsed = time.time() - t0
+    auditor_label = f"command:{slot['command'][0]}" if use_command else model_name
+    cost_log.record_usage(
+        folder,
+        role="auditor",
+        model=auditor_label,
+        prompt_tokens=audit_in,
+        completion_tokens=audit_out,
+        elapsed_s=elapsed,
+        detail=verdict["verdict"],
+    )
+    summary = kp_audit_pack.format_audit_summary(folder.name, verdict, elapsed)
     report_name = "audit_report.md" if words_p.name == "spec.md" else "審查報告.md"
     (folder / report_name).write_text(summary + "\n", encoding="utf-8")
     return verdict["ok"], summary
