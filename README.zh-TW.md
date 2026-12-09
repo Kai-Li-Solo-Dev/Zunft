@@ -21,13 +21,14 @@ Zunft 運作在你既有的 AI 開發代理**底層**（Claude Code、Antigravit
 
 | 範例專案 | 對標專案 | 模式 | 驗證通過的核心（零手寫修改） | 管線 API 成本* |
 |---|---|---|---|---|
-| **[`examples/sub-ledger/`](examples/sub-ledger/)** — 個人訂閱與固定開銷記帳（Python + 本機網頁介面） | Wallos | **全雲端（0 顯卡）** | 5/5 函式（`core/ledger_core.py`） | **~\$0.02** |
 | **[`examples/focus-log/`](examples/focus-log/)** — 開發者專注計時與工作誌（Python + 本機網頁介面） | Timewarrior | **混合本機** | 5/5 函式（`core/timeline_core.py`） | **\$0.0041**（本機 12B/4B LoRA \$0） |
 | **[`examples/bill-split/`](examples/bill-split/)** — 團體分帳與結算器（TypeScript，Node.js 原生 `.ts`） | Splitwise / Spliit | **全雲端（0 顯卡）** | 3/3 函式（`core/split_core.ts`） | **~\$0.006** |
 | **[`examples/env-lint/`](examples/env-lint/)** — `.env` 重複鍵與差異檢查器（Go） | dotenv-linter | **全雲端（0 顯卡）** | 3/3 函式（`core/env_core.go`） | **~\$0.006** |
 | **[`examples/semver-check/`](examples/semver-check/)** — SemVer `^` 範圍版本比對器（Rust） | dtolnay/semver | **全雲端（0 顯卡）** | 3/3 函式（`core/semver_core.rs`） | **~\$0.006** |
 
 *\*「管線 API 成本」僅計算 Zunft 底層 `KP1 → KP4` 角色槽（Architect / Auditor / Builder）的 API 費用；不含你原本使用的主控端 Lead/Maintainer 代理會話（例如 Gemini、Claude Code 或 Codex），一個乾淨的 3–5 函式單元估算約耗用 **~20k–50k total tokens（約 15–25 次工具呼叫）**，且零 token 花在手寫核心單元碼。*
+
+**基準測試對象**：`sub-ledger`、`log-pulse` 和 `mini-tokei` 也放在 `examples/` 底下，但它們是拿來跟一般 AI 代理正面比較的對象，不是展示用範例。比較結果（包括 Zunft 輸掉的地方）都在 **[`benchmarks/`](benchmarks/)**（`mini-tokei` 進行中）。
 
 ---
 

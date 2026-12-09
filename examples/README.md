@@ -9,7 +9,6 @@ All examples below are everyday tools built from a clean clone of this repositor
 
 | Example | Peer Reference (`structure-map`) | Mode | Cold Auditor (KP2b) | Code Builder (KP3) | Verified Core | Pipeline API Cost* |
 |---|---|---|---|---|---|---|
-| **[`sub-ledger/`](sub-ledger/)** (Personal Subscription & Recurring Expense Tracker) | **[Wallos](https://github.com/ellite/Wallos)** | **Python · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, fail-stop) | **5/5 functions** (`core/ledger_core.py`) | **~\$0.02** |
 | **[`focus-log/`](focus-log/)** (Developer Local Focus Timer & Markdown Worklog) | **[Timewarrior](https://github.com/GothenburgBitFactory/timewarrior)** | **Python · Hybrid Local** | Local **Gemma 4 12B CPT-LoRA** (\$0) | Local **Gemma 4 E4B CPT-LoRA** (\$0) | **5/5 functions** (`core/timeline_core.py`) | **\$0.0041** |
 | **[`bill-split/`](bill-split/)** (Group Expense Splitter & Debt Settlement) | **Splitwise / Spliit** | **TypeScript · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, Node.js `bwrap`) | **3/3 functions** (`core/split_core.ts`) | **~\$0.006** |
 | **[`env-lint/`](env-lint/)** (`.env` Duplicate & `.env.example` Diff Linter) | **[dotenv-linter](https://github.com/dotenv-linter/dotenv-linter)** | **Go · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `go run` `bwrap`) | **3/3 functions** (`core/env_core.go`) | **~\$0.006** |
@@ -17,20 +16,18 @@ All examples below are everyday tools built from a clean clone of this repositor
 
 *\*Pipeline API cost covers Zunft's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It excludes your Lead/Maintainer agent session (e.g., Gemini, Claude Code, or Codex), which typically uses an estimated **~20k–50k total tokens (~15–25 tool turns)** for a clean 3–5 function unit — with zero tokens spent hand-writing core unit code.*
 
+**Benchmark subjects**: `sub-ledger`, `log-pulse` and `mini-tokei` also live under `examples/`, but they are used as subjects of head-to-head comparisons against plain AI agents rather than as showcase examples. Results, including where Zunft lost, are in **[`benchmarks/`](../benchmarks/)** (`mini-tokei` in progress).
+
 ## Try Them Locally (Zero External Dependencies)
 
 ```bash
-# 1. Personal Subscription Ledger (http://127.0.0.1:8787)
-python3 examples/sub-ledger/app.py
-
-# 2. Local Developer Focus Timer (http://127.0.0.1:8788)
+# Local Developer Focus Timer (http://127.0.0.1:8788)
 python3 examples/focus-log/app.py
 ```
 
-Run all 5 test suites:
+Run all 4 test suites:
 
 ```bash
-pytest -q examples/sub-ledger
 pytest -q examples/focus-log
 node examples/bill-split/test_bill_split.ts
 (cd examples/env-lint && go test ./...)
