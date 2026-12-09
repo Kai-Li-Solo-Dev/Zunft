@@ -11,6 +11,8 @@ Most AI coding tools optimize for speed and vibe-coding demos. **Zunft is intent
 
 Zunft sits **underneath** whatever AI coding agent you already use (Claude Code, Antigravity, Cursor, Codex, OpenCode). It enforces deterministic gates (`KP1 -> KP4`), separation of powers between roles, and config-driven Git guards (`product_guard`) — without forcing a single software architecture on your project.
 
+**Zunft does not replace engineering judgment — it locks it in so the AI cannot route around it.**
+
 ---
 
 ## Real Examples (All-Cloud vs. Hybrid Local)
@@ -40,6 +42,19 @@ Most of the industry is betting that bigger models, longer context windows, and 
    - **Pure thinking-loop executors**: Each model slot receives a razor-narrow context window so even small models (like a 4B Code Builder or 12B Cold Auditor trained on classical reasoning loops) rival frontier cloud models on disciplined tasks.
 
 Read **[`docs/lora-data-concept.md`](docs/lora-data-concept.md)** for the full training methodology, failure case studies, and CPT Practitioner Q&A.
+
+---
+
+## What Zunft Does — and Doesn't — Do
+
+Zunft is a tool. The quality of what you build still depends on the person deciding how the product is split, what each unit must do, and which trade-offs are acceptable. Zunft cannot make those calls for you.
+
+What it does is change how your judgment reaches the code:
+
+- **Raises the floor**: `product_guard` blocks unverified changes, the Builder never sees the tests it is graded on, and a cold Auditor checks your documents for contradictions before any code is written. Even with average experience, it is hard to end up with a tangled codebase.
+- **Amplifies the ceiling**: Experienced engineers write their judgment into `structure_map.md`, specs, and `zunft rules`. Zunft then makes every AI slot follow it, every time, without drifting.
+
+In short: a weak `structure_map.md` produces a well-tested but weak product. A strong one produces a strong product that stays maintainable.
 
 ---
 
