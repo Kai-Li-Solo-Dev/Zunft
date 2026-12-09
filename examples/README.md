@@ -7,13 +7,15 @@ All examples below are everyday tools built from a clean clone of this repositor
 
 ## Side-by-Side Comparison: All-Cloud vs. Hybrid Local
 
-| Example | Peer Reference (`structure-map`) | Mode | Cold Auditor (KP2b) | Code Builder (KP3) | Verified Core | Cloud API Cost |
+| Example | Peer Reference (`structure-map`) | Mode | Cold Auditor (KP2b) | Code Builder (KP3) | Verified Core | Pipeline API Cost* |
 |---|---|---|---|---|---|---|
 | **[`sub-ledger/`](sub-ledger/)** (Personal Subscription & Recurring Expense Tracker) | **[Wallos](https://github.com/ellite/Wallos)** | **Python · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, fail-stop) | **5/5 functions** (`core/ledger_core.py`) | **~\$0.02** |
 | **[`focus-log/`](focus-log/)** (Developer Local Focus Timer & Markdown Worklog) | **[Timewarrior](https://github.com/GothenburgBitFactory/timewarrior)** | **Python · Hybrid Local** | Local **Gemma 4 12B CPT-LoRA** (\$0) | Local **Gemma 4 E4B CPT-LoRA** (\$0) | **5/5 functions** (`core/timeline_core.py`) | **\$0.0041** |
 | **[`bill-split/`](bill-split/)** (Group Expense Splitter & Debt Settlement) | **Splitwise / Spliit** | **TypeScript · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, Node.js `bwrap`) | **3/3 functions** (`core/split_core.ts`) | **~\$0.006** |
 | **[`env-lint/`](env-lint/)** (`.env` Duplicate & `.env.example` Diff Linter) | **[dotenv-linter](https://github.com/dotenv-linter/dotenv-linter)** | **Go · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `go run` `bwrap`) | **3/3 functions** (`core/env_core.go`) | **~\$0.006** |
 | **[`semver-check/`](semver-check/)** (SemVer Caret Range Matcher) | **[dtolnay/semver](https://github.com/dtolnay/semver)** | **Rust · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `rustc` `bwrap`) | **3/3 functions** (`core/semver_core.rs`) | **~\$0.006** |
+
+*\*Pipeline API cost covers Zunft's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It excludes your Lead/Maintainer agent session (e.g., Gemini, Claude Code, or Codex).*
 
 ## Try Them Locally (Zero External Dependencies)
 

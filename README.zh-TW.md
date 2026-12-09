@@ -13,6 +13,22 @@ Zunft 運作在你既有的 AI 開發代理**底層**（Claude Code、Antigravit
 
 ---
 
+## 真實範例（全雲端 vs. 混合本機）
+
+用 Zunft 端到端做出來的真實日常工具——包含參考成熟專案寫出的 `structure_map.md`、`design.md`、`cases_*.json` 與 `KP2b` 審核報告。完整說明見 **[`examples/`](examples/README.md)**：
+
+| 範例專案 | 對標專案 | 模式 | 驗證通過的核心（零手寫修改） | 管線 API 成本* |
+|---|---|---|---|---|
+| **[`examples/sub-ledger/`](examples/sub-ledger/)** — 個人訂閱與固定開銷記帳（Python + 本機網頁介面） | Wallos | **全雲端（0 顯卡）** | 5/5 函式（`core/ledger_core.py`） | **~\$0.02** |
+| **[`examples/focus-log/`](examples/focus-log/)** — 開發者專注計時與工作誌（Python + 本機網頁介面） | Timewarrior | **混合本機** | 5/5 函式（`core/timeline_core.py`） | **\$0.0041**（本機 12B/4B LoRA \$0） |
+| **[`examples/bill-split/`](examples/bill-split/)** — 團體分帳與結算器（TypeScript，Node.js 原生 `.ts`） | Splitwise / Spliit | **全雲端（0 顯卡）** | 3/3 函式（`core/split_core.ts`） | **~\$0.006** |
+| **[`examples/env-lint/`](examples/env-lint/)** — `.env` 重複鍵與差異檢查器（Go） | dotenv-linter | **全雲端（0 顯卡）** | 3/3 函式（`core/env_core.go`） | **~\$0.006** |
+| **[`examples/semver-check/`](examples/semver-check/)** — SemVer `^` 範圍版本比對器（Rust） | dtolnay/semver | **全雲端（0 顯卡）** | 3/3 函式（`core/semver_core.rs`） | **~\$0.006** |
+
+*\*「管線 API 成本」僅計算 Zunft 底層 `KP1 → KP4` 角色槽（Architect / Auditor / Builder）的 API 費用，**不含**你原本使用的主控端 Lead/Maintainer 代理會話費用（例如 Gemini、Claude Code 或 Codex）。*
+
+---
+
 ## 為什麼需要 Zunft：第一性原理
 
 主流圈子多半在賭：更大的模型、更長的上下文、更多的算力終將帶來「零幻覺、無限上下文、零衰減」。**Zunft 從更務實保守的工程前提切入——單靠堆大模型，無法繞過現有系統的結構限制：**
@@ -24,20 +40,6 @@ Zunft 運作在你既有的 AI 開發代理**底層**（Claude Code、Antigravit
    - **純粹的思考迴圈執行器**：每個模型槽只拿極窄的任務視窗，讓受過古典思辨訓練的小模型（4B Code Builder、12B Cold Auditor）在嚴格紀律下也能發揮極高純度的判斷力。
 
 完整訓練哲學、失敗案例與實作 Q&A 見 **[`docs/lora-data-concept.zh-TW.md`](docs/lora-data-concept.zh-TW.md)** 與 **[`docs/cpt-authoring-template.zh-TW.md`](docs/cpt-authoring-template.zh-TW.md)**。
-
----
-
-## 真實範例（全雲端 vs. 混合本機）
-
-想直接看用 Zunft 端到端做出來的真實日常工具——包含參考成熟專案寫出的 `structure_map.md`、`design.md`、`cases_*.json` 與 `KP2b` 審核報告？見 **[`examples/`](examples/README.md)**：
-
-| 範例專案 | 對標專案 | 模式 | 驗證通過的核心（零手寫修改） | 雲端 API 成本 |
-|---|---|---|---|---|
-| **[`examples/sub-ledger/`](examples/sub-ledger/)** — 個人訂閱與固定開銷記帳（Python + 本機網頁介面） | Wallos | **全雲端（0 顯卡）** | 5/5 函式（`core/ledger_core.py`） | **~\$0.02** |
-| **[`examples/focus-log/`](examples/focus-log/)** — 開發者專注計時與工作誌（Python + 本機網頁介面） | Timewarrior | **混合本機** | 5/5 函式（`core/timeline_core.py`） | **\$0.0041**（本機 12B/4B LoRA \$0） |
-| **[`examples/bill-split/`](examples/bill-split/)** — 團體分帳與結算器（TypeScript，Node.js 原生 `.ts`） | Splitwise / Spliit | **全雲端（0 顯卡）** | 3/3 函式（`core/split_core.ts`） | **~\$0.006** |
-| **[`examples/env-lint/`](examples/env-lint/)** — `.env` 重複鍵與差異檢查器（Go） | dotenv-linter | **全雲端（0 顯卡）** | 3/3 函式（`core/env_core.go`） | **~\$0.006** |
-| **[`examples/semver-check/`](examples/semver-check/)** — SemVer `^` 範圍版本比對器（Rust） | dtolnay/semver | **全雲端（0 顯卡）** | 3/3 函式（`core/semver_core.rs`） | **~\$0.006** |
 
 ---
 
