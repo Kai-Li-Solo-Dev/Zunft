@@ -1,0 +1,16 @@
+{
+  "case": "mini-tokei 3-language end-to-end pipeline (Go ignore_core -> Rust count_core -> TypeScript report_core)",
+  "method": "real_run",
+  "expected": {
+    "go_passed": true,
+    "rust_passed": true,
+    "ts_passed": true,
+    "total_code": 4
+  },
+  "actual": {
+    "go_passed": true,
+    "rust_passed": true,
+    "ts_passed": true,
+    "total_code": 4
+  }
+}

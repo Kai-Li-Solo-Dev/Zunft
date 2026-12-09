@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function computeTotals(summaries: LangSummary[]): RepoTotals',
+    "gets": 'summaries: LangSummary[]',
+    "returns": 'RepoTotals',
+    "example": '[] -> {files: 0, blanks: 0, comments: 0, code: 0, lines: 0, languages: 0}；[{language: "Rust", files: 1, blanks: 1, comments: 2, code: 3, lines: 6, code_share_bps: 10000}] -> {files: 1, blanks: 1, comments: 2, code: 3, lines: 6, languages: 1}；[{language: "Rust", files: 1, blanks: 1, comments: 2, code: 3, lines: 6, code_share_bps: 10000}, {language: "Python", files: 1, blanks: 0, comments: 1, code: 2, lines: 3, code_share_bps: 4000}] -> {files: 2, blanks: 1, comments: 3, code: 5, lines: 9, languages: 2}',
+    "called_by": 'formatReport',
+}
+
+must_do = [
+    {"what": 'Sum files, blanks, comments, code, lines across summaries; set languages = summaries.length.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

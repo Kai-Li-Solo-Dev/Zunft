@@ -1,0 +1,17 @@
+task = {
+    "def": 'func ParseIgnoreRule(line string) IgnoreRule',
+    "gets": '`line string`',
+    "returns": '`IgnoreRule`',
+    "example": '`"# comment"` -> `IgnoreRule{}`；`"  !keep/  "` -> `IgnoreRule{Pattern: "keep", Negated: true, DirOnly: true, Valid: true}`；`"build/"` -> `IgnoreRule{Pattern: "build", DirOnly: true, Valid: true}`；`"/src/*.go"` -> `IgnoreRule{Pattern: "src/*.go", Anchored: true, Valid: true}`',
+    "called_by": 'MatchRule',
+}
+
+must_do = [
+    {"what": 'Trim leading/trailing whitespace with `strings.TrimSpace`; if empty or starts with `#`, return `IgnoreRule{}` (`Valid: false`); check leading `!` (`Negated = true`, strip `!`); check trailing `/` (`DirOnly = true`, strip trailing `/`); if remaining pattern contains `/`, set `Anchored = true` and strip leading `/`; if pattern is empty, return `IgnoreRule{}`; otherwise set `Pattern = s`, `Valid = true`, and return `rule`.'},
+]
+
+terms = {
+    "scope": 'Write ONLY the Go function definition (`func <name>(...) ...`) | Shared package/imports/types from types.go are already in scope (do NOT write package or import declarations). Do NOT write `package`, `import`, or `main()`; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Go function in task. Do each item in must_do.

@@ -1,0 +1,29 @@
+{
+ "函式": "MatchRule",
+ "題": [
+  {
+   "名字": "match file pattern anywhere",
+   "reqs": [2],
+   "參數": ["IgnoreRule{Pattern: \"*.go\", Valid: true}", "\"src/main.go\"", "false"],
+   "預期": "true"
+  },
+  {
+   "名字": "match dir pattern",
+   "reqs": [2],
+   "參數": ["IgnoreRule{Pattern: \"build\", DirOnly: true, Valid: true}", "\"build\"", "true"],
+   "預期": "true"
+  },
+  {
+   "名字": "dir only mismatch on file",
+   "reqs": [2],
+   "參數": ["IgnoreRule{Pattern: \"build\", DirOnly: true, Valid: true}", "\"build\"", "false"],
+   "預期": "false"
+  },
+  {
+   "名字": "match anchored pattern",
+   "reqs": [2],
+   "參數": ["IgnoreRule{Pattern: \"src/*.go\", Anchored: true, Valid: true}", "\"src/main.go\"", "false"],
+   "預期": "true"
+  }
+ ]
+}

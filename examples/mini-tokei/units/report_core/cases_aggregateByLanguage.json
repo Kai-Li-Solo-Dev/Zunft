@@ -1,0 +1,142 @@
+{
+ "函式": "aggregateByLanguage",
+ "題": [
+  {
+   "名字": "empty input",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "single valid file",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "language": "Rust",
+      "blanks": 1,
+      "comments": 2,
+      "code": 3,
+      "lines": 6
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "language": "Rust",
+     "files": 1,
+     "blanks": 1,
+     "comments": 2,
+     "code": 3,
+     "lines": 6,
+     "code_share_bps": 10000
+    }
+   ]
+  },
+  {
+   "名字": "invalid lines count",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "language": "Rust",
+      "blanks": 1,
+      "comments": 2,
+      "code": 3,
+      "lines": 5
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "multiple files same language",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "language": "Rust",
+      "blanks": 1,
+      "comments": 2,
+      "code": 3,
+      "lines": 6
+     },
+     {
+      "language": "Rust",
+      "blanks": 0,
+      "comments": 1,
+      "code": 2,
+      "lines": 3
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "language": "Rust",
+     "files": 2,
+     "blanks": 1,
+     "comments": 3,
+     "code": 5,
+     "lines": 9,
+     "code_share_bps": 10000
+    }
+   ]
+  },
+  {
+   "名字": "multiple files different languages",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "language": "Rust",
+      "blanks": 1,
+      "comments": 2,
+      "code": 3,
+      "lines": 6
+     },
+     {
+      "language": "Python",
+      "blanks": 0,
+      "comments": 1,
+      "code": 2,
+      "lines": 3
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "language": "Rust",
+     "files": 1,
+     "blanks": 1,
+     "comments": 2,
+     "code": 3,
+     "lines": 6,
+     "code_share_bps": 6000
+    },
+    {
+     "language": "Python",
+     "files": 1,
+     "blanks": 0,
+     "comments": 1,
+     "code": 2,
+     "lines": 3,
+     "code_share_bps": 4000
+    }
+   ]
+  }
+ ]
+}

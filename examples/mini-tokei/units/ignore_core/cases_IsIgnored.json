@@ -1,0 +1,23 @@
+{
+ "函式": "IsIgnored",
+ "題": [
+  {
+   "名字": "file in ignored parent dir cannot be un-ignored",
+   "reqs": [3],
+   "參數": ["[]IgnoreRule{{Pattern: \"build\", DirOnly: true, Valid: true}, {Pattern: \"build/keep.rs\", Negated: true, Anchored: true, Valid: true}}", "\"build/keep.rs\"", "false"],
+   "預期": "true"
+  },
+  {
+   "名字": "negated rule overrides earlier ignore",
+   "reqs": [3],
+   "參數": ["[]IgnoreRule{{Pattern: \"*.tmp\", Valid: true}, {Pattern: \"keep.tmp\", Negated: true, Valid: true}}", "\"keep.tmp\"", "false"],
+   "預期": "false"
+  },
+  {
+   "名字": "no match",
+   "reqs": [3],
+   "參數": ["[]IgnoreRule{{Pattern: \"*.tmp\", Valid: true}}", "\"src/main.rs\"", "false"],
+   "預期": "false"
+  }
+ ]
+}

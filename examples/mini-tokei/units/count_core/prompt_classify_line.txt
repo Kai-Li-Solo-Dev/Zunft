@@ -1,0 +1,17 @@
+task = {
+    "def": 'pub fn classify_line(line: &str, syntax: &LangSyntax, block_depth: usize) -> (LineKind, usize)',
+    "gets": 'line: &str, syntax: &LangSyntax, block_depth: usize',
+    "returns": '(LineKind, usize)',
+    "example": r'classify_line("let u = \"https://x\"; // ok", &rust_syntax, 0) -> (LineKind::Code, 0)；classify_line("/* /* nested */ */", &rust_syntax, 1) -> (LineKind::Comment, 0)；classify_line("", &rust_syntax, 0) -> (LineKind::Blank, 0)',
+    "called_by": 'count_source',
+}
+
+must_do = [
+    {"what": r'initialize depth = block_depth, in_string = false, has_code = false, has_comment = false; if line.trim().is_empty() && block_depth == 0, return (LineKind::Blank, 0); scan line left-to-right: when in_string, skip escaped char after \ and exit string on "; when depth > 0, advance past syntax.block_end (decrement depth, set has_comment = true) or if syntax.nested and syntax.block_start matches, increment depth (set has_comment = true); when depth == 0 and not in_string, if syntax.line_comment matches -> set has_comment = true and stop scanning line; else if !syntax.block_start.is_empty() and syntax.block_start matches -> increment depth, set has_comment = true, advance past block_start; else if " -> set in_string = true, has_code = true; else if non-whitespace -> set has_code = true; return (LineKind::Code, depth) if has_code, else (LineKind::Comment, depth) if has_comment || block_depth > 0, else (LineKind::Blank, depth)'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

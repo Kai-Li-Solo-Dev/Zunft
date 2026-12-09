@@ -1,0 +1,85 @@
+{
+ "函式": "computeTotals",
+ "題": [
+  {
+   "名字": "empty input",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {
+    "files": 0,
+    "blanks": 0,
+    "comments": 0,
+    "code": 0,
+    "lines": 0,
+    "languages": 0
+   }
+  },
+  {
+   "名字": "single summary",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "language": "Rust",
+      "files": 1,
+      "blanks": 1,
+      "comments": 2,
+      "code": 3,
+      "lines": 6,
+      "code_share_bps": 10000
+     }
+    ]
+   ],
+   "預期": {
+    "files": 1,
+    "blanks": 1,
+    "comments": 2,
+    "code": 3,
+    "lines": 6,
+    "languages": 1
+   }
+  },
+  {
+   "名字": "multiple summaries",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "language": "Rust",
+      "files": 1,
+      "blanks": 1,
+      "comments": 2,
+      "code": 3,
+      "lines": 6,
+      "code_share_bps": 10000
+     },
+     {
+      "language": "Python",
+      "files": 1,
+      "blanks": 0,
+      "comments": 1,
+      "code": 2,
+      "lines": 3,
+      "code_share_bps": 4000
+     }
+    ]
+   ],
+   "預期": {
+    "files": 2,
+    "blanks": 1,
+    "comments": 3,
+    "code": 5,
+    "lines": 9,
+    "languages": 2
+   }
+  }
+ ]
+}

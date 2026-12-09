@@ -1,0 +1,22 @@
+task = {
+    "def": 'pub fn count_source(source: &str, syntax: &LangSyntax) -> FileStats',
+    "gets": 'source: &str, syntax: &LangSyntax',
+    "returns": 'FileStats',
+    "example": r'count_source("let u = \"https://x\"; // ok\n/* /* nested */ */\n\n", &rust_syntax) -> FileStats { blanks: 1, comments: 1, code: 1, lines: 3 }',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'initialize blanks = 0, comments = 0, code = 0, block_depth = 0; for each line in source.lines(): call classify_line(line, syntax, block_depth), update block_depth, increment blanks/comments/code based on LineKind; set lines = blanks + comments + code; return FileStats'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn classify_line(line: &str, syntax: &LangSyntax, block_depth: usize) -> (LineKind, usize)',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   fn classify_line(line: &str, syntax: &LangSyntax, block_depth: usize) -> (LineKind, usize): gets line: &str, syntax: &LangSyntax, block_depth: usize; returns (LineKind, usize)
+#     e.g. classify_line("let u = \"https://x\"; // ok", &rust_syntax, 0) -> (LineKind::Code, 0)；classify_line("/* /* nested */ */", &rust_syntax, 1) -> (LineKind::Comment, 0)；classify_line("", &rust_syntax, 0) -> (LineKind::Blank, 0)
+
+# job: write the Rust function in task. Do each item in must_do.

@@ -1,0 +1,17 @@
+task = {
+    "def": 'pub fn detect_syntax(ext: &str) -> Option<LangSyntax>',
+    "gets": 'ext: &str',
+    "returns": 'Option<LangSyntax>',
+    "example": 'detect_syntax("rs") -> Some(LangSyntax { name: "Rust", line_comment: "//", block_start: "/*", block_end: "*/", nested: true })；detect_syntax(".RS") -> Some(LangSyntax { name: "Rust", line_comment: "//", block_start: "/*", block_end: "*/", nested: true })；detect_syntax("foo") -> None',
+    "called_by": 'classify_line',
+}
+
+must_do = [
+    {"what": 'trim leading \'.\' from ext; lowercase ext; lookup syntax by ext: "rs" -> Rust ("//", "/*", "*/", nested: true), "go" -> Go, "ts" -> TypeScript, "js" -> JavaScript, "c" -> C (all "//", "/*", "*/", nested: false), "py" -> Python, "sh" -> Shell (both "#", "", "", nested: false); return None for unknown ext'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

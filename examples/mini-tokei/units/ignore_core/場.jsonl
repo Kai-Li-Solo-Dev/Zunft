@@ -1,0 +1,4 @@
+{"函式": "ParseIgnoreRule", "場": "j1-ParseIgnoreRule-1210-050544-1", "時間": "2026-12-10 05:05", "全過": false, "結束碼": 1, "模型": "DeepSeek 1017"}
+{"函式": "ParseIgnoreRule", "場": "j1-ParseIgnoreRule-1210-050806-1", "時間": "2026-12-10 05:08", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "MatchRule", "場": "j1-MatchRule-1210-050818-1", "時間": "2026-12-10 05:08", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "IsIgnored", "場": "j1-IsIgnored-1210-050825-1", "時間": "2026-12-10 05:08", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}

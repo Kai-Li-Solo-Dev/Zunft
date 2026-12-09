@@ -1,0 +1,18 @@
+task = {
+    "def": 'func IsIgnored(rules []IgnoreRule, relPath string, isDir bool) bool',
+    "gets": '`rules []IgnoreRule, relPath string, isDir bool`',
+    "returns": '`bool`',
+    "example": '`[]IgnoreRule{{Pattern: "build", DirOnly: true, Valid: true}, {Pattern: "build/keep.rs", Negated: true, Anchored: true, Valid: true}}, "build/keep.rs", false` -> `true`；`[]IgnoreRule{{Pattern: "*.tmp", Valid: true}, {Pattern: "keep.tmp", Negated: true, Valid: true}}, "keep.tmp", false` -> `false`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Trim leading/trailing `/` from `relPath`; split into segments; for each parent directory prefix (e.g. `"a"`, `"a/b"` for `"a/b/c.txt"`), evaluate all `rules` top-to-bottom via `MatchRule(r, prefix, true)` (if matched set `ignored = !r.Negated`); if any parent directory evaluates to `ignored == true`, return `true` immediately; otherwise evaluate all `rules` top-to-bottom via `MatchRule(r, relPath, isDir)` (if matched set `ignored = !r.Negated`) and return `ignored`.'},
+]
+
+terms = {
+    "scope": 'Write ONLY the Go function definition (`func <name>(...) ...`) | Shared package/imports/types from types.go are already in scope (do NOT write package or import declarations). Do NOT write `package`, `import`, or `main()`; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'func MatchRule(rule IgnoreRule, relPath string, isDir bool) bool',
+}
+
+# job: write the Go function in task. Do each item in must_do.

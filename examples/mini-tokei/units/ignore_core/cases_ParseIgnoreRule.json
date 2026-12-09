@@ -1,0 +1,35 @@
+{
+ "函式": "ParseIgnoreRule",
+ "題": [
+  {
+   "名字": "empty line",
+   "reqs": [1],
+   "參數": ["\"   \""],
+   "預期": "IgnoreRule{}"
+  },
+  {
+   "名字": "comment line",
+   "reqs": [1],
+   "參數": ["\"# comment\""],
+   "預期": "IgnoreRule{}"
+  },
+  {
+   "名字": "negated dir rule",
+   "reqs": [1],
+   "參數": ["\"  !keep/  \""],
+   "預期": "IgnoreRule{Pattern: \"keep\", Negated: true, DirOnly: true, Valid: true}"
+  },
+  {
+   "名字": "dir only rule",
+   "reqs": [1],
+   "參數": ["\"build/\""],
+   "預期": "IgnoreRule{Pattern: \"build\", DirOnly: true, Valid: true}"
+  },
+  {
+   "名字": "anchored rule",
+   "reqs": [1],
+   "參數": ["\"/src/*.go\""],
+   "預期": "IgnoreRule{Pattern: \"src/*.go\", Anchored: true, Valid: true}"
+  }
+ ]
+}

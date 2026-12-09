@@ -1,0 +1,35 @@
+{
+ "函式": "detect_syntax",
+ "題": [
+  {
+   "名字": "Rust extension",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"rs\""
+   ],
+   "預期": "Some(LangSyntax { name: \"Rust\".to_string(), line_comment: \"//\".to_string(), block_start: \"/*\".to_string(), block_end: \"*/\".to_string(), nested: true })"
+  },
+  {
+   "名字": "Normalized Rust extension",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\".RS\""
+   ],
+   "預期": "Some(LangSyntax { name: \"Rust\".to_string(), line_comment: \"//\".to_string(), block_start: \"/*\".to_string(), block_end: \"*/\".to_string(), nested: true })"
+  },
+  {
+   "名字": "Unknown extension",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"foo\""
+   ],
+   "預期": "None"
+  }
+ ]
+}

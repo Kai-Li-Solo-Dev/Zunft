@@ -1,0 +1,18 @@
+task = {
+    "def": 'export function aggregateByLanguage(files: FileCount[]): LangSummary[]',
+    "gets": 'files: FileCount[]',
+    "returns": 'LangSummary[]',
+    "example": '[] -> []；[{language: "Rust", blanks: 1, comments: 2, code: 3, lines: 6}] -> [{language: "Rust", files: 1, blanks: 1, comments: 2, code: 3, lines: 6, code_share_bps: 10000}]；[{language: "Rust", blanks: 1, comments: 2, code: 3, lines: 6}, {language: "Rust", blanks: 0, comments: 1, code: 2, lines: 3}] -> [{language: "Rust", files: 2, blanks: 1, comments: 3, code: 5, lines: 9, code_share_bps: 10000}]；[{language: "Rust", blanks: 1, comments: 2, code: 3, lines: 6}, {language: "Python", blanks: 0, comments: 1, code: 2, lines: 3}] -> [{language: "Rust", files: 1, blanks: 1, comments: 2, code: 3, lines: 6, code_share_bps: 6000}, {language: "Python", files: 1, blanks: 0, comments: 1, code: 2, lines: 3, code_share_bps: 4000}]',
+    "called_by": 'computeTotals',
+}
+
+must_do = [
+    {"what": 'Validate files is an array; for each item, validate non-empty trimmed language string and non-negative finite integers blanks, comments, code, lines where lines === blanks + comments + code (throw Error if invalid); group by trimmed language, summing files, blanks, comments, code, lines; compute totalCode as sum of all code; for each language group, compute code_share_bps as totalCode > 0 ? Math.round(code * 10000 / totalCode) : 0; sort by code descending, then language ascending; return [] for empty input.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=7, 巢狀=2, 行數=18, 結構：判斷 3、迴圈 1；最長的一行 178 字): 路數 7、巢狀 2、行數 18（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\nexport function aggregateByLanguage(files: FileCount[]): LangSummary[] {\n  if (!Array.isArray(files)) throw new Error("files must be an array");\n  const groups = new Map<string, LangSummary>();\n  let totalCode = 0;\n  for (const f of files) {\n    const lang = String(f.language).trim();\n    const nums = [f.blanks, f.comments, f.code, f.lines];\n    const ok = [typeof f.language === "string", lang.length > 0, nums.every(Number.isInteger), Math.min(...nums) >= 0, f.lines === f.blanks + f.comments + f.code].every(Boolean);\n    if (!ok) throw new Error("invalid file count");\n    if (!groups.has(lang)) groups.set(lang, { language: lang, files: 0, blanks: 0, comments: 0, code: 0, lines: 0, code_share_bps: 0 });\n    const cur = groups.get(lang)!;\n    cur.files += 1; cur.blanks += f.blanks; cur.comments += f.comments; cur.code += f.code; cur.lines += f.lines;\n    totalCode += f.code;\n  }\n  const scale = totalCode > 0 ? 10000 / totalCode : 0;\n  const rows = [...groups.values()].map((s) => ({ ...s, code_share_bps: Math.round(s.code * scale) }));\n  return rows.sort((a, b) => b.code !== a.code ? b.code - a.code : a.language.localeCompare(b.language));\n}',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

@@ -1,0 +1,41 @@
+{
+ "函式": "classify_line",
+ "題": [
+  {
+   "名字": "Code line with string and comment",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"let u = \\\"https://x\\\"; // ok\"",
+    "&LangSyntax { name: \"Rust\".to_string(), line_comment: \"//\".to_string(), block_start: \"/*\".to_string(), block_end: \"*/\".to_string(), nested: true }",
+    "0"
+   ],
+   "預期": "(LineKind::Code, 0)"
+  },
+  {
+   "名字": "Nested comment block",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"/* /* nested */ */\"",
+    "&LangSyntax { name: \"Rust\".to_string(), line_comment: \"//\".to_string(), block_start: \"/*\".to_string(), block_end: \"*/\".to_string(), nested: true }",
+    "0"
+   ],
+   "預期": "(LineKind::Comment, 0)"
+  },
+  {
+   "名字": "Blank line",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"\"",
+    "&LangSyntax { name: \"Rust\".to_string(), line_comment: \"//\".to_string(), block_start: \"/*\".to_string(), block_end: \"*/\".to_string(), nested: true }",
+    "0"
+   ],
+   "預期": "(LineKind::Blank, 0)"
+  }
+ ]
+}
