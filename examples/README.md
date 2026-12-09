@@ -1,9 +1,9 @@
 # Real Examples Built End-to-End with Zunft
 
-Both apps below are everyday personal tools built from a clean clone of this repository following the **full Zunft workflow**:
-1. **Maintainer (`skills/structure-map/SKILL.md`)**: studied a mature open-source peer product first (**Wallos** / **Timewarrior**), aligned target layering side-by-side, and dry-ran one real input down to entry-function granularity (`<=25 lines, <=6 branches`).
+All examples below are everyday tools built from a clean clone of this repository following the **full Zunft workflow**:
+1. **Maintainer (`skills/structure-map/SKILL.md`)**: studied a mature open-source peer product first (**Wallos** / **Timewarrior** / **Splitwise** / **dotenv-linter** / **dtolnay/semver**), aligned target layering side-by-side, and dry-ran one real input down to entry-function granularity.
 2. **Architect (`skills/architect/SKILL.md`)**: received both `structure_map.md` and `spec.md`, produced `design.md` and `cases_*.json`, and passed KP2a `check-design`.
-3. **Cold Auditor (KP2b)** & **Blind Code Builder (KP3)** & **KP4 `zunft build`**: every function in `core/*.py` was written by the blind builder (zero hand-edited lines) and committed through `product_guard` (`zunft product-review`).
+3. **Cold Auditor (KP2b)** & **Blind Code Builder (KP3)** & **KP4 `zunft build`**: every function in `core/*` was written by the blind builder (zero hand-edited lines) and verified against real toolchains (`python3`, `node`, `go`, `rustc`).
 
 ## Side-by-Side Comparison: All-Cloud vs. Hybrid Local
 
@@ -13,6 +13,7 @@ Both apps below are everyday personal tools built from a clean clone of this rep
 | **[`focus-log/`](focus-log/)** (Developer Local Focus Timer & Markdown Worklog) | **[Timewarrior](https://github.com/GothenburgBitFactory/timewarrior)** | **Python · Hybrid Local** | Local **Gemma 4 12B CPT-LoRA** (\$0) | Local **Gemma 4 E4B CPT-LoRA** (\$0) | **5/5 functions** (`core/timeline_core.py`) | **\$0.0041** |
 | **[`bill-split/`](bill-split/)** (Group Expense Splitter & Debt Settlement) | **Splitwise / Spliit** | **TypeScript · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, Node.js `bwrap`) | **3/3 functions** (`core/split_core.ts`) | **~\$0.006** |
 | **[`env-lint/`](env-lint/)** (`.env` Duplicate & `.env.example` Diff Linter) | **[dotenv-linter](https://github.com/dotenv-linter/dotenv-linter)** | **Go · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `go run` `bwrap`) | **3/3 functions** (`core/env_core.go`) | **~\$0.006** |
+| **[`semver-check/`](semver-check/)** (SemVer Caret Range Matcher) | **[dtolnay/semver](https://github.com/dtolnay/semver)** | **Rust · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `rustc` `bwrap`) | **3/3 functions** (`core/semver_core.rs`) | **~\$0.006** |
 
 ## Try Them Locally (Zero External Dependencies)
 
@@ -24,9 +25,12 @@ python3 examples/sub-ledger/app.py
 python3 examples/focus-log/app.py
 ```
 
-Run both test suites:
+Run all 5 test suites:
 
 ```bash
 pytest -q examples/sub-ledger
 pytest -q examples/focus-log
+node examples/bill-split/test_bill_split.ts
+(cd examples/env-lint && go test ./...)
+rustc --edition 2021 --test examples/semver-check/main.rs -o /tmp/test_semver_check && /tmp/test_semver_check
 ```

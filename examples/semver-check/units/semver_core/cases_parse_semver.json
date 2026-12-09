@@ -1,0 +1,47 @@
+{
+ "函式": "parse_semver",
+ "題": [
+  {
+   "名字": "valid semver",
+   "參數": [
+    "\"1.2.3\""
+   ],
+   "預期": "Ok(SemVer { major: 1, minor: 2, patch: 3 })"
+  },
+  {
+   "名字": "leading zero",
+   "參數": [
+    "\"01.2.3\""
+   ],
+   "預期": "Err(\"invalid semver\".to_string())"
+  },
+  {
+   "名字": "too few parts",
+   "參數": [
+    "\"1.2\""
+   ],
+   "預期": "Err(\"invalid semver\".to_string())"
+  },
+  {
+   "名字": "too many parts",
+   "參數": [
+    "\"1.2.3.4\""
+   ],
+   "預期": "Err(\"invalid semver\".to_string())"
+  },
+  {
+   "名字": "non-digit character",
+   "參數": [
+    "\"1.2.x\""
+   ],
+   "預期": "Err(\"invalid semver\".to_string())"
+  },
+  {
+   "名字": "trim whitespace",
+   "參數": [
+    "\" 1.2.3 \""
+   ],
+   "預期": "Ok(SemVer { major: 1, minor: 2, patch: 3 })"
+  }
+ ]
+}

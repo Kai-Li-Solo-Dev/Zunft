@@ -114,7 +114,7 @@ def box_args(folder, command):
     if local.exists():
         args += ["--ro-bind", str(local), str(local)]
     import shutil
-    for tool_name in ("node", "go"):
+    for tool_name in ("node", "go", "rustc"):
         tbin = shutil.which(tool_name)
         if tbin:
             troot = Path(tbin).resolve().parent.parent

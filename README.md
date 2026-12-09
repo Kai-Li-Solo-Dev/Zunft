@@ -151,6 +151,7 @@ Want to see real everyday apps built end-to-end with Zunft — including peer-re
 | **[`examples/focus-log/`](examples/focus-log/)** — Developer Focus Timer & Worklog (Python + local web UI) | Timewarrior | **Hybrid Local** | 5/5 functions (`core/timeline_core.py`) | **\$0.0041** (local 12B/4B LoRA \$0) |
 | **[`examples/bill-split/`](examples/bill-split/)** — Group Expense Splitter (TypeScript, Node.js native `.ts`) | Splitwise / Spliit | **All-Cloud (0 GPU)** | 3/3 functions (`core/split_core.ts`) | **~\$0.006** |
 | **[`examples/env-lint/`](examples/env-lint/)** — `.env` Duplicate & Diff Linter (Go) | dotenv-linter | **All-Cloud (0 GPU)** | 3/3 functions (`core/env_core.go`) | **~\$0.006** |
+| **[`examples/semver-check/`](examples/semver-check/)** — SemVer Caret Range Matcher (Rust) | dtolnay/semver | **All-Cloud (0 GPU)** | 3/3 functions (`core/semver_core.rs`) | **~\$0.006** |
 
 ---
 

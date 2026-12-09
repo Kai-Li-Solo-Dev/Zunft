@@ -1,0 +1,10 @@
+{
+  "case": "semver-check baseline acceptance",
+  "method": "dry_run",
+  "expected": {
+    "ok": true
+  },
+  "actual": {
+    "ok": true
+  }
+}

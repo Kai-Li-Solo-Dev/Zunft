@@ -37,6 +37,8 @@ jobs:
           pytest -q examples/focus-log
           node examples/bill-split/test_bill_split.ts
           (cd examples/env-lint && go test ./...)
+          rustc --edition 2021 --test examples/semver-check/main.rs -o /tmp/test_semver_check
+          /tmp/test_semver_check
       - name: Verify non-editable wheel install
         run: |
           python -m venv /tmp/zunft_wheel_venv

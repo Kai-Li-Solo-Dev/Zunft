@@ -1,0 +1,45 @@
+{
+ "函式": "satisfies_caret",
+ "題": [
+  {
+   "名字": "exact match",
+   "參數": [
+    "&SemVer { major: 1, minor: 2, patch: 3 }",
+    "&SemVer { major: 1, minor: 2, patch: 3 }"
+   ],
+   "預期": "true"
+  },
+  {
+   "名字": "patch mismatch",
+   "參數": [
+    "&SemVer { major: 1, minor: 2, patch: 3 }",
+    "&SemVer { major: 1, minor: 2, patch: 4 }"
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "major mismatch",
+   "參數": [
+    "&SemVer { major: 1, minor: 2, patch: 3 }",
+    "&SemVer { major: 2, minor: 0, patch: 0 }"
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "zero major patch mismatch",
+   "參數": [
+    "&SemVer { major: 0, minor: 2, patch: 3 }",
+    "&SemVer { major: 0, minor: 2, patch: 4 }"
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "zero major exact match",
+   "參數": [
+    "&SemVer { major: 0, minor: 2, patch: 3 }",
+    "&SemVer { major: 0, minor: 2, patch: 3 }"
+   ],
+   "預期": "true"
+  }
+ ]
+}
