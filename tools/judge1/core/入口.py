@@ -113,6 +113,13 @@ def box_args(folder, command):
     local = HOME / ".local" / "lib"
     if local.exists():
         args += ["--ro-bind", str(local), str(local)]
+    import shutil
+    for tool_name in ("node", "go"):
+        tbin = shutil.which(tool_name)
+        if tbin:
+            troot = Path(tbin).resolve().parent.parent
+            if troot.is_dir() and (str(troot).startswith("/opt/") or str(troot).startswith(str(HOME) + "/")):
+                args += ["--ro-bind", str(troot), str(troot)]
     args += ["--bind", str(folder), str(folder), "--chdir", str(folder)]
     args += ["prlimit", f"--as={MEMORY}", f"--fsize={FILE_SIZE}", "--", "bash", "-c", command]
     return args
