@@ -185,6 +185,6 @@ bandit -r -lll tools/judge1 tools/cli tools/product_guard tools/scout_bench
 - **個人開發者、接案者、小型企業與非商業組織**：依 [PolyForm Small Business License 1.0.0](LICENSE) **免費使用，包含做商業產品**。「小型企業」指前一個稅務年度員工加約聘人數少於 100 人，**且**總營收低於 100 萬美元（以 2019 年幣值計，依通膨調整）。
 - **規模較大的企業**：提供平實的商業授權 —— 詳見 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)。
 - **你的程式碼屬於你**：用 Zunft 產出的程式碼與其他成果歸你所有。Zunft 的授權只涵蓋 Zunft 本身，不涵蓋你用它做出來的軟體。
-- **配套 LoRA 權重**：採 **CC-BY-NC-4.0** / 商業雙重授權（以 Gemma 4 為底座，Gemma 4 採 [Apache 2.0](https://ai.google.dev/gemma/apache_2) 授權）。
+- **配套 LoRA 權重（v1）**：採 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)，所有人皆可免費使用，包含商業用途（以 Gemma 4 為底座，Gemma 4 同樣採 [Apache 2.0](https://ai.google.dev/gemma/apache_2) 授權）。之後的權重版本會各自標明授權。
 
 > **v0.2 路線圖說明**：所有使用者面向介面（CLI、Zunft Board、Skills、架構範本、文件與專案檔名）皆已英文原生並完整支援繁體中文；`tools/judge1/` 底層少數歷史內部 Python 模組名與註解列於 `v0.2` 漸進重構。

@@ -27,12 +27,11 @@ Commercial licenses are intentionally affordable:
 
 ## Companion LoRA Weights & Base Model Notice
 
-Any companion LoRA adapter weights released alongside Zunft (such as **Gemma 4 E4B CPT-LoRA** for Code Builder and **Gemma 4 12B CPT-LoRA** for Cold Auditor) are licensed separately under:
+The **v1** companion LoRA adapter weights (**Gemma 4 E4B CPT-LoRA** for Code Builder and **Gemma 4 12B CPT-LoRA** for Cold Auditor) are released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) — free for everyone, including commercial use, with no company-size limit.
 
-- **Noncommercial use**: **CC-BY-NC-4.0**
-- **Commercial use**: Covered by a Zunft commercial license agreement
+Future adapter versions may be released under different terms; each release states its own license. Versions already released under Apache 2.0 stay under Apache 2.0.
 
 **Base Model Notice (Gemma 4 — Apache 2.0)**:
 - Base Gemma 4 weights are **not** included in Zunft; download them separately from Google.
 - Gemma 4 is licensed under the [Apache License 2.0](https://ai.google.dev/gemma/apache_2). If you redistribute Gemma 4 base weights alongside these adapters, you must retain Google's copyright and `NOTICE` file as required by Apache 2.0.
-- The **CC-BY-NC-4.0** / Zunft Commercial License terms above apply solely to Zunft's LoRA adapter weights, not to the Apache 2.0 base model.
+- Zunft's adapter weights and the Gemma 4 base model are separate works, each under its own Apache 2.0 license; keep both notices when redistributing them together.
