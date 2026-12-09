@@ -225,10 +225,15 @@ def parse_words_md(text):
             req_lines.extend(body_lines)
 
     reqs = []
+    seen_req_ids = set()
     for line in req_lines:
-        m = re.match(r"^\s*(\d+)[.、]\s*(.+)$", line)
+        m = re.match(r"^\s*(?:[-*]\s*)?(?:\[?REQ-?(\d+)\]?|(\d+))\s*[.、:：)\]]\s*(.+)$", line, re.IGNORECASE)
         if m:
-            reqs.append((m.group(1), m.group(2).strip()))
+            num_raw = m.group(1) or m.group(2)
+            req_id = str(int(num_raw))
+            if req_id not in seen_req_ids:
+                seen_req_ids.add(req_id)
+                reqs.append((req_id, m.group(3).strip()))
 
     req_fns = []
     for line in scope.splitlines():

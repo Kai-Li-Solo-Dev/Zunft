@@ -1,17 +1,25 @@
 task = {
     "def": 'def validate_subscription(sub)',
-    "gets": '`sub: Dict` (包含 `id`, `name`, `amount_cents`, `cycle`, `next_due`, `category`, `active`)',
-    "returns": '`Dict` (验证并标准化后的订阅字典)',
-    "example": '```python；validate_subscription({"id": "vps", "name": "VPS Box", "amount_cents": 1200, "cycle": "yearly", "next_due": "2026-01-31", "category": "infra", "active": True})；# 返回: {"id": "vps", "name": "VPS Box", "amount_cents": 1200, "cycle": "yearly", "next_due": "2026-01-31", "category": "infra", "active": True}；validate_subscription({"id": " ", "name": " ", "amount_cents": 0, "cycle": "invalid", "next_due": "2026-02-30", "category": "", "active": False})；# 抛出 ValueError；```',
+    "gets": '`sub: dict`，包含 `id`, `name`, `amount_cents`, `cycle`, `next_due`, `category`, `active`',
+    "returns": '`dict`，包含驗證並標準化後的欄位',
+    "example": '`{"id": "vps", "name": "VPS Box", "amount_cents": 1200, "cycle": "yearly", "next_due": "2026-01-31", "category": "infra", "active": True}` -> 回傳相同字典；`{"id": " ", "name": " ", "amount_cents": 0, "cycle": "daily", "next_due": "2026-02-30", "active": "yes"}` -> 拋出 `ValueError`；`{"id": "vps", "name": "VPS Box", "amount_cents": 1200, "cycle": "yearly", "next_due": "2026-01-31"}` -> 回傳字典，`category` 為 `"general"`, `active` 為 `True`',
     "called_by": 'monthly_cost_cents',
 }
 
 must_do = [
-    {"what": 'Verify `isinstance(sub, dict)` else raise `ValueError`; assign `sid, name, amt, cycle, due = sub.get("id"), sub.get("name"), sub.get("amount_cents"), sub.get("cycle"), sub.get("next_due")` and `cat, active = sub.get("category", "general"), sub.get("active", True)` on 2 lines; validate in a single `if not (isinstance(sid, str) and sid.strip() and isinstance(name, str) and name.strip() and type(amt) is int and amt > 0 and cycle in ("weekly", "monthly", "yearly") and isinstance(due, str) and len(due) == 10 and isinstance(cat, str) and isinstance(active, bool)): raise ValueError("invalid subscription")`; call `date.fromisoformat(due)`; return `{"id": sid.strip(), "name": name.strip(), "amount_cents": amt, "cycle": cycle, "next_due": due, "category": cat.strip() or "general", "active": active}`.'},
+    {"what": '檢查 `id` 和 `name` 是否為非空字串（去除空白）'},
+    {"what": '檢查 `amount_cents` 是否為正整數（非布林值）'},
+    {"what": '檢查 `cycle` 是否為 `"weekly"`, `"monthly"`, `"yearly"` 之一'},
+    {"what": '檢查 `next_due` 是否為有效的 ISO 日期'},
+    {"what": '檢查 `category` 是否為字串（去除空白，預設為 `"general"`）'},
+    {"what": '檢查 `active` 是否為布林值（預設為 `True`）'},
+    {"what": '若有任何無效或缺失的必填欄位，拋出 `ValueError`'},
+    {"what": '回傳新的標準化字典，不修改輸入'},
 ]
 
 terms = {
-    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, timedelta; from calendar import monthrange; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, date, timedelta; from calendar import monthrange; from typing import Dict, List. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=3, 巢狀=1, 行數=18, 結構：寫出來的判斷 2、迴圈 0；擠在一行裡的判斷 0、迴圈 0；最長的一行 105 字): 路數 3、巢狀 1、行數 18（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\ndef validate_subscription(sub):\n    if not isinstance(sub, dict):\n        raise ValueError("invalid subscription")\n    sid, name = sub.get("id"), sub.get("name")\n    amt, cycle, due = sub.get("amount_cents"), sub.get("cycle"), sub.get("next_due")\n    cat, active = sub.get("category", "general"), sub.get("active", True)\n    ok = (\n        isinstance(sid, str) and bool(sid.strip()) and isinstance(name, str) and bool(name.strip())\n        and type(amt) is int and amt > 0 and cycle in ("weekly", "monthly", "yearly")\n        and isinstance(due, str) and len(due) == 10 and isinstance(cat, str) and isinstance(active, bool)\n    )\n    if not ok:\n        raise ValueError("invalid subscription")\n    date.fromisoformat(due)\n    return {\n        "id": sid.strip(), "name": name.strip(), "amount_cents": amt, "cycle": cycle,\n        "next_due": due, "category": cat.strip() or "general", "active": active,\n    }',
 }
 
 # job: write the Python function in task. Do each item in must_do.

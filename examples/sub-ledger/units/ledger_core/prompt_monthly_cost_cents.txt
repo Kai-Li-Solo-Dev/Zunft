@@ -1,19 +1,18 @@
 task = {
     "def": 'def monthly_cost_cents(sub)',
-    "gets": '`sub: Dict` (包含 `amount_cents`, `cycle`, `active`)',
-    "returns": '`int` (每月成本，单位为分)',
-    "example": '```python；monthly_cost_cents({"amount_cents": 1200, "cycle": "yearly", "active": True})；# 返回: 100；monthly_cost_cents({"amount_cents": 1200, "cycle": "invalid", "active": True})；# 抛出 ValueError；monthly_cost_cents({"amount_cents": 1200, "cycle": "yearly", "active": False})；# 返回: 0；```',
+    "gets": '`sub: dict`，包含 `amount_cents`, `cycle`, `active`',
+    "returns": '`int`，表示每月成本（以分為單位）',
+    "example": '`{"amount_cents": 1200, "cycle": "yearly", "active": True}` -> `100`；`{"amount_cents": 1200, "cycle": "monthly", "active": False}` -> `0`；`{"amount_cents": 1200, "cycle": "daily", "active": True}` -> 拋出 `ValueError`',
     "called_by": 'advance_next_due',
 }
 
 must_do = [
-    {"what": '如果 `active` 为 `False` 返回 `0`'},
-    {"what": '否则根据 `cycle` 计算每月成本：`weekly` -> `round(amount_cents * 52 / 12)`，`monthly` -> `amount_cents`，`yearly` -> `round(amount_cents / 12)`'},
-    {"what": '返回计算结果。'},
+    {"what": '若 `not sub.get("active", True)`，回傳 `0`'},
+    {"what": '檢查 `cycle` 是否為 `"weekly"`, `"monthly"", `"yearly"` 之一（否則拋出 `ValueError`）；根據 `cycle` 計算每月成本：`weekly` -> `round(amount_cents * 52 / 12)`，`monthly` -> `amount_cents`，`yearly` -> `round(amount_cents / 12)`；回傳計算結果'},
 ]
 
 terms = {
-    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, timedelta; from calendar import monthrange; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, date, timedelta; from calendar import monthrange; from typing import Dict, List. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
 }
 
 # job: write the Python function in task. Do each item in must_do.

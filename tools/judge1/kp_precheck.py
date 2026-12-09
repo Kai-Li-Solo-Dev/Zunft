@@ -318,6 +318,95 @@ def precheck_all(folder):
     raise ValueError(f"不支援的預檢語言：{lang}")
 
 
+def _extract_case_req_ids(item):
+    """Extract normalized numeric requirement IDs from a test case's `reqs` or `需求` field."""
+    if not isinstance(item, dict):
+        return []
+    raw = item.get("reqs")
+    if raw is None:
+        raw = item.get("需求")
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raw = [raw]
+    out = []
+    for tok in raw:
+        if isinstance(tok, bool):
+            continue
+        if isinstance(tok, int):
+            if tok > 0:
+                out.append(str(tok))
+            continue
+        m = re.fullmatch(r"\s*(?:REQ-?|R)?(\d+)\s*", str(tok), re.IGNORECASE)
+        if m:
+            out.append(str(int(m.group(1))))
+    return out
+
+
+def _check_requirement_traceability(folder, winfo, parsed, fn_names, upstream_names):
+    """Enforce KP2a requirement traceability across design.md and cases_<fn>.json."""
+    reqs = winfo.get("requirements") or []
+    if not reqs:
+        return []
+
+    errors = []
+    covered = parsed.get("covered")
+    valid_fn_set = set(fn_names) | set(upstream_names)
+    req_to_fns = {}
+
+    if covered is None:
+        errors.append(
+            "設計.md / design.md 缺少需求對照段落（`## 要求對到哪個函式` 或 `## Requirement Coverage`），"
+            f"必須逐條將 spec.md 的 {len(reqs)} 條編號需求對到具體函式"
+        )
+        return errors
+
+    for req_id, req_text in reqs:
+        mapped = covered.get(req_id, [])
+        valid_mapped = [f for f in mapped if f in valid_fn_set]
+        if not valid_mapped:
+            snippet = req_text[:80] + ("..." if len(req_text) > 80 else "")
+            if mapped:
+                errors.append(
+                    f"需求 REQ-{req_id}（{snippet}）對到的函式 {mapped} 不在本單元或上游函式清單中"
+                )
+            else:
+                errors.append(
+                    f"設計.md / design.md 漏掉需求 REQ-{req_id}（{snippet}），請在需求對照表對應到具體函式並寫入 `- 要做的事：`"
+                )
+        else:
+            req_to_fns[req_id] = set(valid_mapped)
+
+    # Check that every requirement mapped to a local function is covered by at least one case
+    fn_set = set(fn_names)
+    case_reqs_by_fn = {}
+    for name in fn_names:
+        cpath = folder / f"cases_{name}.json"
+        if not cpath.is_file():
+            continue
+        try:
+            cdata = json.loads(cpath.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        ids = set()
+        for item in cdata.get("題") or []:
+            ids.update(_extract_case_req_ids(item))
+        case_reqs_by_fn[name] = ids
+
+    for req_id, req_text in reqs:
+        mapped_local = [f for f in req_to_fns.get(req_id, set()) if f in fn_set]
+        if not mapped_local:
+            continue
+        covered_in_mapped = any(req_id in case_reqs_by_fn.get(f, set()) for f in mapped_local)
+        if not covered_in_mapped:
+            snippet = req_text[:80] + ("..." if len(req_text) > 80 else "")
+            errors.append(
+                f"cases 缺少需求 REQ-{req_id} 覆蓋（{snippet}）：請在 {mapped_local} 的 `cases_<fn>.json` 中至少加 1 題並標註 `\"reqs\": [{int(req_id)}]`"
+            )
+
+    return errors
+
+
 def check_design(folder):
     """第 2 站檢查點（Architect → Code Builder）：連帶先驗第 1 站 check-prep，再驗單一解析、法、需求覆蓋、compare 門檻、標準 Prompt、三語言 precheck。"""
     folder = Path(folder).expanduser().resolve()
@@ -344,7 +433,7 @@ def check_design(folder):
             f"違反那條法：已鎖定的函式清單為 {rec['函式']}，但目前 設計.md 為 {fn_names}\n{函式清單.law()}"
         )
 
-    # 2. 公開入口檢查（只卡原話明定的公開入口是否都在，不卡設計文件的排版章節）
+    # 2. 公開入口與需求可追溯性檢查（spec.md 編號需求 → design.md 函式對照 → cases_<fn>.json 覆蓋）
     words_path = zunft_paths.find_spec(folder)
     winfo = {"requirements": [], "required_entrypoints": []}
     upstream_names = {
@@ -361,6 +450,7 @@ def check_design(folder):
             errors.append(
                 f"原話.md 指定本支必須提供公開入口函式 {missing_ep}，但 設計.md 未將其納入函式清單"
             )
+        errors.extend(_check_requirement_traceability(folder, winfo, parsed, fn_names, upstream_names))
 
     # 3. 標準 Prompt（System Helper 自動從 設計.md 補齊缺失的標準格式）與 compare 門檻
     mode = parse_mode(folder)

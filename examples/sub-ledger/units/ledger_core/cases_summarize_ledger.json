@@ -2,31 +2,23 @@
  "函式": "summarize_ledger",
  "題": [
   {
-   "名字": "正常情况 - 单个订阅",
+   "名字": "single active yearly subscription",
+   "reqs": [5],
    "參數": [
-    [
-     {
-      "id": "vps",
-      "amount_cents": 1200,
-      "cycle": "yearly",
-      "active": true,
-      "category": "infra"
-     }
-    ]
+    [{"id": "vps", "amount_cents": 1200, "cycle": "yearly", "active": true, "category": "infra"}]
    ],
    "預期": {
     "active_count": 1,
     "monthly_total_cents": 100,
     "yearly_total_cents": 1200,
-    "by_category": {
-     "infra": 100
-    }
+    "by_category": {"infra": 100}
    }
   },
   {
-   "名字": "空列表 - 返回零值",
+   "名字": "inactive subscription ignored",
+   "reqs": [5],
    "參數": [
-    []
+    [{"id": "vps", "amount_cents": 1200, "cycle": "yearly", "active": false, "category": "infra"}]
    ],
    "預期": {
     "active_count": 0,
@@ -36,33 +28,31 @@
    }
   },
   {
-   "名字": "多个订阅 - 正确汇总",
+   "名字": "empty list",
+   "reqs": [5],
+   "參數": [[]],
+   "預期": {
+    "active_count": 0,
+    "monthly_total_cents": 0,
+    "yearly_total_cents": 0,
+    "by_category": {}
+   }
+  },
+  {
+   "名字": "mixed weekly monthly yearly rounding and sorted categories",
+   "reqs": [5],
    "參數": [
     [
-     {
-      "id": "vps",
-      "amount_cents": 1200,
-      "cycle": "yearly",
-      "active": true,
-      "category": "infra"
-     },
-     {
-      "id": "music",
-      "amount_cents": 1200,
-      "cycle": "monthly",
-      "active": true,
-      "category": "entertainment"
-     }
+     {"id": "w1", "amount_cents": 500, "cycle": "weekly", "active": true, "category": "media"},
+     {"id": "y1", "amount_cents": 1000, "cycle": "yearly", "active": true, "category": "cloud"},
+     {"id": "m1", "amount_cents": 999, "cycle": "monthly", "active": true, "category": "cloud"}
     ]
    ],
    "預期": {
-    "active_count": 2,
-    "monthly_total_cents": 1300,
-    "yearly_total_cents": 15600,
-    "by_category": {
-     "infra": 100,
-     "entertainment": 1200
-    }
+    "active_count": 3,
+    "monthly_total_cents": 3249,
+    "yearly_total_cents": 38988,
+    "by_category": {"cloud": 1082, "media": 2167}
    }
   }
  ]

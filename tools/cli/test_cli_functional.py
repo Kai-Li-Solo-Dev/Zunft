@@ -204,7 +204,7 @@ def test_functional_compare_and_py_report(tmp_path):
 
 def test_functional_audit_cli_against_mock_http_server(tmp_path):
     received_headers = {}
-    verdict_holder = {"reply": "All requirements covered.\nVERDICT: PASS"}
+    verdict_holder = {"reply": "REQ-1: PASS - covered\nREQ-2: PASS - covered\nVERDICT: PASS"}
 
     class _MockHandler(http.server.BaseHTTPRequestHandler):
         def do_POST(self):

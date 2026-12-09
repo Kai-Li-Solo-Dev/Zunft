@@ -2,7 +2,10 @@
  "函式": "upcoming_renewals",
  "題": [
   {
-   "名字": "正常情况 - 找到即将到期的订阅",
+   "名字": "valid active subscription within range",
+   "reqs": [
+    4
+   ],
    "參數": [
     [
      {
@@ -24,7 +27,10 @@
    ]
   },
   {
-   "名字": "无活跃订阅 - 返回空列表",
+   "名字": "inactive subscription",
+   "reqs": [
+    4
+   ],
    "參數": [
     [
      {
@@ -39,24 +45,10 @@
    "預期": []
   },
   {
-   "名字": "无效日期 - 抛出异常",
-   "參數": [
-    [
-     {
-      "id": "vps",
-      "next_due": "2026-01-31",
-      "active": true
-     }
-    ],
-    "invalid",
-    30
+   "名字": "invalid within_days (negative)",
+   "reqs": [
+    4
    ],
-   "預期": {
-    "丟出": "ValueError"
-   }
-  },
-  {
-   "名字": "负天数 - 抛出异常",
    "參數": [
     [
      {
@@ -71,6 +63,42 @@
    "預期": {
     "丟出": "ValueError"
    }
+  },
+  {
+   "名字": "multiple subscriptions sorted",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "id": "b",
+      "next_due": "2026-01-31",
+      "active": true
+     },
+     {
+      "id": "a",
+      "next_due": "2026-01-31",
+      "active": true
+     }
+    ],
+    "2026-01-15",
+    30
+   ],
+   "預期": [
+    {
+     "id": "a",
+     "next_due": "2026-01-31",
+     "active": true,
+     "days_until": 16
+    },
+    {
+     "id": "b",
+     "next_due": "2026-01-31",
+     "active": true,
+     "days_until": 16
+    }
+   ]
   }
  ]
 }

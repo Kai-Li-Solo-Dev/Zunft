@@ -2,35 +2,52 @@
  "函式": "advance_next_due",
  "題": [
   {
-   "名字": "monthly advance",
-   "參數": [
-    "2026-01-31",
-    "monthly",
-    "2026-02-15"
-   ],
+   "名字": "monthly clamp",
+   "reqs": [3],
+   "參數": ["2026-01-31", "monthly", "2026-02-15"],
    "預期": "2026-02-28"
   },
   {
-   "名字": "invalid cycle",
-   "參數": [
-    "2026-01-31",
-    "invalid",
-    "2026-02-15"
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
+   "名字": "monthly multi-step preserves original day",
+   "reqs": [3],
+   "參數": ["2026-01-31", "monthly", "2026-03-15"],
+   "預期": "2026-03-31"
   },
   {
-   "名字": "invalid date",
-   "參數": [
-    "2026-02-30",
-    "monthly",
-    "2026-02-15"
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
+   "名字": "already on or after as_of unchanged",
+   "reqs": [3],
+   "參數": ["2026-03-01", "monthly", "2026-02-15"],
+   "預期": "2026-03-01"
+  },
+  {
+   "名字": "yearly leap year clamp",
+   "reqs": [3],
+   "參數": ["2024-02-29", "yearly", "2025-02-15"],
+   "預期": "2025-02-28"
+  },
+  {
+   "名字": "weekly multi-step advance until >= as_of",
+   "reqs": [3],
+   "參數": ["2026-01-31", "weekly", "2026-02-15"],
+   "預期": "2026-02-21"
+  },
+  {
+   "名字": "invalid cycle",
+   "reqs": [3],
+   "參數": ["2026-01-31", "daily", "2026-02-15"],
+   "預期": {"丟出": "ValueError"}
+  },
+  {
+   "名字": "invalid next_due",
+   "reqs": [3],
+   "參數": ["2026-02-30", "monthly", "2026-03-15"],
+   "預期": {"丟出": "ValueError"}
+  },
+  {
+   "名字": "invalid as_of",
+   "reqs": [3],
+   "參數": ["2026-01-31", "monthly", "2026-02-30"],
+   "預期": {"丟出": "ValueError"}
   }
  ]
 }

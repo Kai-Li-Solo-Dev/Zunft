@@ -1,22 +1,23 @@
 task = {
     "def": 'def upcoming_renewals(subs, as_of, within_days)',
-    "gets": '`subs: List[Dict]` (订阅列表), `as_of: str` (ISO 日期), `within_days: int` (天数)',
-    "returns": '`List[Dict]` (即将到期的订阅列表)',
-    "example": '```python；upcoming_renewals([{"id": "vps", "next_due": "2026-01-31", "active": True}], "2026-01-15", 30)；# 返回: [{"id": "vps", "next_due": "2026-01-31", "active": True, "days_until": 16}]；upcoming_renewals([{"id": "vps", "next_due": "2026-01-31", "active": False}], "2026-01-15", 30)；# 返回: []；upcoming_renewals([{"id": "vps", "next_due": "2026-01-31", "active": True}], "invalid", 30)；# 抛出 ValueError；```',
+    "gets": '`subs: list[dict]`, `as_of: str` (ISO 日期), `within_days: int`',
+    "returns": '`list[dict]`，包含即將到期的訂閱',
+    "example": '`[{"id": "vps", "next_due": "2026-01-31", "active": True}], "2026-01-15", 30` -> `[{"id": "vps", "next_due": "2026-01-31", "active": True, "days_until": 16}]`；`[{"id": "vps", "next_due": "2026-01-31", "active": False}], "2026-01-15", 30` -> `[]`；`[{"id": "vps", "next_due": "2026-01-31", "active": True}], "2026-01-15", -1` -> 拋出 `ValueError`',
     "called_by": 'summarize_ledger',
 }
 
 must_do = [
-    {"what": '验证 `as_of` 为有效的 ISO 日期'},
-    {"what": '验证 `within_days` 为非负整数'},
-    {"what": '过滤出 `active` 为 `True` 且 `next_due` 在 `as_of` 后 `within_days` 天内的订阅'},
-    {"what": '为每个订阅添加 `days_until` 字段'},
+    {"what": '檢查 `as_of` 是否為有效的 ISO 日期'},
+    {"what": '檢查 `within_days` 是否為非負整數（非布林值，否則拋出 `ValueError`）'},
+    {"what": '過濾出所有 `active` 為 `True` 且 `0 <= (next_due - as_of).days <= within_days` 的訂閱'},
+    {"what": '複製每個訂閱並新增 `"days_until": int` 欄位'},
     {"what": '按 `(next_due, id)` 排序'},
-    {"what": '返回过滤并排序后的列表。'},
+    {"what": '回傳新列表'},
 ]
 
 terms = {
-    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, timedelta; from calendar import monthrange; from typing import Dict, List, Optional. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from datetime import datetime, date, timedelta; from calendar import monthrange; from typing import Dict, List. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=2, 巢狀=1, 行數=10, 結構：寫出來的判斷 1、迴圈 0；擠在一行裡的判斷 0、迴圈 1；最長的一行 116 字): 路數 2、巢狀 1、行數 10（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\ndef upcoming_renewals(subs, as_of, within_days):\n    if not (isinstance(as_of, str) and len(as_of) == 10 and type(within_days) is int and within_days >= 0):\n        raise ValueError("invalid input")\n    as_of_date = date.fromisoformat(as_of)\n    out = [\n        {**sub, "days_until": (date.fromisoformat(sub["next_due"]) - as_of_date).days}\n        for sub in subs\n        if sub.get("active") is True and 0 <= (date.fromisoformat(sub["next_due"]) - as_of_date).days <= within_days\n    ]\n    return sorted(out, key=lambda x: (x["next_due"], x["id"]))',
 }
 
 # job: write the Python function in task. Do each item in must_do.

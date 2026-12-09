@@ -304,7 +304,12 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             f"- Code Builder ONLY sees `{shared_file}` and `prompt_<fn>.txt` (compiled from `{design_fname}`). It NEVER sees `cases_<fn>.json`.\n"
             f"- The test runner checks exact equality (`got == expected`). Any exact string (including `Err(...)` text or output format) you plan to assert in cases MUST be written explicitly in `{design_fname}`.\n"
             "- Each `### <fn>` is compiled and tested in isolation — there is no hidden helper file; list EVERY function you plan to call as its own `### <fn>` with exact single-line headers `- 拿到：...`, `- 交出：...`, `- 要做的事：...`, `- 例子：...`. Always mark nullable params explicitly (e.g. `list | None`) in `- 拿到：` and include None/edge examples in `- 例子：`. Keep each function small and simple (Rust: <=40 lines, <=10 branches; Python: <=25 lines, <=6 branches).\n"
-            "- NEVER write vague 1-line summaries in `- 要做的事：` (e.g. 'calculate streaks'). Because Code Builder is blind to `spec.md` and `cases_*.json`, `- 要做的事：` MUST be a concrete, semicolon-separated step list specifying: exact validation & defaults, exact data representation, which sibling helpers to call, and exact return shape.\n"
+            "- NEVER write vague 1-line summaries in `- 要做的事：` (e.g. 'calculate streaks'). Because Code Builder is blind to `spec.md` and `cases_*.json`, `- 要做的事：` MUST be a concrete, semicolon-separated step list specifying: exact validation & defaults, exact loops/termination conditions (e.g. 'repeat while X < Y'), exact sibling helper calls (e.g. 'call monthly_cost_cents(sub) instead of re-implementing'), exact rounding rules, and exact return shape.\n"
+            f"- MANDATORY Requirement Traceability: `{design_fname}` MUST end with a `## Requirement Coverage` (or `## 要求對到哪個函式`) section mapping EVERY numbered requirement from `{spec_path.name}` to its implementing function(s), e.g.:\n"
+            "  `## Requirement Coverage`\n"
+            "  `- 1: fn_a`\n"
+            "  `- 2: fn_b, fn_c`\n"
+            "  Every single clause of every numbered requirement MUST appear explicitly in the mapped function's `- 要做的事：`. `check-design` will reject any missing requirement.\n"
             "- Micro-structure discipline (aligned with `architect` Skill): before writing each function's `- 要做的事：`, mentally compare two basic idioms (e.g., `if/elif/elif` chains vs lookup dict / `vals.count()` / `sum()` / `max()` / comprehensions) and explicitly name the simpler representation in `- 要做的事：` so Code Builder naturally lands well under the line/branch limit without cramming. If one function would exceed 25 lines or 6 branches (e.g. combining two unrelated modes), split it into small sibling functions.\n"
             f"- Before finalizing `{design_fname}`, dry-run one concrete input end-to-end across your functions: if input format and display format differ (e.g. `YYYYMM` vs `YYYY-MM`), state explicitly which function converts it and keep all specs and examples 100% consistent."
             + skill_block
@@ -323,20 +328,22 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
 
     # Step 2: Cases (gemma4 走單函式 JSON Schema 多段續跑；DeepSeek 等維持 3 函式一批)
     design_txt = design_path.read_text(encoding="utf-8")
+    spec_txt = spec_path.read_text(encoding="utf-8")
     shared_txt = (folder / shared_file).read_text(encoding="utf-8") if (folder / shared_file).is_file() else ""
     all_fns = [f["name"] for f in KP.parse_design_md(design_txt, strict=False)["functions"]]
     target_fns = [f for f in all_fns if f in set(only_list)] if orig_design else all_fns
     sys2 = (
         f"You are the judge1.0 Architect writing test cases for unit `{folder.name}` ({lang}).\n"
-        "Output ONLY file blocks formatted as:\n===FILE: cases_<fn>.json===\n{\"函式\": \"<fn>\", \"題\": [{\"名字\": \"...\", \"參數\": [...], \"預期\": ...}]}\n===END===\n"
+        "Output ONLY file blocks formatted as:\n===FILE: cases_<fn>.json===\n{\"函式\": \"<fn>\", \"題\": [{\"名字\": \"...\", \"reqs\": [1], \"參數\": [...], \"預期\": ...}]}\n===END===\n"
         "Rules:\n"
         "- Emit one `===FILE: cases_<fn>.json===` block for EACH requested function (>= 2 cases each).\n"
+        "- MANDATORY Requirement Coverage: EVERY case object MUST include `\"reqs\": [<int>, ...]` listing the numbered requirement ID(s) from `spec.md` it verifies. Every requirement mapped to `<fn>` in `## Requirement Coverage` MUST be covered by at least one case in `cases_<fn>.json`, especially conditional/loop clauses ('until', 'while', 'if', multi-step advance, already-satisfied boundary, cross-function consistency, invalid inputs).\n"
         "- For Rust/C, every element of `參數` and `預期` MUST be a valid code expression string matching the exact parameter/return types in `設計.md` and `型別.rs`.\n"
         "- For Python or TypeScript, use strictly valid JSON values (`null`, `true`, `false` — NEVER Python `None`/`True`/`False`).\n"
         "- For Python/TypeScript exception cases, set `預期` to `{\"丟出\": \"<ExcType>\"}` (e.g. `ValueError` in Python or `Error` in TypeScript; OMIT `\"訊息\"` unless that exact message string is written verbatim in `design.md`).\n"
         "- For Go, every element of `參數` and `預期` MUST be a valid Go expression string matching the exact parameter/return types in `design.md` and `types.go`.\n"
         "- ONLY assert exact strings that are explicitly specified in `設計.md`.\n"
-        "- Trace EVERY case's `參數` through that function's validation rules and branches in `設計.md` so `預期` never contradicts the spec."
+        "- Trace EVERY case's `參數` through BOTH `spec.md` and `設計.md` so `預期` never contradicts the spec."
     )
 
     def _emit_cases(fn_list: list[str], resume: bool) -> None:
@@ -344,17 +351,18 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             todo = arch_structured.pending_case_fns(fn_list, _valid_case_fns(fn_list) if resume else [])
             sys2_one = (
                 f"You are the judge1.0 Architect writing test cases for ONE function in `{folder.name}` ({lang}).\n"
-                "Output ONLY valid JSON matching the schema (>= 2 cases). Match exact parameter count and types from `設計.md`."
+                "Output ONLY valid JSON matching the schema (>= 2 cases). Match exact parameter count and types from `設計.md`, "
+                "and tag every case with `reqs: [<int>, ...]` covering ALL requirements mapped to this function in `## Requirement Coverage`."
             )
             for fn_name in todo:
-                usr2_one = f"## {shared_file}\n{shared_txt}\n\n## 設計.md\n{design_txt}\n\nGenerate JSON test cases ONLY for function `{fn_name}`."
+                usr2_one = f"## {spec_path.name}\n{spec_txt}\n\n## {shared_file}\n{shared_txt}\n\n## 設計.md\n{design_txt}\n\nGenerate JSON test cases ONLY for function `{fn_name}`."
                 obj = _call_json(sys2_one, usr2_one, arch_structured.cases_schema(True))
                 obj["函式"] = fn_name
                 (folder / f"cases_{fn_name}.json").write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         else:
             for i in range(0, len(fn_list), 3):
                 batch = fn_list[i:i + 3]
-                usr2 = f"## {shared_file}\n{shared_txt}\n\n## 設計.md\n{design_txt}\n\nOutput `cases_<fn>.json` blocks ONLY for these functions: {batch}"
+                usr2 = f"## {spec_path.name}\n{spec_txt}\n\n## {shared_file}\n{shared_txt}\n\n## 設計.md\n{design_txt}\n\nOutput `cases_<fn>.json` blocks ONLY for these functions: {batch}"
                 _write_blocks(folder, _call(sys2, usr2, effort="low"), shared_file, design_fname=design_fname)
 
     _emit_cases(target_fns, resume=not orig_design)
@@ -379,7 +387,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
                 "Output ONLY the modified file blocks using `===FILE: <name>===` ... `===END===`."
             )
             rep_usr = (
-                f"Error:\n{err}\n\nCurrent {shared_file}:\n{shared_txt}\n\nCurrent {design_fname}:\n{design_txt}\n\n"
+                f"Error:\n{err}\n\n{spec_path.name}:\n{spec_txt}\n\nCurrent {shared_file}:\n{shared_txt}\n\nCurrent {design_fname}:\n{design_txt}\n\n"
                 f"Existing case files: {sorted(p.name for p in folder.glob('cases_*.json'))}"
             )
             rep_blocks = _call(rep_sys, rep_usr)

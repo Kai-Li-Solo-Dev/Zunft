@@ -187,8 +187,8 @@ def test_scaffold_and_check_design_catches_cheat_and_precheck(tmp_path):
     pfile.write_text(orig_prompt, encoding="utf-8")
     (unit / "cases_grade.json").write_text(
         json.dumps({"函式": "grade", "題": [
-            {"名字": "wrong_arity", "參數": [95, 100], "預期": "A"},
-            {"名字": "F", "參數": [40], "預期": "F"},
+            {"名字": "wrong_arity", "reqs": [1], "參數": [95, 100], "預期": "A"},
+            {"名字": "F", "reqs": [1], "參數": [40], "預期": "F"},
         ]}, ensure_ascii=False),
         encoding="utf-8",
     )
@@ -198,8 +198,8 @@ def test_scaffold_and_check_design_catches_cheat_and_precheck(tmp_path):
     # 修好 cases -> 全綠燈通過！
     (unit / "cases_grade.json").write_text(
         json.dumps({"函式": "grade", "題": [
-            {"名字": "A", "參數": [95], "預期": "A"},
-            {"名字": "F", "參數": [40], "預期": "F"},
+            {"名字": "A", "reqs": [1], "參數": [95], "預期": "A"},
+            {"名字": "F", "reqs": [1], "參數": [40], "預期": "F"},
         ]}, ensure_ascii=False),
         encoding="utf-8",
     )
@@ -362,3 +362,90 @@ def test_product_handoff_routing(tmp_path):
     import 寫_architect_dsh
     with pytest.raises(ValueError, match="交 kai 決定"):
         寫_architect_dsh.run_architect(str(unit))
+
+
+def test_kp2_requirement_traceability_and_audit_enforcement(tmp_path):
+    """Verify KP2a requirement traceability (spec -> design -> cases) and KP2b per-REQ audit enforcement."""
+    import kp_audit_pack
+
+    (tmp_path / "結構圖.md").write_text(VALID_SMAP, encoding="utf-8")
+    unit = tmp_path / "calc_u"
+    unit.mkdir()
+    (unit / "模式.txt").write_text("語言：python\n誰寫：deepseek\n", encoding="utf-8")
+    (unit / "import.txt").write_text("", encoding="utf-8")
+    (unit / "原話.md").write_text(
+        "# calc_u\n\n## 原話與終點\n- Classify score.\n\n## 範圍與邊界\n- Pure function.\n\n"
+        "## Requirements\n"
+        "1. Return 'A' when score >= 90 else 'F'.\n"
+        "REQ-2: Reject negative scores with ValueError.\n",
+        encoding="utf-8",
+    )
+
+    # 1. Missing Requirement Coverage section -> blocked
+    (unit / "設計.md").write_text(
+        "# calc_u Design\n\n## 函式（1 個）\n\n### grade\n"
+        "- 拿到：`score: int`\n- 交出：`str`\n"
+        "- 要做的事：If score < 0 raise ValueError; return 'A' if score >= 90 else 'F'.\n"
+        "- 例子：`grade(95) -> 'A'`\n",
+        encoding="utf-8",
+    )
+    (unit / "cases_grade.json").write_text(
+        json.dumps({"函式": "grade", "題": [
+            {"名字": "A", "reqs": [1], "參數": [95], "預期": "A"},
+            {"名字": "neg", "reqs": [2], "參數": [-1], "預期": {"丟出": "ValueError"}},
+        ]}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    KP.scaffold_prompts(unit, overwrite=True)
+    with pytest.raises(ValueError, match="缺少需求對照段落"):
+        KP.check_design(unit)
+
+    # 2. Requirement Coverage misses REQ-2 -> blocked
+    (unit / "設計.md").write_text(
+        (unit / "設計.md").read_text(encoding="utf-8") + "\n## Requirement Coverage\n- REQ-1: grade\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="REQ-2"):
+        KP.check_design(unit)
+
+    # 3. Design maps both REQ-1 & REQ-2, but cases miss REQ-2 -> blocked
+    (unit / "設計.md").write_text(
+        (unit / "設計.md").read_text(encoding="utf-8") + "- REQ-2: grade\n",
+        encoding="utf-8",
+    )
+    (unit / "cases_grade.json").write_text(
+        json.dumps({"函式": "grade", "題": [
+            {"名字": "A", "reqs": [1], "參數": [95], "預期": "A"},
+            {"名字": "F", "reqs": [1], "參數": [40], "預期": "F"},
+        ]}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="cases 缺少需求 REQ-2"):
+        KP.check_design(unit)
+
+    # 4. Cases cover both REQ-1 and REQ-2 -> PASS
+    (unit / "cases_grade.json").write_text(
+        json.dumps({"函式": "grade", "題": [
+            {"名字": "A", "reqs": [1], "參數": [95], "預期": "A"},
+            {"名字": "neg", "reqs": [2], "參數": [-1], "預期": {"丟出": "ValueError"}},
+        ]}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    assert "PASS check-design" in KP.check_design(unit)
+
+    # 5. KP2b audit verdict enforcement with req_ids
+    v_vague = kp_audit_pack.parse_audit_verdict("Design looks risky.\nVERDICT: FLAG", req_ids=["1", "2"])
+    assert v_vague["ok"] is False and v_vague["invalid_flag"] is True
+
+    v_skip = kp_audit_pack.parse_audit_verdict("REQ-1: PASS - ok\nVERDICT: PASS", req_ids=["1", "2"])
+    assert v_skip["ok"] is False and v_skip["verdict"] == "FLAG" and v_skip["missing_reqs"] == ["2"]
+
+    v_contradict = kp_audit_pack.parse_audit_verdict(
+        "REQ-1: PASS - ok\nREQ-2: FLAG - missing negative check\nVERDICT: PASS", req_ids=["1", "2"]
+    )
+    assert v_contradict["ok"] is False and v_contradict["verdict"] == "FLAG" and v_contradict["flagged_reqs"] == ["2"]
+
+    v_ok = kp_audit_pack.parse_audit_verdict(
+        "REQ-1: PASS - checked\nREQ-2: PASS - checked\nVERDICT: PASS", req_ids=["1", "2"]
+    )
+    assert v_ok["ok"] is True and v_ok["verdict"] == "PASS" and not v_ok["invalid_flag"]

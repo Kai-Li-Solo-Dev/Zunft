@@ -3,6 +3,9 @@
  "題": [
   {
    "名字": "valid subscription",
+   "reqs": [
+    1
+   ],
    "參數": [
     {
      "id": "vps",
@@ -25,16 +28,19 @@
    }
   },
   {
-   "名字": "empty id and name",
+   "名字": "invalid id and name",
+   "reqs": [
+    1
+   ],
    "參數": [
     {
      "id": " ",
      "name": " ",
-     "amount_cents": 0,
-     "cycle": "invalid",
-     "next_due": "2026-02-30",
-     "category": "",
-     "active": false
+     "amount_cents": 1200,
+     "cycle": "yearly",
+     "next_due": "2026-01-31",
+     "category": "infra",
+     "active": true
     }
    ],
    "預期": {
@@ -42,7 +48,10 @@
    }
   },
   {
-   "名字": "default category and active",
+   "名字": "missing category and active",
+   "reqs": [
+    1
+   ],
    "參數": [
     {
      "id": "vps",
@@ -60,6 +69,86 @@
     "next_due": "2026-01-31",
     "category": "general",
     "active": true
+   }
+  },
+  {
+   "名字": "invalid amount_cents",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "id": "vps",
+     "name": "VPS Box",
+     "amount_cents": 0,
+     "cycle": "yearly",
+     "next_due": "2026-01-31",
+     "category": "infra",
+     "active": true
+    }
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "invalid cycle",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "id": "vps",
+     "name": "VPS Box",
+     "amount_cents": 1200,
+     "cycle": "daily",
+     "next_due": "2026-01-31",
+     "category": "infra",
+     "active": true
+    }
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "invalid next_due",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "id": "vps",
+     "name": "VPS Box",
+     "amount_cents": 1200,
+     "cycle": "yearly",
+     "next_due": "2026-02-30",
+     "category": "infra",
+     "active": true
+    }
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "invalid active",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "id": "vps",
+     "name": "VPS Box",
+     "amount_cents": 1200,
+     "cycle": "yearly",
+     "next_due": "2026-01-31",
+     "category": "infra",
+     "active": "yes"
+    }
+   ],
+   "預期": {
+    "丟出": "ValueError"
    }
   }
  ]

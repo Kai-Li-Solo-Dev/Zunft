@@ -18,6 +18,31 @@ import zunft_paths  # noqa: E402
 import 關鍵點 as KP  # noqa: E402
 
 
+def _summarize_cases(folder: Path) -> str:
+    lines: list[str] = []
+    for cp in sorted(folder.glob("cases_*.json")):
+        try:
+            obj = json.loads(cp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        fn = obj.get("函式") or cp.stem.removeprefix("cases_")
+        lines.append(f"### {fn} ({cp.name})")
+        for it in obj.get("題") or []:
+            if not isinstance(it, dict):
+                continue
+            name = it.get("名字", "")
+            reqs = it.get("reqs") or it.get("需求") or []
+            args_s = json.dumps(it.get("參數"), ensure_ascii=False)
+            exp_s = json.dumps(it.get("預期"), ensure_ascii=False)
+            if len(args_s) > 140:
+                args_s = args_s[:137] + "..."
+            if len(exp_s) > 120:
+                exp_s = exp_s[:117] + "..."
+            req_tag = f" [reqs={reqs}]" if reqs else ""
+            lines.append(f"- {name}{req_tag}: args={args_s} -> expected={exp_s}")
+    return "\n".join(lines)
+
+
 def run_audit(folder_str: str) -> tuple[bool, str]:
     folder = Path(folder_str).expanduser().resolve()
     words_p = zunft_paths.find_spec(folder)
@@ -30,11 +55,18 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
     smap_rel = mode.get("structure_map") or ""
     smap_p = (folder / smap_rel).resolve() if smap_rel else zunft_paths.find_structure_map(folder.parent.parent)
     smap_txt = smap_p.read_text(encoding="utf-8") if smap_p.is_file() else ""
+    words_txt = words_p.read_text(encoding="utf-8")
+    winfo = KP.parse_words_md(words_txt)
+    reqs = winfo.get("requirements") or []
+    req_ids = [rid for rid, _ in reqs]
+    cases_summary = _summarize_cases(folder)
     sys_p, usr_p = kp_audit_pack.build_audit_messages(
         folder.name,
         smap_txt,
-        words_p.read_text(encoding="utf-8"),
+        words_txt,
         design_p.read_text(encoding="utf-8"),
+        reqs=reqs,
+        cases_summary=cases_summary,
     )
     slot = zunft_config.get_slot("auditor", folder)
     auditor_mode = str(slot.get("mode") or "").strip().lower()
@@ -52,23 +84,36 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
         model_name = str(slot.get("model") or "gemma12b").strip()
         headers = {"Content-Type": "application/json"}
     t0 = time.time()
-    payload = {
-        "model": model_name,
-        "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": usr_p}],
-        "temperature": 0.2,
-        "max_tokens": 4096,
-    }
-    req = urllib.request.Request(
-        chat_url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers=headers,
-    )
-    with urllib.request.urlopen(req, timeout=180) as resp:  # nosec B310
-        data = json.loads(resp.read().decode("utf-8"))
-    if not use_cloud:
-        gemma12b_zone.touch()
-    raw = (data["choices"][0]["message"].get("content") or "").strip()
-    verdict = kp_audit_pack.parse_audit_verdict(raw)
+
+    def _call_auditor(user_msg: str) -> str:
+        payload = {
+            "model": model_name,
+            "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": user_msg}],
+            "temperature": 0.2,
+            "max_tokens": 4096,
+        }
+        req = urllib.request.Request(
+            chat_url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+        )
+        with urllib.request.urlopen(req, timeout=180) as resp:  # nosec B310
+            data = json.loads(resp.read().decode("utf-8"))
+        if not use_cloud:
+            gemma12b_zone.touch()
+        return (data["choices"][0]["message"].get("content") or "").strip()
+
+    raw = _call_auditor(usr_p)
+    verdict = kp_audit_pack.parse_audit_verdict(raw, req_ids=req_ids)
+    if req_ids and (verdict.get("invalid_flag") or verdict.get("missing_reqs")):
+        retry_note = (
+            "\n\n[AUDIT RETRY REQUIREMENT]\n"
+            "Your previous response skipped required REQ-<id> lines or emitted a vague FLAG without citing specific REQ-<id> numbers.\n"
+            f"You MUST output one line `REQ-<id>: PASS - ...` or `REQ-<id>: FLAG - ...` for EVERY requirement ({', '.join(f'REQ-{r}' for r in req_ids)}), "
+            "and end with a standalone `VERDICT: PASS` or `VERDICT: FLAG` line."
+        )
+        raw = _call_auditor(usr_p + retry_note)
+        verdict = kp_audit_pack.parse_audit_verdict(raw, req_ids=req_ids)
     summary = kp_audit_pack.format_audit_summary(folder.name, verdict, time.time() - t0)
     report_name = "audit_report.md" if words_p.name == "spec.md" else "審查報告.md"
     (folder / report_name).write_text(summary + "\n", encoding="utf-8")

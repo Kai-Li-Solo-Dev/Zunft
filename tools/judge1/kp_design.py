@@ -125,7 +125,8 @@ def parse_design_md(text, strict=False):
         example_raw = "\n".join(x for x in fields["例子"] if x).strip()
         compare_raw = " ".join(x for x in fields["compare"] if x).strip()
 
-        bt_params = _extract_backticks(_strip_outer_paren_notes(gets_raw))
+        gets_sig_part = re.split(r"(?:，\s*(?:包含|含|其中|說明)|,\s*(?:containing|with\s+keys?|where)\b|；)", gets_raw, maxsplit=1, flags=re.IGNORECASE)[0]
+        bt_params = _extract_backticks(_strip_outer_paren_notes(gets_sig_part))
         if gets_raw in ("無", "沒有", "none", "None", "()"):
             params = ""
         elif bt_params:
@@ -164,18 +165,33 @@ def parse_design_md(text, strict=False):
     if strict and not functions:
         errors.append("設計.md 沒有讀到任何 `### <函式名>` 段落")
 
-    # 解析「要求對到哪個函式」
+    # 解析「要求對到哪個函式」/「Requirement Coverage」
     covered = None
-    if "要求對到哪個函式" in text:
+    cov_headers = (
+        "要求對到哪個函式",
+        "requirement coverage",
+        "requirements coverage",
+        "requirement mapping",
+        "requirements mapping",
+        "requirement map",
+        "requirements map",
+    )
+    if any(h in text.lower() for h in cov_headers):
         covered = {}
         inside = False
         for line in lines:
             if line.startswith("#"):
-                inside = "要求對到哪個函式" in line
+                low_line = line.lower()
+                inside = any(h in low_line for h in cov_headers)
                 continue
-            m = re.match(r"\s*-?\s*(\d+)\s*(?:（[^）]*）)?\s*[：:.、]\s*(.*)", line)
-            if inside and m and m.group(2).strip():
-                covered[m.group(1)] = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(2))
+            m = re.match(
+                r"\s*(?:[-*]\s*)?(?:\[?REQ-?(\d+)\]?|(\d+))\s*(?:（[^）]*）|\([^)]*\))?\s*[：:.、\]]\s*(.*)",
+                line,
+                re.IGNORECASE,
+            )
+            if inside and m and m.group(3).strip():
+                req_id = str(int(m.group(1) or m.group(2)))
+                covered[req_id] = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(3))
 
     # 解析「## 函式」之前的所有說明與流過這支的東西（共用資料結構與常數說明，編譯進每個函式的 terms['data_flow']）
     data_flow_lines = []

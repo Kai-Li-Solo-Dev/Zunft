@@ -74,7 +74,10 @@ def test_ts_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
         "- 拿到：a: number, b: number\n"
         "- 交出：number\n"
         "- 要做的事：Throw Error if a < 0 or b < 0; otherwise return a + b.\n"
-        "- 例子：addPositive(2, 3) -> 5; addPositive(-1, 2) -> Error\n",
+        "- 例子：addPositive(2, 3) -> 5; addPositive(-1, 2) -> Error\n\n"
+        "## Requirement Coverage\n"
+        "- 1: addPositive\n"
+        "- 2: addPositive\n",
         encoding="utf-8",
     )
     cases_path = unit / "cases_addPositive.json"
@@ -82,8 +85,8 @@ def test_ts_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
         json.dumps({
             "函式": "addPositive",
             "題": [
-                {"名字": "sum positive", "參數": [2, 3], "預期": 5},
-                {"名字": "reject negative", "參數": [-1, 2], "預期": {"丟出": "Error"}},
+                {"名字": "sum positive", "reqs": [1], "參數": [2, 3], "預期": 5},
+                {"名字": "reject negative", "reqs": [2], "參數": [-1, 2], "預期": {"丟出": "Error"}},
             ],
         }),
         encoding="utf-8",
@@ -128,7 +131,10 @@ def test_go_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
         "- 拿到：v int, lo int, hi int\n"
         "- 交出：int\n"
         "- 要做的事：If v < lo return lo; if v > hi return hi; otherwise return v.\n"
-        "- 例子：ClampInt(5, 0, 10) -> 5; ClampInt(-2, 0, 10) -> 0\n",
+        "- 例子：ClampInt(5, 0, 10) -> 5; ClampInt(-2, 0, 10) -> 0\n\n"
+        "## Requirement Coverage\n"
+        "- 1: ClampInt\n"
+        "- 2: ClampInt\n",
         encoding="utf-8",
     )
     cases_path = unit / "cases_ClampInt.json"
@@ -136,8 +142,8 @@ def test_go_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
         json.dumps({
             "函式": "ClampInt",
             "題": [
-                {"名字": "in range", "參數": ["5", "0", "10"], "預期": "5"},
-                {"名字": "below min", "參數": ["-2", "0", "10"], "預期": "0"},
+                {"名字": "in range", "reqs": [1], "參數": ["5", "0", "10"], "預期": "5"},
+                {"名字": "below min", "reqs": [2], "參數": ["-2", "0", "10"], "預期": "0"},
             ],
         }),
         encoding="utf-8",

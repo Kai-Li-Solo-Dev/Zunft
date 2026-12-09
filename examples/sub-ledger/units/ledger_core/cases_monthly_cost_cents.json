@@ -3,6 +3,9 @@
  "題": [
   {
    "名字": "yearly active",
+   "reqs": [
+    2
+   ],
    "參數": [
     {
      "amount_cents": 1200,
@@ -13,11 +16,42 @@
    "預期": 100
   },
   {
-   "名字": "invalid cycle",
+   "名字": "monthly inactive",
+   "reqs": [
+    2
+   ],
    "參數": [
     {
      "amount_cents": 1200,
-     "cycle": "invalid",
+     "cycle": "monthly",
+     "active": false
+    }
+   ],
+   "預期": 0
+  },
+  {
+   "名字": "weekly active",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "amount_cents": 1200,
+     "cycle": "weekly",
+     "active": true
+    }
+   ],
+   "預期": 5200
+  },
+  {
+   "名字": "invalid cycle",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "amount_cents": 1200,
+     "cycle": "daily",
      "active": true
     }
    ],
@@ -26,15 +60,17 @@
    }
   },
   {
-   "名字": "inactive subscription",
+   "名字": "missing active",
+   "reqs": [
+    2
+   ],
    "參數": [
     {
      "amount_cents": 1200,
-     "cycle": "yearly",
-     "active": false
+     "cycle": "monthly"
     }
    ],
-   "預期": 0
+   "預期": 1200
   }
  ]
 }

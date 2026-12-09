@@ -77,8 +77,8 @@ def _make_valid_unit(tmp_path: Path) -> Path:
     (u / "設計.md").write_text(VALID_DESIGN, encoding="utf-8")
     (u / "cases_foo.json").write_text(
         json.dumps({"函式": "foo", "題": [
-            {"名字": "one", "參數": [1], "預期": 1},
-            {"名字": "two", "參數": [2], "預期": 2},
+            {"名字": "one", "reqs": [1], "參數": [1], "預期": 1},
+            {"名字": "two", "reqs": [1], "參數": [2], "預期": 2},
         ]}),
         encoding="utf-8",
     )
@@ -206,7 +206,7 @@ def test_mock_http_audit_kp_pass_flag_and_scheme_guard(tmp_path, monkeypatch):
     monkeypatch.setattr(
         urllib.request,
         "urlopen",
-        lambda req, timeout=180: _FakeHTTPResp({"choices": [{"message": {"content": "all good\nVERDICT: PASS"}}]}),
+        lambda req, timeout=180: _FakeHTTPResp({"choices": [{"message": {"content": "REQ-1: PASS - all good\nVERDICT: PASS"}}]}),
     )
     ok, summary = audit_kp.run_audit(str(u))
     assert ok is True and "[PASS]" in summary and (u / "審查報告.md").is_file()
@@ -295,7 +295,7 @@ def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
     monkeypatch.setattr(
         urllib.request,
         "urlopen",
-        lambda req, timeout=180: _FakeHTTPResp({"choices": [{"message": {"content": "VERDICT: PASS"}}]}),
+        lambda req, timeout=180: _FakeHTTPResp({"choices": [{"message": {"content": "REQ-1: PASS - ok\nVERDICT: PASS"}}]}),
     )
     ok, summary = audit_kp.run_audit(str(u))
     assert ok is True and "[PASS]" in summary
