@@ -26,5 +26,8 @@ dev = [
 Homepage = "https://github.com/Kai-Li-Solo-Dev/Zunft"
 Repository = "https://github.com/Kai-Li-Solo-Dev/Zunft"
 
+[project.scripts]
+zunft = "zunft_entry:main"
+
 [tool.setuptools]
-script-files = ["tools/cli/bin/zunft", "tools/cli/bin/harness"]
+py-modules = ["zunft_entry"]
