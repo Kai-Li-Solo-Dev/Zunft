@@ -1,0 +1,14 @@
+[package]
+name = "notes-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency Markdown and wiki-link engine for a local notes vault"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "notes-engine"
+path = "src/main.rs"
+
+[dependencies]
