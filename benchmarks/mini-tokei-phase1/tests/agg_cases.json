@@ -1,0 +1,2238 @@
+[
+ {
+  "name": "single language",
+  "files": [
+   {
+    "path": "rust/0.323833",
+    "language": "Rust",
+    "blanks": 1,
+    "comments": 2,
+    "code": 10,
+    "lines": 13
+   },
+   {
+    "path": "rust/0.150849",
+    "language": "Rust",
+    "blanks": 0,
+    "comments": 0,
+    "code": 5,
+    "lines": 5
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Rust",
+     "files": 2,
+     "blanks": 1,
+     "comments": 2,
+     "code": 15,
+     "lines": 18,
+     "share_bps_exact": 10000.0
+    }
+   ],
+   "total": {
+    "files": 2,
+    "blanks": 1,
+    "comments": 2,
+    "code": 15,
+    "lines": 18
+   }
+  }
+ },
+ {
+  "name": "sort by code desc",
+  "files": [
+   {
+    "path": "go/0.650934",
+    "language": "Go",
+    "blanks": 0,
+    "comments": 0,
+    "code": 5,
+    "lines": 5
+   },
+   {
+    "path": "rust/0.072436",
+    "language": "Rust",
+    "blanks": 0,
+    "comments": 0,
+    "code": 50,
+    "lines": 50
+   },
+   {
+    "path": "typescript/0.535882",
+    "language": "TypeScript",
+    "blanks": 0,
+    "comments": 0,
+    "code": 20,
+    "lines": 20
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Rust",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 50,
+     "lines": 50,
+     "share_bps_exact": 6666.666666666667
+    },
+    {
+     "language": "TypeScript",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 20,
+     "lines": 20,
+     "share_bps_exact": 2666.6666666666665
+    },
+    {
+     "language": "Go",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 5,
+     "lines": 5,
+     "share_bps_exact": 666.6666666666666
+    }
+   ],
+   "total": {
+    "files": 3,
+    "blanks": 0,
+    "comments": 0,
+    "code": 75,
+    "lines": 75
+   }
+  }
+ },
+ {
+  "name": "tie broken by name",
+  "files": [
+   {
+    "path": "python/0.365689",
+    "language": "Python",
+    "blanks": 1,
+    "comments": 1,
+    "code": 30,
+    "lines": 32
+   },
+   {
+    "path": "c/0.057999",
+    "language": "C",
+    "blanks": 0,
+    "comments": 0,
+    "code": 30,
+    "lines": 30
+   },
+   {
+    "path": "go/0.507436",
+    "language": "Go",
+    "blanks": 0,
+    "comments": 0,
+    "code": 30,
+    "lines": 30
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "C",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 30,
+     "lines": 30,
+     "share_bps_exact": 3333.3333333333335
+    },
+    {
+     "language": "Go",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 30,
+     "lines": 30,
+     "share_bps_exact": 3333.3333333333335
+    },
+    {
+     "language": "Python",
+     "files": 1,
+     "blanks": 1,
+     "comments": 1,
+     "code": 30,
+     "lines": 32,
+     "share_bps_exact": 3333.3333333333335
+    }
+   ],
+   "total": {
+    "files": 3,
+    "blanks": 1,
+    "comments": 1,
+    "code": 90,
+    "lines": 92
+   }
+  }
+ },
+ {
+  "name": "thirds share",
+  "files": [
+   {
+    "path": "a/0.037496",
+    "language": "A",
+    "blanks": 0,
+    "comments": 0,
+    "code": 1,
+    "lines": 1
+   },
+   {
+    "path": "b/0.433646",
+    "language": "B",
+    "blanks": 0,
+    "comments": 0,
+    "code": 1,
+    "lines": 1
+   },
+   {
+    "path": "c/0.069855",
+    "language": "C",
+    "blanks": 0,
+    "comments": 0,
+    "code": 1,
+    "lines": 1
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "A",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 1,
+     "lines": 1,
+     "share_bps_exact": 3333.3333333333335
+    },
+    {
+     "language": "B",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 1,
+     "lines": 1,
+     "share_bps_exact": 3333.3333333333335
+    },
+    {
+     "language": "C",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 1,
+     "lines": 1,
+     "share_bps_exact": 3333.3333333333335
+    }
+   ],
+   "total": {
+    "files": 3,
+    "blanks": 0,
+    "comments": 0,
+    "code": 3,
+    "lines": 3
+   }
+  }
+ },
+ {
+  "name": "zero code total",
+  "files": [
+   {
+    "path": "markdown/0.090713",
+    "language": "Markdown",
+    "blanks": 3,
+    "comments": 0,
+    "code": 0,
+    "lines": 3
+   },
+   {
+    "path": "text/0.424519",
+    "language": "Text",
+    "blanks": 2,
+    "comments": 0,
+    "code": 0,
+    "lines": 2
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Markdown",
+     "files": 1,
+     "blanks": 3,
+     "comments": 0,
+     "code": 0,
+     "lines": 3,
+     "share_bps_exact": 0.0
+    },
+    {
+     "language": "Text",
+     "files": 1,
+     "blanks": 2,
+     "comments": 0,
+     "code": 0,
+     "lines": 2,
+     "share_bps_exact": 0.0
+    }
+   ],
+   "total": {
+    "files": 2,
+    "blanks": 5,
+    "comments": 0,
+    "code": 0,
+    "lines": 5
+   }
+  }
+ },
+ {
+  "name": "empty input",
+  "files": [],
+  "expect": {
+   "languages": [],
+   "total": {
+    "files": 0,
+    "blanks": 0,
+    "comments": 0,
+    "code": 0,
+    "lines": 0
+   }
+  }
+ },
+ {
+  "name": "one-sevenths",
+  "files": [
+   {
+    "path": "a/0.826852",
+    "language": "A",
+    "blanks": 0,
+    "comments": 0,
+    "code": 1,
+    "lines": 1
+   },
+   {
+    "path": "b/0.123802",
+    "language": "B",
+    "blanks": 0,
+    "comments": 0,
+    "code": 6,
+    "lines": 6
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "B",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 6,
+     "lines": 6,
+     "share_bps_exact": 8571.42857142857
+    },
+    {
+     "language": "A",
+     "files": 1,
+     "blanks": 0,
+     "comments": 0,
+     "code": 1,
+     "lines": 1,
+     "share_bps_exact": 1428.5714285714287
+    }
+   ],
+   "total": {
+    "files": 2,
+    "blanks": 0,
+    "comments": 0,
+    "code": 7,
+    "lines": 7
+   }
+  }
+ },
+ {
+  "name": "random-00",
+  "files": [
+   {
+    "path": "typescript/0.049589",
+    "language": "TypeScript",
+    "blanks": 36,
+    "comments": 37,
+    "code": 203,
+    "lines": 276
+   },
+   {
+    "path": "typescript/0.289609",
+    "language": "TypeScript",
+    "blanks": 2,
+    "comments": 35,
+    "code": 68,
+    "lines": 105
+   },
+   {
+    "path": "typescript/0.308482",
+    "language": "TypeScript",
+    "blanks": 34,
+    "comments": 7,
+    "code": 292,
+    "lines": 333
+   },
+   {
+    "path": "typescript/0.638913",
+    "language": "TypeScript",
+    "blanks": 6,
+    "comments": 37,
+    "code": 292,
+    "lines": 335
+   },
+   {
+    "path": "toml/0.062789",
+    "language": "TOML",
+    "blanks": 6,
+    "comments": 35,
+    "code": 364,
+    "lines": 405
+   },
+   {
+    "path": "typescript/0.680400",
+    "language": "TypeScript",
+    "blanks": 39,
+    "comments": 13,
+    "code": 254,
+    "lines": 306
+   },
+   {
+    "path": "toml/0.923441",
+    "language": "TOML",
+    "blanks": 20,
+    "comments": 29,
+    "code": 299,
+    "lines": 348
+   },
+   {
+    "path": "toml/0.698994",
+    "language": "TOML",
+    "blanks": 19,
+    "comments": 15,
+    "code": 92,
+    "lines": 126
+   },
+   {
+    "path": "typescript/0.525197",
+    "language": "TypeScript",
+    "blanks": 5,
+    "comments": 36,
+    "code": 153,
+    "lines": 194
+   },
+   {
+    "path": "toml/0.980175",
+    "language": "TOML",
+    "blanks": 28,
+    "comments": 18,
+    "code": 311,
+    "lines": 357
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "TypeScript",
+     "files": 6,
+     "blanks": 122,
+     "comments": 165,
+     "code": 1262,
+     "lines": 1549,
+     "share_bps_exact": 5420.962199312715
+    },
+    {
+     "language": "TOML",
+     "files": 4,
+     "blanks": 73,
+     "comments": 97,
+     "code": 1066,
+     "lines": 1236,
+     "share_bps_exact": 4579.037800687285
+    }
+   ],
+   "total": {
+    "files": 10,
+    "blanks": 195,
+    "comments": 262,
+    "code": 2328,
+    "lines": 2785
+   }
+  }
+ },
+ {
+  "name": "random-01",
+  "files": [
+   {
+    "path": "shell/0.421698",
+    "language": "Shell",
+    "blanks": 21,
+    "comments": 9,
+    "code": 250,
+    "lines": 280
+   },
+   {
+    "path": "shell/0.340122",
+    "language": "Shell",
+    "blanks": 35,
+    "comments": 36,
+    "code": 160,
+    "lines": 231
+   },
+   {
+    "path": "shell/0.796892",
+    "language": "Shell",
+    "blanks": 38,
+    "comments": 31,
+    "code": 296,
+    "lines": 365
+   },
+   {
+    "path": "shell/0.697042",
+    "language": "Shell",
+    "blanks": 5,
+    "comments": 17,
+    "code": 242,
+    "lines": 264
+   },
+   {
+    "path": "shell/0.577946",
+    "language": "Shell",
+    "blanks": 3,
+    "comments": 19,
+    "code": 331,
+    "lines": 353
+   },
+   {
+    "path": "shell/0.347005",
+    "language": "Shell",
+    "blanks": 18,
+    "comments": 24,
+    "code": 342,
+    "lines": 384
+   },
+   {
+    "path": "shell/0.117096",
+    "language": "Shell",
+    "blanks": 22,
+    "comments": 10,
+    "code": 312,
+    "lines": 344
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Shell",
+     "files": 7,
+     "blanks": 142,
+     "comments": 146,
+     "code": 1933,
+     "lines": 2221,
+     "share_bps_exact": 10000.0
+    }
+   ],
+   "total": {
+    "files": 7,
+    "blanks": 142,
+    "comments": 146,
+    "code": 1933,
+    "lines": 2221
+   }
+  }
+ },
+ {
+  "name": "random-02",
+  "files": [
+   {
+    "path": "go/0.916816",
+    "language": "Go",
+    "blanks": 15,
+    "comments": 25,
+    "code": 200,
+    "lines": 240
+   },
+   {
+    "path": "go/0.401644",
+    "language": "Go",
+    "blanks": 5,
+    "comments": 10,
+    "code": 229,
+    "lines": 244
+   },
+   {
+    "path": "go/0.278421",
+    "language": "Go",
+    "blanks": 8,
+    "comments": 27,
+    "code": 281,
+    "lines": 316
+   },
+   {
+    "path": "go/0.150921",
+    "language": "Go",
+    "blanks": 22,
+    "comments": 24,
+    "code": 118,
+    "lines": 164
+   },
+   {
+    "path": "go/0.233336",
+    "language": "Go",
+    "blanks": 9,
+    "comments": 14,
+    "code": 337,
+    "lines": 360
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Go",
+     "files": 5,
+     "blanks": 59,
+     "comments": 100,
+     "code": 1165,
+     "lines": 1324,
+     "share_bps_exact": 10000.0
+    }
+   ],
+   "total": {
+    "files": 5,
+    "blanks": 59,
+    "comments": 100,
+    "code": 1165,
+    "lines": 1324
+   }
+  }
+ },
+ {
+  "name": "random-03",
+  "files": [
+   {
+    "path": "toml/0.369254",
+    "language": "TOML",
+    "blanks": 9,
+    "comments": 26,
+    "code": 273,
+    "lines": 308
+   },
+   {
+    "path": "go/0.654966",
+    "language": "Go",
+    "blanks": 8,
+    "comments": 32,
+    "code": 316,
+    "lines": 356
+   },
+   {
+    "path": "toml/0.398070",
+    "language": "TOML",
+    "blanks": 29,
+    "comments": 35,
+    "code": 200,
+    "lines": 264
+   },
+   {
+    "path": "python/0.400443",
+    "language": "Python",
+    "blanks": 6,
+    "comments": 30,
+    "code": 324,
+    "lines": 360
+   },
+   {
+    "path": "shell/0.162303",
+    "language": "Shell",
+    "blanks": 4,
+    "comments": 13,
+    "code": 225,
+    "lines": 242
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "TOML",
+     "files": 2,
+     "blanks": 38,
+     "comments": 61,
+     "code": 473,
+     "lines": 572,
+     "share_bps_exact": 3535.1270553064273
+    },
+    {
+     "language": "Python",
+     "files": 1,
+     "blanks": 6,
+     "comments": 30,
+     "code": 324,
+     "lines": 360,
+     "share_bps_exact": 2421.52466367713
+    },
+    {
+     "language": "Go",
+     "files": 1,
+     "blanks": 8,
+     "comments": 32,
+     "code": 316,
+     "lines": 356,
+     "share_bps_exact": 2361.7339312406575
+    },
+    {
+     "language": "Shell",
+     "files": 1,
+     "blanks": 4,
+     "comments": 13,
+     "code": 225,
+     "lines": 242,
+     "share_bps_exact": 1681.6143497757848
+    }
+   ],
+   "total": {
+    "files": 5,
+    "blanks": 56,
+    "comments": 136,
+    "code": 1338,
+    "lines": 1530
+   }
+  }
+ },
+ {
+  "name": "random-04",
+  "files": [
+   {
+    "path": "typescript/0.948949",
+    "language": "TypeScript",
+    "blanks": 9,
+    "comments": 34,
+    "code": 51,
+    "lines": 94
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "TypeScript",
+     "files": 1,
+     "blanks": 9,
+     "comments": 34,
+     "code": 51,
+     "lines": 94,
+     "share_bps_exact": 10000.0
+    }
+   ],
+   "total": {
+    "files": 1,
+    "blanks": 9,
+    "comments": 34,
+    "code": 51,
+    "lines": 94
+   }
+  }
+ },
+ {
+  "name": "random-05",
+  "files": [
+   {
+    "path": "go/0.474151",
+    "language": "Go",
+    "blanks": 22,
+    "comments": 38,
+    "code": 186,
+    "lines": 246
+   },
+   {
+    "path": "c/0.483835",
+    "language": "C",
+    "blanks": 31,
+    "comments": 29,
+    "code": 245,
+    "lines": 305
+   },
+   {
+    "path": "c/0.342636",
+    "language": "C",
+    "blanks": 9,
+    "comments": 6,
+    "code": 383,
+    "lines": 398
+   },
+   {
+    "path": "go/0.023096",
+    "language": "Go",
+    "blanks": 30,
+    "comments": 10,
+    "code": 264,
+    "lines": 304
+   },
+   {
+    "path": "typescript/0.543172",
+    "language": "TypeScript",
+    "blanks": 23,
+    "comments": 9,
+    "code": 353,
+    "lines": 385
+   },
+   {
+    "path": "c/0.863325",
+    "language": "C",
+    "blanks": 33,
+    "comments": 19,
+    "code": 329,
+    "lines": 381
+   },
+   {
+    "path": "go/0.355696",
+    "language": "Go",
+    "blanks": 33,
+    "comments": 23,
+    "code": 85,
+    "lines": 141
+   },
+   {
+    "path": "toml/0.502697",
+    "language": "TOML",
+    "blanks": 34,
+    "comments": 34,
+    "code": 398,
+    "lines": 466
+   },
+   {
+    "path": "toml/0.818333",
+    "language": "TOML",
+    "blanks": 39,
+    "comments": 12,
+    "code": 122,
+    "lines": 173
+   },
+   {
+    "path": "toml/0.355563",
+    "language": "TOML",
+    "blanks": 12,
+    "comments": 33,
+    "code": 252,
+    "lines": 297
+   },
+   {
+    "path": "c/0.259174",
+    "language": "C",
+    "blanks": 1,
+    "comments": 17,
+    "code": 241,
+    "lines": 259
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "C",
+     "files": 4,
+     "blanks": 74,
+     "comments": 71,
+     "code": 1198,
+     "lines": 1343,
+     "share_bps_exact": 4191.742477256823
+    },
+    {
+     "language": "TOML",
+     "files": 3,
+     "blanks": 85,
+     "comments": 79,
+     "code": 772,
+     "lines": 936,
+     "share_bps_exact": 2701.1896431070677
+    },
+    {
+     "language": "Go",
+     "files": 3,
+     "blanks": 85,
+     "comments": 71,
+     "code": 535,
+     "lines": 691,
+     "share_bps_exact": 1871.9384184744576
+    },
+    {
+     "language": "TypeScript",
+     "files": 1,
+     "blanks": 23,
+     "comments": 9,
+     "code": 353,
+     "lines": 385,
+     "share_bps_exact": 1235.1294611616515
+    }
+   ],
+   "total": {
+    "files": 11,
+    "blanks": 267,
+    "comments": 230,
+    "code": 2858,
+    "lines": 3355
+   }
+  }
+ },
+ {
+  "name": "random-06",
+  "files": [
+   {
+    "path": "python/0.337737",
+    "language": "Python",
+    "blanks": 14,
+    "comments": 30,
+    "code": 100,
+    "lines": 144
+   },
+   {
+    "path": "shell/0.479473",
+    "language": "Shell",
+    "blanks": 39,
+    "comments": 39,
+    "code": 0,
+    "lines": 78
+   },
+   {
+    "path": "toml/0.782303",
+    "language": "TOML",
+    "blanks": 5,
+    "comments": 7,
+    "code": 198,
+    "lines": 210
+   },
+   {
+    "path": "rust/0.789135",
+    "language": "Rust",
+    "blanks": 30,
+    "comments": 11,
+    "code": 222,
+    "lines": 263
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Rust",
+     "files": 1,
+     "blanks": 30,
+     "comments": 11,
+     "code": 222,
+     "lines": 263,
+     "share_bps_exact": 4269.2307692307695
+    },
+    {
+     "language": "TOML",
+     "files": 1,
+     "blanks": 5,
+     "comments": 7,
+     "code": 198,
+     "lines": 210,
+     "share_bps_exact": 3807.6923076923076
+    },
+    {
+     "language": "Python",
+     "files": 1,
+     "blanks": 14,
+     "comments": 30,
+     "code": 100,
+     "lines": 144,
+     "share_bps_exact": 1923.076923076923
+    },
+    {
+     "language": "Shell",
+     "files": 1,
+     "blanks": 39,
+     "comments": 39,
+     "code": 0,
+     "lines": 78,
+     "share_bps_exact": 0.0
+    }
+   ],
+   "total": {
+    "files": 4,
+    "blanks": 88,
+    "comments": 87,
+    "code": 520,
+    "lines": 695
+   }
+  }
+ },
+ {
+  "name": "random-07",
+  "files": [
+   {
+    "path": "typescript/0.993112",
+    "language": "TypeScript",
+    "blanks": 5,
+    "comments": 10,
+    "code": 87,
+    "lines": 102
+   },
+   {
+    "path": "c/0.806502",
+    "language": "C",
+    "blanks": 9,
+    "comments": 37,
+    "code": 238,
+    "lines": 284
+   },
+   {
+    "path": "c/0.657268",
+    "language": "C",
+    "blanks": 39,
+    "comments": 38,
+    "code": 242,
+    "lines": 319
+   },
+   {
+    "path": "typescript/0.130984",
+    "language": "TypeScript",
+    "blanks": 9,
+    "comments": 35,
+    "code": 280,
+    "lines": 324
+   },
+   {
+    "path": "c/0.933625",
+    "language": "C",
+    "blanks": 6,
+    "comments": 33,
+    "code": 383,
+    "lines": 422
+   },
+   {
+    "path": "typescript/0.251835",
+    "language": "TypeScript",
+    "blanks": 12,
+    "comments": 13,
+    "code": 14,
+    "lines": 39
+   },
+   {
+    "path": "typescript/0.586437",
+    "language": "TypeScript",
+    "blanks": 32,
+    "comments": 15,
+    "code": 391,
+    "lines": 438
+   },
+   {
+    "path": "typescript/0.060905",
+    "language": "TypeScript",
+    "blanks": 34,
+    "comments": 26,
+    "code": 67,
+    "lines": 127
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "C",
+     "files": 3,
+     "blanks": 54,
+     "comments": 108,
+     "code": 863,
+     "lines": 1025,
+     "share_bps_exact": 5070.505287896593
+    },
+    {
+     "language": "TypeScript",
+     "files": 5,
+     "blanks": 92,
+     "comments": 99,
+     "code": 839,
+     "lines": 1030,
+     "share_bps_exact": 4929.494712103407
+    }
+   ],
+   "total": {
+    "files": 8,
+    "blanks": 146,
+    "comments": 207,
+    "code": 1702,
+    "lines": 2055
+   }
+  }
+ },
+ {
+  "name": "random-08",
+  "files": [
+   {
+    "path": "typescript/0.151836",
+    "language": "TypeScript",
+    "blanks": 32,
+    "comments": 8,
+    "code": 272,
+    "lines": 312
+   },
+   {
+    "path": "shell/0.183108",
+    "language": "Shell",
+    "blanks": 1,
+    "comments": 28,
+    "code": 397,
+    "lines": 426
+   },
+   {
+    "path": "rust/0.473493",
+    "language": "Rust",
+    "blanks": 9,
+    "comments": 11,
+    "code": 72,
+    "lines": 92
+   },
+   {
+    "path": "shell/0.325982",
+    "language": "Shell",
+    "blanks": 7,
+    "comments": 35,
+    "code": 31,
+    "lines": 73
+   },
+   {
+    "path": "shell/0.784272",
+    "language": "Shell",
+    "blanks": 33,
+    "comments": 35,
+    "code": 247,
+    "lines": 315
+   },
+   {
+    "path": "rust/0.191306",
+    "language": "Rust",
+    "blanks": 35,
+    "comments": 3,
+    "code": 127,
+    "lines": 165
+   },
+   {
+    "path": "rust/0.561729",
+    "language": "Rust",
+    "blanks": 6,
+    "comments": 32,
+    "code": 231,
+    "lines": 269
+   },
+   {
+    "path": "rust/0.973360",
+    "language": "Rust",
+    "blanks": 28,
+    "comments": 20,
+    "code": 313,
+    "lines": 361
+   },
+   {
+    "path": "shell/0.277186",
+    "language": "Shell",
+    "blanks": 32,
+    "comments": 12,
+    "code": 354,
+    "lines": 398
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Shell",
+     "files": 4,
+     "blanks": 73,
+     "comments": 110,
+     "code": 1029,
+     "lines": 1212,
+     "share_bps_exact": 5034.246575342466
+    },
+    {
+     "language": "Rust",
+     "files": 4,
+     "blanks": 78,
+     "comments": 66,
+     "code": 743,
+     "lines": 887,
+     "share_bps_exact": 3635.0293542074364
+    },
+    {
+     "language": "TypeScript",
+     "files": 1,
+     "blanks": 32,
+     "comments": 8,
+     "code": 272,
+     "lines": 312,
+     "share_bps_exact": 1330.7240704500978
+    }
+   ],
+   "total": {
+    "files": 9,
+    "blanks": 183,
+    "comments": 184,
+    "code": 2044,
+    "lines": 2411
+   }
+  }
+ },
+ {
+  "name": "random-09",
+  "files": [
+   {
+    "path": "toml/0.137134",
+    "language": "TOML",
+    "blanks": 35,
+    "comments": 12,
+    "code": 229,
+    "lines": 276
+   },
+   {
+    "path": "shell/0.072546",
+    "language": "Shell",
+    "blanks": 25,
+    "comments": 28,
+    "code": 161,
+    "lines": 214
+   },
+   {
+    "path": "rust/0.669472",
+    "language": "Rust",
+    "blanks": 27,
+    "comments": 4,
+    "code": 108,
+    "lines": 139
+   },
+   {
+    "path": "shell/0.253108",
+    "language": "Shell",
+    "blanks": 9,
+    "comments": 23,
+    "code": 73,
+    "lines": 105
+   },
+   {
+    "path": "rust/0.952504",
+    "language": "Rust",
+    "blanks": 29,
+    "comments": 14,
+    "code": 382,
+    "lines": 425
+   },
+   {
+    "path": "go/0.832445",
+    "language": "Go",
+    "blanks": 31,
+    "comments": 10,
+    "code": 341,
+    "lines": 382
+   },
+   {
+    "path": "rust/0.339116",
+    "language": "Rust",
+    "blanks": 27,
+    "comments": 32,
+    "code": 206,
+    "lines": 265
+   },
+   {
+    "path": "rust/0.722151",
+    "language": "Rust",
+    "blanks": 22,
+    "comments": 20,
+    "code": 47,
+    "lines": 89
+   },
+   {
+    "path": "shell/0.440458",
+    "language": "Shell",
+    "blanks": 21,
+    "comments": 35,
+    "code": 234,
+    "lines": 290
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Rust",
+     "files": 4,
+     "blanks": 105,
+     "comments": 70,
+     "code": 743,
+     "lines": 918,
+     "share_bps_exact": 4171.813587871982
+    },
+    {
+     "language": "Shell",
+     "files": 3,
+     "blanks": 55,
+     "comments": 86,
+     "code": 468,
+     "lines": 609,
+     "share_bps_exact": 2627.7372262773724
+    },
+    {
+     "language": "Go",
+     "files": 1,
+     "blanks": 31,
+     "comments": 10,
+     "code": 341,
+     "lines": 382,
+     "share_bps_exact": 1914.654688377316
+    },
+    {
+     "language": "TOML",
+     "files": 1,
+     "blanks": 35,
+     "comments": 12,
+     "code": 229,
+     "lines": 276,
+     "share_bps_exact": 1285.7944974733296
+    }
+   ],
+   "total": {
+    "files": 9,
+    "blanks": 226,
+    "comments": 178,
+    "code": 1781,
+    "lines": 2185
+   }
+  }
+ },
+ {
+  "name": "random-10",
+  "files": [
+   {
+    "path": "rust/0.985083",
+    "language": "Rust",
+    "blanks": 32,
+    "comments": 4,
+    "code": 57,
+    "lines": 93
+   },
+   {
+    "path": "rust/0.271920",
+    "language": "Rust",
+    "blanks": 6,
+    "comments": 5,
+    "code": 135,
+    "lines": 146
+   },
+   {
+    "path": "rust/0.849588",
+    "language": "Rust",
+    "blanks": 17,
+    "comments": 8,
+    "code": 216,
+    "lines": 241
+   },
+   {
+    "path": "rust/0.919172",
+    "language": "Rust",
+    "blanks": 25,
+    "comments": 9,
+    "code": 274,
+    "lines": 308
+   },
+   {
+    "path": "rust/0.057527",
+    "language": "Rust",
+    "blanks": 20,
+    "comments": 5,
+    "code": 142,
+    "lines": 167
+   },
+   {
+    "path": "rust/0.938350",
+    "language": "Rust",
+    "blanks": 27,
+    "comments": 4,
+    "code": 137,
+    "lines": 168
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Rust",
+     "files": 6,
+     "blanks": 127,
+     "comments": 35,
+     "code": 961,
+     "lines": 1123,
+     "share_bps_exact": 10000.0
+    }
+   ],
+   "total": {
+    "files": 6,
+    "blanks": 127,
+    "comments": 35,
+    "code": 961,
+    "lines": 1123
+   }
+  }
+ },
+ {
+  "name": "random-11",
+  "files": [
+   {
+    "path": "toml/0.264451",
+    "language": "TOML",
+    "blanks": 38,
+    "comments": 14,
+    "code": 34,
+    "lines": 86
+   },
+   {
+    "path": "toml/0.994306",
+    "language": "TOML",
+    "blanks": 29,
+    "comments": 0,
+    "code": 173,
+    "lines": 202
+   },
+   {
+    "path": "toml/0.043206",
+    "language": "TOML",
+    "blanks": 17,
+    "comments": 39,
+    "code": 66,
+    "lines": 122
+   },
+   {
+    "path": "toml/0.050380",
+    "language": "TOML",
+    "blanks": 7,
+    "comments": 10,
+    "code": 134,
+    "lines": 151
+   },
+   {
+    "path": "toml/0.531086",
+    "language": "TOML",
+    "blanks": 19,
+    "comments": 40,
+    "code": 156,
+    "lines": 215
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "TOML",
+     "files": 5,
+     "blanks": 110,
+     "comments": 103,
+     "code": 563,
+     "lines": 776,
+     "share_bps_exact": 10000.0
+    }
+   ],
+   "total": {
+    "files": 5,
+    "blanks": 110,
+    "comments": 103,
+    "code": 563,
+    "lines": 776
+   }
+  }
+ },
+ {
+  "name": "random-12",
+  "files": [
+   {
+    "path": "python/0.994499",
+    "language": "Python",
+    "blanks": 17,
+    "comments": 22,
+    "code": 9,
+    "lines": 48
+   },
+   {
+    "path": "python/0.505654",
+    "language": "Python",
+    "blanks": 0,
+    "comments": 1,
+    "code": 375,
+    "lines": 376
+   },
+   {
+    "path": "python/0.934643",
+    "language": "Python",
+    "blanks": 32,
+    "comments": 30,
+    "code": 125,
+    "lines": 187
+   },
+   {
+    "path": "python/0.834614",
+    "language": "Python",
+    "blanks": 27,
+    "comments": 31,
+    "code": 279,
+    "lines": 337
+   },
+   {
+    "path": "rust/0.215181",
+    "language": "Rust",
+    "blanks": 32,
+    "comments": 19,
+    "code": 352,
+    "lines": 403
+   },
+   {
+    "path": "python/0.728844",
+    "language": "Python",
+    "blanks": 21,
+    "comments": 12,
+    "code": 361,
+    "lines": 394
+   },
+   {
+    "path": "python/0.836988",
+    "language": "Python",
+    "blanks": 25,
+    "comments": 22,
+    "code": 27,
+    "lines": 74
+   },
+   {
+    "path": "python/0.879854",
+    "language": "Python",
+    "blanks": 4,
+    "comments": 40,
+    "code": 379,
+    "lines": 423
+   },
+   {
+    "path": "rust/0.665228",
+    "language": "Rust",
+    "blanks": 10,
+    "comments": 3,
+    "code": 43,
+    "lines": 56
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Python",
+     "files": 7,
+     "blanks": 126,
+     "comments": 158,
+     "code": 1555,
+     "lines": 1839,
+     "share_bps_exact": 7974.358974358975
+    },
+    {
+     "language": "Rust",
+     "files": 2,
+     "blanks": 42,
+     "comments": 22,
+     "code": 395,
+     "lines": 459,
+     "share_bps_exact": 2025.6410256410256
+    }
+   ],
+   "total": {
+    "files": 9,
+    "blanks": 168,
+    "comments": 180,
+    "code": 1950,
+    "lines": 2298
+   }
+  }
+ },
+ {
+  "name": "random-13",
+  "files": [
+   {
+    "path": "python/0.157533",
+    "language": "Python",
+    "blanks": 2,
+    "comments": 29,
+    "code": 94,
+    "lines": 125
+   },
+   {
+    "path": "go/0.961787",
+    "language": "Go",
+    "blanks": 0,
+    "comments": 16,
+    "code": 186,
+    "lines": 202
+   },
+   {
+    "path": "python/0.217866",
+    "language": "Python",
+    "blanks": 15,
+    "comments": 2,
+    "code": 158,
+    "lines": 175
+   },
+   {
+    "path": "shell/0.083891",
+    "language": "Shell",
+    "blanks": 0,
+    "comments": 21,
+    "code": 195,
+    "lines": 216
+   },
+   {
+    "path": "python/0.504736",
+    "language": "Python",
+    "blanks": 32,
+    "comments": 12,
+    "code": 127,
+    "lines": 171
+   },
+   {
+    "path": "toml/0.143865",
+    "language": "TOML",
+    "blanks": 5,
+    "comments": 16,
+    "code": 45,
+    "lines": 66
+   },
+   {
+    "path": "toml/0.304245",
+    "language": "TOML",
+    "blanks": 25,
+    "comments": 1,
+    "code": 153,
+    "lines": 179
+   },
+   {
+    "path": "shell/0.853247",
+    "language": "Shell",
+    "blanks": 5,
+    "comments": 37,
+    "code": 270,
+    "lines": 312
+   },
+   {
+    "path": "shell/0.326135",
+    "language": "Shell",
+    "blanks": 38,
+    "comments": 24,
+    "code": 391,
+    "lines": 453
+   },
+   {
+    "path": "go/0.618707",
+    "language": "Go",
+    "blanks": 9,
+    "comments": 18,
+    "code": 370,
+    "lines": 397
+   },
+   {
+    "path": "shell/0.429245",
+    "language": "Shell",
+    "blanks": 2,
+    "comments": 32,
+    "code": 321,
+    "lines": 355
+   },
+   {
+    "path": "shell/0.834938",
+    "language": "Shell",
+    "blanks": 33,
+    "comments": 32,
+    "code": 291,
+    "lines": 356
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Shell",
+     "files": 5,
+     "blanks": 78,
+     "comments": 146,
+     "code": 1468,
+     "lines": 1692,
+     "share_bps_exact": 5643.98308342945
+    },
+    {
+     "language": "Go",
+     "files": 2,
+     "blanks": 9,
+     "comments": 34,
+     "code": 556,
+     "lines": 599,
+     "share_bps_exact": 2137.6393694732797
+    },
+    {
+     "language": "Python",
+     "files": 3,
+     "blanks": 49,
+     "comments": 43,
+     "code": 379,
+     "lines": 471,
+     "share_bps_exact": 1457.1318723567858
+    },
+    {
+     "language": "TOML",
+     "files": 2,
+     "blanks": 30,
+     "comments": 17,
+     "code": 198,
+     "lines": 245,
+     "share_bps_exact": 761.2456747404844
+    }
+   ],
+   "total": {
+    "files": 12,
+    "blanks": 166,
+    "comments": 240,
+    "code": 2601,
+    "lines": 3007
+   }
+  }
+ },
+ {
+  "name": "random-14",
+  "files": [
+   {
+    "path": "toml/0.133093",
+    "language": "TOML",
+    "blanks": 5,
+    "comments": 1,
+    "code": 21,
+    "lines": 27
+   },
+   {
+    "path": "toml/0.558527",
+    "language": "TOML",
+    "blanks": 6,
+    "comments": 24,
+    "code": 231,
+    "lines": 261
+   },
+   {
+    "path": "toml/0.244560",
+    "language": "TOML",
+    "blanks": 40,
+    "comments": 34,
+    "code": 348,
+    "lines": 422
+   },
+   {
+    "path": "toml/0.748265",
+    "language": "TOML",
+    "blanks": 0,
+    "comments": 29,
+    "code": 35,
+    "lines": 64
+   },
+   {
+    "path": "toml/0.736788",
+    "language": "TOML",
+    "blanks": 33,
+    "comments": 4,
+    "code": 381,
+    "lines": 418
+   },
+   {
+    "path": "toml/0.729335",
+    "language": "TOML",
+    "blanks": 4,
+    "comments": 16,
+    "code": 120,
+    "lines": 140
+   },
+   {
+    "path": "toml/0.845531",
+    "language": "TOML",
+    "blanks": 14,
+    "comments": 29,
+    "code": 252,
+    "lines": 295
+   },
+   {
+    "path": "toml/0.046747",
+    "language": "TOML",
+    "blanks": 30,
+    "comments": 18,
+    "code": 392,
+    "lines": 440
+   },
+   {
+    "path": "toml/0.331773",
+    "language": "TOML",
+    "blanks": 4,
+    "comments": 38,
+    "code": 75,
+    "lines": 117
+   },
+   {
+    "path": "toml/0.012469",
+    "language": "TOML",
+    "blanks": 39,
+    "comments": 36,
+    "code": 68,
+    "lines": 143
+   },
+   {
+    "path": "toml/0.099519",
+    "language": "TOML",
+    "blanks": 31,
+    "comments": 17,
+    "code": 344,
+    "lines": 392
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "TOML",
+     "files": 11,
+     "blanks": 206,
+     "comments": 246,
+     "code": 2267,
+     "lines": 2719,
+     "share_bps_exact": 10000.0
+    }
+   ],
+   "total": {
+    "files": 11,
+    "blanks": 206,
+    "comments": 246,
+    "code": 2267,
+    "lines": 2719
+   }
+  }
+ },
+ {
+  "name": "random-15",
+  "files": [
+   {
+    "path": "rust/0.767170",
+    "language": "Rust",
+    "blanks": 29,
+    "comments": 29,
+    "code": 238,
+    "lines": 296
+   },
+   {
+    "path": "typescript/0.017504",
+    "language": "TypeScript",
+    "blanks": 19,
+    "comments": 5,
+    "code": 242,
+    "lines": 266
+   },
+   {
+    "path": "rust/0.993967",
+    "language": "Rust",
+    "blanks": 4,
+    "comments": 32,
+    "code": 230,
+    "lines": 266
+   },
+   {
+    "path": "rust/0.581472",
+    "language": "Rust",
+    "blanks": 13,
+    "comments": 13,
+    "code": 38,
+    "lines": 64
+   },
+   {
+    "path": "typescript/0.132605",
+    "language": "TypeScript",
+    "blanks": 33,
+    "comments": 16,
+    "code": 184,
+    "lines": 233
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Rust",
+     "files": 3,
+     "blanks": 46,
+     "comments": 74,
+     "code": 506,
+     "lines": 626,
+     "share_bps_exact": 5429.184549356223
+    },
+    {
+     "language": "TypeScript",
+     "files": 2,
+     "blanks": 52,
+     "comments": 21,
+     "code": 426,
+     "lines": 499,
+     "share_bps_exact": 4570.815450643777
+    }
+   ],
+   "total": {
+    "files": 5,
+    "blanks": 98,
+    "comments": 95,
+    "code": 932,
+    "lines": 1125
+   }
+  }
+ },
+ {
+  "name": "random-16",
+  "files": [
+   {
+    "path": "go/0.949960",
+    "language": "Go",
+    "blanks": 1,
+    "comments": 10,
+    "code": 1,
+    "lines": 12
+   },
+   {
+    "path": "go/0.140707",
+    "language": "Go",
+    "blanks": 25,
+    "comments": 19,
+    "code": 372,
+    "lines": 416
+   },
+   {
+    "path": "toml/0.840231",
+    "language": "TOML",
+    "blanks": 24,
+    "comments": 20,
+    "code": 61,
+    "lines": 105
+   },
+   {
+    "path": "python/0.120041",
+    "language": "Python",
+    "blanks": 20,
+    "comments": 21,
+    "code": 203,
+    "lines": 244
+   },
+   {
+    "path": "c/0.372222",
+    "language": "C",
+    "blanks": 0,
+    "comments": 18,
+    "code": 129,
+    "lines": 147
+   },
+   {
+    "path": "go/0.360709",
+    "language": "Go",
+    "blanks": 24,
+    "comments": 37,
+    "code": 39,
+    "lines": 100
+   },
+   {
+    "path": "go/0.101710",
+    "language": "Go",
+    "blanks": 17,
+    "comments": 3,
+    "code": 143,
+    "lines": 163
+   },
+   {
+    "path": "toml/0.971039",
+    "language": "TOML",
+    "blanks": 40,
+    "comments": 9,
+    "code": 127,
+    "lines": 176
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Go",
+     "files": 4,
+     "blanks": 67,
+     "comments": 69,
+     "code": 555,
+     "lines": 691,
+     "share_bps_exact": 5162.790697674419
+    },
+    {
+     "language": "Python",
+     "files": 1,
+     "blanks": 20,
+     "comments": 21,
+     "code": 203,
+     "lines": 244,
+     "share_bps_exact": 1888.3720930232557
+    },
+    {
+     "language": "TOML",
+     "files": 2,
+     "blanks": 64,
+     "comments": 29,
+     "code": 188,
+     "lines": 281,
+     "share_bps_exact": 1748.8372093023256
+    },
+    {
+     "language": "C",
+     "files": 1,
+     "blanks": 0,
+     "comments": 18,
+     "code": 129,
+     "lines": 147,
+     "share_bps_exact": 1200.0
+    }
+   ],
+   "total": {
+    "files": 8,
+    "blanks": 151,
+    "comments": 137,
+    "code": 1075,
+    "lines": 1363
+   }
+  }
+ },
+ {
+  "name": "random-17",
+  "files": [
+   {
+    "path": "shell/0.549228",
+    "language": "Shell",
+    "blanks": 40,
+    "comments": 25,
+    "code": 283,
+    "lines": 348
+   },
+   {
+    "path": "shell/0.614914",
+    "language": "Shell",
+    "blanks": 3,
+    "comments": 26,
+    "code": 230,
+    "lines": 259
+   },
+   {
+    "path": "python/0.911905",
+    "language": "Python",
+    "blanks": 18,
+    "comments": 31,
+    "code": 25,
+    "lines": 74
+   },
+   {
+    "path": "python/0.343663",
+    "language": "Python",
+    "blanks": 10,
+    "comments": 30,
+    "code": 212,
+    "lines": 252
+   },
+   {
+    "path": "go/0.655995",
+    "language": "Go",
+    "blanks": 16,
+    "comments": 16,
+    "code": 207,
+    "lines": 239
+   },
+   {
+    "path": "go/0.394368",
+    "language": "Go",
+    "blanks": 30,
+    "comments": 35,
+    "code": 342,
+    "lines": 407
+   },
+   {
+    "path": "python/0.500605",
+    "language": "Python",
+    "blanks": 10,
+    "comments": 4,
+    "code": 106,
+    "lines": 120
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Go",
+     "files": 2,
+     "blanks": 46,
+     "comments": 51,
+     "code": 549,
+     "lines": 646,
+     "share_bps_exact": 3907.473309608541
+    },
+    {
+     "language": "Shell",
+     "files": 2,
+     "blanks": 43,
+     "comments": 51,
+     "code": 513,
+     "lines": 607,
+     "share_bps_exact": 3651.2455516014234
+    },
+    {
+     "language": "Python",
+     "files": 3,
+     "blanks": 38,
+     "comments": 65,
+     "code": 343,
+     "lines": 446,
+     "share_bps_exact": 2441.2811387900356
+    }
+   ],
+   "total": {
+    "files": 7,
+    "blanks": 127,
+    "comments": 167,
+    "code": 1405,
+    "lines": 1699
+   }
+  }
+ },
+ {
+  "name": "random-18",
+  "files": [
+   {
+    "path": "python/0.244086",
+    "language": "Python",
+    "blanks": 8,
+    "comments": 35,
+    "code": 98,
+    "lines": 141
+   },
+   {
+    "path": "go/0.319288",
+    "language": "Go",
+    "blanks": 21,
+    "comments": 35,
+    "code": 46,
+    "lines": 102
+   },
+   {
+    "path": "rust/0.887251",
+    "language": "Rust",
+    "blanks": 16,
+    "comments": 36,
+    "code": 103,
+    "lines": 155
+   },
+   {
+    "path": "python/0.524168",
+    "language": "Python",
+    "blanks": 24,
+    "comments": 26,
+    "code": 381,
+    "lines": 431
+   },
+   {
+    "path": "python/0.062060",
+    "language": "Python",
+    "blanks": 17,
+    "comments": 21,
+    "code": 385,
+    "lines": 423
+   },
+   {
+    "path": "rust/0.686753",
+    "language": "Rust",
+    "blanks": 36,
+    "comments": 23,
+    "code": 64,
+    "lines": 123
+   },
+   {
+    "path": "go/0.384561",
+    "language": "Go",
+    "blanks": 5,
+    "comments": 17,
+    "code": 127,
+    "lines": 149
+   },
+   {
+    "path": "python/0.127247",
+    "language": "Python",
+    "blanks": 27,
+    "comments": 19,
+    "code": 11,
+    "lines": 57
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "Python",
+     "files": 4,
+     "blanks": 76,
+     "comments": 101,
+     "code": 875,
+     "lines": 1052,
+     "share_bps_exact": 7201.6460905349795
+    },
+    {
+     "language": "Go",
+     "files": 2,
+     "blanks": 26,
+     "comments": 52,
+     "code": 173,
+     "lines": 251,
+     "share_bps_exact": 1423.8683127572017
+    },
+    {
+     "language": "Rust",
+     "files": 2,
+     "blanks": 52,
+     "comments": 59,
+     "code": 167,
+     "lines": 278,
+     "share_bps_exact": 1374.485596707819
+    }
+   ],
+   "total": {
+    "files": 8,
+    "blanks": 154,
+    "comments": 212,
+    "code": 1215,
+    "lines": 1581
+   }
+  }
+ },
+ {
+  "name": "random-19",
+  "files": [
+   {
+    "path": "typescript/0.972241",
+    "language": "TypeScript",
+    "blanks": 25,
+    "comments": 33,
+    "code": 239,
+    "lines": 297
+   }
+  ],
+  "expect": {
+   "languages": [
+    {
+     "language": "TypeScript",
+     "files": 1,
+     "blanks": 25,
+     "comments": 33,
+     "code": 239,
+     "lines": 297,
+     "share_bps_exact": 10000.0
+    }
+   ],
+   "total": {
+    "files": 1,
+    "blanks": 25,
+    "comments": 33,
+    "code": 239,
+    "lines": 297
+   }
+  }
+ }
+]
