@@ -116,6 +116,7 @@ flowchart TD
 - **標準模式（全雲端，0 顯卡）**：4 個槽全指向任何 OpenAI 相容 API（DeepSeek、OpenRouter、OpenAI 等）。底層單一單元管線成本通常僅約 **\$0.04–\$0.07 USD**。
 - **訂閱 CLI 指令模式（免 API Key）**：在 `zunft.toml` 設定 `mode = "command"` 與 `command = ["claude", "-p", "--tools", ""]`（或 Codex／Gemini CLI 非互動禁工具旗標，見 `zunft.toml.example`）。Zunft 透過 `stdin` 餵入提示、在全新空暫存目錄內執行（`shell=False`）確保 Builder 盲測隔離、再讀取 `stdout`。*（提醒：自動化呼叫前請自行確認各家訂閱方案的使用條款與額度限制。）*
 - **混合本機模式（選配）**：將 `auditor`（如本機 **Gemma 4 12B CPT-LoRA**）與 `builder`（如本機 **Gemma 4 E4B CPT-LoRA**）切換至本機 `llama-server`，達成 \$0 邊際執行成本與完全離線自主。
+  - *作者本機硬體配置（所有混合本機範例與 LoRA 實測環境）*：**AMD Ryzen 5 3500X**（6 核心）、**32 GB RAM**、**NVIDIA RTX 3060（12 GB VRAM）＋ RTX 2060（6 GB VRAM）**（兩張舊消費級顯卡共 18 GB VRAM）、**Linux（Omarchy / Arch-based）**。12 GB 顯卡跑 12B Cold Auditor（`Q4_K_M`），6 GB 顯卡同時跑 E4B Code Builder（`Q4_K_M`），皆由 `llama-server` 託管。
 
 ### 各角色推薦模型預設（把預算花在刀口上）
 

@@ -116,6 +116,7 @@ Every model slot supports **standard OpenAI-compatible HTTP** *or* **Subscriptio
 - **Standard Mode (Full Cloud, 0 GPU)**: Point all 4 slots at any OpenAI-compatible API (DeepSeek, OpenRouter, OpenAI, Anthropic proxy, etc.). Bottom-layer pipeline cost is typically **~\$0.04–\$0.07 per unit**.
 - **Subscription CLI Mode (0 API Key)**: Set `mode = "command"` with `command = ["claude", "-p", "--tools", ""]` (or Codex / Gemini CLI non-interactive flags; see `zunft.toml.example`). Zunft pipes prompts via `stdin`, runs every call inside a fresh empty temp directory (`shell=False`) so Builder stays blind to `cases_*.json`, and reads `stdout`. *(Note: check your CLI subscription's terms of service and rate limits before automated use.)*
 - **Hybrid Local Mode (Optional)**: Swap `auditor` (e.g., local **Gemma 4 12B CPT-LoRA**) and `builder` (e.g., local **Gemma 4 E4B CPT-LoRA**) to local `llama-server` endpoints for \$0 marginal execution and full offline independence.
+  - *Author's local PC setup (used for all hybrid/local runs & LoRA testing)*: **AMD Ryzen 5 3500X** (6-core), **32 GB RAM**, **NVIDIA RTX 3060 (12 GB VRAM)** + **RTX 2060 (6 GB VRAM)** (18 GB VRAM total across two older consumer GPUs), **Linux (Omarchy / Arch-based)**. The 12 GB card runs the 12B Cold Auditor (`Q4_K_M`) and the 6 GB card runs the E4B Code Builder (`Q4_K_M`) concurrently via `llama-server`.
 
 ### Recommended Model Presets by Role (Where to Spend vs. Where Not To)
 
