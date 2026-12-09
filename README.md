@@ -27,6 +27,20 @@ Read **[`docs/lora-data-concept.md`](docs/lora-data-concept.md)** for the full t
 
 ---
 
+## Real Examples (All-Cloud vs. Hybrid Local)
+
+Want to see real everyday apps built end-to-end with Zunft — including peer-referenced `structure_map.md` (via `skills/structure-map`), `design.md`, `cases_*.json`, and real `KP2b` audit reports? See **[`examples/`](examples/README.md)**:
+
+| Example App | Peer Reference | Mode | Verified Core (Zero Hand-Edits) | Cloud API Cost |
+|---|---|---|---|---|
+| **[`examples/sub-ledger/`](examples/sub-ledger/)** — Subscription & Expense Tracker (Python + local web UI) | Wallos | **All-Cloud (0 GPU)** | 5/5 functions (`core/ledger_core.py`) | **~\$0.02** |
+| **[`examples/focus-log/`](examples/focus-log/)** — Developer Focus Timer & Worklog (Python + local web UI) | Timewarrior | **Hybrid Local** | 5/5 functions (`core/timeline_core.py`) | **\$0.0041** (local 12B/4B LoRA \$0) |
+| **[`examples/bill-split/`](examples/bill-split/)** — Group Expense Splitter (TypeScript, Node.js native `.ts`) | Splitwise / Spliit | **All-Cloud (0 GPU)** | 3/3 functions (`core/split_core.ts`) | **~\$0.006** |
+| **[`examples/env-lint/`](examples/env-lint/)** — `.env` Duplicate & Diff Linter (Go) | dotenv-linter | **All-Cloud (0 GPU)** | 3/3 functions (`core/env_core.go`) | **~\$0.006** |
+| **[`examples/semver-check/`](examples/semver-check/)** — SemVer Caret Range Matcher (Rust) | dtolnay/semver | **All-Cloud (0 GPU)** | 3/3 functions (`core/semver_core.rs`) | **~\$0.006** |
+
+---
+
 ## Core Architecture: Separation of Powers
 
 | Role | Responsibility | Default Model Slot |
@@ -138,20 +152,6 @@ zunft rules reset ./my-app   # 1-command factory reset
 ```
 
 Swap domain architecture templates from [`templates/structure-map/`](templates/structure-map/) (`cli-tool.md`, `core-and-shell.md`, or contribute your own).
-
----
-
-## Real Examples (All-Cloud vs. Hybrid Local)
-
-Want to see real everyday apps built end-to-end with Zunft — including peer-referenced `structure_map.md` (via `skills/structure-map`), `design.md`, `cases_*.json`, and real `KP2b` audit reports? See **[`examples/`](examples/README.md)**:
-
-| Example App | Peer Reference | Mode | Verified Core (Zero Hand-Edits) | Cloud API Cost |
-|---|---|---|---|---|
-| **[`examples/sub-ledger/`](examples/sub-ledger/)** — Subscription & Expense Tracker (Python + local web UI) | Wallos | **All-Cloud (0 GPU)** | 5/5 functions (`core/ledger_core.py`) | **~\$0.02** |
-| **[`examples/focus-log/`](examples/focus-log/)** — Developer Focus Timer & Worklog (Python + local web UI) | Timewarrior | **Hybrid Local** | 5/5 functions (`core/timeline_core.py`) | **\$0.0041** (local 12B/4B LoRA \$0) |
-| **[`examples/bill-split/`](examples/bill-split/)** — Group Expense Splitter (TypeScript, Node.js native `.ts`) | Splitwise / Spliit | **All-Cloud (0 GPU)** | 3/3 functions (`core/split_core.ts`) | **~\$0.006** |
-| **[`examples/env-lint/`](examples/env-lint/)** — `.env` Duplicate & Diff Linter (Go) | dotenv-linter | **All-Cloud (0 GPU)** | 3/3 functions (`core/env_core.go`) | **~\$0.006** |
-| **[`examples/semver-check/`](examples/semver-check/)** — SemVer Caret Range Matcher (Rust) | dtolnay/semver | **All-Cloud (0 GPU)** | 3/3 functions (`core/semver_core.rs`) | **~\$0.006** |
 
 ---
 

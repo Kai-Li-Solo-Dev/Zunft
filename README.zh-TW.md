@@ -27,6 +27,20 @@ Zunft 運作在你既有的 AI 開發代理**底層**（Claude Code、Antigravit
 
 ---
 
+## 真實範例（全雲端 vs. 混合本機）
+
+想直接看用 Zunft 端到端做出來的真實日常工具——包含參考成熟專案寫出的 `structure_map.md`、`design.md`、`cases_*.json` 與 `KP2b` 審核報告？見 **[`examples/`](examples/README.md)**：
+
+| 範例專案 | 對標專案 | 模式 | 驗證通過的核心（零手寫修改） | 雲端 API 成本 |
+|---|---|---|---|---|
+| **[`examples/sub-ledger/`](examples/sub-ledger/)** — 個人訂閱與固定開銷記帳（Python + 本機網頁介面） | Wallos | **全雲端（0 顯卡）** | 5/5 函式（`core/ledger_core.py`） | **~\$0.02** |
+| **[`examples/focus-log/`](examples/focus-log/)** — 開發者專注計時與工作誌（Python + 本機網頁介面） | Timewarrior | **混合本機** | 5/5 函式（`core/timeline_core.py`） | **\$0.0041**（本機 12B/4B LoRA \$0） |
+| **[`examples/bill-split/`](examples/bill-split/)** — 團體分帳與結算器（TypeScript，Node.js 原生 `.ts`） | Splitwise / Spliit | **全雲端（0 顯卡）** | 3/3 函式（`core/split_core.ts`） | **~\$0.006** |
+| **[`examples/env-lint/`](examples/env-lint/)** — `.env` 重複鍵與差異檢查器（Go） | dotenv-linter | **全雲端（0 顯卡）** | 3/3 函式（`core/env_core.go`） | **~\$0.006** |
+| **[`examples/semver-check/`](examples/semver-check/)** — SemVer `^` 範圍版本比對器（Rust） | dtolnay/semver | **全雲端（0 顯卡）** | 3/3 函式（`core/semver_core.rs`） | **~\$0.006** |
+
+---
+
 ## 核心架構：角色分權（Separation of Powers）
 
 | 角色 | 職責 | 對應模型槽 |
