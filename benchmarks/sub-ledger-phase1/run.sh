@@ -19,8 +19,8 @@ echo "== 2. Each group's own tests"
 
 echo "== 3. Complexity (radon)"
 if command -v radon >/dev/null; then
-  radon cc -a "$A/core/ledger_core.py" | tail -1
-  radon cc -a "$B/subtracker/logic.py" "$B/subtracker/models.py" "$B/subtracker/dates.py" | tail -1
+  echo "A: $(radon cc -a "$A/core/ledger_core.py" | tail -1)"
+  echo "B: $(radon cc -a "$B/subtracker/logic.py" "$B/subtracker/models.py" "$B/subtracker/dates.py" | tail -1)"
 else
   echo "radon not installed, skipping"
 fi

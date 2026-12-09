@@ -2,7 +2,7 @@
 
 Usage: python mutate.py <target.py> <workdir> -- <test command ...>
 For each mutant: overwrite target with the mutant, run the test command in workdir,
-count it as killed if the command exits non-zero. The original file is restored at the end.
+count it as killed if the command exits non-zero or hangs past 30 s. The original file is restored at the end.
 Mutations: swap comparison ops, swap + -/* //, flip and/or, negate `not`, int constants +1,
 replace string literals in comparisons with "MUTANT", remove `return` values -> None.
 """
@@ -84,8 +84,12 @@ def main():
             target.write_text(code, encoding="utf-8")
             # Never let Python reuse a stale .pyc: a mutant can have the same size and mtime second.
             shutil.rmtree(target.parent / "__pycache__", ignore_errors=True)
-            r = subprocess.run(cmd, cwd=workdir, capture_output=True, timeout=120, env=ENV)
-            if r.returncode != 0:
+            try:
+                r = subprocess.run(cmd, cwd=workdir, capture_output=True, timeout=30, env=ENV)
+                caught = r.returncode != 0
+            except subprocess.TimeoutExpired:
+                caught = True  # mutant made the code hang: the tests did catch it
+            if caught:
                 killed += 1
             else:
                 survivors.append(f"{kind}@{line}")
