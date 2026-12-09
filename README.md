@@ -27,7 +27,7 @@ Real everyday apps built end-to-end with Zunft — including peer-referenced `st
 | **[`examples/env-lint/`](examples/env-lint/)** — `.env` Duplicate & Diff Linter (Go) | dotenv-linter | **All-Cloud (0 GPU)** | 3/3 functions (`core/env_core.go`) | **~\$0.006** |
 | **[`examples/semver-check/`](examples/semver-check/)** — SemVer Caret Range Matcher (Rust) | dtolnay/semver | **All-Cloud (0 GPU)** | 3/3 functions (`core/semver_core.rs`) | **~\$0.006** |
 
-*\*Pipeline API cost covers Zunft's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It does **not** include the Lead/Maintainer agent session you already run (e.g., Gemini, Claude Code, or Codex).*
+*\*Pipeline API cost covers Zunft's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It excludes your Lead/Maintainer agent session (e.g., Gemini, Claude Code, or Codex), which typically uses an estimated **~20k–50k total tokens (~15–25 tool turns)** for a clean 3–5 function unit — with zero tokens spent hand-writing core unit code.*
 
 ---
 

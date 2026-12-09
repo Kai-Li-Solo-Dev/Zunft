@@ -27,7 +27,7 @@ Zunft 運作在你既有的 AI 開發代理**底層**（Claude Code、Antigravit
 | **[`examples/env-lint/`](examples/env-lint/)** — `.env` 重複鍵與差異檢查器（Go） | dotenv-linter | **全雲端（0 顯卡）** | 3/3 函式（`core/env_core.go`） | **~\$0.006** |
 | **[`examples/semver-check/`](examples/semver-check/)** — SemVer `^` 範圍版本比對器（Rust） | dtolnay/semver | **全雲端（0 顯卡）** | 3/3 函式（`core/semver_core.rs`） | **~\$0.006** |
 
-*\*「管線 API 成本」僅計算 Zunft 底層 `KP1 → KP4` 角色槽（Architect / Auditor / Builder）的 API 費用，**不含**你原本使用的主控端 Lead/Maintainer 代理會話費用（例如 Gemini、Claude Code 或 Codex）。*
+*\*「管線 API 成本」僅計算 Zunft 底層 `KP1 → KP4` 角色槽（Architect / Auditor / Builder）的 API 費用；不含你原本使用的主控端 Lead/Maintainer 代理會話（例如 Gemini、Claude Code 或 Codex），一個乾淨的 3–5 函式單元估算約耗用 **~20k–50k total tokens（約 15–25 次工具呼叫）**，且零 token 花在手寫核心單元碼。*
 
 ---
 

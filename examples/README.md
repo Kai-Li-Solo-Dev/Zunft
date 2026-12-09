@@ -15,7 +15,7 @@ All examples below are everyday tools built from a clean clone of this repositor
 | **[`env-lint/`](env-lint/)** (`.env` Duplicate & `.env.example` Diff Linter) | **[dotenv-linter](https://github.com/dotenv-linter/dotenv-linter)** | **Go · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `go run` `bwrap`) | **3/3 functions** (`core/env_core.go`) | **~\$0.006** |
 | **[`semver-check/`](semver-check/)** (SemVer Caret Range Matcher) | **[dtolnay/semver](https://github.com/dtolnay/semver)** | **Rust · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `rustc` `bwrap`) | **3/3 functions** (`core/semver_core.rs`) | **~\$0.006** |
 
-*\*Pipeline API cost covers Zunft's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It excludes your Lead/Maintainer agent session (e.g., Gemini, Claude Code, or Codex).*
+*\*Pipeline API cost covers Zunft's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It excludes your Lead/Maintainer agent session (e.g., Gemini, Claude Code, or Codex), which typically uses an estimated **~20k–50k total tokens (~15–25 tool turns)** for a clean 3–5 function unit — with zero tokens spent hand-writing core unit code.*
 
 ## Try Them Locally (Zero External Dependencies)
 
