@@ -59,6 +59,25 @@ In short: a weak `structure_map.md` produces a well-tested but weak product. A s
 
 ---
 
+## How Zunft Is Meant to Be Used: The Map Is the Source, Code Is Disposable
+
+Building a product is not one pass from idea to code. It is a long stretch of prototypes in between, and that stretch is where AI-assisted projects go wrong: the AI aims for something "perfect", misreads what you meant along the way, and stacks layer on layer. The hardest part is not fixing the drift — it is **noticing** it.
+
+Zunft is built for that in-between stretch, with a thinking human in the loop:
+
+1. **See the whole map first.** The Maintainer runs the `structure-map` skill: it studies real reference products, maps the current structure, and lays both side by side.
+2. **Question the map.** You push back: *"Why do different references structure this so differently? Which parts actually fit what I need?"* The Maintainer compares them and proposes a better overall structure.
+3. **Let the keypoints surface problems.** When something drifts, it shows up in a KP gate, an audit report, or the end result — instead of hiding in a growing codebase until you go digging.
+4. **Throw the code away and rebuild.** When the structure is wrong, fix `structure_map.md` and the specs, delete the generated code, and rebuild from scratch. Because every unit is rebuilt from the map and specs, a rebuild is cheap and repeatable, and the product usually comes out better.
+
+In Zunft, **`structure_map.md` and the specs are the real source; generated code is a disposable build artifact.** Zunft is a tool for a thinking human, not an autopilot.
+
+> **Why this exists *(author's experience)*:** The first version of this harness was itself built with commercial AI assistants and no harness. It grew so complicated that its basic functions failed, and I could no longer steer it — the AI kept missing the point, and I often could not even tell that it had. Zunft was rewritten from scratch around keypoints and the structure map. Rebuilding only works when you can state exactly what you want, and the structure map is where that statement lives.
+
+The [`benchmarks/`](benchmarks/) so far measure one-shot builds without a human in the loop, so they test only part of this workflow. The rebuild loop above is the main point, and it is the hardest part to benchmark fairly.
+
+---
+
 ## Core Architecture: Separation of Powers
 
 Each role hands off through a deterministic keypoint. A failed keypoint stops the pipeline and sends the work back upstream (dotted arrows) instead of letting the next role patch around it.
