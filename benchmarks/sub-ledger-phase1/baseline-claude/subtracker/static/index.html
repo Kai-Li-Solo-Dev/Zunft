@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Subscriptions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.4 system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { margin-bottom: .25rem; }
+  section { margin: 1.5rem 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #ddd; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.inactive td { color: #999; }
+  form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+  label { display: flex; flex-direction: column; font-size: .8rem; color: #555; }
+  input, select, button { font: inherit; padding: .3rem .4rem; }
+  .cards { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .card { border: 1px solid #ddd; border-radius: 6px; padding: .6rem 1rem; min-width: 140px; }
+  .card b { display: block; font-size: 1.3rem; }
+  #error { color: #b00020; white-space: pre-line; }
+</style>
+</head>
+<body>
+<h1>Subscriptions</h1>
+
+<section>
+  <div class="cards">
+    <div class="card">Active<b id="s-count">-</b></div>
+    <div class="card">Per month<b id="s-month">-</b></div>
+    <div class="card">Per year<b id="s-year">-</b></div>
+  </div>
+  <table id="by-cat"><thead><tr><th>Category</th><th class="num">Monthly</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section>
+  <h2>Add subscription</h2>
+  <form id="add">
+    <label>Name<input name="name" required maxlength="100"></label>
+    <label>Amount<input name="amount" required inputmode="decimal" pattern="\d+(\.\d{1,2})?"></label>
+    <label>Cycle<select name="cycle"><option>monthly</option><option>weekly</option><option>yearly</option></select></label>
+    <label>Next due<input name="next_due" type="date" required></label>
+    <label>Category<input name="category" placeholder="general" maxlength="50"></label>
+    <button>Add</button>
+  </form>
+  <p id="error"></p>
+</section>
+
+<section>
+  <h2>All subscriptions</h2>
+  <table id="subs"><thead><tr>
+    <th>Name</th><th>Category</th><th>Cycle</th><th class="num">Amount</th>
+    <th class="num">Monthly</th><th>Next due</th><th>Active</th><th></th>
+  </tr></thead><tbody></tbody></table>
+</section>
+
+<section>
+  <h2>Upcoming renewals (next <input id="days" type="number" min="0" max="9999" value="30" style="width:4.5rem"> days)</h2>
+  <table id="upcoming"><thead><tr><th>Due</th><th>In</th><th>Name</th><th class="num">Amount</th></tr></thead><tbody></tbody></table>
+</section>
+
+<script>
+const $ = (s) => document.querySelector(s);
+
+async function api(method, url, body) {
+  const res = await fetch(url, {
+    method, headers: {"Content-Type": "application/json"},
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = res.status === 204 ? null : await res.json();
+  if (!res.ok) {
+    const details = data && data.errors ? Object.entries(data.errors).map(([k, v]) => `${k}: ${v}`).join("\n") : "";
+    throw new Error((data && data.error || res.statusText) + (details ? "\n" + details : ""));
+  }
+  return data;
+}
+
+function row(tbody, cells, cls) {
+  const tr = tbody.insertRow();
+  if (cls) tr.className = cls;
+  for (const c of cells) {
+    const td = tr.insertCell();
+    if (c instanceof Node) td.append(c);
+    else if (typeof c === "object" && c !== null) { td.textContent = c.text; td.className = c.cls || ""; }
+    else td.textContent = c;
+  }
+  return tr;
+}
+
+function button(label, onClick) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.onclick = () => onClick().then(refresh).catch(showError);
+  return b;
+}
+
+function showError(e) { $("#error").textContent = e.message; }
+
+async function refresh() {
+  const [subs, summary, up] = await Promise.all([
+    api("GET", "/api/subscriptions"),
+    api("GET", "/api/summary"),
+    api("GET", "/api/upcoming?days=" + encodeURIComponent($("#days").value || "0")),
+  ]);
+  $("#s-count").textContent = summary.active_count;
+  $("#s-month").textContent = summary.monthly_total;
+  $("#s-year").textContent = summary.yearly_total;
+
+  const cat = $("#by-cat tbody"); cat.replaceChildren();
+  for (const [k, v] of Object.entries(summary.monthly_by_category)) row(cat, [k, {text: v, cls: "num"}]);
+
+  const tb = $("#subs tbody"); tb.replaceChildren();
+  for (const s of subs) {
+    const actions = document.createElement("span");
+    actions.append(
+      button(s.active ? "Pause" : "Resume", () => api("PATCH", `/api/subscriptions/${s.id}`, {active: !s.active})),
+      button("Roll", () => api("POST", `/api/subscriptions/${s.id}/roll`, {})),
+      button("Delete", () => confirm(`Delete ${s.name}?`) ? api("DELETE", `/api/subscriptions/${s.id}`) : Promise.resolve()),
+    );
+    row(tb, [s.name, s.category, s.cycle, {text: s.amount, cls: "num"}, {text: s.monthly_cost, cls: "num"},
+             s.next_due, s.active ? "yes" : "no", actions], s.active ? "" : "inactive");
+  }
+
+  const ub = $("#upcoming tbody"); ub.replaceChildren();
+  for (const r of up) row(ub, [r.due, r.days_until + "d", r.name, {text: r.amount, cls: "num"}]);
+}
+
+$("#add").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const body = Object.fromEntries(new FormData(ev.target));
+  try {
+    await api("POST", "/api/subscriptions", body);
+    ev.target.reset(); $("#error").textContent = "";
+    await refresh();
+  } catch (e) { showError(e); }
+});
+$("#days").addEventListener("change", () => refresh().catch(showError));
+refresh().catch(showError);
+</script>
+</body>
+</html>
