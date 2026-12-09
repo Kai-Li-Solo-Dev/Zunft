@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "core"))
 
 import arch_structured  # noqa: E402
+import command_backend  # noqa: E402
 import design_patcher  # noqa: E402
 import zunft_config  # noqa: E402
 import zunft_paths  # noqa: E402
@@ -237,7 +238,15 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
     design_fname = _design_name(folder)
     design_path = folder / design_fname
     orig_design = design_path.read_text(encoding="utf-8") if (only_list and design_path.is_file()) else ""
-    url, model, key, label = _backend_cfg()
+    explicit_arch = os.environ.get("JUDGE1_ARCH_BACKEND", "").strip().lower()
+    arch_slot = zunft_config.get_slot("architect", folder) if not explicit_arch else {}
+    use_command = command_backend.is_command_slot(arch_slot)
+    if use_command:
+        cmd, _ = command_backend.validate_command_slot(arch_slot, label="architect")
+        url, model, key = "", "command", "none"
+        label = str(arch_slot.get("label") or f"command:{cmd[0]}")
+    else:
+        url, model, key, label = _backend_cfg()
     use_structured_spec = (model == "gemma4")
     use_structured_cases = (model == "gemma4")
     ctx = _pack_context(folder)
@@ -248,6 +257,9 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
     def _call(sys_p: str, usr_p: str, effort: str = "medium") -> dict[str, str]:
         nonlocal tot_in, tot_out, calls
         calls += 1
+        if use_command:
+            txt, _ = command_backend.run_command_slot(arch_slot, sys_p, usr_p, label="architect")
+            return _parse_files(txt)
         txt, u = _chat_text(url, model, key, sys_p, usr_p, effort=effort)
         tot_in += int(u.get("prompt_tokens") or 0)
         tot_out += int(u.get("completion_tokens") or 0)

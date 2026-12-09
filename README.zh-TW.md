@@ -92,8 +92,9 @@ flowchart TD
 | **Builder（KP3）** | **零工具迴圈、盲測（看不到 `cases_*.json`）、第 1 次失敗立刻停手** —— 每次只照卡實作 1 個小函式，出錯把歸因交回上游 | `[models.builder]` |
 | **Scout / Gate** | 掃描程式碼熱點、壓縮 `<=3KB` 交接卡、過濾大坨失敗測試 log | `[models.scout]` |
 
-所有模型槽皆走**標準 OpenAI 相容 HTTP**：
+所有模型槽皆支援**標準 OpenAI 相容 HTTP** 或 **訂閱 CLI 指令模式（`mode = "command"`）**：
 - **標準模式（全雲端，0 顯卡）**：4 個槽全指向任何 OpenAI 相容 API（DeepSeek、OpenRouter、OpenAI 等）。底層單一單元管線成本通常僅約 **\$0.04–\$0.07 USD**。
+- **訂閱 CLI 指令模式（免 API Key）**：在 `zunft.toml` 設定 `mode = "command"` 與 `command = ["claude", "-p", "--tools", ""]`（或 Codex／Gemini CLI 非互動禁工具旗標，見 `zunft.toml.example`）。Zunft 透過 `stdin` 餵入提示、在全新空暫存目錄內執行（`shell=False`）確保 Builder 盲測隔離、再讀取 `stdout`。*（提醒：自動化呼叫前請自行確認各家訂閱方案的使用條款與額度限制。）*
 - **混合本機模式（選配）**：將 `auditor`（如本機 **Gemma 4 12B CPT-LoRA**）與 `builder`（如本機 **Gemma 4 E4B CPT-LoRA**）切換至本機 `llama-server`，達成 \$0 邊際執行成本與完全離線自主。
 
 ### 各角色推薦模型預設（把預算花在刀口上）

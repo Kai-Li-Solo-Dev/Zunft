@@ -22,6 +22,7 @@ for _p in (str(HERE), str(HERE / "core")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import command_backend  # noqa: E402
 import status_io  # noqa: E402
 import zunft_config  # noqa: E402
 import 外面  # noqa: E402
@@ -89,6 +90,22 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
     # 6. Model slots
     for slot_name in ("architect", "auditor", "builder", "scout"):
         slot = zunft_config.get_slot(slot_name)
+        if command_backend.is_command_slot(slot):
+            try:
+                cmd, timeout_s = command_backend.validate_command_slot(slot, label=slot_name)
+            except ValueError as exc:
+                checks.append(_check(f"slot:{slot_name}", "FAIL", str(exc), _t(lang, f"Fix [models.{slot_name}].command", f"請修正 [models.{slot_name}].command")))
+                continue
+            exe = command_backend.resolve_executable(cmd[0])
+            if exe:
+                checks.append(_check(f"slot:{slot_name}", "OK", f"command: {cmd[0]} ({exe}, timeout={timeout_s}s)"))
+            else:
+                checks.append(_check(
+                    f"slot:{slot_name}", "FAIL",
+                    _t(lang, f"command executable not found: {cmd[0]!r}", f"找不到指令執行檔：{cmd[0]!r}"),
+                    _t(lang, f"Install {cmd[0]} or fix [models.{slot_name}].command", f"請安裝 {cmd[0]} 或修正 [models.{slot_name}].command"),
+                ))
+            continue
         url = str(slot.get("url") or "").strip()
         slot_mode = str(slot.get("mode") or "").strip().lower()
         key_present = bool(zunft_config.resolve_api_key(slot, slot_name))

@@ -92,8 +92,9 @@ flowchart TD
 | **Builder (KP3)** | **Zero tool-use loop, blind to tests (`cases_*.json`), fail-stop on first failure** — implements one function card at a time and routes root cause upstream | `[models.builder]` |
 | **Scout / Gate** | Scans code hotspots, compresses handoff cards, filters huge failure logs | `[models.scout]` |
 
-Every model slot speaks **standard OpenAI-compatible HTTP**:
+Every model slot supports **standard OpenAI-compatible HTTP** *or* **Subscription CLI Mode (`mode = "command"`)**:
 - **Standard Mode (Full Cloud, 0 GPU)**: Point all 4 slots at any OpenAI-compatible API (DeepSeek, OpenRouter, OpenAI, Anthropic proxy, etc.). Bottom-layer pipeline cost is typically **~\$0.04–\$0.07 per unit**.
+- **Subscription CLI Mode (0 API Key)**: Set `mode = "command"` with `command = ["claude", "-p", "--tools", ""]` (or Codex / Gemini CLI non-interactive flags; see `zunft.toml.example`). Zunft pipes prompts via `stdin`, runs every call inside a fresh empty temp directory (`shell=False`) so Builder stays blind to `cases_*.json`, and reads `stdout`. *(Note: check your CLI subscription's terms of service and rate limits before automated use.)*
 - **Hybrid Local Mode (Optional)**: Swap `auditor` (e.g., local **Gemma 4 12B CPT-LoRA**) and `builder` (e.g., local **Gemma 4 E4B CPT-LoRA**) to local `llama-server` endpoints for \$0 marginal execution and full offline independence.
 
 ### Recommended Model Presets by Role (Where to Spend vs. Where Not To)

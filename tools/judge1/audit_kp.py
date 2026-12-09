@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "core"))
 
+import command_backend  # noqa: E402
 import gemma12b_zone  # noqa: E402
 import kp_audit_pack  # noqa: E402
 import zunft_config  # noqa: E402
@@ -69,23 +70,29 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
         cases_summary=cases_summary,
     )
     slot = zunft_config.get_slot("auditor", folder)
+    use_command = command_backend.is_command_slot(slot)
     auditor_mode = str(slot.get("mode") or "").strip().lower()
     use_cloud = auditor_mode == "cloud" or (not auditor_mode and zunft_config.get_runtime_mode(folder) == "cloud" and bool(slot.get("url")))
-    if use_cloud:
+    chat_url = model_name = ""
+    headers: dict[str, str] = {"Content-Type": "application/json"}
+    if use_command:
+        command_backend.validate_command_slot(slot, label="auditor")
+    elif use_cloud:
         chat_url = zunft_config.validate_http_url(str(slot.get("url") or ""), "models.auditor.url")
         model_name = str(slot.get("model") or "deepseek-chat").strip()
         api_key = zunft_config.resolve_api_key(slot, "auditor")
-        headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
     else:
         idle_s = int(slot.get("idle_seconds", 300))
         chat_url = zunft_config.validate_http_url(gemma12b_zone.ensure_server(idle_s=idle_s), "auditor local url")
         model_name = str(slot.get("model") or "gemma12b").strip()
-        headers = {"Content-Type": "application/json"}
     t0 = time.time()
 
     def _call_auditor(user_msg: str) -> str:
+        if use_command:
+            content, _ = command_backend.run_command_slot(slot, sys_p, user_msg, label="auditor")
+            return content
         payload = {
             "model": model_name,
             "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": user_msg}],

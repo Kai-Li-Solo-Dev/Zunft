@@ -40,6 +40,16 @@ api_key_env = "DEEPSEEK_API_KEY"
 # For local Gemma 4 E4B LoRA:
 # url = "http://127.0.0.1:8019/v1/chat/completions"
 # model = "gemma4"
+#
+# Subscription CLI Mode (no API key required — works on architect, auditor, or builder):
+# Runs each invocation in an isolated empty temp dir with stdin -> stdout (shell=False).
+# Always disable CLI file/shell tools so Builder stays blind to cases_*.json.
+# Check your provider's subscription terms & rate limits before automating.
+# mode = "command"
+# timeout = 180
+# command = ["claude", "-p", "--tools", ""]                         # Claude Code
+# command = ["codex", "exec", "--sandbox", "read-only", "-a", "never", "-"]  # Codex CLI
+# command = ["gemini", "-p", "", "--approval-mode", "plan"]         # Gemini CLI
 
 [models.builder_fallback]
 url = "https://api.deepseek.com/v1/chat/completions"

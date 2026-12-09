@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "core"))
 
+import command_backend  # noqa: E402
 import direct_code_pack  # noqa: E402
 import zunft_config  # noqa: E402
 import 外面  # noqa: E402
@@ -70,9 +71,12 @@ def _extract_front_sigs(front_code: str, language: str) -> list[str]:
     return [m.group(0).rstrip("{").strip() for m in re.finditer(pat, front_code, re.M)]
 
 
-def _call_direct(backend: str, sys_p: str, usr_p: str) -> tuple[str, int, float]:
+def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = None) -> tuple[str, int, float]:
     explicit = os.environ.get("JUDGE1_DIRECT_BACKEND", "").strip().lower()
-    slot = zunft_config.get_slot("builder") if not explicit else {}
+    slot = zunft_config.get_slot("builder", start_dir) if not explicit else {}
+    if command_backend.is_command_slot(slot):
+        content, elapsed = command_backend.run_command_slot(slot, sys_p, usr_p, label="builder")
+        return content, round(elapsed), 0.0
     if slot.get("url") and slot.get("model"):
         url = zunft_config.validate_http_url(str(slot["url"]), "models.builder.url")
         model = str(slot["model"]).strip()
@@ -126,7 +130,13 @@ def main():
     backend = os.environ.get("JUDGE1_DIRECT_BACKEND", "deepseek").strip().lower()
     if backend not in BACKENDS:
         sys.exit(f"寫_code_direct 不認得的後端：{backend}（支援：{', '.join(BACKENDS)}）")
-    writer_label = os.environ.get("JUDGE1_WRITER") or BACKENDS[backend][2]
+    slot_cfg = zunft_config.get_slot("builder", cases_dir) if not os.environ.get("JUDGE1_DIRECT_BACKEND", "").strip() else {}
+    default_label = (
+        f"command:{slot_cfg['command'][0]}"
+        if command_backend.is_command_slot(slot_cfg) and isinstance(slot_cfg.get("command"), list) and slot_cfg["command"]
+        else BACKENDS[backend][2]
+    )
+    writer_label = os.environ.get("JUDGE1_WRITER") or default_label
 
     prompt_txt = prompt_path.read_text(encoding="utf-8")
     shared_txt = _shared_text(cases_dir, language)
@@ -140,7 +150,7 @@ def main():
         code, seconds, cost = 0, 0, 0.0
     else:
         try:
-            raw, seconds, cost = _call_direct(backend, sys_p, usr_p)
+            raw, seconds, cost = _call_direct(backend, sys_p, usr_p, start_dir=cases_dir)
             program = direct_code_pack.strip_code_fence(raw)
             code = 0
         except Exception as exc:
