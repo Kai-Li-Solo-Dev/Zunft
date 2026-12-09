@@ -1,0 +1,421 @@
+"""事實報告：一場本機模型跑完，把 harness 自己已經印好、存好的事實，照固定的順序貼在同一頁（2026-11-22，Opus 寫，kai Y）
+
+做什麼：給一場的名字（stages 底下的資料夾名，例 fo5q-fl-a-1），一段一段貼出來，每一段開頭寫它從哪裡來：
+  1 自問句（問句落點.py 自己印的）、2 連做總表裡這一場的那一列、3 設定檔、4 寫_check.txt 整份（沒過的題都在裡面）、
+  5 程式整份、6 簡單分數（簡單分數.py 自己印的）、7 照計畫了沒（plan_check.followed 交回的）、8 旗子。
+原意：kai 11/22「those information is already being produced by elsewhere inside harness, and so what you need is just copy paste」。
+  第一版每一格都自己重新組一句，275 行；「假例子 5 對 5 不對」被讀成「5 題全部不對」，總表原本寫的是 5/10。
+不做什麼：不改寫、不重算、不挑欄位（來源有什麼就貼什麼）；不判斷原因；不印、不存任何一句推理；不改任何檔。
+  來源不在就寫「沒有紀錄」。只有第 8 段旗子是這支自己算的（秒數超過 100），那一段有寫明。
+誰用：Opus（shell 打 harness report <場名>，或 MCP 的 report 工具），報告照樣貼給 kai。
+用法：python3 事實報告.py <場名>
+"""
+import ast
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+JUDGE = Path(__file__).resolve().parent.parent / "judge1" / "core"
+sys.path.insert(0, str(JUDGE))
+import plan_check   # noqa: E402
+import 外面   # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
+import 函式清單 as function_list   # noqa: E402
+import 考   # noqa: E402   （11/29：引擎的報告照每一支的語言選量法）
+
+NONE = "沒有紀錄"
+SLOW = 100   # 超過這麼多秒就亮旗子（kai 11/19：一個 def 超過約 100 秒才把 prompt 拿給他）
+
+
+def stages():
+    return 外面.where() / "stages"
+
+
+def read_json(path):
+    """讀一個 json 檔；檔不在回 None。"""
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def pairs(data):
+    """一個 dict 照原本的順序印成「鍵：值｜鍵：值」，每一格都印，不挑、不改名。"""
+    parts = []
+    for key, value in data.items():
+        parts.append("{}：{}".format(key, json.dumps(value, ensure_ascii=False)))
+    return "｜".join(parts)
+
+
+def printed_by(tool, arguments):
+    """跑 judge 的一支工具，交回它自己印出來的字（原樣）。"""
+    done = subprocess.run([sys.executable, str(JUDGE / tool)] + arguments, capture_output=True, text=True)
+    return (done.stdout + done.stderr).rstrip("\n")
+
+
+def chain_row(run):
+    """連做總表的檔、總表、這一場的那一列；找不到回 (None, None, None)。"""
+    cut = run.rfind("-")
+    if cut == -1:
+        return None, None, None
+    path = stages() / run[:cut] / "寫_chain.json"
+    chain = read_json(path)
+    if chain is None:
+        return None, None, None
+    for row in chain.get("def", []):
+        if row.get("標籤") == run:
+            return path, chain, row
+    return None, None, None
+
+
+def _has_resp(folder):
+    return (folder / "寫_response.json").exists() or (folder / "dsh_events.jsonl").exists()
+
+
+def question_part(run, folder):
+    """第 1 段：問句落點.py 自己印的。它照名字的開頭找場次，開頭對到好幾場時只留這一場的那一行。"""
+    lines = ["== 1 自問句（實驗/問句落點.py 印的；只有數字，沒有推理的句子）=="]
+    if not _has_resp(folder) or not (folder / "寫_prompt.txt").exists():
+        return lines + [NONE]
+    same_start = 0
+    for other in stages().iterdir():
+        if other.name.startswith(run) and _has_resp(other):
+            same_start += 1
+    printed = printed_by("問句落點.py", [str(folder / "寫_prompt.txt"), run])
+    if same_start == 1:
+        return lines + [printed]
+    kept = []
+    for line in printed.splitlines():
+        if line.startswith(run + "："):
+            kept.append(line)
+    if not kept:
+        return lines + [NONE + "（問句落點.py 印的是：" + printed[:200] + "）"]
+    return lines + kept + ["（名字開頭一樣的有 {} 場，「被問最多的字」那張表是幾場合計，這裡不貼）".format(same_start)]
+
+
+def chain_part(run):
+    """第 2 段：連做總表裡這一場的那一列，加上總表的模型和上下文。"""
+    path, chain, row = chain_row(run)
+    if row is None:
+        return ["== 2 連做總表裡這一場的那一列 ==", NONE + "（這一場不是連做，或總表裡沒有它）"], None
+    lines = ["== 2 連做總表裡這一場的那一列（{}）==".format(path)]
+    lines.append("模型：{}｜上下文：{}".format(json.dumps(chain.get("模型"), ensure_ascii=False), chain.get("上下文")))
+    lines.append(pairs(row))
+    return lines, row
+
+
+def setting_part(folder):
+    """第 3 段：這一場送出去的設定。"""
+    path = folder / "寫_設定.json"
+    setting = read_json(path)
+    if setting is None:
+        return ["== 3 設定 ==", NONE]
+    return ["== 3 設定（{}）==".format(path), pairs(setting)]
+
+
+def check_part(folder):
+    """第 4 段：系統檢查的結果，寫_check.txt 整份原樣（沒過的題一題一行，都在裡面）。"""
+    path = folder / "寫_check.txt"
+    if not path.exists():
+        return ["== 4 系統檢查 ==", NONE]
+    head = "== 4 系統檢查（{}，整份；「  - 」開頭的每一行是一題沒過的假例子或一條不符合的規則：題名｜預期｜實際｜不對）==".format(path)
+    return [head, path.read_text(encoding="utf-8").rstrip("\n")]
+
+
+def code_part(folder):
+    """第 5 段：交出來的程式整份。回 (要印的行, 程式的字或 None)。"""
+    path = folder / "寫_code.py"
+    if not path.exists():
+        return ["== 5 程式 ==", NONE], None
+    code = path.read_text(encoding="utf-8")
+    if code.strip() == "":
+        return ["== 5 程式（{}）==".format(path), "沒交出（這個檔是空的）"], None
+    return ["== 5 程式（{}，整份）==".format(path), code.rstrip("\n")], code
+
+
+def exceptions_of(part_folder):
+    """kai 看過、說可以超過的函式：{函式: 那一行寫的原因}。記在那一支或上一層（引擎）的 例外.txt，一行一個「函式：原因」。
+    （kai 11/25：read_value 是 Rust 把一張表寫成一格一行的樣子，分段寫、段跟段之間空一行就管得住。）"""
+    found = {}
+    for path in (Path(part_folder).parent / "例外.txt", Path(part_folder) / "例外.txt"):
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "：" in line and not line.startswith("#"):
+                name, reason = line.split("：", 1)
+                found[name.strip()] = reason.strip()
+    return found
+
+
+def score_part(folder, code):
+    """第 6 段：簡單分數.py 自己印的。"""
+    lines = ["== 6 簡單分數（實驗/簡單分數.py 印的；一列一個 def，後面是超過舒服範圍的格）=="]
+    if code is None:
+        return lines + [NONE]
+    arguments = [str(folder / "寫_code.py")]
+    language = (read_json(folder / "寫_設定.json") or {}).get("語言")
+    if language == "rust":   # judge1.0 的 Rust 場（11/25）：換 Rust 的量法，只印數字
+        arguments.append("--rust")
+    if language == "c":   # judge1.0 的 C 場（11/29）：C 的量法，照 Rust 那一組標準
+        arguments.append("--c")
+    return lines + [printed_by("簡單分數.py", arguments)]
+
+
+def plan_part(folder, code, name):
+    """第 7 段：照計畫了沒。這個結果沒有存檔，拿交出來的程式叫 plan_check.followed 再算一次，交回什麼就貼什麼。"""
+    lines = ["== 7 照計畫了沒（實驗/plan_check.py 的 followed，拿第 5 段的程式當場算）=="]
+    check = read_json(folder / "寫_check.json")
+    plans = []
+    if check is not None:
+        plans = (check.get("推過去") or {}).get("計畫") or []
+    if code is None or not plans:
+        return lines + [NONE + "（沒有程式，或這一場沒有推計畫）"]
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return lines + ["程式讀不懂（SyntaxError），算不了"]
+    text = code
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name == name:
+            text = ast.unparse(node)
+    catalog = plan_check.load_catalog(str(JUDGE / "方法庫" / "計畫目錄.json"))
+    got = plan_check.followed(text, plans, catalog)
+    return lines + ["推給它的計畫：{}｜{}".format(json.dumps(plans, ensure_ascii=False), pairs(got))]
+
+
+def flag_part(row, folder):
+    """第 8 段：旗子。只有這一段是這支自己算的：第 2 段的「秒」超過 100。輪數多不多沒有定數字，不判。"""
+    lines = ["== 8 旗子（這支自己算的：第 2 段的秒超過 {}）==".format(SLOW)]
+    if row is None or row.get("秒") is None:
+        return lines + [NONE]
+    if row["秒"] > SLOW:
+        return lines + ["超過 {} 秒（{} 秒）。prompt 在 {}".format(SLOW, row["秒"], folder / "寫_prompt.txt")]
+    return lines + ["無"]
+
+
+def stuck_part(folder):
+    """本機 AI 交的報告（stage_run 的 report 出口，11/23）：有 寫_回報.json 才有這一段——它說的兩格，和它實際叫過的工具，並排。"""
+    told = read_json(folder / "寫_回報.json")
+    if told is None:
+        return []
+    lines = ["== 9 本機 AI 交的報告（{}；它沒交程式，交了這份）==".format(folder / "寫_回報.json")]
+    lines.append("它說去過哪裡：{}".format(told.get("它說去過哪裡")))
+    lines.append("它說的問題：{}".format(told.get("它說的問題")))
+    if told.get("原樣"):
+        lines.append("（報告讀不成兩格，原樣：{}）".format(told["原樣"]))
+    lines.append("它實際叫過的工具（照順序）：")
+    for call in told.get("它實際叫過的工具", []):
+        lines.append("  {} {}".format(call["工具"], call["參數"]))
+    return lines
+
+
+def report(run):
+    """一場的報告（一串字）。這一場不在就丟 ValueError，訊息裡列最近的幾場。"""
+    folder = stages() / run
+    if not folder.is_dir():
+        recent = sorted(stages().iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)
+        names = []
+        for p in recent[:8]:
+            names.append(p.name)
+        raise ValueError("stages 底下沒有「{}」這一場。最近的幾場：{}".format(run, "、".join(names)))
+    chain_lines, row = chain_part(run)
+    code_lines, code = code_part(folder)
+    name = row.get("def") if row else None
+    lines = ["場 {} 的事實（{}）".format(run, folder)]
+    lines.extend(question_part(run, folder))
+    lines.extend(chain_lines)
+    lines.extend(setting_part(folder))
+    lines.extend(check_part(folder))
+    lines.extend(code_lines)
+    lines.extend(score_part(folder, code))
+    lines.extend(plan_part(folder, code, name))
+    lines.extend(flag_part(row, folder))
+    lines.extend(stuck_part(folder))
+    return "\n".join(lines)
+
+
+def sent_runs(folder):
+    """一支 py 的資料夾裡 場.jsonl 記的每一場（送.sh 每送一次記一行），照函式分：{函式: [場名, …]}，函式照第一次送的順序。"""
+    by_name = {}
+    path = folder / "場.jsonl"
+    if not path.exists():
+        return by_name
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() == "":
+            continue
+        row = json.loads(line)
+        if row["函式"] not in by_name:
+            by_name[row["函式"]] = []
+        by_name[row["函式"]].append(row["場"])
+    return by_name
+
+
+def scope_line(folder):
+    """一支的 原話.md 裡「範圍」那一段的第一行字；沒有回空的字。"""
+    path = folder / "原話.md"
+    if not path.exists():
+        return ""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for k, line in enumerate(lines):
+        if line.startswith("#") and "範圍" in line:
+            for after in lines[k + 1:]:
+                if after.strip() != "":
+                    return after.strip()
+    return ""
+
+
+def engine_report(folder):
+    """一個引擎的報告（kai 11/25：報告是為了出了 bug 好回來找）：有哪幾支｜每個函式一行（拿到交出、誰叫誰、多大）｜回來會比較難的｜怎麼回來。
+    都是從檔裡讀的事實：每一支的 場.jsonl、每個函式最後一場的程式、簡單分數.py 量的那幾格、對照/ 裡有什麼。誰叫誰是在程式裡找函式的名字。"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
+    sys.path.insert(0, str(JUDGE / "實驗"))
+    import 已有的函式
+    import 簡單分數
+    parts = sorted((已有的函式.first_time(d), d) for d in folder.iterdir() if d.is_dir() and 已有的函式.first_time(d) is not None)
+    rows = []   # 每個函式：支、名字、程式、場、送了幾次、全過沒
+    for _, part in parts:
+        for name, runs in sent_runs(part).items():
+            code_path = stages() / runs[-1] / "寫_code.py"
+            code = code_path.read_text(encoding="utf-8") if code_path.exists() else ""
+            rows.append({"支": part.name, "函式": name, "程式": code, "場": runs[-1], "送": len(runs), "過": 已有的函式.passed(runs[-1])})
+    names = [row["函式"] for row in rows]
+    for row in rows:
+        row["叫"] = [n for n in names if n != row["函式"] and 已有的函式.calls(row["程式"], n)]
+    for row in rows:
+        row["被叫"] = [other["函式"] for other in rows if row["函式"] in other["叫"]]
+        measured = (簡單分數.measure_c if 考.language_of(folder / row["支"]) == "c" else 簡單分數.measure_rust)(row["程式"], row["函式"])
+        row["量"] = measured[0] if measured else {"路數": 0, "巢狀": 0, "行數": 0}
+    lines = ["引擎的報告（{}）".format(folder)]
+    lines.append("== 一、有哪幾支（照開始做的先後；一支的整份報告：harness py <那一支的資料夾>）==")
+    for number, (_, part) in enumerate(parts, 1):
+        count = sum(1 for row in rows if row["支"] == part.name)
+        lines.append("{}. {}｜{} 個函式｜{}".format(number, part.name, count, scope_line(part)[:150]))
+    lines.append("")
+    lines.append("== 二、每個函式（共 {} 個）：拿到和交出｜它叫誰｜誰叫它｜路數、巢狀、行數｜送了幾次 ==".format(len(rows)))
+    for row in rows:
+        lines.append("[{}] {}".format(row["支"], 已有的函式.signature(row["程式"], row["函式"])))
+        lines.append("    它叫：{}｜叫它的：{}｜路數 {}、巢狀 {}、行數 {}｜送了 {} 次，最後一場{}（{}）".format(
+            "、".join(row["叫"]) or "沒有", "、".join(row["被叫"]) or "沒有（最上面的，或還沒有人用）",
+            row["量"]["路數"], row["量"]["巢狀"], row["量"]["行數"], row["送"], "全過" if row["過"] else "沒過", row["場"]))
+    lines.append("")
+    over, excused = [], []
+    for row in rows:
+        beyond = ["{} {} > {}".format(key, row["量"][key], line) for key, line in 簡單分數.COMFORT_RUST.items() if row["量"][key] > line]
+        allowed = exceptions_of(folder / row["支"])
+        if beyond and row["函式"] in allowed:
+            excused.append("{}（{}）：{}｜{}".format(row["函式"], row["支"], "、".join(beyond), allowed[row["函式"]]))
+        elif beyond:
+            over.append("{}（{}）：{}".format(row["函式"], row["支"], "、".join(beyond)))
+    lines.append("== 三、沒過報告的（超過 kai 給 Rust 的標準：{}）==".format("、".join("{} {}".format(k, v) for k, v in 簡單分數.COMFORT_RUST.items())))
+    lines.extend(over or ["沒有"])
+    if excused:
+        lines.append("超過但 kai 看過、算例外的（例外.txt）：")
+        lines.extend("  " + line for line in excused)
+    lines.append("")
+    lines.append("== 三之二、每一格最大的三個（量出來的事實）==")
+    for key in ("巢狀", "路數", "行數"):
+        top = sorted(rows, key=lambda row: -row["量"][key])[:3]
+        lines.append("{}：{}".format(key, "、".join("{} {}（{}）".format(row["函式"], row["量"][key], row["支"]) for row in top)))
+    lines.append("")
+    lines.append("== 四、出了 bug 怎麼回來 ==")
+    lines.append("- 一個函式的程式在哪：上面那一行最後括號裡是它的場，程式是 {}/<場>/寫_code.py；它的設計在 <支>/設計.md，prompt 和假例子是 <支>/prompt_<函式>.txt、cases_<函式>.json".format(stages()))
+    lines.append("- 一個函式重考（不送、不記）：cd <支> && harness try <程式檔> prompt_<函式>.txt cases_<函式>.json")
+    lines.append("- 重新設計一個函式：cd <支>，開一個乾淨的工人打 /judge1:design-py 報告 <看到什麼>")
+    lines.append("- 整個引擎接成一個檔、編成執行檔：harness build {} \"<開始跑的那一段>\"".format(folder))
+    checks = folder / "對照"
+    if checks.is_dir():
+        lines.append("- 對真的東西（{}）：".format(checks))
+        for path in sorted(checks.iterdir()):
+            first = ""
+            if path.suffix in (".py", ".sh", ".rs"):
+                for line in path.read_text(encoding="utf-8").splitlines():
+                    if line.strip().startswith(("#", "//")) and not line.startswith("#!"):
+                        first = line.strip().lstrip("#/ ").strip()
+                        break
+            lines.append("    {}{}".format(path.name, "：" + first if first else ""))
+    else:
+        lines.append("- 對真的東西：" + NONE + "（這個引擎沒有 對照/ 資料夾）")
+    return "\n".join(lines)
+
+
+def py_report(folder_text):
+    """一支 py 的報告（judge1.0 那一頁的第 6 步，kai 11/23 Y）：kai 的原話和要求｜每個函式的結果和本機 AI 寫的程式｜整支。
+    都是貼的：原話.md 整份、每個函式最後送的那一場在 report 裡的那幾行。只有「送了幾次」是這支自己數的。"""
+    folder = Path(folder_text).expanduser().resolve()
+    if not folder.is_dir():
+        raise ValueError("沒有這個資料夾：{}".format(folder))
+    if (folder / "型別.rs").exists() and not (folder / "場.jsonl").exists() and any((d / "場.jsonl").exists() for d in folder.iterdir() if d.is_dir()):
+        return engine_report(folder)   # 這個資料夾是一個引擎（共用的 型別.rs，裡面每一支一個子資料夾）
+    lines = ["py 的報告（{}）".format(folder)]
+    words = folder / "原話.md"
+    lines.append("== 一、kai 的原話和要求（{}，整份）==".format(words))
+    if words.exists():
+        lines.append(words.read_text(encoding="utf-8").rstrip("\n"))
+    else:
+        lines.append(NONE + "（這個資料夾沒有 原話.md）")
+    by_name = sent_runs(folder)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
+    import 關鍵點
+    drift = 關鍵點.check_post_drift(folder) if by_name else {"lines": [], "over_limit": [], "drift_warnings": []}
+    if drift["lines"] or drift["over_limit"]:
+        lines.append("== 零、關鍵檢查點與 compare 事後對帳 ==")
+        lines.extend(drift["lines"])
+        if drift["over_limit"]:
+            lines.append(關鍵點.diagnose_failure(folder, [], drift))
+    lines.append("== 二、每個函式（送過本機 AI 的；{}）==".format(folder / "場.jsonl"))
+    listed = function_list.record_of(folder)   # tools/judge1/函式清單.py 第一次送的時候記的（記在外面的 紀錄/judge1函式清單/）
+    if listed is None:
+        lines.append("函式清單：" + NONE)
+    else:
+        not_sent = []
+        for name in listed["函式"]:
+            if name not in by_name:
+                not_sent.append(name)
+        lines.append("函式清單（{} 記的，{} 個）：{}｜還沒送：{}".format(listed["時間"], len(listed["函式"]), "、".join(listed["函式"]), "、".join(not_sent) or "沒有"))
+    if not by_name:
+        lines.append(NONE + "（還沒有函式送過）")
+    whole = []
+    for name, runs in by_name.items():
+        run = runs[-1]
+        run_folder = stages() / run
+        lines.append("")
+        lines.append("-- {}：送了 {} 次，下面是最後一次（{}）--".format(name, len(runs), run))
+        chain_lines, row = chain_part(run)
+        if row is None:
+            lines.append(NONE + "（總表裡沒有這一場）")
+        else:
+            lines.append(pairs(row))
+        for part in question_part(run, run_folder)[1:]:
+            for line in part.splitlines():   # 只留這一場的那一行（自問幾句），合計和「被問最多的字」不貼
+                if line.startswith(run + "：") or line.startswith(NONE):
+                    lines.append(line)
+        code_lines, code = code_part(run_folder)
+        lines.extend(code_lines[1:])
+        lines.extend(stuck_part(run_folder))
+        if code is not None:
+            score = score_part(run_folder, code)[1]
+            if name in exceptions_of(folder) and "超過" in score:
+                score += " ｜例外（kai 看過，這個超過不算沒過）：" + exceptions_of(folder)[name]
+            lines.append(score)
+            whole.append(code.rstrip("\n"))
+    lines.append("")
+    lines.append("== 三、整支（上面每個函式最後一次的程式，照第一次送的順序接起來）==")
+    if whole:
+        lines.append("\n\n\n".join(whole))
+    else:
+        lines.append(NONE)
+    return "\n".join(lines)
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("用法：python3 事實報告.py <場名>")
+    try:
+        print(report(sys.argv[1]))
+    except ValueError as e:
+        sys.exit(str(e))
+
+
+if __name__ == "__main__":
+    main()

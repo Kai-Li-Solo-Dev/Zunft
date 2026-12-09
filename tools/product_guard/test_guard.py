@@ -1,0 +1,389 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+GUARD = Path(__file__).with_name("guard.py").resolve()
+
+
+def test_direct_git_changes_keep_lineage_and_require_scoped_review(tmp_path):
+    repo = tmp_path / "product"
+    repo.mkdir()
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        if ok:
+            assert result.returncode == 0, result.stderr
+        else:
+            assert result.returncode != 0
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    run("git", "config", "hook.structure.event", "reference-transaction")
+    run("git", "config", "hook.structure.command", f"{sys.executable} {GUARD} hook")
+    run("git", "config", "productGuard.core", "core/*")
+
+    def commit(message, ok=True):
+        run("git", "add", "-A")
+        return run("git", "commit", "--no-verify", "-qm", message, ok=ok)
+
+    (repo / "export").write_text("CSV\n")
+    first_out = commit("add")
+    assert "[FLAG]" in first_out and "not verified" in first_out
+    run("git", "mv", "export", "export.csv")
+    # 中間修改 1、2、3 次在背景安靜計次，不重複印 notice
+    assert "[FLAG]" not in commit("rename")
+    (repo / "helper").write_text("split")
+    (repo / "export.csv").write_text("CSV via helper")
+    assert "[FLAG]" not in commit("split")
+    (repo / "helper").write_text("changed")
+    assert "[FLAG]" not in commit("edit")
+    (repo / "helper").write_text("changed again")
+    blocked_out = commit("fourth", ok=False)
+    assert "this is now over adding up layers" in blocked_out and "kai" in blocked_out
+    assert "this is now over adding up layers" in commit("retry", ok=False)
+
+    unit = tmp_path / "unit"
+    unit.mkdir()
+    (unit / "原話.md").write_text("## 目標\nCSV\n## 範圍\n顯示\n## 要求\n1. 匯出")
+    (tmp_path / "結構圖.md").write_text("## 參考\n既有\n## 現在\n匯出\n## 合我們需要\n外層\n## 拆成的單元\n1. unit（語言：python｜依賴：無）：匯出")
+    report = {"方式": "實跑", "案例": "CSV", "預期": {"CSV": "A"}, "交付": {"CSV": "A"},
+              "結構驗證": {"單元": "unit", "歸屬理由": "沿用外層彙總", "變更檔案": ["helper"]}}
+    (tmp_path / "產品驗收.json").write_text(json.dumps(report))
+    # 達 3 次上限後，未填 kai討論決議 應被擋下
+    missing_kai = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "kai討論決議" in missing_kai and "this is now over adding up layers" in missing_kai
+    report["結構驗證"]["kai討論決議"] = "與 kai 討論後決定重寫為標準匯出單元"
+    (tmp_path / "產品驗收.json").write_text(json.dumps(report))
+    run(sys.executable, str(GUARD), "review", str(unit))
+    (repo / "helper").write_text("stale approval")
+    assert "this is now over adding up layers" in commit("stale", ok=False)
+    (repo / "helper").write_text("changed again")
+    assert "結構已驗證" in commit("reviewed")
+    status_verified = run(sys.executable, str(GUARD), "status")
+    assert "正常" in status_verified and "歸屬理由" in status_verified
+
+    # 驗證通過後再直接修改，第一次重新掛上 flag 會給一次 notice，第二次安靜計次
+    (repo / "helper").write_text("direct tweak after verify")
+    out_after = commit("tweak after verify")
+    assert "[FLAG]" in out_after and "not verified" in out_after
+    (repo / "helper").write_text("second direct tweak")
+    assert "[FLAG]" not in commit("tweak 2")
+    (repo / "other_addon").write_text("another")
+    assert "[FLAG]" in commit("add other")
+    status_after = run(sys.executable, str(GUARD), "status")
+    assert "helper" in status_after and "other_addon" in status_after and "2/3" in status_after
+
+    (repo / "core").mkdir()
+    (repo / "core/x").write_text("misplaced")
+    assert "核心變更" in commit("misplaced", ok=False)
+
+
+def test_handoff_summaries_are_ignored_from_flags_and_lineage(tmp_path):
+    repo = tmp_path / "product"
+    repo.mkdir()
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        if ok:
+            assert result.returncode == 0, result.stderr
+        else:
+            assert result.returncode != 0
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    run("git", "config", "hook.structure.event", "reference-transaction")
+    run("git", "config", "hook.structure.command", f"{sys.executable} {GUARD} hook")
+
+    def commit(message, ok=True):
+        run("git", "add", "-A")
+        return run("git", "commit", "--no-verify", "-qm", message, ok=ok)
+
+    # 單獨寫摘要與搬進舊摘要不應產生 flag
+    (repo / "摘要_Gemini_1.md").write_text("first summary\n")
+    assert "[FLAG]" not in commit("add summary")
+    assert "正常" in run(sys.executable, str(GUARD), "status")
+
+    # 新增 add-on 同時寫摘要，之後搬移/更新摘要不應誤綁該 add-on 計次
+    (repo / "addon.py").write_text("v1\n")
+    (repo / "舊摘要").mkdir()
+    run("git", "mv", "摘要_Gemini_1.md", "舊摘要/摘要_Gemini_1.md")
+    (repo / "摘要_Gemini_2.md").write_text("second summary\n")
+    assert "[FLAG]" in commit("add addon with summary")
+
+    for i in range(5):
+        (repo / "摘要_Gemini_2.md").write_text(f"update summary {i}\n")
+        assert "[FLAG]" not in commit(f"summary edit {i}")
+
+    status = run(sys.executable, str(GUARD), "status")
+    assert "addon.py" in status and "0/3" in status and "摘要_" not in status
+
+
+def test_review_blocks_handwritten_bypass_and_undeclared_modules(tmp_path):
+    import hashlib
+    repo = tmp_path / "product"
+    repo.mkdir()
+    work = tmp_path / "work"
+    unit = work / "calc"
+    unit.mkdir(parents=True)
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        if ok:
+            assert result.returncode == 0, result.stderr
+        else:
+            assert result.returncode != 0
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    (repo / "README.md").write_text("init\n")
+    run("git", "add", "-A")
+    run("git", "commit", "--no-verify", "-qm", "init")
+
+    (work / "結構圖.md").write_text(
+        "## 參考\n既有\n## 現在\n計算\n## 合我們需要\n單元\n"
+        "## 拆成的單元\n1. calc（語言：python｜依賴：無）：計算\n"
+    )
+    (unit / "原話.md").write_text("## 目標\n計算\n## 範圍\n算數\n## 要求\n1. 加一")
+
+    def write_report(files):
+        report = {
+            "方式": "實跑", "案例": "算數", "預期": {"結果": 2}, "交付": {"結果": 2},
+            "結構驗證": {"單元": "calc", "歸屬理由": "calc 負責算數", "變更檔案": sorted(files)},
+        }
+        (work / "產品驗收.json").write_text(json.dumps(report, ensure_ascii=False))
+
+    # 1) Declared unit staged without harness build (no 場.jsonl / built file) -> BLOCKED
+    (repo / "calc.py").write_text("def add1(x):\n    return x + 1\n")
+    run("git", "add", "calc.py")
+    write_report(["calc.py"])
+    out1 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "防夾帶手寫碼" in out1 and "場.jsonl" in out1, out1
+
+    # 2) Built artifact exists, but staged file was hand-edited -> BLOCKED
+    built_code = "def add1(x):\n    return x + 1\n"
+    (unit / "calc.py").write_text(built_code)
+    (unit / "場.jsonl").write_text('{"def":"add1","狀態":"全過"}\n')
+    (unit / ".build_manifest.json").write_text(json.dumps({
+        "unit": "calc", "file": "calc.py",
+        "sha256": hashlib.sha256(built_code.encode()).hexdigest(),
+    }))
+    (repo / "calc.py").write_text("def add1(x):\n    return x + 2  # hand tweak\n")
+    run("git", "add", "calc.py")
+    out2 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "防夾帶手寫碼" in out2 and "不一致" in out2, out2
+
+    # 3) Undeclared brand-new production .py sneaked in (like owner_settings_store.py) -> BLOCKED
+    (repo / "calc.py").unlink()
+    run("git", "rm", "-qf", "calc.py")
+    (repo / "sneak_store.py").write_text("def save():\n    pass\n")
+    run("git", "add", "sneak_store.py")
+    write_report(["sneak_store.py"])
+    out3 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "防夾帶手寫碼" in out3 and "未列在 結構圖.md" in out3, out3
+
+    # 4) Registered thin shell (productGuard.shell) + test_*.py script -> ALLOWED
+    run("git", "config", "--local", "--add", "productGuard.shell", "sneak_store.py")
+    (repo / "test_calc.py").write_text("assert True\n")
+    run("git", "add", "test_calc.py")
+    write_report(["sneak_store.py", "test_calc.py"])
+    out4 = run(sys.executable, str(GUARD), "review", str(unit), ok=True)
+    assert "已登記本次暫存內容的結構驗證" in out4, out4
+
+
+def test_review_enforces_thin_shell_limits(tmp_path):
+    repo = tmp_path / "product"
+    repo.mkdir()
+    work = tmp_path / "work"
+    unit = work / "core_u"
+    unit.mkdir(parents=True)
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        if ok:
+            assert result.returncode == 0, result.stderr
+        else:
+            assert result.returncode != 0
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    run("git", "config", "--local", "--add", "productGuard.shell", "webapp.py")
+    (repo / "webapp.py").write_text("def serve():\n    return 'ok'\n")
+    run("git", "add", "-A")
+    run("git", "commit", "--no-verify", "-qm", "init")
+
+    (work / "結構圖.md").write_text(
+        "## 參考\n既有\n## 現在\n介面\n## 合我們需要\n單元\n"
+        "## 拆成的單元\n1. core_u（語言：python｜依賴：無）：核心\n"
+    )
+    (unit / "原話.md").write_text("## 目標\n核心\n## 範圍\n介面\n## 要求\n1. 運作")
+    report = {
+        "方式": "實跑", "案例": "介面", "預期": {"結果": "ok"}, "交付": {"結果": "ok"},
+        "結構驗證": {"單元": "core_u", "歸屬理由": "薄外殼接線", "變更檔案": ["webapp.py"]},
+    }
+    (work / "產品驗收.json").write_text(json.dumps(report, ensure_ascii=False))
+
+    # 1) fcntl in thin shell -> BLOCKED
+    (repo / "webapp.py").write_text("import fcntl\ndef serve():\n    return 'ok'\n")
+    run("git", "add", "webapp.py")
+    out1 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "薄外殼禁直接鎖檔" in out1, out1
+
+    # 2) Giant inline HTML (>120 lines) -> BLOCKED
+    html = 'HTML = """\n' + ("<div>x</div>\n" * 130) + '"""\n'
+    (repo / "webapp.py").write_text(html)
+    run("git", "add", "webapp.py")
+    out2 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "薄外殼禁內嵌長字串" in out2, out2
+
+    # 3) Giant function (>120 lines) -> BLOCKED
+    giant_fn = "def do_all():\n" + ("    x = 1\n" * 125) + "    return x\n"
+    (repo / "webapp.py").write_text(giant_fn)
+    run("git", "add", "webapp.py")
+    out3 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "薄外殼函式過長" in out3, out3
+
+    # 4) Total lines > 500 -> BLOCKED
+    many_fns = "".join(f"def f{i}():\n    return {i}\n\n" for i in range(180))
+    (repo / "webapp.py").write_text(many_fns)
+    run("git", "add", "webapp.py")
+    out4 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "薄外殼超線" in out4, out4
+
+    # 5) Clean thin shell -> PASSES
+    (repo / "webapp.py").write_text("def serve():\n    return 'clean'\n")
+    run("git", "add", "webapp.py")
+    out5 = run(sys.executable, str(GUARD), "review", str(unit), ok=True)
+    assert "已登記本次暫存內容的結構驗證" in out5, out5
+
+
+def test_review_requires_real_model_and_blind_test_gates(tmp_path):
+    repo = tmp_path / "product"
+    repo.mkdir()
+    work = tmp_path / "work"
+    unit = work / "router"
+    unit.mkdir(parents=True)
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        if ok:
+            assert result.returncode == 0, result.stderr
+        else:
+            assert result.returncode != 0
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    (repo / "README.md").write_text("init\n")
+    run("git", "add", "-A")
+    run("git", "commit", "--no-verify", "-qm", "init")
+
+    (work / "結構圖.md").write_text(
+        "## 參考\n既有\n## 現在\nLINE 機器人＋Dory\n## 合我們需要\n對話狀態\n"
+        "## 拆成的單元\n1. router（語言：python｜依賴：無）：路由\n"
+    )
+    (unit / "原話.md").write_text("## 目標\n路由\n## 範圍\n對話\n## 要求\n1. 轉真人")
+    (repo / "test_router.py").write_text("assert True\n")
+    run("git", "add", "test_router.py")
+
+    def write_report(extra):
+        report = {
+            "方式": "實跑", "案例": "盲測與真模型", "預期": {"結果": "ok"}, "交付": {"結果": "ok"},
+            "結構驗證": {"單元": "router", "歸屬理由": "新增防鬼打牆測試", "變更檔案": ["test_router.py"]},
+            **extra,
+        }
+        (work / "產品驗收.json").write_text(json.dumps(report, ensure_ascii=False))
+
+    # 1) Missing 真模型實跑 -> BLOCKED
+    write_report({})
+    out1 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "缺少真模型實跑驗收" in out1, out1
+
+    # 2) Mock only (非模擬: false) -> BLOCKED
+    write_report({"真模型實跑": {"模型": "Dory", "非模擬": False, "結果": "mock"}})
+    out2 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "缺少真模型實跑驗收" in out2, out2
+
+    # 3) Real model ok, missing 盲測 -> BLOCKED
+    write_report({"真模型實跑": {"模型": "Dory 4B", "非模擬": True, "結果": "6/6 pass"}})
+    out3 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "缺少不懂系統盲測驗收" in out3, out3
+
+    # 4) Both 真模型實跑 and 盲測 valid -> PASSES
+    write_report({
+        "真模型實跑": {"模型": "Dory 4B", "非模擬": True, "結果": "6/6 pass"},
+        "盲測": {"案例數": 6, "場景": ["不照格式改單", "連問價錢"], "退路驗證": "連2次不符自動轉真人無鬼打牆"},
+    })
+    out4 = run(sys.executable, str(GUARD), "review", str(unit), ok=True)
+    assert "已登記本次暫存內容的結構驗證" in out4, out4
+
+
+def test_review_enforces_core_purity(tmp_path):
+    repo = tmp_path / "product"
+    repo.mkdir()
+    work = tmp_path / "work"
+    unit = work / "runner_cfg"
+    unit.mkdir(parents=True)
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        if ok:
+            assert result.returncode == 0, result.stderr
+        else:
+            assert result.returncode != 0
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    run("git", "config", "--local", "--add", "productGuard.core", "core/*")
+    run("git", "config", "--local", "--add", "productGuard.shell", "core/*")
+    run("git", "config", "--local", "--add", "productGuard.coreForbid", "G 是雞")
+    (repo / "core").mkdir()
+    (repo / "core/engine.py").write_text("def run(sit, words):\n    return sit + words\n")
+    run("git", "add", "-A")
+    run("git", "commit", "--no-verify", "-qm", "init")
+
+    (work / "結構圖.md").write_text(
+        "## 參考\n既有\n## 現在\n引擎\n## 合我們需要\n外層\n"
+        "## 拆成的單元\n1. runner_cfg（語言：python｜依賴：無）：設定\n"
+    )
+    (unit / "原話.md").write_text("## 目標\n設定\n## 範圍\n引擎\n## 要求\n1. 注入提示")
+    report = {
+        "方式": "實跑", "案例": "跨店抽換", "預期": {"結果": "ok"}, "交付": {"結果": "ok"},
+        "結構驗證": {"單元": "runner_cfg", "歸屬理由": "純化核心提示", "變更檔案": ["core/engine.py"]},
+    }
+    (work / "產品驗收.json").write_text(json.dumps(report, ensure_ascii=False))
+
+    # 1) Hardcoded industry prompt -> BLOCKED
+    (repo / "core/engine.py").write_text('SIT = "這是一家賣雞肉的店"\n')
+    run("git", "add", "core/engine.py")
+    out1 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "Layer 1 Core 純度違規" in out1 and "行業背景提示" in out1, out1
+
+    # 2) Hardcoded phone -> BLOCKED
+    (repo / "core/engine.py").write_text('TEL = "0912-345-678"\n')
+    run("git", "add", "core/engine.py")
+    out2 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "Layer 1 Core 純度違規" in out2 and "聯絡電話" in out2, out2
+
+    # 3) Configured coreForbid token -> BLOCKED
+    (repo / "core/engine.py").write_text('HINT = "G 是雞"\n')
+    run("git", "add", "core/engine.py")
+    out3 = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "Layer 1 Core 純度違規" in out3 and "G 是雞" in out3, out3
+
+    # 4) Clean injected core -> PASSES
+    (repo / "core/engine.py").write_text("def run(sit, words):\n    return f'{sit}\\n{words}'\n")
+    run("git", "add", "core/engine.py")
+    out4 = run(sys.executable, str(GUARD), "review", str(unit), ok=True)
+    assert "已登記本次暫存內容的結構驗證" in out4, out4

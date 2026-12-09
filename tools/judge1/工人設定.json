@@ -1,0 +1,29 @@
+{
+ "hooks": {
+  "PostToolUse": [
+   {
+    "matcher": "Edit|Write|MultiEdit",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 -I /home/kai/harness/tools/hooks/design_mirror_hint.py"
+     }
+    ]
+   },
+   {
+    "matcher": "Bash",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 -I /home/kai/harness/tools/hooks/design_mirror_hint.py"
+     }
+    ]
+   }
+  ]
+ },
+ "permissions": {
+  "deny": [
+   "Agent"
+  ]
+ }
+}

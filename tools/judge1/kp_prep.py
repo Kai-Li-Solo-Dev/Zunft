@@ -1,0 +1,363 @@
+"""KP1：施工準備與契約讀取（模式.txt、結構圖.md、原話.md、產品驗收.json）。"""
+"""關鍵點：judge1.0 從 kai → Maintainer → Architect → Code Builder → System → Product 的四道標準檢查點與對帳器。
+
+核心原則（kai 12/03）：
+- 不檢查所有細節，只守關鍵檢查點（Key Points），人跟系統讀同一套標準 .md。
+- Core 與 Add-on 切開：
+  1. check_prep(folder)      ：kai → Maintainer → Architect 放行檢查（比對產品驗收.json 並驗施工準備）。
+  2. compare_save(...)       ：Architect 事前用簡單分數比兩種草稿，超線當場紅燈擋下，過線存進 compare紀錄.json 並同步 設計.md。
+  3. scaffold_prompts(folder)：System 當幫手，從 設計.md 自動生出標準 4 段式 prompt_<fn>.txt 骨架。
+  4. check_design(folder)    ：Architect → Code Builder 放行檢查（單一 設計.md 解析器、法、需求覆蓋、compare 門檻、Prompt 禁塞行數、Rust/Python/C 空殼 precheck）。
+  5. check_post_drift(folder)：Code Builder 跑完後，拿實際寫出的程式分數對比 compare紀錄.json，抓出超線與預估落差警告 kai 與 Maintainer，失敗時給出明確歸因路由。
+"""
+import ast
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+THIS_DIR = Path(__file__).resolve().parent
+CORE_DIR = THIS_DIR / "core"
+for _p in (str(THIS_DIR), str(CORE_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import zunft_paths  # noqa: E402
+import 函式清單   # noqa: E402
+import 已有的函式   # noqa: E402
+import 外面   # noqa: E402
+import 考   # noqa: E402
+import 簡單分數   # noqa: E402
+
+COMPARE_FILE = "compare紀錄.json"
+VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
+VALID_WRITERS = {"inkling", "inkling-unc", "gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "haiku", "flint", "flint-terse"}
+CHEAT_LINE_RE = re.compile(
+    r"(?:at\s+most|under|max(?:imum)?|fewer\s+than|no\s+more\s+than|<=)\s*\d+\s*lines"
+    r"|不超過\s*\d+\s*行|最多\s*\d+\s*行",
+    re.IGNORECASE,
+)
+
+
+def parse_mode(folder):
+    """讀取本資料夾與上一層 ../mode.txt 或 ../模式.txt（本層優先覆蓋上一層），回 dict（含 language, writer, structure_map）。"""
+    folder = Path(folder).expanduser().resolve()
+    raw = {}
+    base_for_key = {}
+    for candidate in zunft_paths.find_mode_files(folder):
+        for line in candidate.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            sep = "：" if ("：" in s and (":" not in s or s.index("：") < s.index(":"))) else (":" if ":" in s else None)
+            if not sep:
+                continue
+            k, v = s.split(sep, 1)
+            k, v = k.strip(), v.strip()
+            if v:
+                raw[k] = v
+                base_for_key[k] = candidate.parent
+    if "誰寫" not in raw and "writer" not in raw and (folder / "本機AI.txt").is_file():
+        raw["誰寫"] = (folder / "本機AI.txt").read_text(encoding="utf-8").strip()
+
+    lang_raw = (raw.get("language") or raw.get("lang") or raw.get("語言") or "python").lower()
+    writer_raw = (raw.get("writer") or raw.get("誰寫") or "gemma4").lower()
+    smap = None
+    for smap_key in ("structure_map", "結構圖"):
+        if smap_key in raw:
+            p = Path(raw[smap_key]).expanduser()
+            smap = p if p.is_absolute() else (base_for_key[smap_key] / p).resolve()
+            break
+    return {
+        "language_raw": lang_raw,
+        "language": VALID_LANGS.get(lang_raw, lang_raw),
+        "writer": writer_raw,
+        "structure_map": smap,
+        "raw": raw,
+    }
+
+
+def find_structure_map(folder):
+    """依序找：mode.txt/模式.txt 指定 → ../structure_map.md|結構圖.md → ./structure_map.md|結構圖.md → ../../；找不到回 None。"""
+    folder = Path(folder).expanduser().resolve()
+    mode = parse_mode(folder)
+    if mode["structure_map"] is not None:
+        return mode["structure_map"]
+    for base in (folder.parent, folder, folder.parent.parent):
+        cand = zunft_paths.find_structure_map(base)
+        if cand.is_file():
+            return cand
+    return None
+
+
+def parse_structure_map(text):
+    """解析標準 structure_map.md / 結構圖.md 4 大段，回 {"sections": {...}, "units": [...], "errors": [...]}。"""
+    sections = {}
+    current = None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            current = line[3:].strip()
+            sections[current] = []
+        elif current is not None:
+            sections[current].append(line)
+    sec_text = {k: "\n".join(v).strip() for k, v in sections.items()}
+
+    errors = []
+    required = [
+        ("參考", ("參考", "reference"), "1. Reference Structure / 參考的結構"),
+        ("現在", ("現在", "current"), "2. Current Structure / 現在的結構"),
+        ("合我們需要", ("合我們需要", "target", "desired"), "3. Target Structure / 合我們需要的結構"),
+        ("拆成的單元", ("拆成的單元", "units", "modules"), "4. Units / 拆成的單元"),
+    ]
+    matched = {}
+    for key, keywords, label in required:
+        found_body = None
+        for title, body in sec_text.items():
+            low = title.lower()
+            if any(kw in low for kw in keywords):
+                found_body = body
+                break
+        if not found_body:
+            errors.append(f"結構圖.md / structure_map.md 缺少或空白段落：「## {label}」")
+        else:
+            matched[key] = found_body
+
+    for key in ("參考", "現在"):
+        if key in matched and ("沒讀" in matched[key] or "TODO: unread" in matched[key]):
+            errors.append(f"結構圖.md「{key}」段落仍含「沒讀」，必須實際讀過才能開工")
+
+    units = []
+    unit_pat = re.compile(
+        r"^\s*(?:\d+[.、]|[-*])\s*`?([A-Za-z0-9_\u4e00-\u9fff-]+)`?\s*[（(]([^）)]*)[）)]\s*[：:]\s*(.+)$"
+    )
+    if "拆成的單元" in matched:
+        for line in matched["拆成的單元"].splitlines():
+            s = line.strip()
+            if not s:
+                continue
+            m = unit_pat.match(s)
+            if not m:
+                continue
+            uname, meta, desc = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
+            deps = []
+            for part in re.split(r"[｜|；;]", meta):
+                low_part = part.lower()
+                if "依賴" in part or "dep" in low_part:
+                    if ":" not in part and "：" not in part:
+                        continue
+                    _, dep_str = re.split(r"[：:]", part, maxsplit=1)
+                    for tok in re.split(r"[、,，\s]+", dep_str.strip()):
+                        tok = tok.strip("` ")
+                        if tok and tok.lower() not in ("無", "沒有", "none", "-"):
+                            deps.append(tok)
+            units.append({"name": uname, "meta": meta, "deps": deps, "desc": desc})
+        if not units:
+            errors.append("結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）")
+
+    # 檢查依賴存在性與無循環（DAG）
+    by_name = {u["name"]: u["deps"] for u in units}
+    for u in units:
+        for d in u["deps"]:
+            if d not in by_name:
+                errors.append(f"結構圖.md 單元「{u['name']}」依賴未知的單元「{d}」")
+
+    visiting, visited = set(), set()
+
+    def dfs(node):
+        if node in visiting:
+            return False
+        if node in visited or node not in by_name:
+            return True
+        visiting.add(node)
+        for nxt in by_name[node]:
+            if not dfs(nxt):
+                return False
+        visiting.remove(node)
+        visited.add(node)
+        return True
+
+    for u in units:
+        if not dfs(u["name"]):
+            errors.append(f"結構圖.md 單元依賴出現循環（涉及「{u['name']}」）")
+            break
+
+    return {"sections": matched, "units": units, "errors": errors}
+
+
+def parse_words_md(text):
+    """解析標準 原話.md，回 {"goal": str, "scope": str, "requirements": [(num, text)], "errors": [...]}。"""
+    sections = {}
+    current = None
+    for line in text.splitlines():
+        if line.startswith("#") and not line.startswith("###"):
+            if line.startswith("# ") and current is None:
+                continue
+            current = line.lstrip("#").strip()
+            sections[current] = []
+        elif current is not None:
+            sections[current].append(line)
+
+    goal, scope, req_lines = "", "", []
+    for title, body_lines in sections.items():
+        body = "\n".join(body_lines).strip()
+        low = title.lower()
+        if any(k in low for k in ("原話", "背景", "終點", "目標", "goal", "overview", "intent")):
+            goal = (goal + "\n" + body).strip()
+        if any(k in low for k in ("範圍", "邊界", "留下", "scope", "boundar", "non-goal")):
+            scope = (scope + "\n" + body).strip()
+        if "要求" in title or "requirement" in low:
+            req_lines.extend(body_lines)
+
+    reqs = []
+    for line in req_lines:
+        m = re.match(r"^\s*(\d+)[.、]\s*(.+)$", line)
+        if m:
+            reqs.append((m.group(1), m.group(2).strip()))
+
+    req_fns = []
+    for line in scope.splitlines():
+        if "不管" in line or "不負責" in line:
+            continue
+        for tok in _extract_backticks(line):
+            m_fn = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*\(", tok)
+            if m_fn and m_fn.group(1) not in req_fns:
+                req_fns.append(m_fn.group(1))
+    for _, rtxt in reqs:
+        for m_prov in re.finditer(r"提供\s*`([A-Za-z_][A-Za-z0-9_]*)\s*\(", rtxt):
+            if m_prov.group(1) not in req_fns:
+                req_fns.append(m_prov.group(1))
+
+    errors = []
+    if not goal:
+        errors.append("原話.md 缺少「## 原話與終點」（或背景／目標）段落")
+    if not scope:
+        errors.append("原話.md 缺少「## 範圍與邊界」段落")
+    if not reqs:
+        errors.append("原話.md「## 要求」段落沒有編號要求（格式：`1. ...`）")
+    return {"goal": goal, "scope": scope, "requirements": reqs, "required_entrypoints": req_fns, "errors": errors}
+
+
+def product_result(map_path):
+    """讀這次交工的產品驗收（acceptance.json 或 產品驗收.json）；比較下游結果，格式與施工設定另驗。"""
+    path = zunft_paths.find_acceptance(map_path.parent)
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"退回 Maintainer：無法讀取 {path}（{exc}）") from exc
+    case = report.get("case") if isinstance(report, dict) else None
+    if not isinstance(case, str) or not case.strip():
+        case = report.get("案例") if isinstance(report, dict) else None
+    if not isinstance(case, str) or not case.strip():
+        raise ValueError("退回 Maintainer：產品驗收 / acceptance.json 缺少可辨認的案例（case / 案例）")
+    pending_key = "pending_decision" if "pending_decision" in report else ("待決結果" if "待決結果" in report else None)
+    if pending_key:
+        choices = report[pending_key]
+        if (not isinstance(choices, list) or len(choices) < 2
+                or not all(isinstance(x, str) and x.strip() for x in choices)
+                or len({x.strip() for x in choices}) < 2):
+            raise ValueError(f"退回 Maintainer：{case} 需要列出不同的產品結果")
+        raise ValueError(f"交 kai 決定：{case}｜" + " 或 ".join(choices))
+
+    mode = report.get("method") or report.get("方式")
+    if mode not in ("實跑", "紙上", "real_run", "dry_run"):
+        raise ValueError(f"退回 Maintainer：{case} 需要標明實跑或紙上（real_run / dry_run）")
+    expected = report.get("expected") if "expected" in report else report.get("預期")
+    actual = report.get("actual") if "actual" in report else report.get("交付")
+    if not isinstance(expected, dict) or not expected or not isinstance(actual, dict):
+        raise ValueError(f"退回 Maintainer：{case} 缺少預期欄位或交付記錄")
+    differences = []
+    for field, wanted in expected.items():
+        if field not in actual:
+            differences.append(f"{field}：預期 {json.dumps(wanted, ensure_ascii=False)}，交付缺少此欄")
+        elif json.dumps(wanted, sort_keys=True) != json.dumps(actual[field], sort_keys=True):
+            differences.append(f"{field}：預期 {json.dumps(wanted, ensure_ascii=False)}，交付 {json.dumps(actual[field], ensure_ascii=False)}")
+    if differences:
+        raise ValueError(f"退回 Maintainer：{case}（{mode}）\n" + "\n".join(differences))
+    label = "實跑符合" if mode in ("實跑", "real_run") else "僅紙上走過，待實跑"
+    return f"產品案例 {case}｜{label}｜已對照 {'、'.join(expected)}"
+
+
+def check_prep(folder):
+    """第 1 站檢查點（kai → Maintainer → Architect）：比對產品驗收.json 並驗施工準備。"""
+    folder = Path(folder).expanduser().resolve()
+    if not folder.is_dir():
+        raise ValueError(f"找不到單元資料夾：{folder}")
+
+    errors = []
+    mode = parse_mode(folder)
+    if mode["language"] not in ("python", "rust", "c"):
+        errors.append(f"模式.txt 語言不合法：{mode['language_raw']}（只收 python / rust / c）")
+    if mode["writer"] not in VALID_WRITERS:
+        errors.append(f"模式.txt 誰寫不合法：{mode['writer']}（只收 {sorted(VALID_WRITERS)}）")
+
+    words_path = zunft_paths.find_spec(folder)
+    words_info = None
+    if not words_path.is_file():
+        errors.append(f"缺少 spec.md / 原話.md：{words_path}")
+    else:
+        wtext = words_path.read_text(encoding="utf-8")
+        words_info = parse_words_md(wtext)
+        errors.extend(words_info["errors"])
+        if "外面/" in wtext and not any(neg in wtext for neg in ("無 外面/", "沒有 外面/", "不用 外面/", "無需 外面/")):
+            ext_dir = zunft_paths.find_external_dir(folder)
+            has_files = ext_dir.is_dir() and any(p.is_file() for p in ext_dir.rglob("*"))
+            if not has_files:
+                errors.append("原話.md 提到「外面/」，但 外面/ 資料夾不存在或裡面沒有真實樣本檔")
+
+    smap_path = find_structure_map(folder)
+    smap_info = None
+    if smap_path is None or not smap_path.is_file():
+        errors.append("缺少 結構圖.md（請 Maintainer 先完成 structure-map：放在 ../結構圖.md、本資料夾，或在 模式.txt 寫「結構圖：<路徑>」）")
+    else:
+        try:
+            product = product_result(smap_path)
+        except ValueError as exc:
+            errors.append(str(exc))
+        smap_info = parse_structure_map(smap_path.read_text(encoding="utf-8"))
+        errors.extend(smap_info["errors"])
+        unit_names = [u["name"] for u in smap_info["units"]]
+        if unit_names and folder.name not in unit_names:
+            errors.append(f"結構圖.md 第 4 段單元清單（{'、'.join(unit_names)}）未包含本資料夾名稱「{folder.name}」")
+
+    if errors:
+        raise ValueError("check-prep 未通過（擋在 Architect 開工前）：\n- " + "\n- ".join(errors))
+
+    return (
+        f"PASS check-prep（{folder.name} 施工準備：文件格式、單元依賴、模式與已宣告的樣本檔）\n"
+        f"  {product}\n"
+        f"  結構圖：{smap_path}（共 {len(smap_info['units'])} 支單元）\n"
+        f"  原話要求：{len(words_info['requirements'])} 條｜語言：{mode['language']}｜寫手：{mode['writer']}"
+    )
+
+
+def _strip_outer_paren_notes(s):
+    """去掉反引號外層的補充括號說明（例：`` `x: int`（當 `x` > 0）`` -> `` `x: int` ``），保留反引號內的括號型別（如 `tuple(int, str)`）。"""
+    out = []
+    in_bt = False
+    depth = 0
+    for ch in s:
+        if depth == 0 and ch == "`":
+            in_bt = not in_bt
+            out.append(ch)
+        elif not in_bt and ch in ("（", "("):
+            depth += 1
+        elif not in_bt and ch in ("）", ")") and depth > 0:
+            depth -= 1
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out).strip()
+
+
+def _extract_backticks(s):
+    parts = s.split("`")
+    out = []
+    for i in range(1, len(parts), 2):
+        tok = parts[i].strip()
+        if tok:
+            out.append(tok)
+    return out
+
+__all__ = ['CHEAT_LINE_RE', 'COMPARE_FILE', 'CORE_DIR', 'THIS_DIR', 'VALID_LANGS', 'VALID_WRITERS', '_extract_backticks', '_strip_outer_paren_notes', 'check_prep', 'find_structure_map', 'parse_mode', 'parse_structure_map', 'parse_words_md', 'product_result']

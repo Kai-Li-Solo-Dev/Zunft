@@ -1,0 +1,16 @@
+# dsh 當 judge1.0 的工人時加的一層（kai 11/23：看 dsh 本來的工具，照它的方式接）。
+# 用法：dsh --profile headless --patch <選模型的 patch> --patch ~/harness/tools/judge1/dsh_工人.patch.yml …
+# 做什麼：把 harness 的出口（tools/出口/server.py，本來就是一個 MCP server）接成 dsh 的 MCP server。
+#   DeepSeek 的工具清單多四個：mcp__harness__send、mcp__harness__py、mcp__harness__design、mcp__harness__report。
+# 為什麼：dsh 的沙盒只准工人寫自己的工作資料夾；送本機 AI 要登記使用表、開模型、寫跑次紀錄，都在沙盒外面。
+#   11/23 DeepSeek 從 shell 打 harness send，第一步就被擋（Read-only file system）。MCP 的工具由 dsh 主程式叫，不經過 bash 的沙盒，
+#   工人的沙盒不用放寬，它還是只能寫自己的資料夾。
+- insert:
+    - id: mcp-harness
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: harness
+        transport: stdio
+        command: python3
+        args: ['/home/kai/harness/tools/出口/server.py']
+        toolCallTimeoutMs: 1200000   # 送一場最多十幾分鐘，前面有別人在送還要排隊

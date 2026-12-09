@@ -1,0 +1,67 @@
+"""關鍵點（薄轉發門面）：將四道檢查點拆分於 kp_prep / kp_design / kp_precheck / kp_build，維持 100% 向下相容。"""
+import sys
+from pathlib import Path
+
+THIS_DIR = Path(__file__).resolve().parent
+if str(THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(THIS_DIR))
+
+from kp_prep import *  # noqa: F401,F403
+from kp_prep import 外面, 函式清單, 已有的函式, 考, 簡單分數  # noqa: F401
+from kp_design import *  # noqa: F401,F403
+from kp_precheck import *  # noqa: F401,F403
+from kp_build import *  # noqa: F401,F403
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(
+            "用法：\n"
+            "  python3 關鍵點.py check-prep <資料夾>\n"
+            "  python3 關鍵點.py compare-save <資料夾> <函式名> <草稿A> <草稿B>\n"
+            "  python3 關鍵點.py scaffold-prompts <資料夾>\n"
+            "  python3 關鍵點.py check-design <資料夾>\n"
+            "  python3 關鍵點.py check-send <prompt檔> <cases檔>\n"
+            "  python3 關鍵點.py check-build <資料夾>\n"
+            "  python3 關鍵點.py precheck-all <資料夾>\n"
+            "  python3 關鍵點.py post-check <資料夾>"
+        )
+    cmd = sys.argv[1]
+    try:
+        if cmd == "check-prep":
+            print(check_prep(sys.argv[2]))
+        elif cmd == "compare-save":
+            if len(sys.argv) != 6:
+                sys.exit("用法：python3 關鍵點.py compare-save <資料夾> <函式名> <草稿A> <草稿B>")
+            print(compare_save(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]))
+        elif cmd == "scaffold-prompts":
+            print(scaffold_prompts(sys.argv[2]))
+        elif cmd == "check-design":
+            print(check_design(sys.argv[2]))
+        elif cmd == "check-send":
+            if len(sys.argv) != 4:
+                sys.exit("用法：python3 關鍵點.py check-send <prompt檔> <cases檔>")
+            print(check_single_send(sys.argv[2], sys.argv[3]))
+        elif cmd == "check-build":
+            print(check_ready_to_build(sys.argv[2]))
+        elif cmd == "needs-rebuild":
+            for fn_name in list_needs_rebuild(sys.argv[2]):
+                print(fn_name)
+        elif cmd == "precheck-all":
+            print(precheck_all(sys.argv[2]))
+        elif cmd == "post-check":
+            info = check_post_drift(sys.argv[2])
+            for l in info["lines"]:
+                print(l)
+            if info["over_limit"]:
+                print(diagnose_failure(sys.argv[2], [], info))
+                sys.exit(1)
+            print("PASS post-check（全數在簡單分數線內）")
+        else:
+            sys.exit(f"不認得的子指令：{cmd}")
+    except ValueError as e:
+        sys.exit(str(e))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,46 @@
+name: Zunft CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Run CLI contract, functional, stability & guard tests
+        run: |
+          mkdir -p /tmp/zunft_ci_data
+          ZUNFT_DATA_DIR=/tmp/zunft_ci_data pytest -q \
+            tools/cli/test_cli_functional.py \
+            tools/cli/test_fact_report.py \
+            tools/judge1/test_stability_standards.py \
+            tools/product_guard/
+      - name: Run ruff static checks
+        run: |
+          ruff check --select F841,SIM115 \
+            tools/judge1/zunft_config.py \
+            tools/judge1/zunft_doctor.py \
+            tools/judge1/zunft_init.py \
+            tools/judge1/zunft_paths.py \
+            tools/judge1/zunft_rules.py \
+            tools/judge1/status_io.py \
+            tools/product_guard/guard.py \
+            tools/cli/server.py \
+            tools/cli/bin/zunft \
+            tools/cli/test_cli_functional.py
+      - name: Run bandit High severity security scan
+        run: |
+          bandit -r -lll -q tools/judge1 tools/cli tools/product_guard tools/scout_bench

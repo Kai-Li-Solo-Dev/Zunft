@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+dist/
+build/
+*.egg-info/
+.coverage
+zunft.toml
+tools/judge1/core/外面.json
+*.sqlite
+*.db
+.DS_Store

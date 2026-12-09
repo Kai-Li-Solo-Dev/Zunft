@@ -1,0 +1,3 @@
+[hook "harness-product-structure"]
+    event = reference-transaction
+    command = python3 /home/kai/harness/tools/product_guard/guard.py hook

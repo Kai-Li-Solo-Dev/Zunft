@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zunft"
+version = "0.1.0"
+description = "A disciplined, fail-closed AI engineering harness for maintainable software."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Kai" }]
+keywords = ["ai", "coding-agent", "harness", "engineering-discipline", "maintainability", "lora"]
+dependencies = [
+    "ruff>=0.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "hypothesis>=6.100",
+    "bandit>=1.7",
+]
+
+[project.urls]
+Homepage = "https://github.com/Kai-Li-Solo-Dev/Zunft"
+Repository = "https://github.com/Kai-Li-Solo-Dev/Zunft"
+
+[tool.setuptools]
+script-files = ["tools/cli/bin/zunft", "tools/cli/bin/harness"]

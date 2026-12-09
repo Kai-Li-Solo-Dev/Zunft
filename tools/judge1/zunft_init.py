@@ -1,0 +1,246 @@
+"""zunft_init.py：一鍵建立標準產品與單元骨架（`zunft init-product` / `zunft init-unit`）。
+
+設計原則：
+1. 冪等安全（Idempotent）：已存在的檔案絕不覆蓋，重跑只補齊缺漏項目。
+2. 開箱即過 KP1：init-product + init-unit 建出的骨架直接符合 kp_prep.check_prep 檢查規範。
+3. 自動安裝 product_guard Git hook，讓 zunft doctor 與看板即時呈現綠燈。
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
+GUARD_PY = REPO_ROOT / "tools" / "product_guard" / "guard.py"
+
+
+def _write_if_missing(path: Path, content: str, created: list[str], skipped: list[str]) -> None:
+    if path.exists():
+        skipped.append(path.name)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    created.append(path.name)
+
+
+def _install_guard_hook(repo: Path) -> str:
+    """透過 Git 設定安裝 product_guard hook（若已是 git repo）。"""
+    if not (repo / ".git").exists():
+        try:
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True, capture_output=True, text=True)
+        except Exception as exc:
+            return f"git init failed ({exc})"
+    cmd = f"{sys.executable} {GUARD_PY} reference-transaction"
+    try:
+        subprocess.run(
+            ["git", "-C", str(repo), "config", "hook.harness-product-structure.command", cmd],
+            check=True, capture_output=True, text=True,
+        )
+        return "installed (git config hook.harness-product-structure.command)"
+    except Exception as exc:
+        return f"hook setup failed ({exc})"
+
+
+def init_product(folder_str: str) -> dict[str, Any]:
+    """初始化一個 Zunft 標準產品資料夾（依語系建立英文或中文骨架 + AGENTS.md + product_guard）。"""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import zunft_config  # noqa: E402
+    lang = zunft_config.get_lang()
+    repo = Path(folder_str).expanduser().resolve()
+    repo.mkdir(parents=True, exist_ok=True)
+
+    created: list[str] = []
+    skipped: list[str] = []
+
+    if lang == "zh-TW":
+        (repo / "py工作").mkdir(exist_ok=True)
+        (repo / "舊摘要").mkdir(exist_ok=True)
+        smap_name, accept_name, units_dir_name = "結構圖.md", "產品驗收.json", "py工作"
+        smap_tpl = f"""# {repo.name} 結構圖
+
+## 1. 好的參考結構
+- 參考對象：請填寫一個成熟同類產品的結構拆法（可用 structure-map skill 產出）。
+
+## 2. 現在的結構
+- 新產品初始化，尚未建立實作程式碼。
+
+## 3. 合我們需要的結構
+- 核心純函式（放在 py工作/ 經 Zunft 管線產出）與薄 I/O 外殼分離。
+
+## 4. 拆成的單元
+1. core_unit（語言：python｜依賴：無）：核心純函式單元（零外部 I/O）
+"""
+        accept_tpl = json.dumps(
+            {"案例": f"{repo.name} 基本端到端驗收", "方式": "紙上", "預期": {"ok": True}, "交付": {"ok": True}},
+            ensure_ascii=False, indent=2,
+        ) + "\n"
+        agents_tpl = f"""# AGENTS.md — {repo.name}
+
+- 本產品遵循 Zunft 工程紀律：所有 `py工作/<單元>/` 必須經由 `check-prep` → `architect` → `check-design` → `audit` → `build-unit` → `build` 產出，禁止直接手寫單元實作檔。
+- 進度與環境檢查請執行 `zunft doctor` 與 `zunft status {repo}`。
+"""
+    else:
+        (repo / "units").mkdir(exist_ok=True)
+        smap_name, accept_name, units_dir_name = "structure_map.md", "acceptance.json", "units"
+        smap_tpl = f"""# {repo.name} Structure Map
+
+## 1. Reference Structure
+- Reference: Describe a well-built peer product's layering (see templates/structure-map/).
+
+## 2. Current Structure
+- Fresh project initialized; no implementation code yet.
+
+## 3. Target Structure
+- Separate pure core logic (under `units/`, produced via Zunft KP1-KP4) from thin I/O shell adapters.
+
+## 4. Units
+1. core_unit (lang: python | deps: none): Pure core logic unit (zero external I/O)
+"""
+        accept_tpl = json.dumps(
+            {"case": f"{repo.name} baseline acceptance", "method": "dry_run", "expected": {"ok": True}, "actual": {"ok": True}},
+            ensure_ascii=False, indent=2,
+        ) + "\n"
+        agents_tpl = f"""# AGENTS.md — {repo.name}
+
+- This repository follows Zunft engineering discipline: all `units/<unit>/` modules must go through `check-prep` -> `architect` -> `check-design` -> `audit` -> `build-unit` -> `build`. Never hand-write unit implementation files.
+- Check environment & progress with `zunft doctor` and `zunft status {repo}`.
+"""
+
+    _write_if_missing(repo / smap_name, smap_tpl, created, skipped)
+    _write_if_missing(repo / accept_name, accept_tpl, created, skipped)
+    _write_if_missing(repo / "AGENTS.md", agents_tpl, created, skipped)
+
+    hook_status = _install_guard_hook(repo)
+    return {
+        "ok": True,
+        "repo": str(repo),
+        "lang": lang,
+        "smap_file": smap_name,
+        "units_dir": units_dir_name,
+        "created": created,
+        "skipped": skipped,
+        "guard_hook": hook_status,
+    }
+
+
+def init_unit(folder_str: str, language: str = "python") -> dict[str, Any]:
+    """初始化一個標準單元資料夾（英文或中文骨架），開箱即過 KP1。"""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import zunft_config  # noqa: E402
+    lang = zunft_config.get_lang()
+    unit = Path(folder_str).expanduser().resolve()
+    unit.mkdir(parents=True, exist_ok=True)
+
+    created: list[str] = []
+    skipped: list[str] = []
+
+    if lang == "zh-TW":
+        (unit / "外面").mkdir(exist_ok=True)
+        spec_name, mode_name = "原話.md", "模式.txt"
+        words_tpl = f"""# {unit.name} 原話
+
+## 原話與終點
+- 請以白話描述本單元要解決的核心問題、目標與完成條件，無 外面/ 依賴。
+
+## 要求
+1. 合法輸入回傳標準化結構。
+2. 無效輸入必須明確丟出 ValueError（Fail-Closed）。
+
+## 範圍與邊界
+- 只負責本單元純邏輯，不直接讀寫磁碟檔案或發送網路請求（I/O 留在外殼層）。
+"""
+        mode_tpl = (
+            f"語言: {language}\n"
+            "寫法: direct\n"
+            "writer: gemma4\n"
+            "結構圖: ../../結構圖.md\n"
+        )
+    else:
+        (unit / "external").mkdir(exist_ok=True)
+        spec_name, mode_name = "spec.md", "mode.txt"
+        words_tpl = f"""# {unit.name} Specification
+
+## Goal
+- Describe the core problem, expected outputs, and completion criteria for this unit.
+
+## Requirements
+1. Valid inputs return a normalized data structure.
+2. Invalid inputs must raise an explicit ValueError (Fail-Closed).
+
+## Scope & Boundaries
+- Pure logic only: no direct disk I/O or network calls (keep I/O in the thin shell).
+"""
+        mode_tpl = (
+            f"language: {language}\n"
+            "mode: direct\n"
+            "writer: deepseek\n"
+            "structure_map: ../../structure_map.md\n"
+        )
+
+    _write_if_missing(unit / spec_name, words_tpl, created, skipped)
+    _write_if_missing(unit / mode_name, mode_tpl, created, skipped)
+
+    if language == "python":
+        _write_if_missing(unit / "import.txt", "from __future__ import annotations\n", created, skipped)
+
+    return {
+        "ok": True,
+        "unit": str(unit),
+        "lang": lang,
+        "spec_file": spec_name,
+        "language": language,
+        "created": created,
+        "skipped": skipped,
+    }
+
+
+def format_result(title: str, res: dict[str, Any]) -> str:
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import zunft_config  # noqa: E402
+    lang = res.get("lang") or zunft_config.get_lang()
+    target = res.get("repo") or res.get("unit") or ""
+    lines = [f"{title}: {target}"]
+    if res.get("created"):
+        lines.append("  created : " + ", ".join(res["created"]))
+    if res.get("skipped"):
+        lines.append("  skipped : " + ", ".join(res["skipped"]))
+    if res.get("guard_hook"):
+        lines.append("  guard   : " + str(res["guard_hook"]))
+    if res.get("repo"):
+        units_dir = res.get("units_dir") or ("py工作" if lang == "zh-TW" else "units")
+        smap_file = res.get("smap_file") or ("結構圖.md" if lang == "zh-TW" else "structure_map.md")
+        sample_unit = str(Path(target) / units_dir / "core_unit")
+        if lang == "zh-TW":
+            lines.extend([
+                "下一步：",
+                f"  1. 編輯 {Path(target) / smap_file}（或用 structure-map 產出）",
+                f"  2. zunft init-unit {sample_unit}",
+            ])
+        else:
+            lines.extend([
+                "Next:",
+                f"  1. Edit {Path(target) / smap_file} (or copy a template from templates/structure-map/)",
+                f"  2. zunft init-unit {sample_unit}",
+            ])
+    elif res.get("unit"):
+        spec_file = res.get("spec_file") or ("原話.md" if lang == "zh-TW" else "spec.md")
+        if lang == "zh-TW":
+            lines.extend([
+                "下一步：",
+                f"  1. 編輯 {Path(target) / spec_file} 寫下需求與邊界",
+                f"  2. zunft check-prep {target}",
+            ])
+        else:
+            lines.extend([
+                "Next:",
+                f"  1. Edit {Path(target) / spec_file} with your requirements",
+                f"  2. zunft check-prep {target}",
+            ])
+    return "\n".join(lines)

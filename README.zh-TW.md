@@ -1,0 +1,177 @@
+# Zunft
+
+> [English](README.md) | **繁體中文**
+
+> **Zunft**（德文：工藝行會；古高地德語 `zumft` —— 紀律、法度、合乎規範的秩序）
+> 一套**紀律化、失敗即停（Fail-Closed）的 AI 工程產線框架**，專為做出「三個月後依然改得動」的可維護軟體而設計。
+
+市面上絕大多數 AI 寫碼工具都在追求速度與 Vibe Coding 展示效果。**Zunft 刻意走完全相反的路**：慢工、高思考、在架構邊界要求人類介入，並且在每一個關鍵點（Keypoint）嚴格把關，確保產出的軟體長期可維護。
+
+Zunft 運作在你既有的 AI 開發代理**底層**（Claude Code、Antigravity、Cursor、Codex、OpenCode 皆可）。它只強制執行確定性門禁（`KP1 → KP4`）、角色分權與可設定的 Git 防護（`product_guard`），**絕不綁死你的軟體架構**。
+
+---
+
+## 為什麼需要 Zunft：第一性原理
+
+主流圈子多半在賭：更大的模型、更長的上下文、更多的算力終將帶來「零幻覺、無限上下文、零衰減」。**Zunft 從更務實保守的工程前提切入——單靠堆大模型，無法繞過現有系統的結構限制：**
+
+1. **「後工業語料」只有成品，沒有思考過程**：公開語料（論文、教科書、合併後的程式碼）把所有猶豫、試錯與宏微校準的痕跡全擦掉了。模型學會了「完美長什麼樣」，卻沒學過「資訊不全時怎麼一步步想出來」。
+2. **靜態權重把知識儲存與推理混在一起**：現有 Transformer 把海量靜態知識塞進固定權重，上下文一拉長，注意力在數學上必然稀釋。逼同一個視窗同時扛住整個專案記憶與局部精準判斷，兩頭都會退化。
+3. **Zunft 在模型「外部」補上缺的那一半**：
+   - **外部確定性記憶與門禁**：專案狀態、規格契約、修改邊界全部交給 Git、`structure_map.md`、`product_guard` 與 `KP1 → KP4`。
+   - **純粹的思考迴圈執行器**：每個模型槽只拿極窄的任務視窗，讓受過古典思辨訓練的小模型（4B Code Builder、12B Cold Auditor）在嚴格紀律下也能發揮極高純度的判斷力。
+
+完整訓練哲學、失敗案例與實作 Q&A 見 **[`docs/lora-data-concept.zh-TW.md`](docs/lora-data-concept.zh-TW.md)** 與 **[`docs/cpt-authoring-template.zh-TW.md`](docs/cpt-authoring-template.zh-TW.md)**。
+
+---
+
+## 核心架構：角色分權（Separation of Powers）
+
+| 角色 | 職責 | 對應模型槽 |
+|---|---|---|
+| **人類（Owner）** | 產品方向、Level 5 關鍵拍板、最終驗收 | 你本人 |
+| **Lead / Maintainer** | 透過 `zunft` CLI 調度流程與結構對照；**禁止手寫底層產品單元碼** | 你常用的商業 AI Agent |
+| **Architect** | 將白話規格拆解成 `design.md`、單函式規格卡與測試案例 | `[models.architect]` |
+| **Auditor（KP2b）** | **獨立冷血跨文件審查（無對話歷史）**，開寫前抓出規格漂移與反例缺口 | `[models.auditor]` |
+| **Builder（KP3）** | **零工具迴圈、盲測（看不到 `cases_*.json`）、第 1 次失敗立刻停手** —— 每次只照卡實作 1 個小函式，出錯把歸因交回上游 | `[models.builder]` |
+| **Scout / Gate** | 掃描程式碼熱點、壓縮 `<=3KB` 交接卡、過濾大坨失敗測試 log | `[models.scout]` |
+
+所有模型槽皆走**標準 OpenAI 相容 HTTP**：
+- **標準模式（全雲端，0 顯卡）**：4 個槽全指向任何 OpenAI 相容 API（DeepSeek、OpenRouter、OpenAI 等）。底層單一單元管線成本通常僅約 **\$0.04–\$0.07 USD**。
+- **混合本機模式（選配）**：將 `auditor`（如本機 **Gemma 4 12B CPT-LoRA**）與 `builder`（如本機 **Gemma 4 E4B CPT-LoRA**）切換至本機 `llama-server`，達成 \$0 邊際執行成本與完全離線自主。
+
+### 各角色推薦模型預設（把預算花在刀口上）
+
+| 角色 | 推薦配置 | 為什麼（以及哪裡**不需要**燒旗艦模型） |
+|---|---|---|
+| **Lead / Maintainer** | 旗艦長視窗模型（如 **Gemini**、Claude、GPT） | 強長上下文理解、低瞎編、且過度自信容易被人類及時看穿 —— 最適合帶你做 `structure-map` 對照與 CLI 調度，**絕不浪費 token 手寫底層單元碼** |
+| **Architect** | 高性價比強推理 API（如 **DeepSeek**） | 需要乾淨的介面拆解與測資設計，不需要扛冗長對話歷史 |
+| **Auditor（KP2b）** | 本機 **Gemma 4 12B CPT-LoRA**（或獨立雲端模型） | 重點是**冷啟動、零歷史上下文**；不需要旗艦大模型 |
+| **Builder（KP3）** | 本機 **Gemma 4 E4B CPT-LoRA**（或 DeepSeek 備援） | 極窄視窗單函式盲測直出；**完全不需要旗艦模型** |
+| **Scout / Gate** | 本機 12B 或平價高速雲端模型 | 機械式 AST 壓縮與失敗 log 過濾，讓 Maintainer 上下文保持精瘦 |
+
+> **作者個人選型體感筆記 *(YMMV)***：
+> 選 Maintainer 模型時，跑分其實不如「**當它出錯時，人類能不能第一時間看穿**」來得重要：
+> - **Gemini** *(作者預設)*：長上下文穩、低瞎編，就算偶爾過度自信也很透明，人類一眼就能拉回正軌。
+> - **Claude**：能力極強、說理極順，但內建很強的「它認為怎樣才正確」傾向，有時會悄悄把設計帶往與人類原意不同的方向，且因為聽起來太合理而較難早期察覺。
+> - **GPT**：通用流程很強，但在我實測嚴格分權的 Harness 時，較容易認定「這樣就夠了」、越界替下游做事或沒有清楚暴露靜默失敗。
+>
+> 所有槽位完全不綁定任何廠商 —— 請挑你最讀得懂其錯誤模式的模型。
+
+---
+
+## 5 分鐘全雲端快速上手（0 GPU）
+
+### 1. 安裝與設定
+
+```bash
+git clone https://github.com/Kai-Li-Solo-Dev/Zunft.git zunft
+cd zunft
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+
+# 複製設定檔範本並設定 API Key
+mkdir -p ~/.config/zunft
+cp zunft.toml.example ~/.config/zunft/zunft.toml
+export DEEPSEEK_API_KEY="sk-your-key"
+mkdir -p ~/.local/share/zunft
+```
+
+### 2. 一鍵環境健檢與語系切換
+
+```bash
+zunft doctor
+```
+
+CLI 與網頁看板支援全雙語同步切換（非中文系統預設 `en`，中文系統預設 `zh-TW`）：
+
+```bash
+zunft lang          # 列出可選語言
+zunft lang zh-TW    # 繁體中文
+zunft lang en       # English
+```
+
+### 3. 建立第一個產品與單元（直接走完 KP1 → KP4）
+
+```bash
+# 建立產品骨架（結構圖、驗收檔、AGENTS.md 與 product_guard Git hook）
+zunft init-product ./my-app
+
+# 建立標準單元（開箱不改一字即可過 KP1）
+zunft init-unit ./my-app/units/core_unit
+
+# 依序走過 4 道關鍵點門禁
+zunft check-prep   ./my-app/units/core_unit
+zunft architect    ./my-app/units/core_unit
+zunft check-design ./my-app/units/core_unit
+zunft audit        ./my-app/units/core_unit
+zunft build-unit   ./my-app/units/core_unit
+zunft build        ./my-app/units/core_unit
+```
+
+*(註：完全向下相容中文專案結構 `結構圖.md`、`產品驗收.json`、`py工作/`、`原話.md`、`設計.md`。)*
+
+---
+
+## 可設定的紀律層級（`zunft rules`）
+
+Zunft **不規定**你要寫 MVC、Clean Architecture、CLI、遊戲還是嵌入式系統；你只要在專案的 `zunft.toml` 宣告各路徑的**變動嚴格度**：
+
+```toml
+[guard]
+strict = ["core/*.py"]      # 零寬限：動第 1 次就必須過驗證
+guarded_limit = 3           # 熔斷層：未驗證修改超過 3 次即 [BLOCK]（原廠預設 3）
+shell = ["cli.py"]          # 薄 I/O 外殼路徑
+sandbox = ["scratch/*"]     # 自由實驗區（zunft.toml 本身永不被忽略）
+```
+
+隨時透過 CLI 檢視、調整或一鍵回復原廠設定：
+
+```bash
+zunft rules ./my-app
+zunft rules set strict "core/*.py" ./my-app
+zunft rules set guarded_limit 2 ./my-app
+zunft rules reset ./my-app   # 一鍵回復原廠預設
+```
+
+架構知識外包給可抽換範本：見 [`templates/structure-map/`](templates/structure-map/)（`cli-tool.md`、`core-and-shell.md`）。
+
+---
+
+## 跨平台看板與手機 Web App（`zunft board`）
+
+> **Dogfooding 實證**：Zunft Board 的核心模組（`harness_status`）本身就是用 Zunft 端到端在約 1 小時內做出來的 —— **DeepSeek API 總花費僅 \$0.0645 USD**（7/7 函式在本機 4B Builder 盲測一次全過，邊際成本 \$0）。
+
+單一零依賴網頁看板跨平台（Linux / macOS / Windows）監控所有產品、單元 6 關進度、錯誤歸屬（`ENV` / `MAINTAINER` / `ARCHITECT` / `GUARD`）與唯讀設計文件：
+
+```bash
+# 僅本機檢視（127.0.0.1:8765）
+zunft board
+
+# 開放手機透過區網或 Tailscale 連線
+zunft board --lan --port 8765
+```
+
+**手機 PWA 3 步連線**：
+1. 在開發機執行 `zunft board --lan --port 8765`。
+2. 手機 Safari / Chrome 打開 `http://<區網或Tailscale-IP>:8765`。
+3. 點 **分享 → 加入主畫面**，即可像原生 App 一樣隨時監看進度。
+
+---
+
+## 測試與公開穩定標準驗證
+
+```bash
+pytest -q tools/cli/test_cli_functional.py tools/cli/test_fact_report.py tools/judge1/test_stability_standards.py tools/product_guard/
+ruff check --select F841,SIM115 tools/judge1 tools/cli tools/product_guard
+bandit -r -lll tools/judge1 tools/cli tools/product_guard tools/scout_bench
+```
+
+---
+
+## 授權條款（License）
+
+- **個人開發者、個人研究學習與非商業組織**：依 [PolyForm Noncommercial License 1.0.0](LICENSE) **永久免費使用與 Fork**。
+- **企業與商業團隊**：提供平實的小額商業授權 —— 詳見 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)。
+- **配套 LoRA 權重**：採 **CC-BY-NC-4.0** / 商業雙重授權，並遵守 [Gemma Terms of Use](https://ai.google.dev/gemma/terms)。

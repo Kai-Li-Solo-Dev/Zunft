@@ -1,0 +1,58 @@
+"""考的檢查（會真的開工作箱跑，每個約一秒）。跑法：cd ~/harness/tools/judge1 && ~/harness/.venv/bin/python -m pytest -q test_考.py"""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import 考 as K   # noqa: E402
+
+ASK = 'def ask(send, messages):\n    reply = send(messages, [])\n    if "error" in reply:\n        raise ValueError(reply["error"])\n    return reply["message"]["content"]\n'
+FAKES = ('def fake_send(messages, tools):\n    return {"message": {"content": "got " + str(len(messages))}}\n\n'
+         'def broken_send(messages, tools):\n    return {"error": "cannot reach the server"}\n')
+
+
+def cases_file(tmp_path, rows, name="ask"):
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps({"函式": name, "題": rows}, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_fake_outside_thing_is_handed_to_the_function(tmp_path):
+    """參數裡的 {"$假的": 名字} 換成假的東西；要丟錯的題照錯的種類和訊息比；寫錯的預期判成不對。"""
+    rows = [{"名字": "有回", "參數": [{"$假的": "fake_send"}, [{"role": "user", "content": "hi"}]], "預期": "got 1"},
+            {"名字": "連不上要停", "參數": [{"$假的": "broken_send"}, []], "預期": {"丟出": "ValueError", "訊息": "cannot reach the server"}},
+            {"名字": "預期寫錯", "參數": [{"$假的": "fake_send"}, []], "預期": "got 9"}]
+    result = K.check(ASK, cases_file(tmp_path, rows), fakes=FAKES)
+    assert [r["對"] for r in result["題"]] == [True, True, False] and result["過了"] == 2 and result["題數"] == 3
+
+
+def test_front_code_and_old_single_input_cases(tmp_path):
+    """已有的函式放在前面叫得到；舊寫法「輸入」（整個給最後一個參數）照樣考。"""
+    rows = [{"名字": "一", "輸入": 2, "預期": 5}]
+    result = K.check("def twice_plus_one(x):\n    return double(x) + 1\n", cases_file(tmp_path, rows, "twice_plus_one"), front="def double(x):\n    return x * 2\n")
+    assert result["過了"] == 1
+
+
+def test_program_that_cannot_load_fails_every_case(tmp_path):
+    result = K.check("def ask(:\n", cases_file(tmp_path, [{"名字": "一", "參數": [], "預期": 1}]))
+    assert result["過了"] == 0 and "載入" in result
+
+
+def test_files_before_and_after(tmp_path):
+    """先有的檔叫函式以前就在；跑完的檔要在、字要一樣；每一題各自一個空資料夾。"""
+    code = 'def note(path, word):\n    old = open(path).read() if __import__("os").path.exists(path) else ""\n    open(path, "w").write(old + word)\n'
+    rows = [{"名字": "接在後面", "參數": ["a.txt", "b"], "預期": None, "先有的檔": {"a.txt": "a"}, "跑完的檔": {"a.txt": "ab"}},
+            {"名字": "上一題的檔這一題看不到", "參數": ["a.txt", "b"], "預期": None, "跑完的檔": {"a.txt": "b"}},
+            {"名字": "檔的字不對", "參數": ["a.txt", "b"], "預期": None, "跑完的檔": {"a.txt": "x"}}]
+    result = K.check(code, cases_file(tmp_path, rows, "note"))
+    assert [r["對"] for r in result["題"]] == [True, True, False]
+
+
+def test_each_row_carries_its_arguments_and_expected(tmp_path):
+    """每一題交回的那一包帶假例子檔寫的參數和預期（對的、不對的、丟錯的、程式載不進來的都帶）。"""
+    rows = [{"名字": "不對", "參數": [{"$假的": "fake_send"}, []], "預期": "got 9"},
+            {"名字": "丟錯", "參數": [{"$假的": "broken_send"}, []], "預期": "x"}]
+    result = K.check(ASK, cases_file(tmp_path, rows), fakes=FAKES)
+    assert [(r["參數"], r["預期"]) for r in result["題"]] == [(r["參數"], r["預期"]) for r in rows]
+    broken = K.check("def ask(:\n", cases_file(tmp_path, rows))
+    assert [(r["參數"], r["預期"]) for r in broken["題"]] == [(r["參數"], r["預期"]) for r in rows]

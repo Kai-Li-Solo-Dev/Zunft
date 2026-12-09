@@ -1,0 +1,181 @@
+# Zunft
+
+> **English** | [繁體中文](README.zh-TW.md)
+
+> **Zunft** *(German: craft guild; Old High German `zumft` — discipline, order, proper standard)*
+> A **disciplined, fail-closed AI engineering harness** for building maintainable software.
+
+Most AI coding tools optimize for speed and vibe-coding demos. **Zunft is intentionally the opposite**: slow, high-thinking, human-in-the-loop at architectural boundaries, and strictly fail-closed at every keypoint so your codebase stays maintainable months later.
+
+Zunft sits **underneath** whatever AI coding agent you already use (Claude Code, Antigravity, Cursor, Codex, OpenCode). It enforces deterministic gates (`KP1 -> KP4`), separation of powers between roles, and config-driven Git guards (`product_guard`) — without forcing a single software architecture on your project.
+
+---
+
+## Why Zunft Exists: First Principles
+
+Most of the industry is betting that bigger models, longer context windows, and more compute will eventually deliver *zero hallucination, infinite context, and zero decay*. **Zunft starts from a more conservative engineering premise — that relying on model scaling alone fights the mechanics of current systems:**
+
+1. **Post-industrial data shows finished artifacts, not thinking loops.** Almost all public corpora (papers, textbooks, merged code) erase the hesitation, dead ends, and macro-micro recalibration that produced them. Models learn what perfection *looks like*, not the critical-thinking process required to reach it.
+2. **Static weights conflate storage with reasoning.** Current Transformers pack massive static knowledge into fixed weights, and attention dilutes as context grows. Asking one prompt window to hold both your entire codebase and sharp local judgment degrades both.
+3. **Zunft builds the missing half *outside* the model.** Instead of asking an LLM to hold your entire codebase without decaying:
+   - **External deterministic memory & gates**: Project state, contracts, and change boundaries live in Git, `structure_map.md`, `product_guard`, and `KP1 -> KP4`.
+   - **Pure thinking-loop executors**: Each model slot receives a razor-narrow context window so even small models (like a 4B Code Builder or 12B Cold Auditor trained on classical reasoning loops) rival frontier cloud models on disciplined tasks.
+
+Read **[`docs/lora-data-concept.md`](docs/lora-data-concept.md)** for the full training methodology, failure case studies, and CPT Practitioner Q&A.
+
+---
+
+## Core Architecture: Separation of Powers
+
+| Role | Responsibility | Default Model Slot |
+|---|---|---|
+| **Human (Owner)** | Product direction, Level-5 decisions, final acceptance | You |
+| **Lead / Maintainer** | Orchestrates workflow via `zunft` CLI; never hand-writes product units | Your commercial AI agent |
+| **Architect** | Turns plain-language specs into `design.md`, function cards & test cases | `[models.architect]` |
+| **Auditor (KP2b)** | Cold, read-only cross-document audit (no chat history) before coding | `[models.auditor]` |
+| **Builder (KP3)** | **Zero tool-use loop, blind to tests (`cases_*.json`), fail-stop on first failure** — implements one function card at a time and routes root cause upstream | `[models.builder]` |
+| **Scout / Gate** | Scans code hotspots, compresses handoff cards, filters huge failure logs | `[models.scout]` |
+
+Every model slot speaks **standard OpenAI-compatible HTTP**:
+- **Standard Mode (Full Cloud, 0 GPU)**: Point all 4 slots at any OpenAI-compatible API (DeepSeek, OpenRouter, OpenAI, Anthropic proxy, etc.). Bottom-layer pipeline cost is typically **~\$0.04–\$0.07 per unit**.
+- **Hybrid Local Mode (Optional)**: Swap `auditor` (e.g., local **Gemma 4 12B CPT-LoRA**) and `builder` (e.g., local **Gemma 4 E4B CPT-LoRA**) to local `llama-server` endpoints for \$0 marginal execution and full offline independence.
+
+### Recommended Model Presets by Role (Where to Spend vs. Where Not To)
+
+| Role | Recommended Preset | Why (and what *not* to waste budget on) |
+|---|---|---|
+| **Lead / Maintainer** | Frontier long-context model (e.g. **Gemini**, Claude, GPT) | **Why**: Strong long-context comprehension, low confabulation/delusion, and predictable overconfidence that humans can spot quickly — ideal for `structure-map` reviews & CLI orchestration while **never burning tokens hand-writing unit code** |
+| **Architect** | High-value reasoning API (e.g. **DeepSeek**) | Needs clean decomposition & JSON test-case design, not massive chat history |
+| **Auditor (KP2b)** | Local **Gemma 4 12B CPT-LoRA** (or separate cloud model) | Must be **cold & independent** (zero chat history); no need for a flagship model |
+| **Builder (KP3)** | Local **Gemma 4 E4B CPT-LoRA** (or DeepSeek fallback) | Narrow single-function blind execution; **never needs a flagship model** |
+| **Scout / Gate** | Local 12B or cheap fast cloud model | Mechanical AST compression & failure-log filtering; keeps Maintainer context lean |
+
+> **Personal field notes on choosing a Maintainer model *(author's experience, YMMV)***:
+> For the Maintainer role, benchmark scores matter less than **how easily a human can spot the model's failure mode**:
+> - **Gemini** *(my default)*: Strong long-context comprehension, low confabulation, and when it gets overconfident, it tends to be transparent enough for a human to catch and correct quickly.
+> - **Claude**: Very capable and articulate, though its strong built-in sense of "what is right" can occasionally steer a design subtly away from the user's original intent in a way that sounds so reasonable it's harder to notice early.
+> - **GPT**: Powerful in general workflows, but in my experience with strict role-separated harnesses it was more prone to assuming "this is enough," crossing role boundaries, or not surfacing silent failures clearly.
+>
+> All slots remain fully model-agnostic — pick whichever model's failure modes you personally read best.
+
+---
+
+## 5-Minute Full Cloud Quickstart (0 GPU)
+
+### 1. Install & Configure
+
+```bash
+git clone https://github.com/Kai-Li-Solo-Dev/Zunft.git zunft
+cd zunft
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Copy config template and set your API key
+mkdir -p ~/.config/zunft
+cp zunft.toml.example ~/.config/zunft/zunft.toml
+export DEEPSEEK_API_KEY="sk-your-key"
+mkdir -p ~/.local/share/zunft
+```
+
+### 2. Verify Your Environment
+
+```bash
+zunft doctor
+```
+
+Switch CLI & Board language anytime (`en` is the default on non-Chinese systems):
+
+```bash
+zunft lang          # list languages
+zunft lang en       # English
+zunft lang zh-TW    # 繁體中文
+```
+
+### 3. Scaffold & Run Your First Unit
+
+```bash
+# Create a product repo with structure_map.md, acceptance.json, AGENTS.md, and product_guard Git hook
+zunft init-product ./my-app
+
+# Create a unit ready to pass KP1 immediately
+zunft init-unit ./my-app/units/core_unit
+
+# Walk the fail-closed pipeline (KP1 -> KP4)
+zunft check-prep   ./my-app/units/core_unit
+zunft architect    ./my-app/units/core_unit
+zunft check-design ./my-app/units/core_unit
+zunft audit        ./my-app/units/core_unit
+zunft build-unit   ./my-app/units/core_unit
+zunft build        ./my-app/units/core_unit
+```
+
+---
+
+## Config-Driven Discipline Layers (`zunft rules`)
+
+Zunft does **not** dictate whether you write MVC, Clean Architecture, a CLI, a game, or embedded firmware. Instead, you declare **change strictness** per path in your project's `zunft.toml`:
+
+```toml
+[guard]
+strict = ["core/*.py"]      # 0-tolerance: every change requires verification
+guarded_limit = 3           # Unverified edits allowed before [BLOCK] (factory default: 3)
+shell = ["cli.py"]          # Thin I/O shell paths
+sandbox = ["scratch/*"]     # Free-play prototypes (zunft.toml itself is never ignored)
+```
+
+Manage rules via CLI and reset to factory defaults anytime:
+
+```bash
+zunft rules ./my-app
+zunft rules set strict "core/*.py" ./my-app
+zunft rules set guarded_limit 2 ./my-app
+zunft rules reset ./my-app   # 1-command factory reset
+```
+
+Swap domain architecture templates from [`templates/structure-map/`](templates/structure-map/) (`cli-tool.md`, `core-and-shell.md`, or contribute your own).
+
+---
+
+## Cross-Platform Board & Phone Web App (`zunft board`)
+
+> **Dogfooded with Zunft**: Zunft Board's core (`harness_status`) was itself built end-to-end through Zunft in ~1 hour — **\$0.0645 total DeepSeek API cost** (7/7 functions passed on the local 4B Builder at \$0 marginal cost).
+
+Monitor all products, units, 6-stage pipelines, error ownership (`ENV` / `MAINTAINER` / `ARCHITECT` / `GUARD`), and design docs from one zero-dependency web board (Linux / macOS / Windows):
+
+```bash
+# Local desktop only (127.0.0.1:8765)
+zunft board
+
+# Open to your phone on LAN or Tailscale
+zunft board --lan --port 8765
+```
+
+**3-Step Phone Access (PWA)**:
+1. Start `zunft board --lan --port 8765` on your dev machine.
+2. Open `http://<LAN-IP-or-Tailscale-IP>:8765` in Safari / Chrome on your phone.
+3. Tap **Share → Add to Home Screen** to pin Zunft Board like a native app.
+
+---
+
+## Companion LoRA Training Philosophy
+
+Zunft's local models (**Gemma 4 E4B CPT-LoRA** for Code Builder and **Gemma 4 12B CPT-LoRA** for Cold Auditor) are trained with a very different philosophy from generic coding benchmarks — including a full negative case study on why forcing an incompatible base model fails. Read **[`docs/lora-data-concept.md`](docs/lora-data-concept.md)** before training or forking your own adapters.
+
+---
+
+## Running Tests & Public Stability Checks
+
+```bash
+pytest -q tools/cli/test_cli_functional.py tools/cli/test_fact_report.py tools/judge1/test_stability_standards.py tools/product_guard/
+ruff check --select F841,SIM115 tools/judge1 tools/cli tools/product_guard
+bandit -r -lll tools/judge1 tools/cli tools/product_guard tools/scout_bench
+```
+
+---
+
+## License
+
+- **Individual developers, personal use, learning & noncommercial organizations**: **Free** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+- **Companies & commercial teams**: Affordable commercial licensing is available — see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+- **Companion LoRA weights**: Dual-licensed under **CC-BY-NC-4.0** / Commercial, subject to the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).

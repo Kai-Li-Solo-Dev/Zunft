@@ -1,0 +1,176 @@
+"""zunft_doctor.py：Zunft / Harness 環境一鍵健檢（`zunft doctor [--json] [repo...]`）。
+
+檢查項目：
+- Python (>=3.11)、git、ruff
+- zunft.toml 設定檔與執行模式（cloud / hybrid）
+- 資料目錄（ZUNFT_DATA_DIR / zunft.toml / 外面.json）
+- 4 個模型槽（architect / auditor / builder / scout）的 URL 合法性與 API Key 狀態（絕不印出金鑰明文）
+- 產品 repo 的 product_guard Git hook（與 Board 共用檢查）
+- 選配：GPU / harness_core（在 cloud 模式僅顯示資訊，不報錯）
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+for _p in (str(HERE), str(HERE / "core")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import status_io  # noqa: E402
+import zunft_config  # noqa: E402
+import 外面  # noqa: E402
+
+
+def _check(name: str, status: str, detail: str, fix: str = "") -> dict[str, str]:
+    item = {"name": name, "status": status, "detail": detail}
+    if fix:
+        item["fix"] = fix
+    return item
+
+
+def _t(lang: str, en: str, zh: str) -> str:
+    return zh if lang == "zh-TW" else en
+
+
+def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
+    lang = zunft_config.get_lang()
+    checks: list[dict[str, str]] = []
+
+    # 1. Python
+    py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+    if sys.version_info >= (3, 11):
+        checks.append(_check("python", "OK", f"Python {py_ver}"))
+    else:
+        checks.append(_check("python", "FAIL", f"Python {py_ver} < 3.11", _t(lang, "Upgrade to Python 3.11+", "請升級至 Python 3.11 以上")))
+
+    # 2. git
+    git_bin = shutil.which("git")
+    if git_bin:
+        checks.append(_check("git", "OK", git_bin))
+    else:
+        checks.append(_check("git", "FAIL", _t(lang, "git not found in PATH", "找不到 git 指令"), _t(lang, "Install git and add it to PATH", "請安裝 git 並加入 PATH")))
+
+    # 3. ruff
+    ruff_bin = zunft_config.find_ruff()
+    if Path(ruff_bin).is_file() or shutil.which(ruff_bin):
+        checks.append(_check("ruff", "OK", ruff_bin))
+    else:
+        checks.append(_check("ruff", "FAIL", _t(lang, f"ruff not found ({ruff_bin})", f"找不到 ruff（{ruff_bin}）"), _t(lang, "Run `pip install ruff` or set [tools].ruff in zunft.toml", "請執行 pip install ruff 或於 zunft.toml [tools].ruff 指定路徑")))
+
+    # 4. zunft.toml
+    try:
+        _, cfg_path = zunft_config.load_config()
+        mode = zunft_config.get_runtime_mode()
+        if cfg_path:
+            checks.append(_check("config", "OK", f"{cfg_path} (mode={mode}, lang={lang})"))
+        else:
+            checks.append(_check(
+                "config", "INFO",
+                _t(lang, f"No zunft.toml found; using built-in defaults (mode={mode}, lang={lang})", f"未建立 zunft.toml，使用向下相容預設值 (mode={mode}, lang={lang})"),
+                _t(lang, "Copy zunft.toml.example to ~/.config/zunft/zunft.toml", "可複製 zunft.toml.example 到 ~/.config/zunft/zunft.toml"),
+            ))
+    except ValueError as exc:
+        mode = "hybrid"
+        checks.append(_check("config", "FAIL", str(exc), _t(lang, "Fix zunft.toml syntax or ZUNFT_CONFIG path", "請修正 zunft.toml 語法或 ZUNFT_CONFIG 路徑")))
+
+    # 5. data_dir (外面)
+    try:
+        data_dir = 外面.where()
+        checks.append(_check("data_dir", "OK", str(data_dir)))
+    except Exception as exc:
+        checks.append(_check("data_dir", "FAIL", str(exc), _t(lang, "Create a directory and set ZUNFT_DATA_DIR or [zunft].data_dir", "請建立目錄並設定 ZUNFT_DATA_DIR 或 zunft.toml [zunft].data_dir")))
+
+    # 6. Model slots
+    for slot_name in ("architect", "auditor", "builder", "scout"):
+        slot = zunft_config.get_slot(slot_name)
+        url = str(slot.get("url") or "").strip()
+        slot_mode = str(slot.get("mode") or "").strip().lower()
+        key_present = bool(zunft_config.resolve_api_key(slot, slot_name))
+        if url:
+            try:
+                zunft_config.validate_http_url(url, f"models.{slot_name}.url")
+            except ValueError as exc:
+                checks.append(_check(f"slot:{slot_name}", "FAIL", str(exc), _t(lang, f"Fix [models.{slot_name}].url", f"請修正 [models.{slot_name}].url")))
+                continue
+            is_local = url.startswith(("http://127.0.0.1", "http://localhost"))
+            if is_local or key_present:
+                checks.append(_check(f"slot:{slot_name}", "OK", f"{slot.get('model') or '(default)'} @ {url}"))
+            else:
+                key_var = slot.get("api_key_env") or "DEEPSEEK_API_KEY"
+                checks.append(_check(f"slot:{slot_name}", "WARN", _t(lang, f"{url} missing API key", f"{url} 未偵測到 API Key"), _t(lang, f"Set {key_var}", f"請設定 {key_var}")))
+        else:
+            if slot_name == "auditor" and slot_mode != "cloud" and mode == "hybrid":
+                checks.append(_check(f"slot:{slot_name}", "INFO", _t(lang, "Not set in zunft.toml (hybrid mode defaults to local_zone 12B)", "未於 zunft.toml 指定（hybrid 模式預設使用 local_zone 12B）")))
+            elif key_present:
+                checks.append(_check(f"slot:{slot_name}", "OK", _t(lang, "Built-in default endpoint (API key detected)", "使用內建預設端點（已偵測到 API Key）")))
+            else:
+                sev = "FAIL" if slot_name in ("architect", "builder") else "WARN"
+                checks.append(_check(f"slot:{slot_name}", sev, _t(lang, "No endpoint configured and no API key detected", "未設定端點且未偵測到 API Key"), _t(lang, "Set DEEPSEEK_API_KEY or configure zunft.toml", "請設定 DEEPSEEK_API_KEY 或建立 zunft.toml")))
+
+    # 7. Product repos guard hooks
+    repos = status_io.discover_repos(paths)
+    missing_guards = [r.name for r in repos if (r / ".git").is_dir() and r.parent.name == "products" and not status_io._has_guard_hook(r)]
+    if missing_guards:
+        checks.append(_check("product_guard", "WARN", _t(lang, f"Missing product_guard hook: {', '.join(missing_guards)}", f"缺少 product_guard hook：{', '.join(missing_guards)}"), _t(lang, "Run `zunft init-product <repo>` to install product_guard", "請在產品 repo 執行 zunft init-product 或安裝 product_guard")))
+    else:
+        checks.append(_check("product_guard", "OK", _t(lang, f"Checked {len(repos)} product repo(s), all guarded", f"已檢查 {len(repos)} 個產品庫，無缺漏")))
+
+    # 8. Optional local acceleration (GPU)
+    gpu_info = _t(lang, "No NVIDIA GPU detected (not required in cloud mode)", "無 NVIDIA GPU（全雲端模式不受影響）")
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name,memory.free", "--format=csv,noheader"],
+            text=True, timeout=3,
+        ).strip()
+        if out:
+            gpu_info = " | ".join(line.strip() for line in out.splitlines())
+    except Exception:
+        pass
+    checks.append(_check("gpu_optional", "INFO", gpu_info))
+
+    has_fail = any(c["status"] == "FAIL" for c in checks)
+    has_warn = any(c["status"] == "WARN" for c in checks)
+    return {
+        "ok": not has_fail,
+        "mode": mode,
+        "lang": lang,
+        "has_warnings": has_warn,
+        "checks": checks,
+    }
+
+
+def format_doctor(report: dict[str, Any]) -> str:
+    lang = report.get("lang") or zunft_config.get_lang()
+    header = "Zunft Doctor — " + ("PASS" if report["ok"] else "FAIL") + f" (mode={report['mode']})"
+    lines = [header, "=" * len(header)]
+    for c in report["checks"]:
+        lines.append(f"[{c['status']:<4}] {c['name']:<15} {c['detail']}")
+        if c.get("fix"):
+            lines.append(f"       -> fix: {c['fix']}")
+    if report["ok"]:
+        lines.append(_t(lang, "Next: zunft init-product <dir>  |  zunft board", "下一步：zunft init-product <dir>  |  zunft board"))
+    else:
+        lines.append(_t(lang, "Next: Fix the [FAIL] item(s) above, then re-run: zunft doctor", "下一步：請先修補上方 [FAIL] 項目，再重跑：zunft doctor"))
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    as_json = "--json" in args
+    paths = [a for a in args if a != "--json"]
+    report = run_doctor(paths or None)
+    if as_json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(format_doctor(report))
+    return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,244 @@
+"""薄 I/O 外殼：讀取真實產品與單元檔案，交由 harness_status 純核心計算標準 3 層 JSON。"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+GUARD_PY = ROOT / "tools" / "product_guard" / "guard.py"
+for _p in (str(HERE), str(HERE / "core")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import harness_status as HS  # noqa: E402
+import kp_prep  # noqa: E402
+import zunft_config  # noqa: E402
+import zunft_paths  # noqa: E402
+import zunft_rules  # noqa: E402
+import 已有的函式  # noqa: E402
+
+
+def _read_json(path: Path) -> dict | None:
+    try:
+        obj = json.loads(path.read_text(encoding="utf-8"))
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None
+
+
+def _guard_info(repo: Path) -> tuple[str, int, list[dict]]:
+    if not (repo / ".git").exists():
+        return "OK", 0, []
+    try:
+        res = subprocess.run(
+            [sys.executable, str(GUARD_PY), "status"],
+            cwd=repo, capture_output=True, text=True, timeout=5,
+        )
+        if res.returncode != 0 or not res.stdout.strip():
+            return "OK", 0, []
+        data = json.loads(res.stdout)
+    except Exception:
+        return "OK", 0, []
+    flagged = data.get("未驗證外掛") or []
+    addons = []
+    status = "OK"
+    for item in flagged:
+        cnt_str = str(item.get("修改次數") or "0/3")
+        n = int(cnt_str.split("/")[0]) if cnt_str.split("/")[0].isdigit() else 0
+        st = "BLOCK" if n >= 3 else "FLAG"
+        if st == "BLOCK":
+            status = "BLOCK"
+        elif status == "OK":
+            status = "FLAG"
+        files = item.get("檔案") or [item.get("外掛", "")]
+        addons.append({"file": ", ".join(files[:2]), "count": n, "limit": 3, "state": st})
+    return status, len(addons), addons
+
+
+def _scan_unit(repo: Path, unit_name: str, report: dict | None) -> dict:
+    units_root = zunft_paths.find_units_dir(repo)
+    udir = units_root / unit_name
+    mode = kp_prep.parse_mode(udir) if udir.is_dir() else {"language": "python", "writer": "gemma4"}
+    lang = mode.get("language", "python")
+    writer = mode.get("writer", "gemma4")
+    stages: dict[str, dict] = {}
+
+    if not udir.is_dir():
+        return {"name": unit_name, "lang": lang, "stages": stages}
+
+    # KP1
+    spec_p = zunft_paths.find_spec(udir)
+    has_words = spec_p.is_file()
+    pending_key = "pending_decision" if (report and "pending_decision" in report) else ("待決結果" if (report and "待決結果" in report) else None)
+    if pending_key:
+        choices = " / ".join(str(x) for x in report.get(pending_key) or [])
+        stages["kp1"] = {"status": "wait", "summary": f"Pending: {choices}", "model_slot": "Maintainer", "raw_error": f"待決結果：{choices}", "source_ref": zunft_paths.find_acceptance(repo).name}
+    elif has_words:
+        stages["kp1"] = {"status": "pass", "summary": f"{spec_p.name} & mode ready", "model_slot": "Maintainer"}
+
+    # Architect
+    design_p = zunft_paths.find_design(udir)
+    has_design = design_p.is_file()
+    case_files = sorted(udir.glob("cases_*.json"))
+    if has_design and case_files:
+        stages["arch"] = {"status": "pass", "summary": f"{design_p.name} + {len(case_files)} cases", "model_slot": "Architect"}
+    elif has_design:
+        stages["arch"] = {"status": "run", "summary": f"{design_p.name} ready, pending cases", "model_slot": "Architect"}
+
+    # KP2a
+    prompt_files = sorted(udir.glob("prompt_*.txt"))
+    if prompt_files:
+        stages["kp2a"] = {"status": "pass", "summary": f"{len(prompt_files)} prompt cards ready", "model_slot": "Deterministic"}
+
+    # KP2b
+    audit_p = zunft_paths.find_audit_report(udir)
+    if audit_p.is_file():
+        first = audit_p.read_text(encoding="utf-8", errors="ignore").splitlines()[0:1]
+        head = first[0].strip() if first else ""
+        if head.startswith("[PASS]"):
+            stages["kp2b"] = {"status": "pass", "summary": head, "model_slot": "Auditor"}
+        else:
+            stages["kp2b"] = {"status": "wait", "summary": head or "KP2b FLAG", "model_slot": "Auditor", "raw_error": head or "KP2b FLAG", "source_ref": f"{units_root.name}/{unit_name}/{audit_p.name}"}
+
+    # KP3
+    if (udir / "場.jsonl").is_file():
+        runs = 已有的函式.last_runs(udir, None)
+        passed = [fn for fn, tag in runs.items() if 已有的函式.passed(tag)]
+        failed = [fn for fn, tag in runs.items() if not 已有的函式.passed(tag)]
+        if failed:
+            stages["kp3"] = {"status": "fail", "summary": f"{len(passed)}/{len(runs)} 過｜失敗：{', '.join(failed)}", "model_slot": writer, "raw_error": f"失敗即停：{', '.join(failed)}", "source_ref": f"py工作/{unit_name}/報告.txt"}
+        elif runs:
+            stages["kp3"] = {"status": "pass", "summary": f"{len(passed)}/{len(runs)} 函式全過", "model_slot": writer}
+
+    # KP4
+    if (udir / ".build_manifest.json").is_file():
+        stages["kp4"] = {"status": "pass", "summary": "已組裝＋.build_manifest.json 雜湊就緒", "model_slot": "Assemble"}
+
+    return {"name": unit_name, "lang": lang, "stages": stages}
+
+
+def _scan_product(repo: Path) -> dict:
+    smap_p = zunft_paths.find_structure_map(repo)
+    report = _read_json(zunft_paths.find_acceptance(repo))
+    unit_names: list[str] = []
+    if smap_p.is_file():
+        parsed = kp_prep.parse_structure_map(smap_p.read_text(encoding="utf-8", errors="ignore"))
+        unit_names = [u["name"] for u in parsed.get("units") or []]
+    units_root = zunft_paths.find_units_dir(repo)
+    if not unit_names and units_root.is_dir():
+        unit_names = sorted(d.name for d in units_root.iterdir() if d.is_dir())
+
+    guard_status, guard_alerts, addons = _guard_info(repo)
+    raw_units = [_scan_unit(repo, uname, report) for uname in unit_names]
+    summary = HS.summarize_product({
+        "id": repo.name,
+        "name": repo.name,
+        "guard_status": guard_status,
+        "guard_alerts": guard_alerts,
+        "units": raw_units,
+    })
+    summary["path"] = str(repo)
+    summary["addons"] = addons
+    try:
+        summary["rules_profile"] = zunft_rules.inspect_rules(str(repo))["profile"]
+    except Exception:
+        summary["rules_profile"] = "custom"
+    return summary
+
+
+def _has_guard_hook(repo: Path) -> bool:
+    if (repo / ".git" / "hooks" / "reference-transaction").exists():
+        return True
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(repo), "config", "--get", "hook.harness-product-structure.command"],
+            capture_output=True, text=True, timeout=3,
+        )
+        if res.returncode == 0 and "guard.py" in res.stdout:
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def _doctor_check(repos: list[Path]) -> dict:
+    issues = []
+    if not zunft_config.resolve_api_key(zunft_config.get_slot("architect"), "architect"):
+        issues.append(HS.classify_error("doctor_env", "尚未設定 API Key（請設 DEEPSEEK_API_KEY 或建立 zunft.toml）", "zunft.toml"))
+    if not shutil.which("git"):
+        issues.append(HS.classify_error("doctor_env", "系統找不到 git 指令", "PATH"))
+    ruff_bin = zunft_config.find_ruff()
+    if not (Path(ruff_bin).is_file() or shutil.which(ruff_bin)):
+        issues.append(HS.classify_error("doctor_env", f"找不到 ruff 靜態檢查工具（{ruff_bin}）", "zunft.toml"))
+    for repo in repos:
+        if (repo / ".git").is_dir() and repo.parent.name == "products" and not _has_guard_hook(repo):
+            issues.append(HS.classify_error("guard", f"{repo.name} 尚未安裝 product_guard Git hook", f"{repo.name}/.git/hooks"))
+    return {"ok": len(issues) == 0, "issues": issues}
+
+
+def _hw_snapshot() -> dict:
+    cpu = mem = 0
+    gpus = []
+    try:
+        la = os.getloadavg()[0]
+        cpu = min(100, int(la * 100 / max(1, os.cpu_count() or 1)))
+    except Exception:
+        pass
+    try:
+        mi = Path("/proc/meminfo").read_text(encoding="utf-8")
+        tot = int(re.search(r"MemTotal:\s+(\d+)", mi).group(1))
+        avail = int(re.search(r"MemAvailable:\s+(\d+)", mi).group(1))
+        mem = int((tot - avail) * 100 / max(1, tot))
+    except Exception:
+        pass
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name,memory.used,memory.total", "--format=csv,noheader,nounits"],
+            text=True, timeout=3,
+        )
+        for line in out.strip().splitlines():
+            parts = [p.strip() for p in line.split(",")]
+            if len(parts) == 3:
+                used, total = int(parts[1]), max(1, int(parts[2]))
+                gpus.append({"name": parts[0].replace("NVIDIA GeForce ", ""), "used_mb": used, "total_mb": total, "pct": int(used * 100 / total)})
+    except Exception:
+        pass
+    return {"cpu_pct": cpu, "ram_pct": mem, "gpus": gpus}
+
+
+def discover_repos(paths: list[str] | None = None) -> list[Path]:
+    if paths:
+        return [Path(p).expanduser().resolve() for p in paths if Path(p).expanduser().is_dir()]
+    found = []
+    if (ROOT / "結構圖.md").is_file():
+        found.append(ROOT)
+    prod_root = zunft_config.get_products_dir()
+    if prod_root.is_dir():
+        for d in sorted(prod_root.iterdir()):
+            if d.is_dir() and ((d / "結構圖.md").is_file() or (d / "py工作").is_dir() or (d / ".git").exists()):
+                found.append(d)
+    return found
+
+
+def collect_status(paths: list[str] | None = None) -> dict:
+    repos = discover_repos(paths)
+    products = HS.rank_products([_scan_product(r) for r in repos])
+    return {
+        "schema_version": "1.1",
+        "lang": zunft_config.get_lang(),
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "doctor": _doctor_check(repos),
+        "hardware": _hw_snapshot(),
+        "products": products,
+    }
+
+
+if __name__ == "__main__":
+    print(json.dumps(collect_status(sys.argv[1:] or None), ensure_ascii=False, indent=2))

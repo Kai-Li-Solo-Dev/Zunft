@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""harness gate：Gatekeeper（機械初審員）— 大坨失敗 Log 濾網 ＋ git diff 紅線冷血初審。"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT  # noqa: E402
+from run_bench import call_chat, extract_json  # noqa: E402
+from scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
+
+LOG_FILTER_THRESHOLD = 3000   # 失敗輸出 > 3KB 才啟用本機 12B 過濾
+MAX_INPUT_BYTES = 55_000      # 保留安全餘裕在 32K 窗口內
+RAW_LOG_PATH = Path("/tmp/harness_gate_last.log")
+
+
+def run_gate_log(cmd: str) -> str:
+    """執行測試指令；成功或短輸出零 GPU 開銷，大坨失敗 log 自動壓成極簡失敗卡。"""
+    argv = shlex.split(cmd)
+    if not argv:
+        raise ValueError("gate log 缺少要執行的測試指令")
+    proc = subprocess.run(argv, shell=False, capture_output=True, text=True)
+    combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+    combined_bytes = len(combined.encode("utf-8"))
+
+    if proc.returncode == 0:
+        tail = "\n".join(combined.strip().splitlines()[-5:])
+        return f"VERDICT: PASS (exit=0, {combined_bytes/1024:.1f}KB, 0s GPU)\n{tail}".strip()
+
+    RAW_LOG_PATH.write_text(combined, encoding="utf-8")
+    if combined_bytes <= LOG_FILTER_THRESHOLD:
+        return f"VERDICT: FAIL (exit={proc.returncode}, {combined_bytes/1024:.1f}KB <= 3KB, raw)\n{combined.strip()}"
+
+    ok, mode_or_err = _ensure_server()
+    if not ok:
+        return f"VERDICT: FAIL (exit={proc.returncode}, {mode_or_err})\n完整 log：{RAW_LOG_PATH}\n" + "\n".join(combined.splitlines()[-30:])
+
+    truncated = False
+    payload = combined
+    if combined_bytes > MAX_INPUT_BYTES:
+        payload = combined[-MAX_INPUT_BYTES:] + "\n[LOG TRUNCATED: kept tail only]"
+        truncated = True
+
+    try:
+        resp = call_chat(CHAT_URL, LOG_GATE_SYSTEM_PROMPT, payload, 0.0, 1024, 120, json_mode=True)
+    finally:
+        _touch()
+
+    parsed, note = extract_json(resp["content"])
+    if not isinstance(parsed, dict):
+        return f"VERDICT: FAIL (gate_parse_error:{note})\n完整 log：{RAW_LOG_PATH}\n" + "\n".join(combined.splitlines()[-30:])
+
+    fails: list[Any] = parsed.get("failures") if isinstance(parsed.get("failures"), list) else []
+    escalate = bool(parsed.get("escalate")) or truncated
+    lines = [
+        f"VERDICT: FAIL (exit={proc.returncode}｜failures={parsed.get('total_failures', len(fails))}｜escalate={str(escalate).lower()})"
+    ]
+    for f in fails:
+        if not isinstance(f, dict):
+            continue
+        loc = f"{f.get('file', '?')}:L{f.get('line', '?')}"
+        lines.append(f"- {f.get('case', 'unknown')} @ {loc}")
+        lines.append(f"    {f.get('expected_vs_actual', '')}")
+    card = "\n".join(lines)
+    card_bytes = len(card.encode("utf-8"))
+    saved = max(0.0, (1.0 - card_bytes / max(1, combined_bytes)) * 100.0)
+    lines.append(
+        f"[gate-log:{mode_or_err}] {combined_bytes/1024:.1f}KB → {card_bytes/1024:.1f}KB（省 ~{saved:.0f}%｜{resp['elapsed_s']}s｜原始 log: {RAW_LOG_PATH}）"
+    )
+    return "\n".join(lines)
+
+
+def _load_product_rules(product_dir: Path) -> str:
+    card = product_dir / "現況卡.md"
+    if card.is_file():
+        text = card.read_text(encoding="utf-8")
+        m = re.search(r"##\s*5\..*", text, re.S)
+        if m:
+            bullets = [ln.strip() for ln in m.group(0).splitlines()[1:] if ln.strip().startswith("-")]
+            if bullets:
+                numbered = [f"- R{i}: {b.lstrip('- ').strip()}" for i, b in enumerate(bullets, start=1)]
+                return "RULES:\n" + "\n".join(numbered)
+    return (
+        "RULES:\n"
+        "- R1 (零破壞契約): 不得移除既有防呆、熔斷、或錯誤處理邏輯。\n"
+        "- R2 (零硬寫敏感/特定環境資料): 不得在核心程式碼硬寫金鑰、個人帳號或單一店家專屬字樣。"
+    )
+
+
+def run_gate_diff(product_dir_str: str) -> str:
+    """對產品 repo 的 git diff 依現況卡紅線做冷血機械初審（確定性彙總 verdict）。"""
+    pdir = Path(product_dir_str).expanduser().resolve()
+    if not pdir.is_dir():
+        raise ValueError(f"找不到產品資料夾：{pdir}")
+
+    proc = subprocess.run(["git", "-C", str(pdir), "diff", "HEAD"], capture_output=True, text=True)
+    if proc.returncode != 0:
+        proc = subprocess.run(["git", "-C", str(pdir), "diff"], capture_output=True, text=True)
+    diff_text = (proc.stdout or "").strip()
+    if not diff_text:
+        return f"VERDICT: PASS（{pdir.name} 無未提交變更，0s GPU）"
+
+    diff_bytes = len(diff_text.encode("utf-8"))
+    if diff_bytes > MAX_INPUT_BYTES:
+        diff_text = diff_text[:MAX_INPUT_BYTES] + f"\n[DIFF TRUNCATED: total {diff_bytes} bytes > {MAX_INPUT_BYTES} limit]"
+
+    ok, mode_or_err = _ensure_server()
+    if not ok:
+        return f"VERDICT: UNSURE\n{mode_or_err}"
+
+    rules_block = _load_product_rules(pdir)
+    user_prompt = f"{rules_block}\n\nGIT DIFF:\n{diff_text}"
+    try:
+        resp = call_chat(CHAT_URL, DIFF_GATE_SYSTEM_PROMPT, user_prompt, 0.0, 1024, 120, json_mode=True)
+    finally:
+        _touch()
+
+    parsed, note = extract_json(resp["content"])
+    if not isinstance(parsed, dict):
+        return f"VERDICT: UNSURE (gate_parse_error:{note})\n{(resp['content'] or '')[:500]}"
+
+    checks: list[Any] = parsed.get("checks") if isinstance(parsed.get("checks"), list) else []
+    results = [str(c.get("result", "UNSURE")).upper() for c in checks if isinstance(c, dict)]
+    # 確定性彙總 verdict：任一 FAIL -> FAIL；否則任一 UNSURE -> UNSURE；全 PASS 才 PASS
+    if "FAIL" in results:
+        verdict = "FAIL"
+    elif not results or "UNSURE" in results:
+        verdict = "UNSURE"
+    else:
+        verdict = "PASS"
+
+    out = [f"VERDICT: {verdict}"]
+    for c in checks:
+        if not isinstance(c, dict):
+            continue
+        rid = c.get("rule_id", "?")
+        res = c.get("result", "?")
+        ev = str(c.get("evidence") or "").strip()
+        out.append(f"- [{res}] {rid}" + (f": {ev}" if ev else ""))
+    out.append(f"[gate-diff:{mode_or_err}] diff {diff_bytes/1024:.1f}KB｜{resp['elapsed_s']}s")
+    return "\n".join(out)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="harness gate — 本機 Gemma 4 12B 機械初審與 Log 濾網")
+    ap.add_argument("mode", choices=["log", "diff"], help="log（包測試指令過濾失敗）或 diff（紅線初審 git diff）")
+    ap.add_argument("target", help="log 模式為測試指令；diff 模式為產品資料夾")
+    args = ap.parse_args()
+    if args.mode == "log":
+        print(run_gate_log(args.target))
+    else:
+        print(run_gate_diff(args.target))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

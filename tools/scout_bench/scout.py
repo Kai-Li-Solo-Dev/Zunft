@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""harness scout：Maintainer 本機探勘副手（單卡 RTX 3060 Gemma 4 12B QAT，隨叫隨開、閒置自動歸還、逐字驗收）。"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import glob
+import json
+import re
+import shlex
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from cases import _verify_verbatim  # noqa: E402
+from prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt  # noqa: E402
+from run_bench import call_chat, extract_json  # noqa: E402
+
+PORT = 8015
+BASE_URL = f"http://127.0.0.1:{PORT}"
+HEALTH_URL = f"{BASE_URL}/health"
+CHAT_URL = f"{BASE_URL}/v1/chat/completions"
+
+LLAMA_BIN = "/home/kai/llama-build/inkling-2card/build/bin/llama-server"
+MODEL_PATH = "/home/kai/models-scout/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf"
+HARNESS_ZONE = "/home/kai/.local/bin/harness-zone"
+ZONE_NAME = "scout-gemma4"
+TOUCH_FILE = Path("/tmp/scout_gemma4_last_used")
+USAGE_LOG = HERE / "usage.jsonl"
+
+MAX_TOTAL_BYTES = 72_000  # ~22K-26K tokens，安全保留在 32K 窗口內
+MIN_FREE_MIB = 8500       # 3060 至少需 8.5GB 可用（實測開 32K 吃 7.7GB）
+IDLE_TIMEOUT_S = 60       # 閒置 60 秒自動關閉歸還 3060
+
+
+def _touch() -> None:
+    TOUCH_FILE.write_text(str(int(time.time())), encoding="utf-8")
+
+
+def _health_ok() -> bool:
+    try:
+        with urllib.request.urlopen(HEALTH_URL, timeout=1.5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def _gpu0_free_mib() -> int | None:
+    try:
+        out = subprocess.check_output(
+            [
+                "nvidia-smi",
+                "--id=0",
+                "--query-gpu=memory.free",
+                "--format=csv,noheader,nounits",
+            ],
+            text=True,
+            timeout=5,
+        ).strip()
+        return int(out.splitlines()[0].strip())
+    except Exception:
+        return None
+
+
+def _ensure_server(idle_s: int = IDLE_TIMEOUT_S) -> tuple[bool, str]:
+    _touch()
+    if _health_ok():
+        return True, "warm"
+
+    free_mib = _gpu0_free_mib()
+    if free_mib is not None and free_mib < MIN_FREE_MIB:
+        return (
+            False,
+            f"STATUS: GPU_BUSY\nRTX 3060 (GPU 0) 僅剩 {free_mib} MiB（需 >= {MIN_FREE_MIB} MiB，可能 Inkling/Bolt 正在使用）。請改用 grep/read_file 或稍後重試。",
+        )
+
+    if not Path(MODEL_PATH).is_file():
+        return False, f"STATUS: ERROR\n找不到模型檔：{MODEL_PATH}"
+
+    # 在 harness-zone 內啟動 llama-server＋內建閒置自動關閉看門狗
+    inner_cmd = (
+        f"CUDA_VISIBLE_DEVICES=0 {shlex.quote(LLAMA_BIN)} "
+        f"-m {shlex.quote(MODEL_PATH)} --host 127.0.0.1 --port {PORT} "
+        f"-c 32768 -ngl 99 -fa on -np 1 --reasoning-budget 0 & "
+        f"LPID=$!; "
+        f"while kill -0 $LPID 2>/dev/null; do "
+        f"  sleep 10; "
+        f"  LAST=$(cat {shlex.quote(str(TOUCH_FILE))} 2>/dev/null || echo 0); "
+        f"  NOW=$(date +%s); "
+        f"  if [ $((NOW - LAST)) -ge {int(idle_s)} ]; then kill $LPID 2>/dev/null; break; fi; "
+        f"done; "
+        f"wait $LPID 2>/dev/null || true"
+    )
+    res = subprocess.run(
+        ["bash", HARNESS_ZONE, "run", ZONE_NAME, inner_cmd],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    if res.returncode != 0:
+        err_msg = (res.stderr or res.stdout or "").strip()[:300]
+        return (
+            False,
+            f"STATUS: ERROR\n無法透過 harness-zone 啟動 {ZONE_NAME}（exit {res.returncode}）：{err_msg}",
+        )
+
+    for _ in range(40):  # 最多等 20 秒（實測約 5.4 秒）
+        if _health_ok():
+            _touch()
+            return True, "cold"
+        time.sleep(0.5)
+
+    return False, "STATUS: ERROR\nscout-gemma4 啟動逾時（20s），請檢查 `bash ~/.local/bin/harness-zone logs scout-gemma4`。"
+
+
+def resolve_files(files_spec: str | list[str]) -> list[str]:
+    if isinstance(files_spec, str):
+        # 支援逗號或空白分隔
+        tokens = [t.strip() for part in files_spec.split(",") for t in part.split() if t.strip()]
+    else:
+        tokens = [str(t).strip() for t in files_spec if str(t).strip()]
+
+    resolved: list[str] = []
+    seen: set[str] = set()
+    for tok in tokens:
+        expanded = str(Path(tok).expanduser())
+        matches = sorted(glob.glob(expanded)) if any(ch in expanded for ch in "*?[") else [expanded]
+        for m in matches:
+            p = Path(m).resolve()
+            if p.is_file():
+                s = str(p)
+                if s not in seen:
+                    seen.add(s)
+                    resolved.append(s)
+            elif not matches or m == expanded:
+                raise ValueError(f"找不到檔案：{tok}")
+    if not resolved:
+        raise ValueError("至少需要指定一個有效檔案。")
+    return resolved
+
+
+def run_scout(
+    query: str,
+    files_spec: str | list[str],
+    max_snippets: int = 10,
+    idle_s: int = IDLE_TIMEOUT_S,
+) -> str:
+    files = resolve_files(files_spec)
+    sizes = [(f, Path(f).stat().st_size) for f in files]
+    total_bytes = sum(sz for _, sz in sizes)
+
+    # 前置預算守門：超過 32K 安全線立刻煞車，零推論浪費
+    if total_bytes > MAX_TOTAL_BYTES:
+        detail = "\n".join(f"  - {f} ({sz/1024:.1f} KB)" for f, sz in sizes)
+        return (
+            f"STATUS: STOP_SCOPE_EXCEEDED\n"
+            f"REASON: 目標檔案總計 {total_bytes/1024:.1f} KB，超過安全上限 {MAX_TOTAL_BYTES/1024:.1f} KB（32K 窗口保護）。請拆分檔案分批探勘：\n"
+            f"{detail}"
+        )
+
+    ok, mode_or_err = _ensure_server(idle_s=idle_s)
+    if not ok:
+        return mode_or_err
+
+    user_prompt = build_scout_user_prompt(
+        task_id="scout",
+        query=query,
+        target_files=files,
+        max_snippets=max_snippets,
+        per_file_cap_bytes=None,
+    )
+
+    try:
+        resp = call_chat(
+            url=CHAT_URL,
+            system_prompt=SCOUT_SYSTEM_PROMPT,
+            user_prompt=user_prompt,
+            temperature=0.0,
+            max_tokens=2048,
+            timeout=120,
+            json_mode=True,
+        )
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return f"STATUS: ERROR\n呼叫 scout-gemma4 失敗：{exc}"
+    finally:
+        _touch()
+
+    parsed, parse_note = extract_json(resp["content"])
+    if not isinstance(parsed, dict):
+        return (
+            f"STATUS: ERROR\n模型回傳非合法 JSON（{parse_note}）：\n"
+            f"{(resp['content'] or '')[:600]}"
+        )
+
+    status = str(parsed.get("status") or "UNKNOWN")
+    stop_reason = str(parsed.get("stop_reason") or "").strip()
+    evidence: list[Any] = parsed.get("evidence") if isinstance(parsed.get("evidence"), list) else []
+
+    out_lines = [f"STATUS: {status}"]
+    if stop_reason:
+        out_lines.append(f"STOP_REASON: {stop_reason}")
+
+    verified = 0
+    for item in evidence:
+        if not isinstance(item, dict):
+            continue
+        path = str(item.get("path") or "")
+        s_line = int(item.get("start_line") or 0)
+        e_line = int(item.get("end_line") or s_line)
+        sym = str(item.get("symbol") or "").strip()
+        verb = str(item.get("verbatim") or "").strip()
+        v_ok, v_msg = _verify_verbatim(path, s_line, e_line, verb)
+        if v_ok:
+            verified += 1
+            tag = "[OK]"
+            if v_msg == "line_num_stripped_exact":
+                verb = "\n".join(re.sub(r"^\s*L?\d+\s*[:|]\s?", "", vl, count=1) for vl in verb.splitlines())
+        else:
+            tag = f"[UNVERIFIED:{v_msg}]"
+        loc = f"{path}:L{s_line}" if s_line == e_line else f"{path}:L{s_line}-L{e_line}"
+        sym_part = f" ({sym})" if sym else ""
+        out_lines.append(f"- {tag} {loc}{sym_part}")
+        for vline in verb.splitlines():
+            out_lines.append(f"    {vline}")
+
+    card_text = "\n".join(out_lines)
+    card_bytes = len(card_text.encode("utf-8"))
+    saved_pct = max(0.0, (1.0 - card_bytes / max(1, total_bytes)) * 100.0)
+    footer = (
+        f"[scout:{mode_or_err}] 輸入 {total_bytes/1024:.1f}KB → 證據卡 {card_bytes/1024:.1f}KB"
+        f"（省 ~{saved_pct:.0f}%｜{resp['elapsed_s']}s｜{verified}/{len(evidence)} 逐字驗過）"
+    )
+    final_output = f"{card_text}\n{footer}"
+
+    # 記錄用量供日後對帳
+    try:
+        rec = {
+            "ts": datetime.datetime.now().isoformat(timespec="seconds"),
+            "mode": mode_or_err,
+            "query": query[:120],
+            "files": files,
+            "input_bytes": total_bytes,
+            "output_bytes": card_bytes,
+            "saved_pct": round(saved_pct, 1),
+            "elapsed_s": resp["elapsed_s"],
+            "status": status,
+            "evidence_count": len(evidence),
+            "verified_count": verified,
+        }
+        with USAGE_LOG.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+    return final_output
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="harness scout — 本機 Gemma 4 12B 探勘副手")
+    ap.add_argument("query", help="單一明確的查證問題")
+    ap.add_argument("files", nargs="+", help="目標檔案路徑（支援多檔或 glob）")
+    ap.add_argument("--max-snippets", type=int, default=10)
+    ap.add_argument("--idle-timeout", type=int, default=IDLE_TIMEOUT_S)
+    args = ap.parse_args()
+    try:
+        print(run_scout(args.query, args.files, max_snippets=args.max_snippets, idle_s=args.idle_timeout))
+        return 0
+    except ValueError as exc:
+        print(f"STATUS: ERROR\n{exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
