@@ -1,0 +1,7 @@
+# build output
+build/
+*.log
+!keep.log
+/vendor
+!/vendor/lib/keep.rs
+scripts/*.tmp.py

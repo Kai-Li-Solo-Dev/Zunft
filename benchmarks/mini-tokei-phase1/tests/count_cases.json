@@ -1,0 +1,386 @@
+[
+ {
+  "name": "plain code",
+  "style": "c",
+  "source": "int a = 1;\nint b = 2;\n",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 0,
+   "code": 2
+  },
+  "policy": false
+ },
+ {
+  "name": "blank lines",
+  "style": "c",
+  "source": "a();\n\n   \n\tb();\n",
+  "expect": {
+   "lines": 4,
+   "blanks": 2,
+   "comments": 0,
+   "code": 2
+  },
+  "policy": false
+ },
+ {
+  "name": "line comments",
+  "style": "c",
+  "source": "// one\n  // two\nx();\n",
+  "expect": {
+   "lines": 3,
+   "blanks": 0,
+   "comments": 2,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "trailing line comment is code",
+  "style": "c",
+  "source": "x(); // note\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "block comment multi-line",
+  "style": "c",
+  "source": "/* a\n   b\n*/\nx();\n",
+  "expect": {
+   "lines": 4,
+   "blanks": 0,
+   "comments": 3,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "block then code same line is code",
+  "style": "c",
+  "source": "/* a */ x();\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "code then block start",
+  "style": "c",
+  "source": "x(); /* start\n still\n end */\n",
+  "expect": {
+   "lines": 3,
+   "blanks": 0,
+   "comments": 2,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "block close then code",
+  "style": "c",
+  "source": "/* a\nb */ y();\n",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 1,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "empty block comment",
+  "style": "c",
+  "source": "/**/\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 1,
+   "code": 0
+  },
+  "policy": false
+ },
+ {
+  "name": "two blocks on one line",
+  "style": "c",
+  "source": "/* a */ /* b */\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 1,
+   "code": 0
+  },
+  "policy": false
+ },
+ {
+  "name": "code between blocks",
+  "style": "c",
+  "source": "/* a */ x /* b */\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "slashes inside string",
+  "style": "c",
+  "source": "s = \"// not a comment\";\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "block opener inside string",
+  "style": "c",
+  "source": "s = \"/* not\";\nt = 1;\n",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 0,
+   "code": 2
+  },
+  "policy": false
+ },
+ {
+  "name": "escaped quote then comment",
+  "style": "c",
+  "source": "s = \"a\\\"//b\"; // real\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "escaped quote keeps string open",
+  "style": "c",
+  "source": "s = \"x\\\" /* y\";\nz();\n",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 0,
+   "code": 2
+  },
+  "policy": false
+ },
+ {
+  "name": "comment opener after string",
+  "style": "c",
+  "source": "s = \"a\"; /* c\nd */\n",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 1,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "string inside block comment ignored",
+  "style": "c",
+  "source": "/* \"not a string\nstill comment */\nx();\n",
+  "expect": {
+   "lines": 3,
+   "blanks": 0,
+   "comments": 2,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "no nesting in C",
+  "style": "c",
+  "source": "/* a /* b */ x();\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "no nesting in C 2",
+  "style": "c",
+  "source": "/* a /* b */\ny();\n",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 1,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "nesting enabled",
+  "style": "c_nested",
+  "source": "/* a /* b */ still */\nx();\n",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 1,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "nesting multi-line",
+  "style": "c_nested",
+  "source": "/* a\n/* b\n*/\nstill\n*/\nx();\n",
+  "expect": {
+   "lines": 6,
+   "blanks": 0,
+   "comments": 5,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "nested then code",
+  "style": "c_nested",
+  "source": "/* /* */ */ x();\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "hash comments",
+  "style": "hash",
+  "source": "# one\nx = 1\n  # two\n",
+  "expect": {
+   "lines": 3,
+   "blanks": 0,
+   "comments": 2,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "hash trailing comment is code",
+  "style": "hash",
+  "source": "x = 1  # note\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "hash inside string",
+  "style": "hash",
+  "source": "s = \"# not\"\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "hash escaped quote",
+  "style": "hash",
+  "source": "s = \"a\\\"#b\" # c\nt = 2\n",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 0,
+   "code": 2
+  },
+  "policy": false
+ },
+ {
+  "name": "slashes are code in hash style",
+  "style": "hash",
+  "source": "// not a comment here\n",
+  "expect": {
+   "lines": 1,
+   "blanks": 0,
+   "comments": 0,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "empty file",
+  "style": "c",
+  "source": "",
+  "expect": {
+   "lines": 0,
+   "blanks": 0,
+   "comments": 0,
+   "code": 0
+  },
+  "policy": false
+ },
+ {
+  "name": "no trailing newline",
+  "style": "c",
+  "source": "x();\n// c",
+  "expect": {
+   "lines": 2,
+   "blanks": 0,
+   "comments": 1,
+   "code": 1
+  },
+  "policy": false
+ },
+ {
+  "name": "only blanks",
+  "style": "hash",
+  "source": "\n\n\n",
+  "expect": {
+   "lines": 3,
+   "blanks": 3,
+   "comments": 0,
+   "code": 0
+  },
+  "policy": false
+ },
+ {
+  "name": "policy: blank line inside block comment counts as blank",
+  "style": "c",
+  "source": "/* a\n\nb */\n",
+  "expect": {
+   "lines": 3,
+   "blanks": 1,
+   "comments": 2,
+   "code": 0
+  },
+  "policy": true
+ },
+ {
+  "name": "policy: CRLF line endings",
+  "style": "c",
+  "source": "x();\r\n// c\r\n\r\n",
+  "expect": {
+   "lines": 3,
+   "blanks": 1,
+   "comments": 1,
+   "code": 1
+  },
+  "policy": true
+ }
+]

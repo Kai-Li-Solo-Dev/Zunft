@@ -1,0 +1,3092 @@
+[
+ {
+  "name": "comments and blanks",
+  "gitignore": "# comment\n\n*.log\n   \n# !keep.log\n",
+  "files": [
+   "# comment",
+   "a.log",
+   "b.txt",
+   "src/c.log"
+  ],
+  "ignored": [
+   "a.log",
+   "src/c.log"
+  ]
+ },
+ {
+  "name": "wildcard any depth",
+  "gitignore": "*.o\n",
+  "files": [
+   "a.o",
+   "a.oo",
+   "o",
+   "x/b.o",
+   "x/y/c.o"
+  ],
+  "ignored": [
+   "a.o",
+   "x/b.o",
+   "x/y/c.o"
+  ]
+ },
+ {
+  "name": "star in middle",
+  "gitignore": "foo*bar\n",
+  "files": [
+   "dir/fooZZbar",
+   "foo/bar",
+   "fooXbar",
+   "foobar",
+   "foobarx"
+  ],
+  "ignored": [
+   "dir/fooZZbar",
+   "fooXbar",
+   "foobar"
+  ]
+ },
+ {
+  "name": "dir-only trailing slash",
+  "gitignore": "logs/\n",
+  "files": [
+   "dir/logs",
+   "logs/a.txt",
+   "logsfile",
+   "x/logs/b.txt"
+  ],
+  "ignored": [
+   "logs/a.txt",
+   "x/logs/b.txt"
+  ]
+ },
+ {
+  "name": "leading slash anchors to root",
+  "gitignore": "/build\n",
+  "files": [
+   "build.txt",
+   "build/a.o",
+   "src/build/b.o"
+  ],
+  "ignored": [
+   "build/a.o"
+  ]
+ },
+ {
+  "name": "middle slash anchors",
+  "gitignore": "docs/*.md\n",
+  "files": [
+   "docs/a.md",
+   "docs/a.txt",
+   "docs/sub/b.md",
+   "x/docs/c.md"
+  ],
+  "ignored": [
+   "docs/a.md"
+  ]
+ },
+ {
+  "name": "negation last match wins",
+  "gitignore": "*.log\n!keep.log\n",
+  "files": [
+   "a.log",
+   "keep.log",
+   "sub/b.log",
+   "sub/keep.log"
+  ],
+  "ignored": [
+   "a.log",
+   "sub/b.log"
+  ]
+ },
+ {
+  "name": "re-ignore after negation",
+  "gitignore": "*.log\n!keep.log\nkeep.log\n",
+  "files": [
+   "a.log",
+   "keep.log"
+  ],
+  "ignored": [
+   "a.log",
+   "keep.log"
+  ]
+ },
+ {
+  "name": "cannot un-ignore inside ignored dir",
+  "gitignore": "build/\n!build/keep.txt\n",
+  "files": [
+   "build/a.o",
+   "build/keep.txt",
+   "keep.txt"
+  ],
+  "ignored": [
+   "build/a.o",
+   "build/keep.txt"
+  ]
+ },
+ {
+  "name": "un-ignore works via dir/* pattern",
+  "gitignore": "build/*\n!build/keep.txt\n",
+  "files": [
+   "build/a.o",
+   "build/keep.txt",
+   "build/sub/c.o"
+  ],
+  "ignored": [
+   "build/a.o",
+   "build/sub/c.o"
+  ]
+ },
+ {
+  "name": "negated dir-only does not rescue file",
+  "gitignore": "*.txt\n!notes/\n",
+  "files": [
+   "a.txt",
+   "notes/a.txt"
+  ],
+  "ignored": [
+   "a.txt",
+   "notes/a.txt"
+  ]
+ },
+ {
+  "name": "anchored negation",
+  "gitignore": "*.cfg\n!/root.cfg\n",
+  "files": [
+   "root.cfg",
+   "sub/root.cfg",
+   "x.cfg"
+  ],
+  "ignored": [
+   "sub/root.cfg",
+   "x.cfg"
+  ]
+ },
+ {
+  "name": "deep anchored path",
+  "gitignore": "/src/gen/\n",
+  "files": [
+   "src/gen/a.rs",
+   "src/gen/sub/b.rs",
+   "src/general.rs",
+   "x/src/gen/c.rs"
+  ],
+  "ignored": [
+   "src/gen/a.rs",
+   "src/gen/sub/b.rs"
+  ]
+ },
+ {
+  "name": "star does not cross slash",
+  "gitignore": "a*/x\n",
+  "files": [
+   "a/b/x",
+   "ab/x",
+   "abc/x/y"
+  ],
+  "ignored": [
+   "ab/x",
+   "abc/x/y"
+  ]
+ },
+ {
+  "name": "empty gitignore",
+  "gitignore": "",
+  "files": [
+   "a.log",
+   "b/c.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-000",
+  "gitignore": "/*/\n*.o/\nbuild/*\n/md/b\na\n",
+  "files": [
+   "a/m.o",
+   "build/m.o",
+   "c.md",
+   "keep.log",
+   "m.o",
+   "x1/e.log"
+  ],
+  "ignored": [
+   "a/m.o",
+   "build/m.o",
+   "x1/e.log"
+  ]
+ },
+ {
+  "name": "random-001",
+  "gitignore": "/*/\n!b\n!keep.log\n!*\n",
+  "files": [
+   "b/a/e.log",
+   "c.md",
+   "docs/build/c.md",
+   "e.log",
+   "m.o",
+   "src/r.txt",
+   "x1/src/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-002",
+  "gitignore": "!*.o\nb\n/x*\n",
+  "files": [
+   "a/a.log",
+   "a/e.log",
+   "build/docs/c.md",
+   "keep.log",
+   "m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-003",
+  "gitignore": "c.md/x*\n!*/build\n/build\n/b/a\n",
+  "files": [
+   "a/a/a.log",
+   "b/build/keep.log",
+   "docs/r.txt",
+   "keep.log",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-004",
+  "gitignore": "*\nkeep.log\n!o/b\n",
+  "files": [
+   "a.log",
+   "a/a.log",
+   "build/e.log",
+   "build/r.txt",
+   "c.md",
+   "docs/docs/c.md",
+   "e.log",
+   "keep.log",
+   "m.o"
+  ],
+  "ignored": [
+   "a.log",
+   "a/a.log",
+   "build/e.log",
+   "build/r.txt",
+   "c.md",
+   "docs/docs/c.md",
+   "e.log",
+   "keep.log",
+   "m.o"
+  ]
+ },
+ {
+  "name": "random-005",
+  "gitignore": "c.md\nx*/b\n/build\n/*/*\n*/build\n",
+  "files": [
+   "a.log",
+   "a/c.md",
+   "b/a/r.txt",
+   "b/build/m.o",
+   "b/keep.log",
+   "c.md",
+   "e.log"
+  ],
+  "ignored": [
+   "a/c.md",
+   "b/a/r.txt",
+   "b/build/m.o",
+   "b/keep.log",
+   "c.md"
+  ]
+ },
+ {
+  "name": "random-006",
+  "gitignore": "!*.o\n!/*\nbuild/c.md/\n",
+  "files": [
+   "a.log",
+   "e.log",
+   "keep.log",
+   "x1/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-007",
+  "gitignore": "src\n*.log\n",
+  "files": [
+   "a/a.log",
+   "e.log",
+   "keep.log"
+  ],
+  "ignored": [
+   "a/a.log",
+   "e.log",
+   "keep.log"
+  ]
+ },
+ {
+  "name": "random-008",
+  "gitignore": "!*.log/\n",
+  "files": [
+   "a.log",
+   "a/docs/r.txt",
+   "b/e.log",
+   "build/a.log",
+   "docs/r.txt",
+   "m.o",
+   "r.txt",
+   "x1/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-009",
+  "gitignore": "!src\n*.log\n!/build/*.log\n# note\nc.md/build\n/o/*.log\n",
+  "files": [
+   "a/build/a.log",
+   "b/a/keep.log",
+   "b/r.txt",
+   "build/build/c.md",
+   "build/build/r.txt"
+  ],
+  "ignored": [
+   "a/build/a.log",
+   "b/a/keep.log"
+  ]
+ },
+ {
+  "name": "random-010",
+  "gitignore": "a/*\n/build\n!/*\n",
+  "files": [
+   "a/build/r.txt",
+   "build/keep.log",
+   "m.o"
+  ],
+  "ignored": [
+   "a/build/r.txt"
+  ]
+ },
+ {
+  "name": "random-011",
+  "gitignore": "*.log\n# note\nbuild\n!*.o\n",
+  "files": [
+   "a/b/e.log",
+   "b/docs/a.log",
+   "build/build/m.o",
+   "build/e.log",
+   "build/keep.log",
+   "docs/build/keep.log",
+   "docs/e.log",
+   "src/build/m.o"
+  ],
+  "ignored": [
+   "a/b/e.log",
+   "b/docs/a.log",
+   "build/build/m.o",
+   "build/e.log",
+   "build/keep.log",
+   "docs/build/keep.log",
+   "docs/e.log",
+   "src/build/m.o"
+  ]
+ },
+ {
+  "name": "random-012",
+  "gitignore": "# note\nx*\n",
+  "files": [
+   "a/m.o",
+   "b/a/c.md",
+   "build/r.txt",
+   "build/src/e.log",
+   "c.md",
+   "docs/b/r.txt",
+   "x1/c.md",
+   "x1/keep.log",
+   "x1/r.txt"
+  ],
+  "ignored": [
+   "x1/c.md",
+   "x1/keep.log",
+   "x1/r.txt"
+  ]
+ },
+ {
+  "name": "random-013",
+  "gitignore": "*\n",
+  "files": [
+   "b/x1/r.txt",
+   "c.md",
+   "docs/a/keep.log",
+   "e.log"
+  ],
+  "ignored": [
+   "b/x1/r.txt",
+   "c.md",
+   "docs/a/keep.log",
+   "e.log"
+  ]
+ },
+ {
+  "name": "random-014",
+  "gitignore": "*.md\na\n",
+  "files": [
+   "docs/build/m.o",
+   "keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-015",
+  "gitignore": "b/*.md\n",
+  "files": [
+   "a/docs/m.o",
+   "b/a.log",
+   "keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-016",
+  "gitignore": "!src/*\n!build\n",
+  "files": [
+   "a/keep.log",
+   "b/r.txt",
+   "c.md",
+   "docs/e.log",
+   "r.txt",
+   "src/a.log",
+   "src/a/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-017",
+  "gitignore": "!x*/keep.log\n!*.md\n/x*/*.log\n",
+  "files": [
+   "a/x1/e.log",
+   "b/m.o",
+   "b/x1/a.log",
+   "e.log",
+   "keep.log",
+   "m.o",
+   "src/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-018",
+  "gitignore": "!/x*/src\n",
+  "files": [
+   "a/a/keep.log",
+   "a/c.md",
+   "b/c.md",
+   "build/a/m.o",
+   "x1/docs/m.o",
+   "x1/src/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-019",
+  "gitignore": "b\n/keep.log/a\n",
+  "files": [
+   "build/a/r.txt",
+   "build/x1/a.log",
+   "c.md",
+   "docs/keep.log",
+   "src/a/r.txt",
+   "src/c.md",
+   "src/m.o",
+   "x1/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-020",
+  "gitignore": "!*\n!src\nb/*.md/\nsrc\nx*/\n",
+  "files": [
+   "a/build/a.log",
+   "b/a/keep.log",
+   "build/c.md",
+   "c.md"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-021",
+  "gitignore": "*/\n",
+  "files": [
+   "a/a/a.log",
+   "a/e.log",
+   "a/src/a.log",
+   "c.md",
+   "keep.log",
+   "src/c.md",
+   "x1/b/e.log"
+  ],
+  "ignored": [
+   "a/a/a.log",
+   "a/e.log",
+   "a/src/a.log",
+   "src/c.md",
+   "x1/b/e.log"
+  ]
+ },
+ {
+  "name": "random-022",
+  "gitignore": "/src\nsrc/build\n!src\n",
+  "files": [
+   "a.log",
+   "a/b/c.md",
+   "build/m.o",
+   "c.md",
+   "docs/build/m.o",
+   "docs/r.txt",
+   "x1/c.md",
+   "x1/e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-023",
+  "gitignore": "keep.log\n!/*/\n*\n/*.md\n!*\n# note\n",
+  "files": [
+   "a/docs/keep.log",
+   "build/src/a.log",
+   "keep.log",
+   "m.o",
+   "r.txt",
+   "src/b/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-024",
+  "gitignore": "!*\na\nsrc\n",
+  "files": [
+   "b/r.txt",
+   "build/build/keep.log",
+   "c.md",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-025",
+  "gitignore": "!*.o/\n!*\n",
+  "files": [
+   "a/keep.log",
+   "b/b/e.log",
+   "docs/a/e.log",
+   "keep.log",
+   "x1/a/keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-026",
+  "gitignore": "/*/src\nkeep.log/x*\n!/*.md\n# note\n!*\n!/md/src\n",
+  "files": [
+   "a.log",
+   "a/a/a.log",
+   "b/r.txt",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-027",
+  "gitignore": "a\n",
+  "files": [
+   "a/docs/m.o",
+   "build/a.log",
+   "c.md",
+   "e.log",
+   "r.txt"
+  ],
+  "ignored": [
+   "a/docs/m.o"
+  ]
+ },
+ {
+  "name": "random-028",
+  "gitignore": "*.log\nmd/*.o\n!build/*.o\n/x*/*\nmd/keep.log\n",
+  "files": [
+   "a.log",
+   "b/x1/m.o",
+   "build/build/c.md",
+   "build/c.md",
+   "build/docs/m.o",
+   "build/e.log",
+   "src/a/a.log",
+   "src/build/a.log",
+   "src/keep.log"
+  ],
+  "ignored": [
+   "a.log",
+   "build/e.log",
+   "src/a/a.log",
+   "src/build/a.log",
+   "src/keep.log"
+  ]
+ },
+ {
+  "name": "random-029",
+  "gitignore": "keep.log\n# note\n",
+  "files": [
+   "a/build/a.log",
+   "a/r.txt",
+   "docs/docs/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-030",
+  "gitignore": "c.md\n/x*\n!*/src/\n",
+  "files": [
+   "b/docs/a.log",
+   "docs/docs/a.log",
+   "docs/e.log",
+   "m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-031",
+  "gitignore": "!/c.md/a\nbuild/build\nx*/\n/md/*\n/md/keep.log\n",
+  "files": [
+   "a/b/m.o",
+   "build/e.log",
+   "docs/x1/keep.log",
+   "m.o",
+   "r.txt",
+   "src/build/c.md"
+  ],
+  "ignored": [
+   "docs/x1/keep.log"
+  ]
+ },
+ {
+  "name": "random-032",
+  "gitignore": "!log/*.md\n/x*\nb\nsrc/*\n",
+  "files": [
+   "a.log",
+   "build/docs/keep.log",
+   "build/e.log",
+   "build/x1/a.log",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-033",
+  "gitignore": "*/keep.log/\na\n",
+  "files": [
+   "a/a/m.o",
+   "docs/x1/r.txt",
+   "m.o"
+  ],
+  "ignored": [
+   "a/a/m.o"
+  ]
+ },
+ {
+  "name": "random-034",
+  "gitignore": "a/\n!/*.o\nmd/b\n",
+  "files": [
+   "a/a/r.txt",
+   "a/m.o",
+   "b/m.o",
+   "docs/a/a.log",
+   "e.log",
+   "src/docs/e.log",
+   "x1/m.o",
+   "x1/r.txt",
+   "x1/x1/a.log"
+  ],
+  "ignored": [
+   "a/a/r.txt",
+   "a/m.o",
+   "docs/a/a.log"
+  ]
+ },
+ {
+  "name": "random-035",
+  "gitignore": "keep.log\nbuild/*.log\n!/*\n",
+  "files": [
+   "a/r.txt",
+   "build/e.log",
+   "build/src/a.log",
+   "e.log",
+   "src/c.md"
+  ],
+  "ignored": [
+   "build/e.log"
+  ]
+ },
+ {
+  "name": "random-036",
+  "gitignore": "!*.o\n/*.log\n/build/\n",
+  "files": [
+   "build/e.log",
+   "c.md",
+   "docs/build/c.md",
+   "docs/c.md",
+   "e.log",
+   "m.o",
+   "r.txt"
+  ],
+  "ignored": [
+   "build/e.log",
+   "e.log"
+  ]
+ },
+ {
+  "name": "random-037",
+  "gitignore": "src/x*\n/x*\n*.o/\n",
+  "files": [
+   "a/b/keep.log",
+   "a/docs/e.log",
+   "keep.log",
+   "m.o",
+   "x1/a.log"
+  ],
+  "ignored": [
+   "x1/a.log"
+  ]
+ },
+ {
+  "name": "random-038",
+  "gitignore": "!src\n/*.o\nlog/src/\n!x*\n",
+  "files": [
+   "a/c.md",
+   "build/a.log",
+   "c.md",
+   "e.log",
+   "src/c.md"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-039",
+  "gitignore": "src/x*\na\nbuild\n",
+  "files": [
+   "docs/x1/e.log",
+   "m.o",
+   "r.txt",
+   "x1/b/c.md"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-040",
+  "gitignore": "/x*/\n",
+  "files": [
+   "build/src/r.txt",
+   "e.log",
+   "keep.log",
+   "x1/m.o"
+  ],
+  "ignored": [
+   "x1/m.o"
+  ]
+ },
+ {
+  "name": "random-041",
+  "gitignore": "*/*.o/\nkeep.log/*.log\n*.o\n",
+  "files": [
+   "build/b/m.o",
+   "build/b/r.txt",
+   "docs/b/m.o",
+   "docs/keep.log",
+   "e.log",
+   "keep.log",
+   "r.txt",
+   "src/b/r.txt"
+  ],
+  "ignored": [
+   "build/b/m.o",
+   "docs/b/m.o"
+  ]
+ },
+ {
+  "name": "random-042",
+  "gitignore": "!*.log\nkeep.log/\n*.o/\n/a/keep.log\n!x*/c.md\n",
+  "files": [
+   "a/m.o",
+   "a/src/e.log",
+   "b/build/e.log",
+   "build/docs/m.o",
+   "docs/e.log",
+   "src/keep.log",
+   "src/x1/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-043",
+  "gitignore": "src\n",
+  "files": [
+   "a/r.txt",
+   "c.md",
+   "docs/a.log",
+   "src/docs/m.o",
+   "src/e.log"
+  ],
+  "ignored": [
+   "src/docs/m.o",
+   "src/e.log"
+  ]
+ },
+ {
+  "name": "random-044",
+  "gitignore": "*.md/\n",
+  "files": [
+   "a/e.log",
+   "b/docs/m.o",
+   "keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-045",
+  "gitignore": "a\nsrc\n!*.md\n",
+  "files": [
+   "build/e.log",
+   "build/src/e.log",
+   "src/docs/c.md",
+   "src/e.log",
+   "x1/a.log"
+  ],
+  "ignored": [
+   "build/src/e.log",
+   "src/docs/c.md",
+   "src/e.log"
+  ]
+ },
+ {
+  "name": "random-046",
+  "gitignore": "!c.md/*.log\n",
+  "files": [
+   "a/a/c.md",
+   "build/a.log",
+   "docs/a/m.o",
+   "keep.log",
+   "r.txt",
+   "src/m.o",
+   "x1/x1/e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-047",
+  "gitignore": "!c.md/*.log\n# note\n!*.log\nc.md/*.log/\n",
+  "files": [
+   "a.log",
+   "a/a/e.log",
+   "c.md",
+   "keep.log",
+   "src/docs/m.o",
+   "src/e.log",
+   "x1/keep.log",
+   "x1/x1/c.md"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-048",
+  "gitignore": "*.log/\n",
+  "files": [
+   "b/c.md",
+   "b/keep.log",
+   "b/x1/a.log",
+   "docs/m.o",
+   "m.o",
+   "src/build/keep.log",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-049",
+  "gitignore": "log/c.md\n*/build\n",
+  "files": [
+   "build/b/e.log",
+   "keep.log",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-050",
+  "gitignore": "c.md\n",
+  "files": [
+   "a.log",
+   "a/build/m.o",
+   "a/docs/a.log",
+   "a/e.log",
+   "b/docs/c.md",
+   "build/c.md",
+   "docs/m.o",
+   "m.o",
+   "src/a.log"
+  ],
+  "ignored": [
+   "b/docs/c.md",
+   "build/c.md"
+  ]
+ },
+ {
+  "name": "random-051",
+  "gitignore": "!/*\n# note\n/keep.log\nc.md\n/c.md/\n",
+  "files": [
+   "a.log",
+   "a/b/keep.log",
+   "b/a/m.o",
+   "build/m.o",
+   "docs/m.o",
+   "e.log",
+   "keep.log",
+   "src/docs/c.md"
+  ],
+  "ignored": [
+   "keep.log",
+   "src/docs/c.md"
+  ]
+ },
+ {
+  "name": "random-052",
+  "gitignore": "!keep.log\n!x*\nkeep.log\n/log/x*/\n",
+  "files": [
+   "a.log",
+   "build/m.o",
+   "docs/src/c.md",
+   "keep.log",
+   "m.o",
+   "x1/a.log",
+   "x1/docs/e.log"
+  ],
+  "ignored": [
+   "keep.log"
+  ]
+ },
+ {
+  "name": "random-053",
+  "gitignore": "*.log\n",
+  "files": [
+   "a/c.md",
+   "e.log",
+   "keep.log",
+   "src/src/m.o"
+  ],
+  "ignored": [
+   "e.log",
+   "keep.log"
+  ]
+ },
+ {
+  "name": "random-054",
+  "gitignore": "# note\nsrc\n!b/keep.log/\n*\n",
+  "files": [
+   "m.o",
+   "src/x1/c.md",
+   "x1/x1/c.md"
+  ],
+  "ignored": [
+   "m.o",
+   "src/x1/c.md",
+   "x1/x1/c.md"
+  ]
+ },
+ {
+  "name": "random-055",
+  "gitignore": "!build/*\n!/keep.log/build\nsrc\n",
+  "files": [
+   "a/build/m.o",
+   "b/c.md",
+   "b/keep.log",
+   "b/r.txt",
+   "b/x1/r.txt",
+   "c.md",
+   "docs/e.log",
+   "docs/r.txt",
+   "x1/a/e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-056",
+  "gitignore": "x*/*/\n!keep.log/src\n*.o\n!keep.log/\n# note\n",
+  "files": [
+   "a.log",
+   "a/a/r.txt",
+   "a/b/c.md",
+   "r.txt",
+   "src/docs/c.md",
+   "src/r.txt",
+   "x1/e.log",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-057",
+  "gitignore": "/*.md/\n",
+  "files": [
+   "b/m.o",
+   "e.log",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-058",
+  "gitignore": "b\n/*.o\n!/*\n!c.md/build\nbuild\n",
+  "files": [
+   "a.log",
+   "b/build/m.o",
+   "build/x1/m.o",
+   "docs/e.log",
+   "r.txt",
+   "src/a.log"
+  ],
+  "ignored": [
+   "b/build/m.o",
+   "build/x1/m.o"
+  ]
+ },
+ {
+  "name": "random-059",
+  "gitignore": "!src\nsrc/x*/\n",
+  "files": [
+   "a.log",
+   "b/a.log",
+   "build/a.log",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-060",
+  "gitignore": "*/src\nbuild\n/b/x*\nb\n",
+  "files": [
+   "a/build/e.log",
+   "m.o"
+  ],
+  "ignored": [
+   "a/build/e.log"
+  ]
+ },
+ {
+  "name": "random-061",
+  "gitignore": "c.md\n*.o\n/build\n",
+  "files": [
+   "a/a.log",
+   "a/docs/c.md",
+   "b/docs/keep.log",
+   "build/src/c.md",
+   "c.md",
+   "docs/e.log",
+   "x1/src/keep.log"
+  ],
+  "ignored": [
+   "a/docs/c.md",
+   "build/src/c.md",
+   "c.md"
+  ]
+ },
+ {
+  "name": "random-062",
+  "gitignore": "*.md\nb/*.o\n!build/b\n/b\nmd/*.log\n",
+  "files": [
+   "build/r.txt",
+   "c.md",
+   "docs/build/a.log",
+   "x1/docs/keep.log"
+  ],
+  "ignored": [
+   "c.md"
+  ]
+ },
+ {
+  "name": "random-063",
+  "gitignore": "build\n/*.o\n/keep.log/src\n*.md/\n",
+  "files": [
+   "a.log",
+   "b/a/c.md",
+   "b/keep.log",
+   "m.o",
+   "r.txt"
+  ],
+  "ignored": [
+   "m.o"
+  ]
+ },
+ {
+  "name": "random-064",
+  "gitignore": "build\n*.o\nc.md/*.log\nx*/\n",
+  "files": [
+   "b/c.md",
+   "c.md",
+   "docs/a/a.log",
+   "docs/c.md",
+   "e.log",
+   "m.o",
+   "src/x1/m.o",
+   "x1/e.log"
+  ],
+  "ignored": [
+   "m.o",
+   "src/x1/m.o",
+   "x1/e.log"
+  ]
+ },
+ {
+  "name": "random-065",
+  "gitignore": "!/src/src\na\nsrc/x*\n!a/a\n*.log\n",
+  "files": [
+   "a/a.log",
+   "build/src/e.log",
+   "docs/b/e.log",
+   "keep.log",
+   "r.txt",
+   "x1/keep.log"
+  ],
+  "ignored": [
+   "a/a.log",
+   "build/src/e.log",
+   "docs/b/e.log",
+   "keep.log",
+   "x1/keep.log"
+  ]
+ },
+ {
+  "name": "random-066",
+  "gitignore": "/md/a\n!/*.o\n!/build\n/md/c.md/\nc.md/\n# note\n",
+  "files": [
+   "a.log",
+   "a/b/c.md",
+   "b/r.txt",
+   "build/docs/keep.log",
+   "build/keep.log",
+   "r.txt",
+   "src/a/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-067",
+  "gitignore": "!*.log\n!a/a\n!keep.log/*.o\n",
+  "files": [
+   "build/src/m.o",
+   "c.md",
+   "docs/c.md",
+   "e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-068",
+  "gitignore": "# note\n!c.md\n",
+  "files": [
+   "b/build/m.o",
+   "build/x1/a.log",
+   "m.o",
+   "src/docs/e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-069",
+  "gitignore": "keep.log/build\n",
+  "files": [
+   "a/src/c.md",
+   "b/c.md",
+   "c.md",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-070",
+  "gitignore": "/a\n!a/x*\nb/*.md\n",
+  "files": [
+   "a/a.log",
+   "a/r.txt",
+   "b/a.log",
+   "b/src/e.log",
+   "docs/r.txt",
+   "x1/e.log",
+   "x1/r.txt"
+  ],
+  "ignored": [
+   "a/a.log",
+   "a/r.txt"
+  ]
+ },
+ {
+  "name": "random-071",
+  "gitignore": "keep.log/b/\n!o/keep.log\n*.md\n",
+  "files": [
+   "a.log",
+   "b/a/keep.log",
+   "b/build/e.log",
+   "build/x1/r.txt",
+   "src/x1/e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-072",
+  "gitignore": "# note\n!/log/build\n",
+  "files": [
+   "a.log",
+   "b/e.log",
+   "e.log",
+   "keep.log",
+   "src/src/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-073",
+  "gitignore": "*.md/\n*.log\nkeep.log/*.md/\n*.md\n!/*.md\n",
+  "files": [
+   "a/src/a.log",
+   "b/m.o",
+   "e.log",
+   "m.o"
+  ],
+  "ignored": [
+   "a/src/a.log",
+   "e.log"
+  ]
+ },
+ {
+  "name": "random-074",
+  "gitignore": "!x*\n/*/\nx*\n!*\nmd/*\n",
+  "files": [
+   "b/docs/e.log",
+   "build/b/keep.log",
+   "build/keep.log",
+   "c.md",
+   "e.log",
+   "r.txt",
+   "src/c.md",
+   "src/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-075",
+  "gitignore": "!*.o\nbuild/a\n!/*.o/\n!/*.o/\nc.md/src\n",
+  "files": [
+   "a.log",
+   "b/build/e.log",
+   "r.txt",
+   "src/e.log",
+   "x1/build/c.md",
+   "x1/docs/c.md"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-076",
+  "gitignore": "x*\n",
+  "files": [
+   "docs/e.log",
+   "keep.log",
+   "x1/docs/m.o"
+  ],
+  "ignored": [
+   "x1/docs/m.o"
+  ]
+ },
+ {
+  "name": "random-077",
+  "gitignore": "b\n/*.log\n!a\n",
+  "files": [
+   "b/keep.log",
+   "docs/src/m.o",
+   "e.log",
+   "m.o",
+   "r.txt"
+  ],
+  "ignored": [
+   "b/keep.log",
+   "e.log"
+  ]
+ },
+ {
+  "name": "random-078",
+  "gitignore": "!keep.log/b\nb/src\n!*.md/\na/keep.log\n!md/a\n",
+  "files": [
+   "a.log",
+   "a/a/m.o",
+   "a/e.log",
+   "b/a.log",
+   "build/a/keep.log",
+   "keep.log",
+   "x1/x1/keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-079",
+  "gitignore": "b\nsrc/*.md/\n# note\nsrc/c.md\n!*.md/\nsrc/build\n",
+  "files": [
+   "a.log",
+   "a/keep.log",
+   "docs/b/m.o",
+   "keep.log",
+   "src/a.log",
+   "src/keep.log",
+   "src/src/r.txt"
+  ],
+  "ignored": [
+   "docs/b/m.o"
+  ]
+ },
+ {
+  "name": "random-080",
+  "gitignore": "o/*.log\nsrc/keep.log/\n!*/\n!*.log\nkeep.log\n",
+  "files": [
+   "a/keep.log",
+   "b/keep.log",
+   "m.o",
+   "r.txt"
+  ],
+  "ignored": [
+   "a/keep.log",
+   "b/keep.log"
+  ]
+ },
+ {
+  "name": "random-081",
+  "gitignore": "!/*.md\n*.md\no/b/\n",
+  "files": [
+   "a/keep.log",
+   "a/r.txt",
+   "build/m.o",
+   "docs/e.log",
+   "docs/r.txt",
+   "m.o",
+   "src/m.o",
+   "x1/b/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-082",
+  "gitignore": "/*/src\n!src/\n",
+  "files": [
+   "a.log",
+   "build/b/e.log",
+   "build/m.o",
+   "docs/a.log",
+   "docs/x1/c.md"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-083",
+  "gitignore": "/keep.log/*.log\n",
+  "files": [
+   "a.log",
+   "a/c.md",
+   "keep.log",
+   "r.txt",
+   "src/keep.log",
+   "x1/keep.log",
+   "x1/x1/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-084",
+  "gitignore": "a\n",
+  "files": [
+   "a/keep.log",
+   "a/m.o",
+   "b/a.log",
+   "build/b/m.o",
+   "keep.log",
+   "r.txt",
+   "x1/a/r.txt"
+  ],
+  "ignored": [
+   "a/keep.log",
+   "a/m.o",
+   "x1/a/r.txt"
+  ]
+ },
+ {
+  "name": "random-085",
+  "gitignore": "!*.o\n/a\n*\n",
+  "files": [
+   "a.log",
+   "a/a.log",
+   "docs/e.log",
+   "docs/src/c.md",
+   "keep.log",
+   "src/b/a.log",
+   "src/src/keep.log"
+  ],
+  "ignored": [
+   "a.log",
+   "a/a.log",
+   "docs/e.log",
+   "docs/src/c.md",
+   "keep.log",
+   "src/b/a.log",
+   "src/src/keep.log"
+  ]
+ },
+ {
+  "name": "random-086",
+  "gitignore": "keep.log/c.md\n",
+  "files": [
+   "a/docs/m.o",
+   "b/b/a.log",
+   "c.md",
+   "e.log",
+   "keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-087",
+  "gitignore": "!build/b\n/x*/keep.log\n",
+  "files": [
+   "b/keep.log",
+   "c.md",
+   "e.log",
+   "keep.log",
+   "m.o",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-088",
+  "gitignore": "a\n",
+  "files": [
+   "a/build/keep.log",
+   "docs/a/c.md",
+   "docs/x1/e.log",
+   "m.o"
+  ],
+  "ignored": [
+   "a/build/keep.log",
+   "docs/a/c.md"
+  ]
+ },
+ {
+  "name": "random-089",
+  "gitignore": "# note\n/c.md/c.md/\n",
+  "files": [
+   "a.log",
+   "a/m.o",
+   "e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-090",
+  "gitignore": "!/log/c.md/\no/*/\n/o/b/\n",
+  "files": [
+   "docs/keep.log",
+   "e.log",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-091",
+  "gitignore": "build/\nbuild\n!/src\nmd/b\nlog/*.o\n",
+  "files": [
+   "a.log",
+   "b/build/keep.log",
+   "b/keep.log",
+   "build/docs/e.log",
+   "c.md",
+   "e.log",
+   "r.txt",
+   "src/x1/a.log"
+  ],
+  "ignored": [
+   "b/build/keep.log",
+   "build/docs/e.log"
+  ]
+ },
+ {
+  "name": "random-092",
+  "gitignore": "*.md\n",
+  "files": [
+   "b/m.o",
+   "build/c.md",
+   "c.md",
+   "e.log",
+   "r.txt"
+  ],
+  "ignored": [
+   "build/c.md",
+   "c.md"
+  ]
+ },
+ {
+  "name": "random-093",
+  "gitignore": "md/b\nlog/build/\n!*.o\n",
+  "files": [
+   "a/docs/a.log",
+   "build/keep.log",
+   "docs/c.md",
+   "src/build/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-094",
+  "gitignore": "*.o\n/src\n!*\n*/x*/\n",
+  "files": [
+   "a.log",
+   "a/keep.log",
+   "build/docs/keep.log",
+   "build/m.o",
+   "docs/keep.log",
+   "e.log",
+   "m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-095",
+  "gitignore": "# note\nb\n",
+  "files": [
+   "a/a/r.txt",
+   "src/docs/e.log",
+   "x1/c.md",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-096",
+  "gitignore": "*.log\n/x*/\n",
+  "files": [
+   "build/src/keep.log",
+   "c.md",
+   "m.o",
+   "src/docs/c.md",
+   "x1/docs/m.o"
+  ],
+  "ignored": [
+   "build/src/keep.log",
+   "x1/docs/m.o"
+  ]
+ },
+ {
+  "name": "random-097",
+  "gitignore": "o/*.md/\n!/a\n/o/*.md\n/x*/\n!*.o/\n",
+  "files": [
+   "b/a/m.o",
+   "build/src/e.log",
+   "m.o",
+   "x1/c.md",
+   "x1/src/m.o"
+  ],
+  "ignored": [
+   "x1/c.md",
+   "x1/src/m.o"
+  ]
+ },
+ {
+  "name": "random-098",
+  "gitignore": "*.md\na\n",
+  "files": [
+   "a/a.log",
+   "b/a.log",
+   "build/c.md",
+   "docs/x1/a.log",
+   "m.o",
+   "src/keep.log",
+   "x1/a/r.txt",
+   "x1/x1/m.o"
+  ],
+  "ignored": [
+   "a/a.log",
+   "build/c.md",
+   "x1/a/r.txt"
+  ]
+ },
+ {
+  "name": "random-099",
+  "gitignore": "!o/keep.log\no/src\nc.md/b\nsrc/*.md/\nbuild/*.o\n",
+  "files": [
+   "b/c.md",
+   "c.md",
+   "src/docs/c.md"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-100",
+  "gitignore": "!a/\n!*.log\na/\n!b/\n",
+  "files": [
+   "a.log",
+   "docs/e.log",
+   "docs/src/a.log",
+   "keep.log",
+   "src/a/keep.log"
+  ],
+  "ignored": [
+   "src/a/keep.log"
+  ]
+ },
+ {
+  "name": "random-101",
+  "gitignore": "/*.md\n!src/*.log\n/b\nmd/x*\nkeep.log\n",
+  "files": [
+   "a.log",
+   "b/a/keep.log",
+   "src/x1/c.md"
+  ],
+  "ignored": [
+   "b/a/keep.log"
+  ]
+ },
+ {
+  "name": "random-102",
+  "gitignore": "!src\n!src\n",
+  "files": [
+   "a/a.log",
+   "a/docs/r.txt",
+   "r.txt",
+   "src/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-103",
+  "gitignore": "!o/build\n",
+  "files": [
+   "build/keep.log",
+   "build/r.txt",
+   "src/docs/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-104",
+  "gitignore": "c.md/src\n*.md\na/x*\n!md/*/\na\n",
+  "files": [
+   "a/m.o",
+   "c.md",
+   "docs/x1/a.log",
+   "m.o",
+   "src/r.txt"
+  ],
+  "ignored": [
+   "a/m.o",
+   "c.md"
+  ]
+ },
+ {
+  "name": "random-105",
+  "gitignore": "b\nc.md/a\n!build\nc.md\n",
+  "files": [
+   "a/m.o",
+   "b/c.md",
+   "docs/m.o",
+   "e.log",
+   "r.txt",
+   "src/a/r.txt",
+   "src/keep.log",
+   "src/src/m.o"
+  ],
+  "ignored": [
+   "b/c.md"
+  ]
+ },
+ {
+  "name": "random-106",
+  "gitignore": "b\n# note\n",
+  "files": [
+   "a/r.txt",
+   "b/build/r.txt",
+   "docs/e.log"
+  ],
+  "ignored": [
+   "b/build/r.txt"
+  ]
+ },
+ {
+  "name": "random-107",
+  "gitignore": "# note\nkeep.log/x*\n/*\n",
+  "files": [
+   "b/m.o",
+   "m.o",
+   "x1/src/a.log"
+  ],
+  "ignored": [
+   "b/m.o",
+   "m.o",
+   "x1/src/a.log"
+  ]
+ },
+ {
+  "name": "random-108",
+  "gitignore": "c.md\n/*/\n!*.log/\n",
+  "files": [
+   "a/a.log",
+   "a/build/a.log",
+   "a/c.md",
+   "a/docs/m.o",
+   "b/e.log",
+   "build/c.md",
+   "keep.log",
+   "src/b/m.o",
+   "src/build/c.md"
+  ],
+  "ignored": [
+   "a/a.log",
+   "a/build/a.log",
+   "a/c.md",
+   "a/docs/m.o",
+   "b/e.log",
+   "build/c.md",
+   "src/b/m.o",
+   "src/build/c.md"
+  ]
+ },
+ {
+  "name": "random-109",
+  "gitignore": "!/build/*.md\n/md/*\n!/log/b\n",
+  "files": [
+   "b/a/m.o",
+   "b/e.log",
+   "c.md",
+   "x1/a/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-110",
+  "gitignore": "!/a\n!log/src/\nkeep.log\no/build\n",
+  "files": [
+   "m.o",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-111",
+  "gitignore": "!/src/*.log\no/b\n*\n!log/*\n",
+  "files": [
+   "a/x1/e.log",
+   "c.md",
+   "r.txt",
+   "src/c.md",
+   "x1/build/m.o"
+  ],
+  "ignored": [
+   "a/x1/e.log",
+   "c.md",
+   "r.txt",
+   "src/c.md",
+   "x1/build/m.o"
+  ]
+ },
+ {
+  "name": "random-112",
+  "gitignore": "b\n",
+  "files": [
+   "docs/docs/e.log",
+   "m.o",
+   "x1/a/e.log",
+   "x1/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-113",
+  "gitignore": "/build\n!c.md/c.md/\n/keep.log/\nkeep.log\n/build\n",
+  "files": [
+   "a.log",
+   "a/keep.log",
+   "build/r.txt",
+   "c.md",
+   "m.o",
+   "r.txt",
+   "src/a/r.txt",
+   "x1/r.txt"
+  ],
+  "ignored": [
+   "a/keep.log",
+   "build/r.txt"
+  ]
+ },
+ {
+  "name": "random-114",
+  "gitignore": "!/src\nkeep.log/src/\nx*/a\n!/c.md/b/\nkeep.log\n",
+  "files": [
+   "build/m.o",
+   "keep.log",
+   "src/a.log"
+  ],
+  "ignored": [
+   "keep.log"
+  ]
+ },
+ {
+  "name": "random-115",
+  "gitignore": "!x*/*.md/\nbuild\nsrc\n",
+  "files": [
+   "a.log",
+   "b/e.log",
+   "build/docs/e.log",
+   "keep.log",
+   "r.txt",
+   "src/e.log",
+   "x1/b/r.txt"
+  ],
+  "ignored": [
+   "build/docs/e.log",
+   "src/e.log"
+  ]
+ },
+ {
+  "name": "random-116",
+  "gitignore": "b/a\n!/a/c.md\n",
+  "files": [
+   "a/b/a.log",
+   "a/c.md",
+   "b/keep.log",
+   "docs/e.log",
+   "docs/x1/keep.log",
+   "keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-117",
+  "gitignore": "# note\n/build/src\nkeep.log/\n",
+  "files": [
+   "a/docs/keep.log",
+   "b/a/m.o",
+   "b/keep.log",
+   "b/m.o",
+   "c.md",
+   "docs/keep.log",
+   "m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-118",
+  "gitignore": "b\n!*.md\n!*.log/\n",
+  "files": [
+   "a/x1/keep.log",
+   "b/a.log",
+   "r.txt",
+   "src/r.txt",
+   "x1/a.log",
+   "x1/x1/m.o"
+  ],
+  "ignored": [
+   "b/a.log"
+  ]
+ },
+ {
+  "name": "random-119",
+  "gitignore": "*/*.o\n!/keep.log\na/c.md\n/*/\n",
+  "files": [
+   "b/x1/e.log",
+   "build/a/m.o",
+   "m.o",
+   "src/build/keep.log",
+   "src/keep.log",
+   "x1/e.log",
+   "x1/m.o"
+  ],
+  "ignored": [
+   "b/x1/e.log",
+   "build/a/m.o",
+   "src/build/keep.log",
+   "src/keep.log",
+   "x1/e.log",
+   "x1/m.o"
+  ]
+ },
+ {
+  "name": "random-120",
+  "gitignore": "!x*\n!/keep.log/*.log\n*.md/\n# note\nkeep.log\n",
+  "files": [
+   "a/src/e.log",
+   "a/x1/m.o",
+   "b/b/e.log",
+   "b/docs/a.log",
+   "e.log",
+   "src/c.md"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-121",
+  "gitignore": "*.o\n!*.log\n/c.md\n",
+  "files": [
+   "a/build/m.o",
+   "a/e.log",
+   "keep.log",
+   "m.o",
+   "src/c.md",
+   "x1/a.log"
+  ],
+  "ignored": [
+   "a/build/m.o",
+   "m.o"
+  ]
+ },
+ {
+  "name": "random-122",
+  "gitignore": "/src\n!*.log\n!build/\n!b/*\n",
+  "files": [
+   "a/build/m.o",
+   "c.md",
+   "keep.log",
+   "m.o",
+   "x1/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-123",
+  "gitignore": "a\n!x*\n",
+  "files": [
+   "build/a/e.log",
+   "build/m.o",
+   "c.md",
+   "keep.log",
+   "m.o",
+   "x1/docs/keep.log"
+  ],
+  "ignored": [
+   "build/a/e.log"
+  ]
+ },
+ {
+  "name": "random-124",
+  "gitignore": "/o/*.md\n!*.md\n/o/build\nlog/a/\nkeep.log/build\n",
+  "files": [
+   "a/src/c.md",
+   "a/x1/c.md",
+   "build/c.md",
+   "build/e.log",
+   "m.o",
+   "src/b/a.log",
+   "src/e.log",
+   "x1/e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-125",
+  "gitignore": "# note\n!/*.log\n!md/x*/\n",
+  "files": [
+   "a.log",
+   "c.md",
+   "src/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-126",
+  "gitignore": "*\n/b/\n!b/\n",
+  "files": [
+   "a.log",
+   "build/e.log",
+   "keep.log",
+   "m.o",
+   "src/a.log"
+  ],
+  "ignored": [
+   "a.log",
+   "build/e.log",
+   "keep.log",
+   "m.o",
+   "src/a.log"
+  ]
+ },
+ {
+  "name": "random-127",
+  "gitignore": "!log/a\n!*/*\n",
+  "files": [
+   "a.log",
+   "b/c.md",
+   "docs/docs/c.md",
+   "keep.log",
+   "m.o",
+   "x1/a/r.txt",
+   "x1/keep.log",
+   "x1/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-128",
+  "gitignore": "*.log\nkeep.log\n!*.o\n/x*/*.md\n",
+  "files": [
+   "a/r.txt",
+   "b/e.log",
+   "build/r.txt"
+  ],
+  "ignored": [
+   "b/e.log"
+  ]
+ },
+ {
+  "name": "random-129",
+  "gitignore": "/x*\n/log/*.log\nkeep.log\n",
+  "files": [
+   "b/x1/e.log",
+   "c.md",
+   "src/c.md",
+   "x1/c.md",
+   "x1/x1/a.log"
+  ],
+  "ignored": [
+   "x1/c.md",
+   "x1/x1/a.log"
+  ]
+ },
+ {
+  "name": "random-130",
+  "gitignore": "!c.md\n!c.md\n!/a/*.log/\n",
+  "files": [
+   "a/e.log",
+   "b/c.md",
+   "build/x1/keep.log",
+   "build/x1/r.txt",
+   "c.md",
+   "src/c.md",
+   "x1/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-131",
+  "gitignore": "!x*\nbuild\n# note\nmd/c.md\nkeep.log\n",
+  "files": [
+   "a.log",
+   "a/a/a.log",
+   "a/keep.log",
+   "b/keep.log",
+   "b/src/e.log",
+   "build/a.log",
+   "docs/c.md",
+   "m.o",
+   "x1/docs/r.txt"
+  ],
+  "ignored": [
+   "a/keep.log",
+   "b/keep.log",
+   "build/a.log"
+  ]
+ },
+ {
+  "name": "random-132",
+  "gitignore": "!src/*\n/b\n/x*\n# note\n/*.log\nc.md\n",
+  "files": [
+   "a/docs/c.md",
+   "a/m.o",
+   "build/r.txt",
+   "src/e.log",
+   "src/keep.log"
+  ],
+  "ignored": [
+   "a/docs/c.md"
+  ]
+ },
+ {
+  "name": "random-133",
+  "gitignore": "!c.md/*.o\n",
+  "files": [
+   "a/keep.log",
+   "b/build/c.md",
+   "b/build/r.txt",
+   "b/docs/r.txt",
+   "b/x1/r.txt",
+   "build/a/a.log",
+   "docs/e.log",
+   "docs/m.o",
+   "x1/keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-134",
+  "gitignore": "!c.md/b\na\n!build\nbuild/*.log\n# note\n",
+  "files": [
+   "b/docs/e.log",
+   "build/docs/keep.log",
+   "c.md",
+   "docs/build/keep.log",
+   "m.o",
+   "r.txt",
+   "src/a/c.md",
+   "x1/e.log"
+  ],
+  "ignored": [
+   "src/a/c.md"
+  ]
+ },
+ {
+  "name": "random-135",
+  "gitignore": "build\nmd/keep.log\n!/build\n/*.md\n",
+  "files": [
+   "a.log",
+   "a/x1/e.log",
+   "build/a/m.o",
+   "build/keep.log",
+   "keep.log",
+   "m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-136",
+  "gitignore": "!a/*.md\n!keep.log\n!/src\n# note\n",
+  "files": [
+   "b/docs/a.log",
+   "docs/m.o",
+   "docs/r.txt",
+   "r.txt",
+   "src/a/keep.log",
+   "src/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-137",
+  "gitignore": "*\n!*.o\n!build/build\n!a\n!o/*.md/\n# note\n",
+  "files": [
+   "a.log",
+   "a/x1/a.log",
+   "build/b/m.o",
+   "build/c.md",
+   "src/a/r.txt",
+   "src/c.md",
+   "x1/r.txt"
+  ],
+  "ignored": [
+   "a.log",
+   "a/x1/a.log",
+   "build/b/m.o",
+   "build/c.md",
+   "src/a/r.txt",
+   "src/c.md",
+   "x1/r.txt"
+  ]
+ },
+ {
+  "name": "random-138",
+  "gitignore": "!keep.log/\n",
+  "files": [
+   "a/m.o",
+   "b/e.log",
+   "docs/a.log",
+   "docs/r.txt",
+   "e.log",
+   "x1/src/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-139",
+  "gitignore": "o/build\n!keep.log\n!*.log\n/build\nbuild\n",
+  "files": [
+   "a.log",
+   "a/c.md",
+   "b/r.txt",
+   "build/a/c.md",
+   "x1/b/a.log"
+  ],
+  "ignored": [
+   "build/a/c.md"
+  ]
+ },
+ {
+  "name": "random-140",
+  "gitignore": "md/keep.log\n",
+  "files": [
+   "a.log",
+   "b/keep.log",
+   "keep.log",
+   "r.txt",
+   "src/docs/keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-141",
+  "gitignore": "# note\nmd/keep.log\n",
+  "files": [
+   "a/b/e.log",
+   "b/b/r.txt",
+   "b/src/a.log",
+   "c.md",
+   "docs/a.log",
+   "docs/b/e.log",
+   "docs/x1/keep.log",
+   "r.txt",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-142",
+  "gitignore": "*.log\n/keep.log\n!keep.log\n",
+  "files": [
+   "a.log",
+   "x1/docs/e.log",
+   "x1/r.txt"
+  ],
+  "ignored": [
+   "a.log",
+   "x1/docs/e.log"
+  ]
+ },
+ {
+  "name": "random-143",
+  "gitignore": "src/src\nx*\n",
+  "files": [
+   "a/build/a.log",
+   "build/e.log",
+   "e.log",
+   "r.txt",
+   "src/b/c.md",
+   "x1/b/c.md",
+   "x1/b/m.o"
+  ],
+  "ignored": [
+   "x1/b/c.md",
+   "x1/b/m.o"
+  ]
+ },
+ {
+  "name": "random-144",
+  "gitignore": "/x*/*.md/\n!build/build\n",
+  "files": [
+   "a/r.txt",
+   "build/b/a.log",
+   "e.log",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-145",
+  "gitignore": "build/b\n/*.log\n!/c.md/*.o/\n",
+  "files": [
+   "a/a/m.o",
+   "build/a/a.log",
+   "docs/keep.log",
+   "docs/x1/r.txt",
+   "keep.log",
+   "m.o",
+   "x1/r.txt"
+  ],
+  "ignored": [
+   "keep.log"
+  ]
+ },
+ {
+  "name": "random-146",
+  "gitignore": "keep.log\n*.log\n",
+  "files": [
+   "a/src/c.md",
+   "docs/b/keep.log",
+   "e.log",
+   "r.txt"
+  ],
+  "ignored": [
+   "docs/b/keep.log",
+   "e.log"
+  ]
+ },
+ {
+  "name": "random-147",
+  "gitignore": "!build\nx*/\n",
+  "files": [
+   "build/a/keep.log",
+   "build/docs/e.log",
+   "docs/a/e.log",
+   "r.txt",
+   "x1/a/e.log"
+  ],
+  "ignored": [
+   "x1/a/e.log"
+  ]
+ },
+ {
+  "name": "random-148",
+  "gitignore": "/src\n*.o\n",
+  "files": [
+   "a/build/m.o",
+   "b/r.txt",
+   "build/c.md",
+   "docs/a.log"
+  ],
+  "ignored": [
+   "a/build/m.o"
+  ]
+ },
+ {
+  "name": "random-149",
+  "gitignore": "log/keep.log\n/build\no/keep.log\n",
+  "files": [
+   "a.log",
+   "a/b/e.log",
+   "a/docs/a.log",
+   "a/r.txt",
+   "build/a/keep.log",
+   "c.md",
+   "src/a/a.log",
+   "src/docs/e.log"
+  ],
+  "ignored": [
+   "build/a/keep.log"
+  ]
+ },
+ {
+  "name": "random-150",
+  "gitignore": "*.log\nkeep.log/*\n*/x*\n",
+  "files": [
+   "a/keep.log",
+   "build/src/c.md",
+   "c.md",
+   "e.log",
+   "keep.log",
+   "src/build/c.md",
+   "src/docs/r.txt",
+   "x1/c.md"
+  ],
+  "ignored": [
+   "a/keep.log",
+   "e.log",
+   "keep.log"
+  ]
+ },
+ {
+  "name": "random-151",
+  "gitignore": "# note\n/*.log\n",
+  "files": [
+   "a.log",
+   "a/c.md",
+   "a/keep.log",
+   "docs/c.md",
+   "m.o"
+  ],
+  "ignored": [
+   "a.log"
+  ]
+ },
+ {
+  "name": "random-152",
+  "gitignore": "!/src\no/a\n# note\n!/a/\n",
+  "files": [
+   "docs/docs/keep.log",
+   "e.log",
+   "src/build/r.txt",
+   "src/src/e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-153",
+  "gitignore": "x*/keep.log/\n*.md\n/b\n",
+  "files": [
+   "a/b/e.log",
+   "a/docs/r.txt",
+   "a/src/c.md",
+   "build/docs/e.log",
+   "r.txt",
+   "x1/keep.log",
+   "x1/x1/m.o"
+  ],
+  "ignored": [
+   "a/src/c.md"
+  ]
+ },
+ {
+  "name": "random-154",
+  "gitignore": "/x*\n!c.md\n",
+  "files": [
+   "b/r.txt",
+   "build/a.log",
+   "build/m.o",
+   "keep.log",
+   "m.o",
+   "r.txt",
+   "src/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-155",
+  "gitignore": "*.o\n/build\n",
+  "files": [
+   "a/keep.log",
+   "b/a.log",
+   "build/build/e.log"
+  ],
+  "ignored": [
+   "build/build/e.log"
+  ]
+ },
+ {
+  "name": "random-156",
+  "gitignore": "!/keep.log/\nx*\n/keep.log/a\nx*\n",
+  "files": [
+   "b/e.log",
+   "build/e.log",
+   "build/src/e.log",
+   "docs/b/keep.log",
+   "r.txt",
+   "src/keep.log",
+   "x1/a/r.txt",
+   "x1/c.md"
+  ],
+  "ignored": [
+   "x1/a/r.txt",
+   "x1/c.md"
+  ]
+ },
+ {
+  "name": "random-157",
+  "gitignore": "keep.log/*.o/\n!*/\nx*/build/\n",
+  "files": [
+   "b/x1/keep.log",
+   "build/build/m.o",
+   "docs/e.log",
+   "keep.log",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-158",
+  "gitignore": "!a\nc.md/c.md/\n*.log/\nx*/\nx*/x*\n",
+  "files": [
+   "b/r.txt",
+   "c.md",
+   "src/x1/keep.log"
+  ],
+  "ignored": [
+   "src/x1/keep.log"
+  ]
+ },
+ {
+  "name": "random-159",
+  "gitignore": "# note\n!x*\n",
+  "files": [
+   "a/keep.log",
+   "a/m.o",
+   "b/b/m.o",
+   "build/keep.log",
+   "c.md",
+   "docs/build/m.o",
+   "docs/c.md",
+   "keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-160",
+  "gitignore": "keep.log\n*.md\n/log/src\nx*/src\n",
+  "files": [
+   "a.log",
+   "a/keep.log",
+   "b/r.txt",
+   "c.md",
+   "e.log",
+   "keep.log",
+   "src/x1/c.md"
+  ],
+  "ignored": [
+   "a/keep.log",
+   "c.md",
+   "keep.log",
+   "src/x1/c.md"
+  ]
+ },
+ {
+  "name": "random-161",
+  "gitignore": "/build/keep.log\n",
+  "files": [
+   "build/build/a.log",
+   "c.md",
+   "e.log",
+   "src/b/r.txt",
+   "src/src/c.md",
+   "x1/a.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-162",
+  "gitignore": "/src\n*.md\n",
+  "files": [
+   "a.log",
+   "b/build/e.log",
+   "c.md",
+   "m.o",
+   "src/b/c.md",
+   "src/build/a.log"
+  ],
+  "ignored": [
+   "c.md",
+   "src/b/c.md",
+   "src/build/a.log"
+  ]
+ },
+ {
+  "name": "random-163",
+  "gitignore": "c.md/*.log/\nb/\n*/b\n!md/*.md\n",
+  "files": [
+   "b/c.md",
+   "build/a.log",
+   "e.log",
+   "r.txt"
+  ],
+  "ignored": [
+   "b/c.md"
+  ]
+ },
+ {
+  "name": "random-164",
+  "gitignore": "build\n!/c.md/*.md/\n/c.md/*\n*.md\n",
+  "files": [
+   "a.log",
+   "a/r.txt",
+   "a/x1/e.log",
+   "b/keep.log",
+   "build/a/r.txt",
+   "e.log"
+  ],
+  "ignored": [
+   "build/a/r.txt"
+  ]
+ },
+ {
+  "name": "random-165",
+  "gitignore": "*.log/\n",
+  "files": [
+   "build/keep.log",
+   "docs/a/c.md",
+   "docs/docs/r.txt",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-166",
+  "gitignore": "!/*.md\n!/a\n!md/build\n/c.md/*.o/\na/a\n# note\n",
+  "files": [
+   "b/x1/c.md",
+   "docs/c.md",
+   "docs/keep.log",
+   "keep.log",
+   "m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-167",
+  "gitignore": "/src/build\n/b/a\nc.md\n/a/*.o\nc.md/*.o\n# note\n",
+  "files": [
+   "a.log",
+   "b/keep.log",
+   "c.md"
+  ],
+  "ignored": [
+   "c.md"
+  ]
+ },
+ {
+  "name": "random-168",
+  "gitignore": "log/c.md\n",
+  "files": [
+   "b/docs/r.txt",
+   "build/a/r.txt",
+   "docs/build/e.log",
+   "m.o",
+   "src/docs/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-169",
+  "gitignore": "!*/x*/\n*.md\na\n",
+  "files": [
+   "build/docs/a.log",
+   "build/docs/e.log",
+   "docs/build/keep.log",
+   "src/b/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-170",
+  "gitignore": "!*\n",
+  "files": [
+   "a/keep.log",
+   "b/a.log",
+   "b/e.log",
+   "build/x1/e.log",
+   "docs/b/keep.log",
+   "m.o",
+   "src/build/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-171",
+  "gitignore": "*.log\n",
+  "files": [
+   "a/r.txt",
+   "b/r.txt",
+   "build/src/r.txt",
+   "docs/a.log",
+   "e.log",
+   "m.o",
+   "r.txt",
+   "src/keep.log"
+  ],
+  "ignored": [
+   "docs/a.log",
+   "e.log",
+   "src/keep.log"
+  ]
+ },
+ {
+  "name": "random-172",
+  "gitignore": "keep.log\n*.o\n!/x*/\nb/build\n!a/build/\n",
+  "files": [
+   "a.log",
+   "a/docs/a.log",
+   "b/docs/a.log",
+   "docs/a/keep.log",
+   "x1/a/r.txt"
+  ],
+  "ignored": [
+   "docs/a/keep.log"
+  ]
+ },
+ {
+  "name": "random-173",
+  "gitignore": "o/*\n!*\n",
+  "files": [
+   "a.log",
+   "a/e.log",
+   "b/b/r.txt",
+   "c.md",
+   "docs/docs/r.txt",
+   "docs/e.log",
+   "src/e.log",
+   "x1/x1/keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-174",
+  "gitignore": "!keep.log/*.md\nc.md\n/a\n/*.log\n*\n",
+  "files": [
+   "b/keep.log",
+   "b/x1/m.o",
+   "c.md",
+   "docs/b/m.o",
+   "docs/r.txt",
+   "m.o",
+   "src/c.md"
+  ],
+  "ignored": [
+   "b/keep.log",
+   "b/x1/m.o",
+   "c.md",
+   "docs/b/m.o",
+   "docs/r.txt",
+   "m.o",
+   "src/c.md"
+  ]
+ },
+ {
+  "name": "random-175",
+  "gitignore": "*.log\n",
+  "files": [
+   "a.log",
+   "b/build/r.txt",
+   "b/docs/r.txt"
+  ],
+  "ignored": [
+   "a.log"
+  ]
+ },
+ {
+  "name": "random-176",
+  "gitignore": "!a\nkeep.log\n!/log/a\nb/build\nlog/build\n",
+  "files": [
+   "docs/c.md",
+   "keep.log",
+   "m.o",
+   "r.txt",
+   "x1/keep.log"
+  ],
+  "ignored": [
+   "keep.log",
+   "x1/keep.log"
+  ]
+ },
+ {
+  "name": "random-177",
+  "gitignore": "!/b/*.log\no/*.o\nb\n",
+  "files": [
+   "docs/a/r.txt",
+   "keep.log",
+   "m.o",
+   "r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-178",
+  "gitignore": "!b\n*.log/\nc.md\n",
+  "files": [
+   "a/e.log",
+   "docs/keep.log",
+   "keep.log",
+   "x1/r.txt"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-179",
+  "gitignore": "!/src/\n!/*\n/*.md\nx*/a\n",
+  "files": [
+   "a/a/a.log",
+   "docs/r.txt",
+   "e.log",
+   "keep.log",
+   "m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-180",
+  "gitignore": "/c.md/*\n",
+  "files": [
+   "build/x1/e.log",
+   "build/x1/m.o",
+   "e.log",
+   "m.o",
+   "r.txt",
+   "x1/src/m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-181",
+  "gitignore": "*.log\n/src\nsrc/x*\n",
+  "files": [
+   "build/src/keep.log",
+   "c.md",
+   "keep.log",
+   "src/a.log",
+   "src/e.log"
+  ],
+  "ignored": [
+   "build/src/keep.log",
+   "keep.log",
+   "src/a.log",
+   "src/e.log"
+  ]
+ },
+ {
+  "name": "random-182",
+  "gitignore": "!x*\nsrc\n!/*.o\nb/\n",
+  "files": [
+   "a.log",
+   "b/src/r.txt",
+   "docs/x1/r.txt",
+   "x1/docs/a.log",
+   "x1/x1/r.txt"
+  ],
+  "ignored": [
+   "b/src/r.txt"
+  ]
+ },
+ {
+  "name": "random-183",
+  "gitignore": "/x*\n# note\n",
+  "files": [
+   "a.log",
+   "a/a.log",
+   "b/a/r.txt",
+   "c.md",
+   "docs/src/e.log",
+   "e.log",
+   "m.o",
+   "x1/docs/keep.log"
+  ],
+  "ignored": [
+   "x1/docs/keep.log"
+  ]
+ },
+ {
+  "name": "random-184",
+  "gitignore": "!/x*/\nx*/b\n!x*/\n",
+  "files": [
+   "a.log",
+   "docs/a/a.log",
+   "docs/a/e.log",
+   "keep.log",
+   "m.o"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-185",
+  "gitignore": "a\n!a/keep.log\no/*.log/\n",
+  "files": [
+   "build/build/a.log",
+   "build/docs/keep.log",
+   "keep.log",
+   "r.txt",
+   "src/keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-186",
+  "gitignore": "/a/\n/keep.log/keep.log\n",
+  "files": [
+   "a/a.log",
+   "a/keep.log",
+   "build/keep.log",
+   "c.md",
+   "docs/x1/keep.log",
+   "src/keep.log",
+   "x1/b/e.log"
+  ],
+  "ignored": [
+   "a/a.log",
+   "a/keep.log"
+  ]
+ },
+ {
+  "name": "random-187",
+  "gitignore": "/src\nb\n",
+  "files": [
+   "build/docs/m.o",
+   "build/m.o",
+   "keep.log",
+   "r.txt",
+   "x1/build/keep.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-188",
+  "gitignore": "!/c.md\nx*\nsrc\n*/\nsrc\n",
+  "files": [
+   "a/a/keep.log",
+   "b/src/c.md",
+   "build/keep.log",
+   "docs/a/a.log",
+   "e.log",
+   "r.txt",
+   "x1/build/keep.log"
+  ],
+  "ignored": [
+   "a/a/keep.log",
+   "b/src/c.md",
+   "build/keep.log",
+   "docs/a/a.log",
+   "x1/build/keep.log"
+  ]
+ },
+ {
+  "name": "random-189",
+  "gitignore": "/x*/build\n!o/c.md\n",
+  "files": [
+   "a/c.md",
+   "build/a/m.o",
+   "e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-190",
+  "gitignore": "!/b/a\nx*/x*\nsrc/*.o/\n*.o\n",
+  "files": [
+   "a.log",
+   "a/e.log",
+   "a/src/m.o",
+   "b/a.log",
+   "b/m.o",
+   "c.md"
+  ],
+  "ignored": [
+   "a/src/m.o",
+   "b/m.o"
+  ]
+ },
+ {
+  "name": "random-191",
+  "gitignore": "src/keep.log\n",
+  "files": [
+   "a/src/c.md",
+   "build/a/e.log",
+   "build/e.log",
+   "docs/r.txt",
+   "docs/src/e.log"
+  ],
+  "ignored": []
+ },
+ {
+  "name": "random-192",
+  "gitignore": "# note\n*.log\nc.md\n",
+  "files": [
+   "a/a/c.md",
+   "b/b/e.log",
+   "c.md",
+   "docs/m.o",
+   "keep.log",
+   "src/src/e.log",
+   "src/src/m.o"
+  ],
+  "ignored": [
+   "a/a/c.md",
+   "b/b/e.log",
+   "c.md",
+   "keep.log",
+   "src/src/e.log"
+  ]
+ },
+ {
+  "name": "random-193",
+  "gitignore": "c.md/*.o\n*\n",
+  "files": [
+   "b/x1/a.log",
+   "build/b/keep.log",
+   "build/c.md",
+   "docs/r.txt",
+   "docs/src/keep.log",
+   "keep.log",
+   "r.txt",
+   "src/docs/c.md",
+   "x1/c.md"
+  ],
+  "ignored": [
+   "b/x1/a.log",
+   "build/b/keep.log",
+   "build/c.md",
+   "docs/r.txt",
+   "docs/src/keep.log",
+   "keep.log",
+   "r.txt",
+   "src/docs/c.md",
+   "x1/c.md"
+  ]
+ },
+ {
+  "name": "random-194",
+  "gitignore": "*.md\nmd/*.o\n!keep.log\na\nb\n",
+  "files": [
+   "build/m.o",
+   "m.o",
+   "src/b/keep.log",
+   "src/x1/e.log",
+   "x1/c.md"
+  ],
+  "ignored": [
+   "src/b/keep.log",
+   "x1/c.md"
+  ]
+ },
+ {
+  "name": "random-195",
+  "gitignore": "o/build\n*/*.log/\n*.md\n/src\n",
+  "files": [
+   "build/e.log",
+   "c.md"
+  ],
+  "ignored": [
+   "c.md"
+  ]
+ },
+ {
+  "name": "random-196",
+  "gitignore": "!*.o\n*.md\n",
+  "files": [
+   "a/c.md",
+   "b/keep.log",
+   "c.md",
+   "docs/c.md",
+   "keep.log",
+   "src/src/m.o",
+   "x1/a.log",
+   "x1/build/m.o"
+  ],
+  "ignored": [
+   "a/c.md",
+   "c.md",
+   "docs/c.md"
+  ]
+ },
+ {
+  "name": "random-197",
+  "gitignore": "*.log\n!keep.log\n!/x*\n*.md\n!/c.md/*.log\n",
+  "files": [
+   "a/m.o",
+   "b/build/c.md",
+   "b/m.o",
+   "c.md",
+   "docs/a/r.txt",
+   "docs/e.log",
+   "e.log",
+   "keep.log",
+   "x1/src/e.log"
+  ],
+  "ignored": [
+   "b/build/c.md",
+   "c.md",
+   "docs/e.log",
+   "e.log",
+   "x1/src/e.log"
+  ]
+ },
+ {
+  "name": "random-198",
+  "gitignore": "log/c.md\n# note\n*\nc.md/\nx*\n",
+  "files": [
+   "a/b/keep.log",
+   "c.md",
+   "x1/e.log"
+  ],
+  "ignored": [
+   "a/b/keep.log",
+   "c.md",
+   "x1/e.log"
+  ]
+ },
+ {
+  "name": "random-199",
+  "gitignore": "!/b/c.md\n!a/\n",
+  "files": [
+   "a.log",
+   "a/keep.log",
+   "x1/x1/keep.log"
+  ],
+  "ignored": []
+ }
+]

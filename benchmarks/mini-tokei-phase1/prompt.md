@@ -1,0 +1,6 @@
+Make me a lightweight, zero-external-dependency tool like **`XAMPPRocky/tokei`** (code line counter with `.gitignore` filtering) split cleanly across **3 languages** using standard libraries only:
+1. **Go** — `.gitignore`-style path filtering (supporting comments `#`, wildcards `*`, directory-only trailing `/`, root-anchored leading/middle `/`, `!` negation with last-match-wins, and Git's rule that files inside an ignored parent directory cannot be un-ignored).
+2. **Rust** — accurate source line counter (`blanks`, `comments`, `code`, `lines`) for at least C-style (`//`, `/* ... */`, supporting Rust-style nested `/* /* */ */` when enabled) and Hash-style (`#`) languages, properly handling string literals (`"..."`) with `\"` escapes so `//` or `/*` inside strings are never miscounted as comments, and mixed code+comment lines count as `code` (not double-counted).
+3. **TypeScript** (Node.js native `.ts`) — aggregate per-file counts by language, compute code-share percentages (integer basis points or `XX.XX%`), sort languages by code lines descending (tie-break by language name), and format a clean summary report.
+
+Include unit tests in all 3 languages plus a thin end-to-end runner that filters paths in Go -> counts lines in Rust -> aggregates & formats the report in TypeScript.

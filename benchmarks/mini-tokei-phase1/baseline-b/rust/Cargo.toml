@@ -1,0 +1,14 @@
+[package]
+name = "loccount"
+version = "0.1.0"
+edition = "2021"
+description = "Std-only source line counter (blanks / comments / code / lines)"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "loccount"
+path = "src/main.rs"
+
+[dependencies]
