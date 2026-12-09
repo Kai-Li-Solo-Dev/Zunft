@@ -1,0 +1,15 @@
+[package]
+name = "parse_core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Standard library only: no [dependencies].
+
+[lib]
+name = "parse_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "parse_cli"
+path = "src/main.rs"

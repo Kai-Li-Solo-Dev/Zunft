@@ -1,0 +1,14 @@
+[package]
+name = "parse_core"
+version = "0.1.0"
+edition = "2021"
+description = "log-pulse: pure pipe-delimited log line parser (std only, no I/O)"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "parse_cli"
+path = "src/bin/parse_cli.rs"
+
+[dependencies]
