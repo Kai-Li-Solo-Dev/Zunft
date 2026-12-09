@@ -26,12 +26,12 @@ node examples/local-vault/test_local_vault.ts
 
 Every Architect, Cold Auditor, and blind Code Builder API call is logged in `units/*/usage.jsonl`, and every unit carries its SHA-256 KP2b `.audit_pass.json` receipt:
 
-| Role | Calls | Prompt Tokens | Output Tokens | Total Tokens | Elapsed | Est. USD |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `architect` | 2 | 9,255 | 3,023 | 12,278 | 139.2s | \$0.0058 |
-| `auditor` | 5 | 18,322 | 1,652 | 19,974 | 69.8s | \$0.0068 |
-| `builder` | 24 | 21,562 | 55,820 | 77,382 | 284.4s | \$0.0673 |
-| **TOTAL** | **31** | **49,139** | **60,495** | **109,634** | **493.5s** | **\$0.0799** |
+| Role | Model | Calls | Prompt Tokens | Output Tokens | Total Tokens | Elapsed | Est. USD |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `architect` | `deepseek/deepseek-chat` (OpenRouter) | 2 | 9,255 | 3,023 | 12,278 | 139.2s | \$0.0058 |
+| `auditor` | `deepseek/deepseek-chat` (OpenRouter) | 5 | 18,322 | 1,652 | 19,974 | 69.8s | \$0.0068 |
+| `builder` | `deepseek/deepseek-v4.1-flash-1017` (OpenRouter) | 24 | 21,562 | 55,820 | 77,382 | 284.4s | \$0.0673 |
+| **TOTAL** | *(mixed DeepSeek slots, logged per call in `usage.jsonl`)* | **31** | **49,139** | **60,495** | **109,634** | **493.5s** | **\$0.0799** |
 
 Reproduce anytime with:
 ```bash
