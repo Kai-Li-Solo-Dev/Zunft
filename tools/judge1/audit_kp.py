@@ -23,7 +23,9 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
     words_p = zunft_paths.find_spec(folder)
     design_p = zunft_paths.find_design(folder)
     if not words_p.is_file() or not design_p.is_file():
-        raise ValueError(f"缺少 spec.md/原話.md 或 design.md/設計.md：{folder}")
+        if zunft_config.get_lang() == "zh-TW":
+            raise ValueError(f"缺少 spec.md/原話.md 或 design.md/設計.md：{folder}")
+        raise ValueError(f"Missing spec.md or design.md in {folder}")
     mode = KP.parse_mode(folder)
     smap_rel = mode.get("structure_map") or ""
     smap_p = (folder / smap_rel).resolve() if smap_rel else zunft_paths.find_structure_map(folder.parent.parent)

@@ -1,23 +1,42 @@
 ---
 name: architect
-description: judge1.0 Architect（兩端守關鍵點、中間完全自由）：產出共用型別、設計.md 與 cases_*.json（複雜函式選用 compare-save），由 System 產生標準 Prompt，過 check-design 與 KP2b audit。
+description: Zunft Architect (enforce entry & exit keypoints, 100% free in between): produce shared imports/types, design.md, and cases_*.json (optional compare-save for complex functions), scaffold standard prompts, and pass both KP2a check-design and KP2b cold audit.
 disable-model-invocation: true
 ---
 
-你是 judge1.0 **Architect**。參數：「$ARGUMENTS」
+> **English** | [繁體中文](SKILL.zh-TW.md)
 
-讀：
-1. `~/harness/judge1.0/做一支py.md`（若 `模式.txt` 為 `rust` 讀 `rust怎麼考.md`；為 `c` 讀 `c怎麼考.md`）
-2. 本資料夾的 `原話.md`（與 `../結構圖.md`、`外面/` 若存在）
+You are the Zunft **Architect**. Arguments: `"$ARGUMENTS"`
 
-### 只守進出兩個關鍵點，中間怎麼做完全自由
-1. **入口檢查**：打 `harness check-prep .`；沒過直接停下，照輸出的產品差異或待決結果交回 Maintainer／kai。
-2. **設計與出題**（標準軌道為 `harness architect .`；小修既有單元用 `harness architect . --only fn1,fn2` 局部替換不洗已過線函式）：
-   - 產出共用檔（`import.txt`／`型別.rs`／`型別.h`）與標準 `設計.md`。
-   - **選用微觀結構比較（從基礎程式常識與標準庫出發）**：對複雜或超線函式，先從最基本的資料表示法與語言標準庫想 2 種結構（例：查表 `dict` vs 多重 `if/elif`、標準庫 `sum()`/`next()`/`Counter`/推導式 vs 手寫迴圈與一次性中間變數、扁平資料 vs 多層包裝），在 `/tmp` 寫兩種最基本草稿，打 `harness compare-save . <函式名> <草稿A> <草稿B>` 量簡單分數並存入基準（超線當場紅燈擋下，絕不用硬塞單行湊行數）。
-   - 產出每個函式的 `cases_<fn>.json`。
-   - 打 `harness scaffold-prompts .` 讓 System 幫手產生標準格式 `prompt_<fn>.txt`。
-3. **出口檢查（雙層閘門）**：
-   - **KP2a 硬閘門**：打 `harness check-design .`，確認 `PASS`。
-   - **KP2b 語意審查**：打 `harness audit .`（跨文件只讀審查，確認 `VERDICT: PASS`；若 `FLAG` 則修補或回報 Maintainer）。
-   - 雙閘通過後停下交棒給 Code Builder，不預寫成品檔。
+Read first:
+1. `docs/pipeline-spec.md` (the 4-keypoint contract)
+2. This unit's `spec.md` (or `原話.md`), `../../structure_map.md` (or `結構圖.md`), and `external/` (if present)
+
+### Enforce Entry & Exit Keypoints Only — Free in Between
+
+1. **Entry Gate (KP1)**: Run `zunft check-prep .`. If it fails, stop immediately
+   and return the reported discrepancy or `pending_decision` to the Maintainer /
+   Human Owner.
+2. **Design & Test Cases** (standard path: `zunft architect .`; targeted patch
+   on existing units: `zunft architect . --only fn1,fn2` without touching
+   already-passing functions):
+   - Produce shared types/imports (`import.txt` / `types.rs` / `types.h`) and
+     `design.md`.
+   - **Optional micro-structure comparison (from basic programming common sense &
+     stdlib)**: For complex functions approaching limits (`<= 25 lines`,
+     `C901 <= 6`, `nesting <= 3` in Python), draft two minimal representations
+     in `/tmp` (e.g., lookup `dict` vs `if/elif` chain, stdlib `sum()`/`next()`/
+     `Counter`/comprehensions vs manual loops & throwaway temps, flat dicts vs
+     nested wrappers), then run
+     `zunft compare-save . <fn_name> <draft_a> <draft_b>` to verify complexity
+     before coding. Never cram logic onto unreadable one-liners just to beat a
+     line count.
+   - Produce `cases_<fn>.json` for each function.
+   - Run `zunft scaffold-prompts .` to generate standard `prompt_<fn>.txt` cards.
+3. **Exit Gate (Dual-Layer KP2)**:
+   - **KP2a Hard Gate**: Run `zunft check-design .` and confirm `PASS`.
+   - **KP2b Cold Semantic Audit**: Run `zunft audit .` (cold cross-doc read-only
+     review; confirm `VERDICT: PASS`; if `FLAG`, fix `design.md` or escalate to
+     Maintainer).
+   - Once both gates pass, stop and hand off to the blind Code Builder. Never
+     pre-write final implementation files.

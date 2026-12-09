@@ -1,41 +1,54 @@
 ---
 name: structure-map
-description: 做任何產品（網站、遊戲、py、引擎、工具…）的時候，照順序做三件事——研究一個做得好的同類產品的結構、研究手上這個的結構、把兩張結構圖並排整理出來。開始做一個東西、卡住、同一塊補了又補的時候用；說 structure／結構／map／地圖／「看一下結構」的時候用。
+description: Before building or refactoring any product (web app, CLI, game, engine, service), do three things in order: study a well-built reference product's structure, map your current structure, and place both maps side-by-side to design your target structure. Use when starting a project, feeling stuck, or repeatedly patching the same area.
 ---
 
-# 兩張結構圖（Structure Map）
+# Two Structure Maps (`structure-map`)
 
-結構讓事情做得成。做東西的時候永遠有可以參考的；要看的是它的結構圖，和我們自己的結構圖。兩張擺在一起，差在哪裡自己就看得到。
+> **English** | [繁體中文](SKILL.zh-TW.md)
 
-照順序做三件事。前兩件是研究，第三件是整理——就這樣，不多加步驟。
+Structure makes maintainable software possible. Always put a battle-tested
+reference structure next to your own structure — the gaps become obvious the
+moment both sit side-by-side.
 
-## 1. 研究參考的那一個
-- 找一個同一種東西、做得好、站很久的（手上有原始碼的優先；沒有就找它公開的說明）。
-- 真的去讀它，不靠記憶。
-- 列它的結構圖：從上到下有幾層；每一層是什麼、裡面有幾樣東西；層跟層之間交的是什麼。
-- 每一層旁邊寫：這樣做給了什麼（安全、穩、快、好維護），代價是什麼。
+Do three things in strict order — two research steps, one synthesis step. Do not
+invent extra steps.
 
-**研究參考的時候，先當作我不懂它**：
-- 我「覺得它是這樣做的」只是猜。猜的不寫進圖；寫進圖的每一句都是剛打開那個檔、那個函式讀到的，旁邊寫檔名和函式。還沒打開的格子寫「沒讀」。
-- 照我們的情況走它一遍，走到最裡面那幾行（不是讀它一般怎麼做）。碰到分岔（看機器、看大小、看種類）寫明我們走哪一邊、憑什麼。
-- 參考跑得起來就量，它每一塊花多少寫在圖上。之後我們每做好一塊，數字擺在旁邊；差很多的，先當作是我讀錯了，回去重讀。
-- 交給 agent 以前，要交出去的每一句回參考再對一次；最大的那幾塊（時間最多、最常用）一定對。
+## 1. Study a Reference Product
+- Pick one mature, well-built peer product (prefer one whose source code you can
+  actually read; otherwise read its official architecture docs).
+- Read the actual files — **never rely on memory**.
+- List its layers from top to bottom: what each layer owns, how many modules sit
+  inside it, and what exact data crosses each boundary.
+- Next to each layer, note **what it buys** (safety, stability, speed,
+  maintainability) and **what it costs**.
 
-## 2. 研究手上這一個
-- 真的去讀現在的檔，不靠記憶、不靠舊的文件。
-- 用同一個樣子列：幾層、每一層有幾樣東西、層跟層之間交的是什麼。
-- 讀到什麼寫什麼；改既有產品時，原本程式支援的邊界情況與既有測試題一律保留當基準，只准往後加新題、不准重寫刪題。
+**Treat the reference as if you do not understand it yet**:
+- Anything you "assume" is a guess and does not belong on the map. Every claim
+  must cite a file/function you just opened; mark unread boxes explicitly as
+  `TODO: unread` (and resolve them before handing off).
+- Trace our exact use case all the way down to the inner functions, not just the
+  happy-path overview.
 
-## 3. 並排整理
-- 兩張圖用同一個樣子擺在一起，白話、短。
-- 並排以後寫出一樣東西：**照我們的目的，合我們需要的結構長什麼樣**——要跟參考的那一個一樣站得穩。參考有、可是我們的目的用不到的，不放進去。
-- 拆單元前，先把一筆能分出不同理解的實際工作放進「合我們需要的結構」：收到什麼、誰拿到什麼結果、拿它能直接做哪件事。若下一手還得重做原本的判斷，先修正交付結果。若原話仍容許兩種會改變產品結果的解讀，列出兩個結果請人類拍板，再拆單元。
-- 在結構圖旁更新 `產品驗收.json`（案例、方式、預期、交付），再對要交工的單元跑 `zunft check-prep`。
-- **落盤 `結構圖.md` 的標準 4 段格式（`zunft check-prep` 會逐段解析）**：
-  - `## 1. 參考的結構`（非空，禁留「沒讀」）
-  - `## 2. 現在的結構`（非空，禁留「沒讀」）
-  - `## 3. 合我們需要的結構`（非空，含接縫乾跑）
-  - `## 4. 拆成的單元`（每行須為標準格式：`1. <單元名>（語言：python｜依賴：無）：職責`，依賴不可循環、不可指向未列出單元）
-- **交出去以前，拿一筆真實輸入在紙上乾跑到最小顆粒度**：
-  - 寫明支與支之間交接的每一格欄位、型別與格式。
-  - 走到每一支最裡面的入口函式試算：一個入口是不是只做一件事？在複雜度標準內能不能自然寫出來？塞不進去的，在結構圖這一步就先切開。
+## 2. Map Your Current Structure
+- Read the actual files in your current repo — no memory, no stale docs.
+- Use the exact same layer format so both maps align 1-to-1.
+- When modifying an existing product, preserve all existing edge-case tests as
+  the regression baseline (append new cases only; never silently delete old ones).
+
+## 3. Side-by-Side Synthesis -> `structure_map.md`
+- Place both maps side-by-side in plain language, then write your **Target
+  Structure**: borrow only the stability mechanisms your goal actually needs.
+- **Seam dry-run before splitting units**: walk one real, discriminating input
+  end-to-end through the target structure. Record exact fields, types, and
+  formats handed across each seam. If a requirement still permits two different
+  product outcomes, stop and list both choices in `acceptance.json`
+  (`pending_decision`) for the human owner to decide.
+- Write `structure_map.md` using the 4 standard `## ` sections parsed by
+  `zunft check-prep`:
+  - `## 1. Reference Structure` (non-empty, no `TODO: unread`)
+  - `## 2. Current Structure` (non-empty, no `TODO: unread`)
+  - `## 3. Target Structure` (non-empty, includes seam dry-run)
+  - `## 4. Units` (standard lines: `1. <unit_name> (lang: python | deps: none): responsibility`; DAG only, no cycles or undefined dependencies)
+- Update `acceptance.json` alongside `structure_map.md`, then run
+  `zunft check-prep <unit_dir>`.

@@ -25,8 +25,13 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import zunft_config  # noqa: E402
 import zunft_paths  # noqa: E402
 import 函式清單   # noqa: E402
+
+
+def _t(en: str, zh: str) -> str:
+    return zh if zunft_config.get_lang() == "zh-TW" else en
 import 已有的函式   # noqa: E402
 import 外面   # noqa: E402
 import 考   # noqa: E402
@@ -276,8 +281,12 @@ def product_result(map_path):
             differences.append(f"{field}：預期 {json.dumps(wanted, ensure_ascii=False)}，交付 {json.dumps(actual[field], ensure_ascii=False)}")
     if differences:
         raise ValueError(f"退回 Maintainer：{case}（{mode}）\n" + "\n".join(differences))
-    label = "實跑符合" if mode in ("實跑", "real_run") else "僅紙上走過，待實跑"
-    return f"產品案例 {case}｜{label}｜已對照 {'、'.join(expected)}"
+    label = _t("real run passed" if mode in ("實跑", "real_run") else "dry-run only (pending real run)",
+               "實跑符合" if mode in ("實跑", "real_run") else "僅紙上走過，待實跑")
+    return _t(
+        f"Acceptance {case} | {label} | checked: {', '.join(expected)}",
+        f"產品案例 {case}｜{label}｜已對照 {'、'.join(expected)}",
+    )
 
 
 def check_prep(folder):
@@ -323,13 +332,20 @@ def check_prep(folder):
             errors.append(f"結構圖.md 第 4 段單元清單（{'、'.join(unit_names)}）未包含本資料夾名稱「{folder.name}」")
 
     if errors:
-        raise ValueError("check-prep 未通過（擋在 Architect 開工前）：\n- " + "\n- ".join(errors))
+        hdr = _t("check-prep FAILED (blocked before Architect):", "check-prep 未通過（擋在 Architect 開工前）：")
+        raise ValueError(hdr + "\n- " + "\n- ".join(errors))
 
-    return (
+    return _t(
+        f"PASS check-prep ({folder.name}: structure map, unit spec, dependencies & mode verified)\n"
+        f"  {product}\n"
+        f"  structure_map : {smap_path} ({len(smap_info['units'])} unit(s))\n"
+        f"  requirements  : {len(words_info['requirements'])} | language: {mode['language']} | builder: {mode['writer']}\n"
+        f"Next: zunft architect {folder}",
         f"PASS check-prep（{folder.name} 施工準備：文件格式、單元依賴、模式與已宣告的樣本檔）\n"
         f"  {product}\n"
         f"  結構圖：{smap_path}（共 {len(smap_info['units'])} 支單元）\n"
-        f"  原話要求：{len(words_info['requirements'])} 條｜語言：{mode['language']}｜寫手：{mode['writer']}"
+        f"  原話要求：{len(words_info['requirements'])} 條｜語言：{mode['language']}｜寫手：{mode['writer']}\n"
+        f"下一步：zunft architect {folder}",
     )
 
 
