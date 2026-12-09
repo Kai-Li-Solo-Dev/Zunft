@@ -39,7 +39,7 @@ EN_HELP = {
     "board": "Start local cross-platform Zunft Board web UI (--lan for phone/Tailscale)",
     "status": "Emit 3-layer multi-product status JSON (Products -> Units -> Stages)",
     "check-prep": "KP1: Validate product structure map, unit spec, dependencies, and mode",
-    "architect": "Run Architect slot to generate design.md and per-function specs",
+    "architect": "Run Architect slot to generate design.md and cases (supports `--only fn1,fn2` partial update)",
     "check-design": "KP2: Validate design.md, function cards, and test cases",
     "audit": "KP2b: Run cold cross-doc audit (local 12B CPT or cloud Auditor slot)",
     "build-unit": "KP3: Build all unit functions via Code Builder and verify all cases",
@@ -88,6 +88,10 @@ def _tool_map() -> dict[str, dict]:
 
 
 def _arg_usage(tool: dict, lang: str) -> str:
+    if tool["name"] == "architect":
+        return "<folder> [--only fn1,fn2] [notes...]" if lang == "en" else "<單元資料夾> [--only fn1,fn2] [說明...]"
+    if tool["name"] == "build":
+        return "<folder> [target_file]" if lang == "en" else "<單元資料夾> [目標檔]"
     parts = []
     optional = tool["name"] in OPTIONAL_ARG_CMDS
     for name in tool["參數"]:

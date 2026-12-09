@@ -62,6 +62,7 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
     reqs = winfo.get("requirements") or []
     req_ids = [rid for rid, _ in reqs]
     cases_summary = _summarize_cases(folder)
+    lang = zunft_config.get_lang()
     sys_p, usr_p = kp_audit_pack.build_audit_messages(
         folder.name,
         smap_txt,
@@ -69,6 +70,7 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
         design_p.read_text(encoding="utf-8"),
         reqs=reqs,
         cases_summary=cases_summary,
+        lang=lang,
     )
     slot = zunft_config.get_slot("auditor", folder)
     use_command = command_backend.is_command_slot(slot)
@@ -142,7 +144,9 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
         KP.record_audit_pass(folder, model=auditor_label)
     else:
         KP.clear_audit_pass(folder)
-    summary = kp_audit_pack.format_audit_summary(folder.name, verdict, elapsed)
+    summary = kp_audit_pack.format_audit_summary(
+        folder.name, verdict, elapsed, unit_path=str(folder), lang=lang
+    )
     report_name = "audit_report.md" if words_p.name == "spec.md" else "審查報告.md"
     (folder / report_name).write_text(summary + "\n", encoding="utf-8")
     return verdict["ok"], summary

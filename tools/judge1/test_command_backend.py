@@ -98,7 +98,7 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     mock_cli.write_text(
         "import sys\n"
         "prompt = sys.stdin.read()\n"
-        "if '只讀冷血審查員' in prompt:\n"
+        "if '只讀冷血審查員' in prompt or 'read-only cold auditor' in prompt:\n"
         "    print('REQ-1: PASS - covered\\nVERDICT: PASS')\n"
         "elif '===FILE: cases_<fn>.json===' in prompt:\n"
         "    print('===FILE: cases_add_one.json===\\n'\n"

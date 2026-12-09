@@ -451,3 +451,41 @@ def test_fuzz_split_design_sections(txt):
 )
 def test_fuzz_case_contract_check(fn_name, cases):
     assert isinstance(case_contract_check.check_exception_format(fn_name, cases), list)
+
+
+def test_design_patcher_preserves_requirement_coverage_and_audit_en_and_cmd_cost(tmp_path):
+    import cost_log
+
+    # 1. --only targeting the LAST function must NOT drop trailing ## Requirement Coverage
+    orig_with_cov = (
+        "# unit\n\n### keep_me\n- 拿到：a\n- 交出：b\n- 要做的事：keep\n\n"
+        "### change_me\n- 拿到：x\n- 交出：y\n- 要做的事：old\n\n"
+        "## Requirement Coverage\n- 1: keep_me\n- 2: change_me\n"
+    )
+    patch_without_cov = "### change_me\n- 拿到：x\n- 交出：y\n- 要做的事：new_body\n"
+    merged_cov = design_patcher.merge_design_sections(orig_with_cov, patch_without_cov, ["change_me"])
+    assert "new_body" in merged_cov
+    assert "## Requirement Coverage" in merged_cov
+    assert "- 1: keep_me" in merged_cov and "- 2: change_me" in merged_cov
+
+    # 2. English audit prompt + [HUMAN_DECISION] / [AUTO_FIX] + FLAG next-step command
+    sys_en, usr_en = kp_audit_pack.build_audit_messages(
+        "demo", "# smap", "# spec", "# design", reqs=[(1, "req one"), (2, "req two")], lang="en"
+    )
+    assert "You are a read-only cold auditor" in sys_en and "## spec.md" in usr_en
+    v_flag = kp_audit_pack.parse_audit_verdict(
+        "REQ-1: FLAG [HUMAN_DECISION] - spec contradiction\nREQ-2: FLAG [AUTO_FIX] - missing case\nVERDICT: FLAG",
+        req_ids=[1, 2],
+    )
+    assert v_flag["ok"] is False
+    assert v_flag["human_decision_reqs"] == ["1"]
+    assert v_flag["auto_fix_reqs"] == ["2"]
+    s_flag = kp_audit_pack.format_audit_summary("demo", v_flag, 1.2, unit_path="units/demo", lang="en")
+    assert "zunft architect units/demo --only" in s_flag
+    assert "max 2 automatic retries" in s_flag
+
+    # 3. Subscription CLI mode cost shows sub (n/a) instead of misleading $0.0000
+    cmd_dir = tmp_path / "cmd_cost_unit"
+    cost_log.record_usage(cmd_dir, role="builder", model="command:claude", prompt_tokens=0, completion_tokens=0, elapsed_s=3.5)
+    rep = cost_log.format_cost_report(cost_log.summarize_cost(cmd_dir))
+    assert "sub (n/a)" in rep and "Subscription CLI" in rep

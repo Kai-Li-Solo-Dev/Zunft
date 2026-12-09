@@ -57,7 +57,15 @@ def summarize_cost(target: Path | str) -> dict[str, Any]:
         raise ValueError(f"Path not found: {root}")
     files = [root / USAGE_FILE] if (root / USAGE_FILE).is_file() else sorted(root.rglob(USAGE_FILE))
     by_role: dict[str, dict[str, Any]] = {}
-    totals = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 0.0}
+    totals = {
+        "calls": 0,
+        "command_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cost_usd": 0.0,
+        "elapsed_s": 0.0,
+    }
     for uf in files:
         for line in uf.read_text(encoding="utf-8").splitlines():
             s = line.strip()
@@ -70,15 +78,26 @@ def summarize_cost(target: Path | str) -> dict[str, Any]:
             role = str(rec.get("role") or "unknown")
             bucket = by_role.setdefault(
                 role,
-                {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 0.0},
+                {
+                    "calls": 0,
+                    "command_calls": 0,
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                    "total_tokens": 0,
+                    "cost_usd": 0.0,
+                    "elapsed_s": 0.0,
+                },
             )
             in_t = int(rec.get("prompt_tokens") or 0)
             out_t = int(rec.get("completion_tokens") or 0)
             tot_t = int(rec.get("total_tokens") or (in_t + out_t))
             usd = float(rec.get("cost_usd") or 0.0)
             sec = float(rec.get("elapsed_s") or 0.0)
+            is_cmd = str(rec.get("model") or "").startswith("command:")
             for b in (bucket, totals):
                 b["calls"] += 1
+                if is_cmd:
+                    b["command_calls"] += 1
                 b["prompt_tokens"] += in_t
                 b["completion_tokens"] += out_t
                 b["total_tokens"] += tot_t
@@ -99,13 +118,32 @@ def format_cost_report(summary: dict[str, Any]) -> str:
     ]
     for role in sorted(summary["by_role"]):
         b = summary["by_role"][role]
-        lines.append(
-            f"{role:<10} | {b['calls']:>5} | {b['prompt_tokens']:>11,} | {b['completion_tokens']:>11,} | "
-            f"{b['total_tokens']:>11,} | {b['elapsed_s']:>7.1f}s | ${b['cost_usd']:>8.4f}"
-        )
+        cmd_only = b.get("command_calls", 0) == b["calls"] and b["total_tokens"] == 0
+        if cmd_only:
+            lines.append(
+                f"{role:<10} | {b['calls']:>5} | {'n/a':>11} | {'n/a':>11} | "
+                f"{'n/a':>11} | {b['elapsed_s']:>7.1f}s | {'sub (n/a)':>9}"
+            )
+        else:
+            lines.append(
+                f"{role:<10} | {b['calls']:>5} | {b['prompt_tokens']:>11,} | {b['completion_tokens']:>11,} | "
+                f"{b['total_tokens']:>11,} | {b['elapsed_s']:>7.1f}s | ${b['cost_usd']:>8.4f}"
+            )
     lines.append("-----------+-------+-------------+-------------+-------------+----------+----------")
-    lines.append(
-        f"{'TOTAL':<10} | {tot['calls']:>5} | {tot['prompt_tokens']:>11,} | {tot['completion_tokens']:>11,} | "
-        f"{tot['total_tokens']:>11,} | {tot['elapsed_s']:>7.1f}s | ${tot['cost_usd']:>8.4f}"
-    )
+    tot_cmd_only = tot.get("command_calls", 0) == tot["calls"] and tot["total_tokens"] == 0
+    if tot_cmd_only:
+        lines.append(
+            f"{'TOTAL':<10} | {tot['calls']:>5} | {'n/a':>11} | {'n/a':>11} | "
+            f"{'n/a':>11} | {tot['elapsed_s']:>7.1f}s | {'sub (n/a)':>9}"
+        )
+    else:
+        lines.append(
+            f"{'TOTAL':<10} | {tot['calls']:>5} | {tot['prompt_tokens']:>11,} | {tot['completion_tokens']:>11,} | "
+            f"{tot['total_tokens']:>11,} | {tot['elapsed_s']:>7.1f}s | ${tot['cost_usd']:>8.4f}"
+        )
+    if tot.get("command_calls", 0) > 0:
+        lines.append(
+            f"Note: {tot['command_calls']} call(s) ran via Subscription CLI (`mode = \"command\"`); "
+            "CLI tokens/billing are metered under your CLI subscription and not reported in HTTP usage."
+        )
     return "\n".join(lines)

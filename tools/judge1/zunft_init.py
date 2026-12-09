@@ -91,7 +91,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
 
 - **Maintainer 第一關（必讀 `skills/structure-map/SKILL.md`）**：在呼叫 `zunft architect` 前，必須先完成三件事並寫入 `結構圖.md`：(1) 實際研究一個成熟同類產品的分層結構與來源、(2) 列出目前結構、(3) 並排整理目標結構，並拿一筆真實輸入乾跑到每個入口函式顆粒度（確認自然落在 `<=25 行 / <=6 路數` 內）。保留範本佔位字將被 `zunft architect` 直接擋下。
 - 本產品遵循 Zunft 工程紀律：所有 `py工作/<單元>/` 必須經由 `check-prep` → `architect` → `check-design` → `audit` → `build-unit` → `build` 產出，禁止直接手寫單元實作檔。
-- **FLAG 就是停**：若 `zunft audit` 回傳 `FLAG`，必須立刻停下；只能二選一：(a) 修正 `設計.md`／`cases_*.json` 後重跑 `audit` 直到 `PASS`，或 (b) 向 Human Owner 明確回報並取得同意紀錄。禁止 Maintainer 自行放行 `FLAG`。
+- **FLAG 就是停（含重試上限）**：若 `zunft audit` 回傳 `FLAG`，必須立刻停下。標示 `[HUMAN_DECISION]` 或涉及規格範圍／矛盾的 FLAG **必須先問 Human Owner 拍板**；標示 `[AUTO_FIX]` 的設計／測資遺漏可用 `zunft architect <單元> --only <fn> "說明"` 局部修正後重跑 `zunft audit`。任何單一關卡連續重試 **最多 2 次**，超過必須停下來回報 Human Owner，禁止原地打轉或自行放行 `FLAG`。
 - **Maintainer 逐條核對**：跑完 `zunft architect` 後，親自核對 `原話.md` 的每條編號需求（特別是迴圈終止條件、跨函式呼叫、邊界與四捨五入）是否都明確寫進 `設計.md` 與 `cases_*.json`。
 - **規格模糊就問人**：遇到 `原話.md` 未定義清楚的邊界行為（例如月底日期夾緊、四捨五入、平手排序），停下來問 Human Owner，禁止自行猜測。
 - 進度與環境檢查請執行 `zunft doctor` 與 `zunft status .`。
@@ -121,7 +121,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
 
 - **Maintainer Gate 0 (REQUIRED — read `skills/structure-map/SKILL.md`)**: Before running `zunft architect`, complete all 3 steps in `structure_map.md`: (1) study a real, well-built peer product's layering and cite its source, (2) document the current structure, (3) align the target structure side-by-side and dry-run one real input down to entry-function granularity (confirming each function fits naturally under `<=25 lines, <=6 branches`). Unedited template placeholders are fail-closed blocked by `zunft architect`.
 - This repository follows Zunft engineering discipline: all `units/<unit>/` modules must go through `check-prep` -> `architect` -> `check-design` -> `audit` -> `build-unit` -> `build`. Never hand-write unit implementation files.
-- **FLAG Means Stop**: If `zunft audit` returns `FLAG`, STOP immediately. You must either (a) fix `design.md` / `cases_*.json` and re-run `zunft audit` until `VERDICT: PASS`, or (b) escalate to the Human Owner for explicit recorded approval. Never self-waive a `FLAG`.
+- **FLAG Means Stop (with Retry Cap)**: If `zunft audit` returns `FLAG`, STOP immediately. Any `[HUMAN_DECISION]` FLAG (spec contradiction, ambiguity, or scope/policy change) **must be escalated to the Human Owner first**; `[AUTO_FIX]` omissions may be patched with `zunft architect <unit> --only <fn> "reason"` followed by `zunft audit`. **Hard retry cap: at most 2 automatic retries per gate** before stopping and escalating to the Human Owner. Never self-waive a `FLAG`.
 - **Spec-to-Design Check**: After `zunft architect`, verify every numbered requirement in `spec.md` (especially loop termination conditions, helper reuse, rounding, and boundary rules) is explicitly written in `design.md` and exercised in `cases_*.json`.
 - **Ask on Ambiguity**: If any requirement in `spec.md` is ambiguous (e.g., month-end clamping, rounding, tie-breakers), stop and ask the Human Owner instead of guessing.
 - Check environment & progress with `zunft doctor` and `zunft status .`.
