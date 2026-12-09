@@ -116,7 +116,23 @@ Every model slot supports **standard OpenAI-compatible HTTP** *or* **Subscriptio
 - **Standard Mode (Full Cloud, 0 GPU)**: Point all 4 slots at any OpenAI-compatible API (DeepSeek, OpenRouter, OpenAI, Anthropic proxy, etc.). Bottom-layer pipeline cost is typically **~\$0.04–\$0.07 per unit**.
 - **Subscription CLI Mode (0 API Key)**: Set `mode = "command"` with `command = ["claude", "-p", "--tools", ""]` (or Codex / Gemini CLI non-interactive flags; see `zunft.toml.example`). Zunft pipes prompts via `stdin`, runs every call inside a fresh empty temp directory (`shell=False`) so Builder stays blind to `cases_*.json`, and reads `stdout`. *(Note: check your CLI subscription's terms of service and rate limits before automated use.)*
 - **Hybrid Local Mode (Optional)**: Swap `auditor` (e.g., local **Gemma 4 12B CPT-LoRA**) and `builder` (e.g., local **Gemma 4 E4B CPT-LoRA**) to local `llama-server` endpoints for \$0 marginal execution and full offline independence.
-  - *Author's local PC setup (used for all hybrid/local runs & LoRA testing)*: **AMD Ryzen 5 3500X** (6-core), **32 GB RAM**, **NVIDIA RTX 3060 (12 GB VRAM)** + **RTX 2060 (6 GB VRAM)** (18 GB VRAM total across two older consumer GPUs), **Linux (Omarchy / Arch-based)**. The 12 GB card runs the 12B Cold Auditor (`Q4_K_M`) and the 6 GB card runs the E4B Code Builder (`Q4_K_M`) concurrently via `llama-server`.
+
+### Author's Daily-Driver PC Setup (What I Actually Run)
+
+Zunft doesn't require an enterprise GPU rig. My own daily hybrid setup runs on a modest consumer Linux desktop:
+
+- **Hardware**: **AMD Ryzen 5 3500X** (6-core), **32 GB RAM**, **NVIDIA RTX 3060 (12 GB VRAM)** + **RTX 2060 (6 GB VRAM)** (18 GB total VRAM across two older cards), **Linux (Omarchy / Arch-based)**.
+
+| Role | What I Run Daily | Where It Runs | Marginal Cost |
+|---|---|---|---|
+| **Lead / Maintainer** | **Gemini 4 Neon** (Antigravity CLI) | Cloud subscription | Subscription |
+| **Architect (KP2a)** | **DeepSeek V4.1 1017** (`deepseek/deepseek-v4.1-flash-1017`) | Cloud API (OpenRouter) | ~\$0.004–\$0.01 / unit |
+| **Cold Auditor (KP2b)** | **Gemma 4 12B CPT-LoRA** (`Q4_K_M`) | Local **RTX 3060 (12 GB)** via `llama-server` (on-demand + 5m idle unload) | **\$0** |
+| **Code Builder (KP3)** | **Gemma 4 E4B CPT-LoRA** (`Q4_K_M`) | Local **RTX 2060 (6 GB)** via `llama-server` | **\$0** |
+| **Builder Fallback** | **DeepSeek V4.1 1017** (`deepseek/deepseek-v4.1-flash-1017`) | Cloud API (used when a harder unit needs fallback or in all-cloud benchmarks) | Pennies / run |
+| **Scout / Gate** | Local **Gemma 4 12B** (or DeepSeek) | Local RTX 3060 / Cloud | **\$0** |
+
+*(Note: All-cloud examples and benchmarks like `bill-split`, `env-lint`, `semver-check`, and `local-vault` intentionally disable the local GPUs so anyone with 0 GPU can reproduce them with an API key alone.)*
 
 ### Recommended Model Presets by Role (Where to Spend vs. Where Not To)
 
