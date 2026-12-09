@@ -9,8 +9,10 @@ Both apps below are everyday personal tools built from a clean clone of this rep
 
 | Example | Peer Reference (`structure-map`) | Mode | Cold Auditor (KP2b) | Code Builder (KP3) | Verified Core | Cloud API Cost |
 |---|---|---|---|---|---|---|
-| **[`sub-ledger/`](sub-ledger/)** (Personal Subscription & Recurring Expense Tracker) | **[Wallos](https://github.com/ellite/Wallos)** | **All-Cloud (0 GPU)** | DeepSeek (cloud) | DeepSeek (blind, fail-stop) | **5/5 functions** (`core/ledger_core.py`) | **~\$0.02** (Architect \$0.0049 + Builder) |
-| **[`focus-log/`](focus-log/)** (Developer Local Focus Timer & Markdown Worklog) | **[Timewarrior](https://github.com/GothenburgBitFactory/timewarrior)** | **Hybrid Local** | Local **Gemma 4 12B CPT-LoRA** (RTX 3060, \$0) — caught 3 real boundary issues | Local **Gemma 4 E4B CPT-LoRA** (RTX 2060, \$0) — **5/5 passed** | **5/5 functions** (`core/timeline_core.py`) | **\$0.0041** (Architect only; \$0 local audit & build) |
+| **[`sub-ledger/`](sub-ledger/)** (Personal Subscription & Recurring Expense Tracker) | **[Wallos](https://github.com/ellite/Wallos)** | **Python · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, fail-stop) | **5/5 functions** (`core/ledger_core.py`) | **~\$0.02** |
+| **[`focus-log/`](focus-log/)** (Developer Local Focus Timer & Markdown Worklog) | **[Timewarrior](https://github.com/GothenburgBitFactory/timewarrior)** | **Python · Hybrid Local** | Local **Gemma 4 12B CPT-LoRA** (\$0) | Local **Gemma 4 E4B CPT-LoRA** (\$0) | **5/5 functions** (`core/timeline_core.py`) | **\$0.0041** |
+| **[`bill-split/`](bill-split/)** (Group Expense Splitter & Debt Settlement) | **Splitwise / Spliit** | **TypeScript · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, Node.js `bwrap`) | **3/3 functions** (`core/split_core.ts`) | **~\$0.006** |
+| **[`env-lint/`](env-lint/)** (`.env` Duplicate & `.env.example` Diff Linter) | **[dotenv-linter](https://github.com/dotenv-linter/dotenv-linter)** | **Go · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `go run` `bwrap`) | **3/3 functions** (`core/env_core.go`) | **~\$0.006** |
 
 ## Try Them Locally (Zero External Dependencies)
 

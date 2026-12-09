@@ -324,8 +324,19 @@ def run_build(arguments):
                 skipped.append({"fn": fn_name, "reason": "not passed"})
         if start != "":
             parts.append(start)
+        assembled = "\n\n".join(p for p in parts if p) + "\n"
+        if lang == "go":
+            import re
+            needed = [
+                f'"{pkg}"'
+                for pkg in ("fmt", "maps", "math", "regexp", "slices", "sort", "strconv", "strings")
+                if re.search(rf"\b{pkg}\.", assembled) and f'"{pkg}"' not in assembled
+            ]
+            if needed:
+                imp_blk = "import (\n" + "\n".join(f"\t{i}" for i in needed) + "\n)"
+                assembled = re.sub(r"(?m)^(package\s+\w+\s*)$", r"\1\n\n" + imp_blk, assembled, count=1)
         out_path = folder_path / (folder_path.name + ext)
-        out_path.write_text("\n\n".join(p for p in parts if p) + "\n", encoding="utf-8")
+        out_path.write_text(assembled, encoding="utf-8")
         manifest = {
             "unit": folder_path.name,
             "file": out_path.name,

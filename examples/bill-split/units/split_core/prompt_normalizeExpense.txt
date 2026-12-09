@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function normalizeExpense(exp: RawExpense | None): Expense',
+    "gets": '`exp: RawExpense | None`',
+    "returns": '`Expense` 或抛出 `Error`',
+    "example": '`{ payer: " Alice ", amountCents: 1000, participants: [" Bob ", "Alice"] }` -> `{ payer: "Alice", amountCents: 1000, participants: ["Alice", "Bob"] }`；`None` -> `Error: Invalid expense`；`{ payer: "", amountCents: -100, participants: [] }` -> `Error: Invalid expense`',
+    "called_by": 'computeBalances',
+}
+
+must_do = [
+    {"what": 'Verify `if (!exp || typeof exp !== "object") throw new Error("Invalid expense")`; read `const rawPayer = exp.payer, amt = exp.amountCents, rawParts = exp.participants`; check `const checks = [typeof rawPayer === "string", typeof amt === "number", Number.isSafeInteger(amt), (amt as number) > 0, Array.isArray(rawParts)]` and `if (!checks.every(Boolean)) throw new Error("Invalid expense")`; set `const payer = (rawPayer as string).trim()`; verify `if (!payer || !(rawParts as unknown[]).every((p) => typeof p === "string")) throw new Error("Invalid expense")`; set `const participants = [...new Set((rawParts as string[]).map((p) => p.trim()).filter(Boolean))].sort()`; if `participants.length === 0` throw `new Error("Invalid expense")`; return `{ payer, amountCents: amt as number, participants }`.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

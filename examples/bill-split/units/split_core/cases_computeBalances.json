@@ -1,0 +1,40 @@
+{
+ "函式": "computeBalances",
+ "題": [
+  {
+   "名字": "single expense",
+   "參數": [
+    [
+     {
+      "payer": "Alice",
+      "amountCents": 1000,
+      "participants": [
+       "Alice",
+       "Bob"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "Alice": 500,
+    "Bob": -500
+   }
+  },
+  {
+   "名字": "null expenses",
+   "參數": [
+    null
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "empty expenses",
+   "參數": [
+    []
+   ],
+   "預期": {}
+  }
+ ]
+}

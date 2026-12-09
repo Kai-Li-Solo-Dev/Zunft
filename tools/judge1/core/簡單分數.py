@@ -423,8 +423,8 @@ if __name__ == "__main__":
     if "--ts" in sys.argv:
         only = [a for a in sys.argv[2:] if a != "--ts"]
         for r in measure_ts(text, only[0] if only else None):
-            standard = "｜kai 的標準（TypeScript）：" + "、".join(f"{k} {v}" for k, v in COMFORT.items())
-            beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT.items() if r[k] > v]
+            standard = "｜kai 的標準（TypeScript）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
+            beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
             print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_ts(text, r["def"]))
         sys.exit()
     if "--go" in sys.argv:

@@ -1,0 +1,18 @@
+task = {
+    "def": 'func FindMissingKeys(envLines []string, exampleLines []string) []string',
+    "gets": '`envLines []string` (lines from .env file), `exampleLines []string` (lines from .env.example file)',
+    "returns": '`[]string` (sorted list of missing keys, empty slice if none)',
+    "example": '`envLines=["A=1", "B=2"]`, `exampleLines=["A", "B", "C"]` -> `["C"]`；`envLines=["A=1", "B=2"]`, `exampleLines=["A", "B"]` -> `[]`；`envLines=["A=1", "B=2"]`, `exampleLines=["C", "D"]` -> `["C", "D"]`；`envLines=["=1", "# comment"]`, `exampleLines=["A", "B"]` -> `["A", "B"]`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Build `present := make(map[string]bool)` from `envLines` using `ParseEnvKey`; build `seen := make(map[string]bool)` and `missing := []string{}` by looping over `exampleLines`: set `k := ParseEnvKey(line)`; if `k == "" && !strings.Contains(line, "=")` set `k = ParseEnvKey(line + "=")`; if `k != "" && !present[k] && !seen[k]` set `seen[k] = true` and `missing = append(missing, k)`; call `sort.Strings(missing)`; return `missing`.'},
+]
+
+terms = {
+    "scope": 'Write ONLY the Go function definition (`func <name>(...) ...`) | Shared package/imports/types from types.go are already in scope (do NOT write package or import declarations). Do NOT write `package`, `import`, or `main()`; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'func ParseEnvKey(line string) string',
+}
+
+# job: write the Go function in task. Do each item in must_do.

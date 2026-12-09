@@ -1,0 +1,41 @@
+{
+ "函式": "settleDebts",
+ "題": [
+  {
+   "名字": "simple transfer",
+   "參數": [
+    {
+     "Alice": 500,
+     "Bob": -500
+    }
+   ],
+   "預期": [
+    {
+     "from": "Bob",
+     "to": "Alice",
+     "amountCents": 500
+    }
+   ]
+  },
+  {
+   "名字": "null balances",
+   "參數": [
+    null
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "unbalanced",
+   "參數": [
+    {
+     "Alice": 100
+    }
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  }
+ ]
+}

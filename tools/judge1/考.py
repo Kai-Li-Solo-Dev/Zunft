@@ -555,7 +555,17 @@ def _go_program(name, types_txt, front, code, cases):
             extra_imports.append(s[len("import "):].strip())
             continue
         body_types.append(line)
-    all_imports = list(dict.fromkeys(['"fmt"', '"reflect"'] + extra_imports))
+    combined_body = "\n".join(body_types) + "\n" + front + "\n" + code
+    filtered_extra = []
+    for imp in extra_imports:
+        pkg = imp.strip().strip('"').split("/")[-1]
+        if pkg and re.search(rf"\b{re.escape(pkg)}\.", combined_body):
+            filtered_extra.append(imp)
+    for std_pkg in ("sort", "strings", "strconv", "math", "regexp", "slices", "maps"):
+        lit = f'"{std_pkg}"'
+        if lit not in filtered_extra and re.search(rf"\b{std_pkg}\.", combined_body):
+            filtered_extra.append(lit)
+    all_imports = list(dict.fromkeys(['"fmt"', '"reflect"'] + filtered_extra))
     imp_block = "import (\n" + "\n".join(f"\t{i}" for i in all_imports) + "\n)"
     case_lines = []
     for idx, c in enumerate(cases, 1):

@@ -1,0 +1,40 @@
+{
+ "函式": "ParseEnvKey",
+ "題": [
+  {
+   "名字": "valid key-value pair",
+   "參數": [
+    "\"API_KEY=abc123\""
+   ],
+   "預期": "\"API_KEY\""
+  },
+  {
+   "名字": "comment line",
+   "參數": [
+    "\"  # comment\""
+   ],
+   "預期": "\"\""
+  },
+  {
+   "名字": "empty key",
+   "參數": [
+    "\"=value\""
+   ],
+   "預期": "\"\""
+  },
+  {
+   "名字": "key with no value",
+   "參數": [
+    "\"KEY=\""
+   ],
+   "預期": "\"KEY\""
+  },
+  {
+   "名字": "trimmed key with spaces",
+   "參數": [
+    "\"   KEY   = VALUE  \""
+   ],
+   "預期": "\"KEY\""
+  }
+ ]
+}

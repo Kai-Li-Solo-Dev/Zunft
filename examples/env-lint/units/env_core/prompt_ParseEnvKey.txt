@@ -1,0 +1,17 @@
+task = {
+    "def": 'func ParseEnvKey(line string) string',
+    "gets": '`line string` (a single line from .env file)',
+    "returns": '`string` (the parsed key, or empty string if invalid)',
+    "example": '`"API_KEY=abc123"` -> `"API_KEY"`；`"  # comment"` -> `""`；`"=value"` -> `""`；`"KEY="` -> `"KEY"`；`"   KEY   = VALUE  "` -> `"KEY"`',
+    "called_by": 'FindDuplicateKeys',
+}
+
+must_do = [
+    {"what": 'Set `s := strings.TrimSpace(line)`; if `s == ""` or `strings.HasPrefix(s, "#")`, return `""`; split via `key, _, ok := strings.Cut(s, "=")`; if `!ok`, return `""`; return `strings.TrimSpace(key)`.'},
+]
+
+terms = {
+    "scope": 'Write ONLY the Go function definition (`func <name>(...) ...`) | Shared package/imports/types from types.go are already in scope (do NOT write package or import declarations). Do NOT write `package`, `import`, or `main()`; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Go function in task. Do each item in must_do.

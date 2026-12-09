@@ -1,0 +1,18 @@
+task = {
+    "def": 'func FindDuplicateKeys(lines []string) []string',
+    "gets": '`lines []string` (list of lines from .env file)',
+    "returns": '`[]string` (sorted list of duplicate keys, empty slice if none)',
+    "example": '`["A=1", "B=2", "A=3"]` -> `["A"]`；`["A=1", "B=2", "C=3"]` -> `[]`；`["A=1", "A=2", "A=3"]` -> `["A"]`；`["=1", "# comment", "A=2"]` -> `[]`',
+    "called_by": 'FindMissingKeys',
+}
+
+must_do = [
+    {"what": 'Parse each line with `ParseEnvKey`; ignore empty results; count occurrences of each key; collect keys appearing >1 time; sort keys alphabetically; return sorted slice (empty slice `[]string{}` if no duplicates).'},
+]
+
+terms = {
+    "scope": 'Write ONLY the Go function definition (`func <name>(...) ...`) | Shared package/imports/types from types.go are already in scope (do NOT write package or import declarations). Do NOT write `package`, `import`, or `main()`; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'func ParseEnvKey(line string) string',
+}
+
+# job: write the Go function in task. Do each item in must_do.

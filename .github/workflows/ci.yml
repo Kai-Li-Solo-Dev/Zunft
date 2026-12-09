@@ -34,6 +34,8 @@ jobs:
           ZUNFT_DATA_DIR=/tmp/zunft_ci_data pytest -q tools/
           pytest -q examples/sub-ledger
           pytest -q examples/focus-log
+          node examples/bill-split/test_bill_split.ts
+          (cd examples/env-lint && go test ./...)
       - name: Verify non-editable wheel install
         run: |
           python -m venv /tmp/zunft_wheel_venv

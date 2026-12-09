@@ -1,0 +1,37 @@
+{
+ "函式": "FindMissingKeys",
+ "題": [
+  {
+   "名字": "one missing key",
+   "參數": [
+    "[]string{\"A=1\", \"B=2\"}",
+    "[]string{\"A\", \"B\", \"C\"}"
+   ],
+   "預期": "[]string{\"C\"}"
+  },
+  {
+   "名字": "no missing keys",
+   "參數": [
+    "[]string{\"A=1\", \"B=2\"}",
+    "[]string{\"A\", \"B\"}"
+   ],
+   "預期": "[]string{}"
+  },
+  {
+   "名字": "multiple missing keys",
+   "參數": [
+    "[]string{\"A=1\", \"B=2\"}",
+    "[]string{\"C\", \"D\"}"
+   ],
+   "預期": "[]string{\"C\", \"D\"}"
+  },
+  {
+   "名字": "invalid env lines",
+   "參數": [
+    "[]string{\"=1\", \"# comment\"}",
+    "[]string{\"A\", \"B\"}"
+   ],
+   "預期": "[]string{\"A\", \"B\"}"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+task = {
+    "def": 'export function computeBalances(expenses: Expense[] | None): Record<string, number>',
+    "gets": '`expenses: Expense[] | None`',
+    "returns": '`Record<string, number>` 或抛出 `Error`',
+    "example": '`[{ payer: "Alice", amountCents: 1000, participants: ["Alice", "Bob"] }]` -> `{"Alice": 500, "Bob": -500}`；`None` -> `Error: Invalid expenses`；`[]` -> `{}`',
+    "called_by": 'settleDebts',
+}
+
+must_do = [
+    {"what": '初始化空余额记录'},
+    {"what": '遍历每个费用：将 `payer` 的余额增加 `amountCents`'},
+    {"what": '计算每人应付份额（`base = Math.floor(amountCents / n)`，`rem = amountCents % n`）'},
+    {"what": '将前 `rem` 个参与者的余额减少 `base + 1`，其余减少 `base`'},
+    {"what": '返回按字母顺序排序的余额记录'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

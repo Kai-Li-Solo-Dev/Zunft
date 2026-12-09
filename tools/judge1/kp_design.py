@@ -198,7 +198,7 @@ def parse_design_md(text, strict=False):
 
 
 def _comfort_for_lang(lang):
-    return 簡單分數.COMFORT_RUST if lang in ("rust", "c", "go") else 簡單分數.COMFORT
+    return 簡單分數.COMFORT_RUST if lang in ("rust", "c", "go", "typescript") else 簡單分數.COMFORT
 
 
 def _measure_code_for_lang(code, lang, fn_name=None):
@@ -245,7 +245,7 @@ def _lang_from_ext_or_folder(path, folder):
 
 def _compare_draft_limit(lang):
     """compare-save 事前草稿安全門檻（留緩衝給實作邊界，避免草稿貼紅線一進寫碼就超標）。"""
-    if lang in ("rust", "c", "go"):
+    if lang in ("rust", "c", "go", "typescript"):
         return {"路數": 8, "巢狀": 3, "行數": 35}
     return {"路數": 4, "巢狀": 3, "行數": 20}
 

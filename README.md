@@ -147,8 +147,10 @@ Want to see real everyday apps built end-to-end with Zunft — including peer-re
 
 | Example App | Peer Reference | Mode | Verified Core (Zero Hand-Edits) | Cloud API Cost |
 |---|---|---|---|---|
-| **[`examples/sub-ledger/`](examples/sub-ledger/)** — Subscription & Expense Tracker (local web UI) | Wallos | **All-Cloud (0 GPU)** | 5/5 functions (`core/ledger_core.py`) | **~\$0.02** (DeepSeek via OpenRouter) |
-| **[`examples/focus-log/`](examples/focus-log/)** — Developer Focus Timer & Worklog (local web UI) | Timewarrior | **Hybrid Local** | 5/5 functions (`core/timeline_core.py`) | **\$0.0041** (DeepSeek Architect + local Gemma 4 12B/4B LoRA at \$0) |
+| **[`examples/sub-ledger/`](examples/sub-ledger/)** — Subscription & Expense Tracker (Python + local web UI) | Wallos | **All-Cloud (0 GPU)** | 5/5 functions (`core/ledger_core.py`) | **~\$0.02** |
+| **[`examples/focus-log/`](examples/focus-log/)** — Developer Focus Timer & Worklog (Python + local web UI) | Timewarrior | **Hybrid Local** | 5/5 functions (`core/timeline_core.py`) | **\$0.0041** (local 12B/4B LoRA \$0) |
+| **[`examples/bill-split/`](examples/bill-split/)** — Group Expense Splitter (TypeScript, Node.js native `.ts`) | Splitwise / Spliit | **All-Cloud (0 GPU)** | 3/3 functions (`core/split_core.ts`) | **~\$0.006** |
+| **[`examples/env-lint/`](examples/env-lint/)** — `.env` Duplicate & Diff Linter (Go) | dotenv-linter | **All-Cloud (0 GPU)** | 3/3 functions (`core/env_core.go`) | **~\$0.006** |
 
 ---
 

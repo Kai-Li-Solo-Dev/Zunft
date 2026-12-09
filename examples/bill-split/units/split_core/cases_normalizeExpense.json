@@ -1,0 +1,48 @@
+{
+ "函式": "normalizeExpense",
+ "題": [
+  {
+   "名字": "valid expense with trimming",
+   "參數": [
+    {
+     "payer": " Alice ",
+     "amountCents": 1000,
+     "participants": [
+      " Bob ",
+      "Alice"
+     ]
+    }
+   ],
+   "預期": {
+    "payer": "Alice",
+    "amountCents": 1000,
+    "participants": [
+     "Alice",
+     "Bob"
+    ]
+   }
+  },
+  {
+   "名字": "null expense",
+   "參數": [
+    null
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid expense with empty payer",
+   "參數": [
+    {
+     "payer": "",
+     "amountCents": -100,
+     "participants": []
+    }
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  }
+ ]
+}
