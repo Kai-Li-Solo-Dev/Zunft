@@ -37,3 +37,15 @@ Reproduce anytime with:
 ```bash
 zunft cost examples/local-vault
 ```
+
+## Maintainer Token Usage (Recorded from Session Transcript)
+
+Recorded directly from the Maintainer session log (`step 1776`–`step 2042`, `2026-12-09T21:43:21Z` to `2026-12-09T22:12:17Z`, wall-clock **28m 56s**):
+
+| Role | Model | Turns / Tool Calls | Uncached Input Tok | Cache Read Tok | Output Tok | New Total (Input + Output) | Wall-Clock |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `maintainer` | `gemini-4-neon-medium` | 85 turns / 158 calls | 260,409 | 15,192,153 | 100,103 | **360,512** | 28m 56s |
+
+Notes on Maintainer overhead in this run:
+- Includes writing the neutral Phase 1 prompt, `structure-map`, all 4 units, thin integration (`rust_cli.rs` + `test_local_vault.ts`), and git commit/push.
+- Also includes mid-run debugging & fixing 2 Zunft framework bugs (`strip_code_fence()` truncating literal triple-backticks in code, and raising `max_tokens` to `8192`) plus multiple `compare-save` iterations to fit Rust `rustfmt` line-count limits.
