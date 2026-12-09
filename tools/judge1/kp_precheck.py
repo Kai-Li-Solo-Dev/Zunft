@@ -11,6 +11,7 @@
   5. check_post_drift(folder)：Code Builder 跑完後，拿實際寫出的程式分數對比 compare紀錄.json，抓出超線與預估落差警告 kai 與 Maintainer，失敗時給出明確歸因路由。
 """
 import ast
+import hashlib
 import json
 import re
 import subprocess
@@ -500,4 +501,84 @@ def check_design(folder):
         f"  {precheck_msg.splitlines()[0] if precheck_msg else ''}"
     ).rstrip()
 
-__all__ = ['CHEAT_LINE_RE', 'COMPARE_FILE', 'CORE_DIR', 'THIS_DIR', 'VALID_LANGS', 'VALID_WRITERS', '_parse_prompt_sections', 'check_design', 'precheck_all']
+
+AUDIT_PASS_FILE = ".audit_pass.json"
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def compute_audit_fingerprint(folder):
+    """Compute SHA-256 hashes of spec, design (ignoring `- compare:` metadata), and all cases_*.json."""
+    folder = Path(folder).expanduser().resolve()
+    hashes = {}
+    spec_p = zunft_paths.find_spec(folder)
+    if spec_p.is_file():
+        hashes[spec_p.name] = _sha256_text(spec_p.read_text(encoding="utf-8"))
+    design_p = zunft_paths.find_design(folder)
+    if design_p.is_file():
+        norm_lines = [
+            line for line in design_p.read_text(encoding="utf-8").splitlines()
+            if not line.strip().startswith(("- compare：", "- compare:"))
+        ]
+        hashes[design_p.name] = _sha256_text("\n".join(norm_lines))
+    for cp in sorted(folder.glob("cases_*.json")):
+        hashes[cp.name] = _sha256_text(cp.read_text(encoding="utf-8"))
+    return hashes
+
+
+def record_audit_pass(folder, model: str = ""):
+    """Persist cryptographic KP2b PASS fingerprint so KP3 build-unit can verify audit passed."""
+    folder = Path(folder).expanduser().resolve()
+    payload = {
+        "verdict": "PASS",
+        "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "model": str(model or ""),
+        "hashes": compute_audit_fingerprint(folder),
+    }
+    (folder / AUDIT_PASS_FILE).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return payload
+
+
+def clear_audit_pass(folder):
+    """Remove any stale KP2b PASS fingerprint when audit returns FLAG."""
+    folder = Path(folder).expanduser().resolve()
+    p = folder / AUDIT_PASS_FILE
+    if p.is_file():
+        p.unlink()
+
+
+def check_audit_pass(folder):
+    """Mechanical KP2b -> KP3 gate: block build-unit unless audit passed on the exact current spec/design/cases."""
+    folder = Path(folder).expanduser().resolve()
+    if _is_legacy_pre_kp_unit(folder):
+        return "PASS check-audit (legacy pre-KP unit)"
+    pass_file = folder / AUDIT_PASS_FILE
+    if not pass_file.is_file():
+        raise ValueError(
+            f"KP2b 未通過（擋在 KP3 build-unit 前）：{folder.name} 缺少 {AUDIT_PASS_FILE}（尚未通過 `zunft audit` 或上次審查為 FLAG）。"
+            f"請先執行 `zunft audit {folder}` 取得 VERDICT: PASS。"
+        )
+    try:
+        data = json.loads(pass_file.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise ValueError(f"KP2b 審查紀錄損毀（{AUDIT_PASS_FILE}）：{exc}；請重新執行 `zunft audit {folder}`。") from exc
+    if not isinstance(data, dict) or data.get("verdict") != "PASS" or not isinstance(data.get("hashes"), dict):
+        raise ValueError(f"KP2b 審查紀錄無效（verdict={data.get('verdict') if isinstance(data, dict) else None!r}）；請重新執行 `zunft audit {folder}`。")
+    saved = data["hashes"]
+    current = compute_audit_fingerprint(folder)
+    changed = sorted(k for k in set(saved) | set(current) if saved.get(k) != current.get(k))
+    if changed:
+        raise ValueError(
+            f"KP2b 審查指紋已失效（擋在 KP3 build-unit 前）：{folder.name} 在上次 audit PASS 後有檔案變動 {changed}。"
+            f"請重新執行 `zunft audit {folder}` 確認 VERDICT: PASS 後再 build-unit。"
+        )
+    return f"PASS check-audit（{folder.name}：KP2b 審查指紋吻合，{len(current)} 份規格／設計／測資檔無漂移）"
+
+
+__all__ = [
+    'AUDIT_PASS_FILE', 'CHEAT_LINE_RE', 'COMPARE_FILE', 'CORE_DIR', 'THIS_DIR', 'VALID_LANGS', 'VALID_WRITERS',
+    '_parse_prompt_sections', 'check_audit_pass', 'check_design', 'clear_audit_pass', 'compute_audit_fingerprint',
+    'precheck_all', 'record_audit_pass',
+]

@@ -483,3 +483,48 @@ def test_true_ast_complexity_and_cost_ledger(tmp_path):
     assert summary["total"]["cost_usd"] > 0
     report = cost_log.format_cost_report(summary)
     assert "architect" in report and "auditor" in report and "builder" in report and "TOTAL" in report
+
+
+def test_kp2b_audit_pass_fingerprint_lock(tmp_path):
+    """Verify KP2b -> KP3 mechanical lock blocks skipped audit, FLAG, and post-audit edits."""
+    unit = tmp_path / "calc_u"
+    unit.mkdir()
+    (unit / "spec.md").write_text("# calc_u\n\n## Goal\n- x\n\n## Requirements\n1. a\n\n## Scope\n- pure\n", encoding="utf-8")
+    (unit / "design.md").write_text(
+        "# calc_u\n\n### fn\n- 拿到：`x: int`\n- 交出：`int`\n- 要做的事：return x\n\n## Requirement Coverage\n- 1: fn\n",
+        encoding="utf-8",
+    )
+    (unit / "cases_fn.json").write_text(
+        json.dumps({"函式": "fn", "題": [{"名字": "a", "reqs": [1], "參數": [1], "預期": 1}]}),
+        encoding="utf-8",
+    )
+
+    # 1. No audit run -> blocked
+    with pytest.raises(ValueError, match="KP2b 未通過"):
+        KP.check_audit_pass(unit)
+
+    # 2. Audit PASS recorded -> passes
+    KP.record_audit_pass(unit, model="mock-auditor")
+    assert "PASS check-audit" in KP.check_audit_pass(unit)
+
+    # 3. Adding `- compare:` metadata line does NOT break audit fingerprint
+    (unit / "design.md").write_text(
+        (unit / "design.md").read_text(encoding="utf-8").replace("- 要做的事：return x", "- 要做的事：return x\n- compare：路數 1、巢狀 0、行數 2"),
+        encoding="utf-8",
+    )
+    assert "PASS check-audit" in KP.check_audit_pass(unit)
+
+    # 4. Modifying design.md logic after audit PASS -> blocked citing design.md
+    (unit / "design.md").write_text(
+        (unit / "design.md").read_text(encoding="utf-8").replace("return x", "return x + 1"),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="design.md"):
+        KP.check_audit_pass(unit)
+
+    # 5. Re-record PASS, then FLAG clears it -> blocked again
+    KP.record_audit_pass(unit, model="mock-auditor")
+    assert "PASS check-audit" in KP.check_audit_pass(unit)
+    KP.clear_audit_pass(unit)
+    with pytest.raises(ValueError, match="KP2b 未通過"):
+        KP.check_audit_pass(unit)

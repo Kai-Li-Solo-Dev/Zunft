@@ -138,6 +138,10 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
         elapsed_s=elapsed,
         detail=verdict["verdict"],
     )
+    if verdict["ok"]:
+        KP.record_audit_pass(folder, model=auditor_label)
+    else:
+        KP.clear_audit_pass(folder)
     summary = kp_audit_pack.format_audit_summary(folder.name, verdict, elapsed)
     report_name = "audit_report.md" if words_p.name == "spec.md" else "審查報告.md"
     (folder / report_name).write_text(summary + "\n", encoding="utf-8")

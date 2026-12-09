@@ -487,8 +487,10 @@ def run_build_unit(arguments):
     kp = _kp_mod()
     import 函式清單
 
-    # 1. 第 2 站放行門檻（含三語言 precheck、compare 門檻、標準 Prompt 禁塞行數）
+    # 1. 第 2 站放行門檻（KP2a 靜態預檢 + KP2b 審查指紋鎖）
     gate_msg = kp.check_design(folder)
+    audit_msg = kp.check_audit_pass(folder)
+    gate_msg = f"{gate_msg}\n{audit_msg}"
 
     # 2. 鎖定「法」（函式清單）——消滅雙軌繞過法的漏洞
     ok_law, law_said = 函式清單.check(folder)
