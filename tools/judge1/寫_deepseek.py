@@ -20,12 +20,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
+import zunft_config   # noqa: E402
 import 外面   # noqa: E402
 import 考   # noqa: E402
 
-DSH = "/home/kai/Projects/dsh-app/node_modules/.bin/dsh"
+DSH = os.environ.get("ZUNFT_DSH_BIN") or str(Path.home() / "Projects" / "dsh-app" / "node_modules" / ".bin" / "dsh")
 PATCH = os.environ.get("JUDGE1_DSH_PATCH", str(Path(__file__).resolve().parent / "dsh_deepseek.patch.yml"))
-COST = Path("/home/kai/Projects/dsh-app/or_gate_cost.jsonl")
+COST = Path(os.environ.get("ZUNFT_DSH_COST_LOG") or (Path.home() / "Projects" / "dsh-app" / "or_gate_cost.jsonl"))
 LABEL = "DeepSeek 1017"
 SECONDS = int(os.environ.get("JUDGE1_DSH_SECONDS", "400"))   # 一場最多等這麼久
 SAY = ("Read {prompt}{shared_note} in this folder. It is the task for one {language} function. Write the function into {file} in this folder. "
@@ -143,7 +144,7 @@ def main():
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
     print("第 1｜def {}｜{}｜假例子 {}｜輪 {}｜秒 {}｜{} 美元".format(name, row["狀態"], row["假例子"], calls, seconds, cost))
-    done = subprocess.run(["/home/kai/harness/tools/出口/bin/harness", "report", tag + "-1"], capture_output=True, text=True)
+    done = subprocess.run([zunft_config.find_cli_bin(), "report", tag + "-1"], capture_output=True, text=True)
     print((done.stdout or done.stderr).rstrip("\n"))
     sys.exit(0 if code == 0 else 3)
 

@@ -77,14 +77,14 @@ def _build_noisy_log() -> str:
         lines.append(f"[PASS] case_{i:02d}: input='雞腿 {i}斤' -> action=Confirm, items=[('雞腿', {i}, '斤')], latency=0.12s")
     lines.append("[FAIL] case_45_no_freeze_note: input='腿丁 5斤 不要冷凍' -> expected note='不要冷凍', actual note=''")
     lines.append("Traceback (most recent call last):")
-    lines.append('  File "/home/kai/products/line-orders/v2/bot/order_scan.py", line 64, in extract_order_notes')
+    lines.append('  File "/workspace/sample-app/v2/bot/order_scan.py", line 64, in extract_order_notes')
     lines.append('    assert "不要冷凍" in notes, f"missing freeze note: got={notes!r}"')
     lines.append("AssertionError: missing freeze note: got=[]")
     for i in range(46, 95):
         lines.append(f"[PASS] case_{i:02d}: input='翅 {i % 7 + 1}包' -> action=Confirm, items=[('翅', {i % 7 + 1}, '包')], latency=0.11s")
     lines.append("[FAIL] case_95_mock_compat: TypeError calling mock_runner(text, gnote)")
     lines.append("Traceback (most recent call last):")
-    lines.append('  File "/home/kai/products/line-orders/v2/bot/channel.py", line 142, in _make_runner_fn')
+    lines.append('  File "/workspace/sample-app/v2/bot/channel.py", line 142, in _make_runner_fn')
     lines.append("    return runner(text, gnote, shop_cfg)")
     lines.append("TypeError: <lambda>() takes 2 positional arguments but 3 were given")
     for i in range(96, 125):

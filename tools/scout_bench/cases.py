@@ -1,12 +1,13 @@
-"""Scout 盲測題庫與自動驗收器（取自 ~/products/line-orders 真實檔案）。"""
+"""Scout 盲測題庫與自動驗收器（設定 SCOUT_BENCH_REPO 環境變數指定目標專案目錄）。"""
 
+import os
 import re
 from pathlib import Path
 from typing import Any
 
 _LINE_NUM_PREFIX_RE = re.compile(r"^\s*L?\d+\s*[:|]\s?")
 
-LINE_ORDERS = "/home/kai/products/line-orders"
+LINE_ORDERS = os.environ.get("SCOUT_BENCH_REPO", "/workspace/sample-app")
 
 CASES: list[dict[str, Any]] = [
     {

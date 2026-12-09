@@ -30,7 +30,7 @@ Any companion LoRA adapter weights released alongside Zunft (such as **Gemma 4 E
 - **Noncommercial use**: **CC-BY-NC-4.0**
 - **Commercial use**: Covered by a Zunft commercial license agreement
 
-**Built with Gemma**: Companion LoRA adapters trained on Google Gemma base
-models are subject to the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).
-Downstream users must also comply with the Gemma Terms of Use and include this
-notice when redistributing derivatives.
+**Base Model Notice (Gemma 4 — Apache 2.0)**:
+- Base Gemma 4 weights are **not** included in Zunft; download them separately from Google.
+- Gemma 4 is licensed under the [Apache License 2.0](https://ai.google.dev/gemma/apache_2). If you redistribute Gemma 4 base weights alongside these adapters, you must retain Google's copyright and `NOTICE` file as required by Apache 2.0.
+- The **CC-BY-NC-4.0** / Zunft Commercial License terms above apply solely to Zunft's LoRA adapter weights, not to the Apache 2.0 base model.

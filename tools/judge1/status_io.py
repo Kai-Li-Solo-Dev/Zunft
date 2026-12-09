@@ -11,8 +11,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
-GUARD_PY = ROOT / "tools" / "product_guard" / "guard.py"
+GUARD_PY = HERE.parent / "product_guard" / "guard.py"
 for _p in (str(HERE), str(HERE / "core")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -126,7 +125,8 @@ def _scan_unit(repo: Path, unit_name: str, report: dict | None) -> dict:
 
 def _scan_product(repo: Path) -> dict:
     smap_p = zunft_paths.find_structure_map(repo)
-    report = _read_json(zunft_paths.find_acceptance(repo))
+    accept_p = zunft_paths.find_acceptance(repo)
+    report = _read_json(accept_p)
     unit_names: list[str] = []
     if smap_p.is_file():
         parsed = kp_prep.parse_structure_map(smap_p.read_text(encoding="utf-8", errors="ignore"))
@@ -146,6 +146,12 @@ def _scan_product(repo: Path) -> dict:
     })
     summary["path"] = str(repo)
     summary["addons"] = addons
+    summary["files"] = {
+        "structure_map": smap_p.name,
+        "acceptance": accept_p.name,
+        "units_dir": units_root.name,
+        "design_name": "design.md" if units_root.name == "units" else "設計.md",
+    }
     try:
         summary["rules_profile"] = zunft_rules.inspect_rules(str(repo))["profile"]
     except Exception:
@@ -154,15 +160,28 @@ def _scan_product(repo: Path) -> dict:
 
 
 def _has_guard_hook(repo: Path) -> bool:
-    if (repo / ".git" / "hooks" / "reference-transaction").exists():
-        return True
+    hook_file = repo / ".git" / "hooks" / "reference-transaction"
+    if hook_file.is_file() and os.access(hook_file, os.X_OK):
+        try:
+            txt = hook_file.read_text(encoding="utf-8", errors="ignore")
+            if "guard.py" in txt and " hook" in txt:
+                return True
+        except Exception:
+            pass
     try:
-        res = subprocess.run(
+        ev = subprocess.run(
+            ["git", "-C", str(repo), "config", "--get", "hook.harness-product-structure.event"],
+            capture_output=True, text=True, timeout=3,
+        )
+        cmd = subprocess.run(
             ["git", "-C", str(repo), "config", "--get", "hook.harness-product-structure.command"],
             capture_output=True, text=True, timeout=3,
         )
-        if res.returncode == 0 and "guard.py" in res.stdout:
-            return True
+        if ev.returncode == 0 and ev.stdout.strip() == "reference-transaction" and cmd.returncode == 0 and "guard.py" in cmd.stdout and " hook" in cmd.stdout:
+            ver = subprocess.run(["git", "--version"], capture_output=True, text=True, timeout=3)
+            m = re.search(r"(\d+)\.(\d+)", ver.stdout)
+            if m and (int(m.group(1)), int(m.group(2))) >= (2, 54):
+                return True
     except Exception:
         pass
     return False

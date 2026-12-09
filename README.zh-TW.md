@@ -181,6 +181,6 @@ bandit -r -lll tools/judge1 tools/cli tools/product_guard tools/scout_bench
 
 - **個人開發者、個人研究學習與非商業組織**：依 [PolyForm Noncommercial License 1.0.0](LICENSE) **永久免費使用與 Fork**。
 - **企業與商業團隊**：提供平實的小額商業授權 —— 詳見 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)。
-- **配套 LoRA 權重**：採 **CC-BY-NC-4.0** / 商業雙重授權，並遵守 [Gemma Terms of Use](https://ai.google.dev/gemma/terms)。
+- **配套 LoRA 權重**：採 **CC-BY-NC-4.0** / 商業雙重授權（以 Gemma 4 為底座，Gemma 4 採 [Apache 2.0](https://ai.google.dev/gemma/apache_2) 授權）。
 
 > **v0.2 路線圖說明**：所有使用者面向介面（CLI、Zunft Board、Skills、架構範本、文件與專案檔名）皆已英文原生並完整支援繁體中文；`tools/judge1/` 底層少數歷史內部 Python 模組名與註解列於 `v0.2` 漸進重構。

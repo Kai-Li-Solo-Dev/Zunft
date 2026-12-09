@@ -116,4 +116,4 @@ Zunft 並不把本機小模型當成「便宜版旗艦模型」。相反地，Zu
 ## 6. 授權與底座模型合規聲明
 
 - Zunft 釋出的配套 LoRA 權重採 **CC-BY-NC-4.0**（個人與非商業免費）與 **商業授權**（詳見 `COMMERCIAL-LICENSE.md`）雙重授權。
-- **Built with Gemma**：任何基於 Google Gemma 底座訓練的 LoRA 權重，皆須遵守 [Gemma Terms of Use](https://ai.google.dev/gemma/terms)。
+- **底座模型聲明（Gemma 4 — Apache 2.0）**：本配套 LoRA 以 Google Gemma 4 為底座，Gemma 4 採 [Apache 2.0](https://ai.google.dev/gemma/apache_2) 授權；底座權重不包含在 Zunft 內，CC-BY-NC-4.0／商業授權僅適用於 Zunft 釋出的 adapter 權重。

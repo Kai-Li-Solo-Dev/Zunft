@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-JUDGE = Path("/home/kai/harness/judge")
+JUDGE = Path(os.environ.get("ZUNFT_JUDGE_DIR") or (Path.home() / "harness" / "judge"))
 sys.path.insert(0, str(JUDGE / "實驗"))
 sys.path.insert(0, str(HERE))
 import 外面   # noqa: E402

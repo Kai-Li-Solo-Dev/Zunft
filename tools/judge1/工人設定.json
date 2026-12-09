@@ -6,7 +6,7 @@
     "hooks": [
      {
       "type": "command",
-      "command": "python3 -I /home/kai/harness/tools/hooks/design_mirror_hint.py"
+      "command": "python3 -I tools/hooks/design_mirror_hint.py"
      }
     ]
    },
@@ -15,7 +15,7 @@
     "hooks": [
      {
       "type": "command",
-      "command": "python3 -I /home/kai/harness/tools/hooks/design_mirror_hint.py"
+      "command": "python3 -I tools/hooks/design_mirror_hint.py"
      }
     ]
    }

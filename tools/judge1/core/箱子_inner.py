@@ -1,6 +1,6 @@
 """工作箱裡跑的那一半（臨時，2026-11-09）
 
-做什麼：在工作箱裡載入程式、跑每個輸入，回實際結果。由 箱子.py 用 python3 -c 在 ~/cs50/review/judge 裡跑（跟平常在那裡跑程式一樣，import pack_format 拿的是真的檔）。
+做什麼：在工作箱裡載入程式、跑每個輸入，回實際結果。由 箱子.py 用 python3 -c 在 JUDGE 目錄裡跑（跟平常在那裡跑程式一樣，import pack_format 拿的是真的檔）。
 原意：同 箱子.py：kai 11/09「the tool should be used in the same sandbox as both my local AI is working… make the real sandbox as real as normal working environment」。
 不做什麼：沒有預期、不判對錯。
 誰用：箱子.py（人和 Bolt 都不直接跑）。

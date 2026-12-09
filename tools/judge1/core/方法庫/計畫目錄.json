@@ -45,7 +45,7 @@
      "runs": [
       "'THESIS.md' -> ['# T', '', '## 目標', '內容', '']",
       "'沒換行.md' -> ['# 沒換行', '最後一行']",
-      "'沒有這份.md' -> 丟出 FileNotFoundError: [Errno 2] No such file or directory: '/home/kai/harness/judge/實驗/def/md_input_小檔/沒有這份.md'"
+      "'沒有這份.md' -> 丟出 FileNotFoundError: [Errno 2] No such file or directory: '/path/to/judge/實驗/def/md_input_小檔/沒有這份.md'"
      ]
     }
    ]

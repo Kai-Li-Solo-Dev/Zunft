@@ -8,14 +8,15 @@
 from __future__ import annotations
 
 import json
+import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parents[1]
-GUARD_PY = REPO_ROOT / "tools" / "product_guard" / "guard.py"
+GUARD_PY = HERE.parent / "product_guard" / "guard.py"
 
 
 def _write_if_missing(path: Path, content: str, created: list[str], skipped: list[str]) -> None:
@@ -28,19 +29,26 @@ def _write_if_missing(path: Path, content: str, created: list[str], skipped: lis
 
 
 def _install_guard_hook(repo: Path) -> str:
-    """透過 Git 設定安裝 product_guard hook（若已是 git repo）。"""
+    """安裝跨 Git 版本的 .git/hooks/reference-transaction product_guard hook。"""
     if not (repo / ".git").exists():
         try:
             subprocess.run(["git", "init", "-q"], cwd=repo, check=True, capture_output=True, text=True)
         except Exception as exc:
             return f"git init failed ({exc})"
-    cmd = f"{sys.executable} {GUARD_PY} reference-transaction"
+    hook_path = repo / ".git" / "hooks" / "reference-transaction"
     try:
-        subprocess.run(
-            ["git", "-C", str(repo), "config", "hook.harness-product-structure.command", cmd],
-            check=True, capture_output=True, text=True,
-        )
-        return "installed (git config hook.harness-product-structure.command)"
+        hook_path.parent.mkdir(parents=True, exist_ok=True)
+        py_q = shlex.quote(sys.executable)
+        guard_q = shlex.quote(str(GUARD_PY))
+        script = f"#!/bin/sh\n# Zunft product_guard hook\nexec {py_q} {guard_q} hook \"$@\"\n"
+        if hook_path.exists():
+            existing = hook_path.read_text(encoding="utf-8", errors="ignore")
+            if "guard.py" in existing and " hook" in existing:
+                os.chmod(hook_path, 0o755)
+                return "installed (.git/hooks/reference-transaction)"
+        hook_path.write_text(script, encoding="utf-8")
+        os.chmod(hook_path, 0o755)
+        return "installed (.git/hooks/reference-transaction)"
     except Exception as exc:
         return f"hook setup failed ({exc})"
 

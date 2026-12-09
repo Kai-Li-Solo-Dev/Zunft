@@ -30,9 +30,9 @@ BASE_URL = f"http://127.0.0.1:{PORT}"
 HEALTH_URL = f"{BASE_URL}/health"
 CHAT_URL = f"{BASE_URL}/v1/chat/completions"
 
-LLAMA_BIN = "/home/kai/llama-build/inkling-2card/build/bin/llama-server"
-MODEL_PATH = "/home/kai/models-scout/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf"
-HARNESS_ZONE = "/home/kai/.local/bin/harness-zone"
+LLAMA_BIN = os.environ.get("ZUNFT_LLAMA_BIN") or str(Path.home() / "llama-build" / "inkling-2card" / "build" / "bin" / "llama-server")
+MODEL_PATH = os.environ.get("ZUNFT_SCOUT_MODEL") or str(Path.home() / "models-scout" / "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf")
+HARNESS_ZONE = os.environ.get("ZUNFT_HARNESS_ZONE_BIN") or str(Path.home() / ".local" / "bin" / "harness-zone")
 ZONE_NAME = "scout-gemma4"
 TOUCH_FILE = Path("/tmp/scout_gemma4_last_used")
 USAGE_LOG = HERE / "usage.jsonl"

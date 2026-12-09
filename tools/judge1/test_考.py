@@ -1,10 +1,31 @@
 """考的檢查（會真的開工作箱跑，每個約一秒）。跑法：cd ~/harness/tools/judge1 && ~/harness/.venv/bin/python -m pytest -q test_考.py"""
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import 考 as K   # noqa: E402
+
+
+def _bwrap_available() -> bool:
+    if not sys.platform.startswith("linux") or not shutil.which("bwrap"):
+        return False
+    try:
+        r = subprocess.run(
+            ["bwrap", "--unshare-all", "--ro-bind", "/", "/", "true"],
+            capture_output=True, timeout=5,
+        )
+        return r.returncode == 0
+    except Exception:
+        return False
+
+
+_BWRAP_OK = _bwrap_available()
+_NEEDS_BWRAP = pytest.mark.skipif(not _BWRAP_OK, reason="bwrap --unshare-all unavailable in this environment")
 
 ASK = 'def ask(send, messages):\n    reply = send(messages, [])\n    if "error" in reply:\n        raise ValueError(reply["error"])\n    return reply["message"]["content"]\n'
 FAKES = ('def fake_send(messages, tools):\n    return {"message": {"content": "got " + str(len(messages))}}\n\n'
@@ -17,6 +38,7 @@ def cases_file(tmp_path, rows, name="ask"):
     return path
 
 
+@_NEEDS_BWRAP
 def test_fake_outside_thing_is_handed_to_the_function(tmp_path):
     """參數裡的 {"$假的": 名字} 換成假的東西；要丟錯的題照錯的種類和訊息比；寫錯的預期判成不對。"""
     rows = [{"名字": "有回", "參數": [{"$假的": "fake_send"}, [{"role": "user", "content": "hi"}]], "預期": "got 1"},
@@ -26,6 +48,7 @@ def test_fake_outside_thing_is_handed_to_the_function(tmp_path):
     assert [r["對"] for r in result["題"]] == [True, True, False] and result["過了"] == 2 and result["題數"] == 3
 
 
+@_NEEDS_BWRAP
 def test_front_code_and_old_single_input_cases(tmp_path):
     """已有的函式放在前面叫得到；舊寫法「輸入」（整個給最後一個參數）照樣考。"""
     rows = [{"名字": "一", "輸入": 2, "預期": 5}]
@@ -38,6 +61,7 @@ def test_program_that_cannot_load_fails_every_case(tmp_path):
     assert result["過了"] == 0 and "載入" in result
 
 
+@_NEEDS_BWRAP
 def test_files_before_and_after(tmp_path):
     """先有的檔叫函式以前就在；跑完的檔要在、字要一樣；每一題各自一個空資料夾。"""
     code = 'def note(path, word):\n    old = open(path).read() if __import__("os").path.exists(path) else ""\n    open(path, "w").write(old + word)\n'

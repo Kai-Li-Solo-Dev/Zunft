@@ -16,19 +16,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install dependencies
+      - name: Install dependencies (editable + wheel smoke test)
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           zunft --version
-      - name: Run CLI contract, functional, stability & guard tests
+      - name: Run full test suite (CLI, stability, board security, judge1, product_guard)
         run: |
           mkdir -p /tmp/zunft_ci_data
-          ZUNFT_DATA_DIR=/tmp/zunft_ci_data pytest -q \
-            tools/cli/test_cli_functional.py \
-            tools/cli/test_fact_report.py \
-            tools/judge1/test_stability_standards.py \
-            tools/product_guard/
+          ZUNFT_DATA_DIR=/tmp/zunft_ci_data pytest -q tools/
+      - name: Verify non-editable wheel install
+        run: |
+          python -m venv /tmp/zunft_wheel_venv
+          /tmp/zunft_wheel_venv/bin/pip install --no-build-isolation --no-deps .
+          /tmp/zunft_wheel_venv/bin/zunft --version
       - name: Run ruff static checks
         run: |
           ruff check --select F841,SIM115 \
@@ -38,6 +39,8 @@ jobs:
             tools/judge1/zunft_paths.py \
             tools/judge1/zunft_rules.py \
             tools/judge1/status_io.py \
+            tools/judge1/board_server.py \
+            tools/judge1/test_board_security.py \
             tools/product_guard/guard.py \
             tools/cli/server.py \
             tools/cli/bin/zunft \

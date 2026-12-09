@@ -21,11 +21,11 @@ import 函式清單  # noqa: E402
 import 已有的函式  # noqa: E402
 import 關鍵點 as KP  # noqa: E402
 
-DSH = "/home/kai/Projects/dsh-app/node_modules/.bin/dsh"
+DSH = os.environ.get("ZUNFT_DSH_BIN") or str(Path.home() / "Projects" / "dsh-app" / "node_modules" / ".bin" / "dsh")
 PATCH_DEEPSEEK = str(HERE / "dsh_deepseek.patch.yml")
 PATCH_INKLING = str(HERE / "dsh_inkling.patch.yml")
 PATCH_MCP = str(HERE / "dsh_工人.patch.yml")
-HARNESS_BIN_DIR = "/home/kai/harness/tools/出口/bin"
+HARNESS_BIN_DIR = str((HERE.parent / "cli" / "bin") if (HERE.parent / "cli" / "bin").is_dir() else (HERE.parent / "出口" / "bin"))
 TIMEOUT_SECS = int(os.environ.get("JUDGE1_ARCH_SECONDS", "600"))
 REPAIR_TIMEOUT_SECS = int(os.environ.get("JUDGE1_ARCH_REPAIR_SECONDS", "120"))
 

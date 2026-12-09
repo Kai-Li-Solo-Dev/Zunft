@@ -8,7 +8,7 @@
 箱子裡有什麼：
   - 整台的檔案照常看得到（唯讀），平常的 python3 和套件（含 ~/.local 的），工作目錄就是 judge 資料夾（JUDGE，真的位置）
   - judge 整個在，路徑一樣、可以寫，但寫的是複本，跑完就丟（真的檔、記錄不會被動到）
-  - 搬家前的路徑（~/cs50/review/judge，11/19 起是指到 judge 的捷徑）在箱子裡也通（old_path_args，11/20）：家目錄被蓋掉，捷徑要自己補
+  - 選配的舊路徑捷徑（透過 ZUNFT_OLD_JUDGE_SYMLINKS 環境變數指定）在箱子裡也能補回（old_path_args）
 拿掉的只有會出事的：家目錄其他東西（~/.bashrc 有金鑰）、/run（各種 socket）、HIDE 那幾個（/var 的系統紀錄、別的程式的暫存，11/19）、名字像金鑰的環境變數、往外的網路。
 """
 import ast
@@ -33,7 +33,7 @@ def hide_args():
     return out
 
 
-OLD_JUDGE = [HOME / "cs50" / "review" / "judge"]   # 搬家前的路徑，現在是指到 JUDGE 的捷徑；假例子、程式裡還有人寫它（read_transcript 的假例子、跑假例子.py）。捷徑拿掉時這裡一起拿掉（~/harness/搬家待辦.md）
+OLD_JUDGE = [Path(p).expanduser() for p in os.environ.get("ZUNFT_OLD_JUDGE_SYMLINKS", "").split(os.pathsep) if p.strip()]
 
 
 def old_path_args():

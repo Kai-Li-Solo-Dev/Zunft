@@ -12,5 +12,5 @@
         serverName: harness
         transport: stdio
         command: python3
-        args: ['/home/kai/harness/tools/出口/server.py']
+        args: ['tools/cli/server.py']
         toolCallTimeoutMs: 1200000   # 送一場最多十幾分鐘，前面有別人在送還要排隊

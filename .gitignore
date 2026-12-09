@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.hypothesis/
 .venv/
 dist/
 build/
@@ -8,6 +9,8 @@ build/
 .coverage
 zunft.toml
 tools/judge1/core/外面.json
+tools/scout_bench/usage.jsonl
+tools/scout_bench/results/*.json
 *.sqlite
 *.db
 .DS_Store

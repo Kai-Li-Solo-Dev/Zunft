@@ -167,6 +167,12 @@ const GLOSSARY = {
 };
 
 function t(k) { return I18N[lang][k]; }
+function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escAttr(s) { return escHtml(s); }
+function authHeaders() {
+  const tok = new URLSearchParams(window.location.search).get('token');
+  return tok ? { 'X-Zunft-Token': tok } : {};
+}
 function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 2200); }
 function copyCmd(cmd) { if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(()=>{}); showToast('已複製：' + cmd); }
 function toggleLang() { langManuallySet = true; lang = lang === 'zh' ? 'en' : 'zh'; document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '繁中'; render(); }
@@ -179,28 +185,27 @@ function openHelp(id) {
   const item = g[lang];
   document.getElementById('modalTitle').textContent = '💡 ' + item.title;
   document.getElementById('modalBody').innerHTML =
-    `<div class="qa-block"><div class="qa-q">${lang==='zh'?'這是什麼？':'What is this?'}</div><div>${item.what}</div></div>` +
-    `<div class="qa-block"><div class="qa-q">${lang==='zh'?'為什麼要這樣設計？':'Why?'}</div><div>${item.why}</div></div>`;
+    `<div class="qa-block"><div class="qa-q">${lang==='zh'?'這是什麼？':'What is this?'}</div><div>${escHtml(item.what)}</div></div>` +
+    `<div class="qa-block"><div class="qa-q">${lang==='zh'?'為什麼要這樣設計？':'Why?'}</div><div>${escHtml(item.why)}</div></div>`;
   document.getElementById('modalBg').classList.add('open');
 }
 async function openFile(repoId, ref) {
   document.getElementById('modalTitle').textContent = `📄 ${repoId} / ${ref}`;
   document.getElementById('modalBody').innerHTML = '<div class="sub">Loading...</div>';
   document.getElementById('modalBg').classList.add('open');
-  const r = await fetch(`/api/file?repo=${encodeURIComponent(repoId)}&ref=${encodeURIComponent(ref)}`);
+  const r = await fetch(`/api/file?repo=${encodeURIComponent(repoId)}&ref=${encodeURIComponent(ref)}`, { headers: authHeaders() });
   const txt = await r.text();
-  const safe = txt.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  document.getElementById('modalBody').innerHTML = `<div class="code-box">${safe}</div>`;
+  document.getElementById('modalBody').innerHTML = `<div class="code-box">${escHtml(txt)}</div>`;
 }
 
 function renderErrorCard(err, repoId) {
-  const esc = (s) => String(s || '').replace(/'/g, "\\'");
-  const qBtn = err.help_id ? `<button class="q-btn" onclick="openHelp('${err.help_id}')">?</button>` : '';
-  const refBtn = (err.source_ref && repoId) ? `<button class="ref-btn" onclick="openFile('${esc(repoId)}','${esc(err.source_ref)}')">📄 ${err.source_ref}</button>` : '';
+  const ownerSafe = String(err.owner || '').replace(/[^A-Za-z0-9_-]/g, '');
+  const qBtn = err.help_id ? `<button class="q-btn" data-help="${escAttr(err.help_id)}" onclick="openHelp(this.dataset.help)">?</button>` : '';
+  const refBtn = (err.source_ref && repoId) ? `<button class="ref-btn" data-repo="${escAttr(repoId)}" data-ref="${escAttr(err.source_ref)}" onclick="openFile(this.dataset.repo,this.dataset.ref)">📄 ${escHtml(err.source_ref)}</button>` : '';
   return `<div class="err-card" onclick="event.stopPropagation()">
-    <div class="err-head"><span class="owner-tag owner-${err.owner}">[${err.owner}]</span><span>${err.headline}</span>${qBtn}${refBtn}</div>
-    <div class="err-ev">${err.evidence}</div>
-    <div class="err-next"><code>${err.next_action}</code><button class="copy-btn" onclick="copyCmd('${esc(err.next_action)}')">複製</button></div>
+    <div class="err-head"><span class="owner-tag owner-${ownerSafe}">[${escHtml(err.owner)}]</span><span>${escHtml(err.headline)}</span>${qBtn}${refBtn}</div>
+    <div class="err-ev">${escHtml(err.evidence)}</div>
+    <div class="err-next"><code>${escHtml(err.next_action)}</code><button class="copy-btn" data-cmd="${escAttr(err.next_action)}" onclick="copyCmd(this.dataset.cmd)">複製</button></div>
   </div>`;
 }
 
@@ -234,10 +239,11 @@ function render() {
   // Hardware
   const hw = STATE.hardware || {};
   const gpus = hw.gpus || [];
-  let hwCols = `<div class="hw-metric"><div class="lbl">CPU</div><div class="val">${hw.cpu_pct ?? 0}%</div><div class="bar"><i style="width:${hw.cpu_pct ?? 0}%"></i></div></div>` +
-    `<div class="hw-metric"><div class="lbl">RAM</div><div class="val">${hw.ram_pct ?? 0}%</div><div class="bar"><i style="width:${hw.ram_pct ?? 0}%"></i></div></div>`;
+  const clampPct = (v) => Math.max(0, Math.min(100, Number(v) || 0));
+  let hwCols = `<div class="hw-metric"><div class="lbl">CPU</div><div class="val">${clampPct(hw.cpu_pct)}%</div><div class="bar"><i style="width:${clampPct(hw.cpu_pct)}%"></i></div></div>` +
+    `<div class="hw-metric"><div class="lbl">RAM</div><div class="val">${clampPct(hw.ram_pct)}%</div><div class="bar"><i style="width:${clampPct(hw.ram_pct)}%"></i></div></div>`;
   for (const g of gpus) {
-    hwCols += `<div class="hw-metric"><div class="lbl">${g.name}</div><div class="val">${(g.used_mb/1024).toFixed(1)}G/${(g.total_mb/1024).toFixed(0)}G</div><div class="bar"><i style="width:${g.pct}%;background:#38bdf8"></i></div></div>`;
+    hwCols += `<div class="hw-metric"><div class="lbl">${escHtml(g.name)}</div><div class="val">${((Number(g.used_mb)||0)/1024).toFixed(1)}G/${((Number(g.total_mb)||0)/1024).toFixed(0)}G</div><div class="bar"><i style="width:${clampPct(g.pct)}%;background:#38bdf8"></i></div></div>`;
   }
   document.getElementById('hwBox').innerHTML = `<div class="hw-card"><div class="hw-row">${hwCols}</div></div>`;
 
@@ -246,99 +252,106 @@ function render() {
     const p = STATE.products.find(x => x.id === selectedProductId);
     const u = p.units.find(x => x.name === selectedUnitName) || p.units[0];
     const done = p.units.filter(x => x.overall === 'pass').length;
-    let html = `<button class="back-btn" onclick="selectedProductId=null;render()">${t('back')}</button>`;
-    html += `<div class="card" style="cursor:default;"><div class="card-head"><div class="card-title">${p.name} <span class="pill idle">${done}/${p.units.length}</span></div><span class="pill ${p.guard_status==='OK'?'pass':p.guard_status==='BLOCK'?'fail':'wait'}">Guard ${p.guard_status}</span></div>`;
-    html += `<div class="sub">${p.path} · <button class="ref-btn" onclick="openFile('${p.id}','結構圖.md')">📄 結構圖.md</button> <button class="ref-btn" onclick="openFile('${p.id}','產品驗收.json')">📄 產品驗收.json</button></div></div>`;
+    const files = p.files || {};
+    const smapFile = files.structure_map || '結構圖.md';
+    const acceptFile = files.acceptance || '產品驗收.json';
+    const unitsDir = files.units_dir || 'py工作';
+    const designName = files.design_name || '設計.md';
+    let html = `<button class="back-btn" onclick="selectedProductId=null;render()">${escHtml(t('back'))}</button>`;
+    html += `<div class="card" style="cursor:default;"><div class="card-head"><div class="card-title">${escHtml(p.name)} <span class="pill idle">${done}/${p.units.length}</span></div><span class="pill ${p.guard_status==='OK'?'pass':p.guard_status==='BLOCK'?'fail':'wait'}">Guard ${escHtml(p.guard_status)}</span></div>`;
+    html += `<div class="sub">${escHtml(p.path)} · <button class="ref-btn" data-repo="${escAttr(p.id)}" data-ref="${escAttr(smapFile)}" onclick="openFile(this.dataset.repo,this.dataset.ref)">📄 ${escHtml(smapFile)}</button> <button class="ref-btn" data-repo="${escAttr(p.id)}" data-ref="${escAttr(acceptFile)}" onclick="openFile(this.dataset.repo,this.dataset.ref)">📄 ${escHtml(acceptFile)}</button></div></div>`;
 
     if (p.addons && p.addons.length) {
-      html += `<div class="sec-title"><span>${t('guardTitle')}</span></div>`;
+      html += `<div class="sec-title"><span>${escHtml(t('guardTitle'))}</span></div>`;
       for (const ad of p.addons) {
-        html += `<div class="card ${ad.state==='BLOCK'?'danger':'waiting'}" style="cursor:default;"><div class="card-head"><code>${ad.file}</code><span class="pill ${ad.state==='BLOCK'?'fail':'wait'}">${ad.count}/${ad.limit} · ${ad.state}</span></div></div>`;
+        html += `<div class="card ${ad.state==='BLOCK'?'danger':'waiting'}" style="cursor:default;"><div class="card-head"><code>${escHtml(ad.file)}</code><span class="pill ${ad.state==='BLOCK'?'fail':'wait'}">${Number(ad.count)||0}/${Number(ad.limit)||0} · ${escHtml(ad.state)}</span></div></div>`;
       }
     }
 
     if (p.units.length) {
-      html += `<div class="sec-title"><span>${t('unitsTitle')}</span></div><div class="unit-bar">`;
+      html += `<div class="sec-title"><span>${escHtml(t('unitsTitle'))}</span></div><div class="unit-bar">`;
       for (const one of p.units) {
         const icon = one.overall==='pass'?'✅':one.overall==='fail'?'❌':one.overall==='wait'?'⚠':'⏸';
-        html += `<button class="unit-pill ${u && one.name===u.name?'active':''}" onclick="selectUnit('${one.name}')">${icon} ${one.name}</button>`;
+        html += `<button class="unit-pill ${u && one.name===u.name?'active':''}" data-unit="${escAttr(one.name)}" onclick="selectUnit(this.dataset.unit)">${icon} ${escHtml(one.name)}</button>`;
       }
       html += `</div>`;
     }
 
     if (u) {
-      html += `<div class="sec-title"><span>${t('stagesTitle')} (${u.name})</span><span><button class="ref-btn" onclick="openFile('${p.id}','py工作/${u.name}/設計.md')">📄 設計.md</button></span></div>`;
+      const designRef = `${unitsDir}/${u.name}/${designName}`;
+      html += `<div class="sec-title"><span>${escHtml(t('stagesTitle'))} (${escHtml(u.name)})</span><span><button class="ref-btn" data-repo="${escAttr(p.id)}" data-ref="${escAttr(designRef)}" onclick="openFile(this.dataset.repo,this.dataset.ref)">📄 ${escHtml(designName)}</button></span></div>`;
       u.stages.forEach((st, i) => {
         const open = openStageIdx === i;
-        html += `<div class="stage-card"><div class="stage-head" onclick="toggleStage(${i})"><div><b style="display:inline-flex;align-items:center;gap:6px;">${t('stageNames')[i]} <button class="q-btn" onclick="event.stopPropagation();openHelp('${st.key}')">?</button></b><div class="sub" style="margin-top:2px;">${st.summary || '—'}${st.model_slot ? ' · ' + st.model_slot : ''}</div></div><span class="pill ${st.status}">${t('statusLabel')[st.status] || st.status}</span></div>`;
+        const stSafe = String(st.status || 'pending').replace(/[^a-z]/g, '');
+        html += `<div class="stage-card"><div class="stage-head" onclick="toggleStage(${i})"><div><b style="display:inline-flex;align-items:center;gap:6px;">${escHtml(t('stageNames')[i])} <button class="q-btn" data-help="${escAttr(st.key)}" onclick="event.stopPropagation();openHelp(this.dataset.help)">?</button></b><div class="sub" style="margin-top:2px;">${escHtml(st.summary || '—')}${st.model_slot ? ' · ' + escHtml(st.model_slot) : ''}</div></div><span class="pill ${stSafe}">${escHtml(t('statusLabel')[st.status] || st.status)}</span></div>`;
         if (open) {
-          html += `<div class="stage-body"><div style="padding-top:8px;">${st.summary || '—'}</div>` + (st.error ? renderErrorCard(st.error, p.id) : '') + `</div>`;
+          html += `<div class="stage-body"><div style="padding-top:8px;">${escHtml(st.summary || '—')}</div>` + (st.error ? renderErrorCard(st.error, p.id) : '') + `</div>`;
         }
         html += `</div>`;
       });
     } else {
-      html += `<div class="sub">此產品尚未建立 結構圖.md / py工作 單元。</div>`;
+      html += `<div class="sub">${lang==='zh'?'此產品尚未建立結構圖／單元。':'No units registered in this product yet.'}</div>`;
     }
     app.innerHTML = html;
     return;
   }
 
   if (activeTab === 'overview') {
-    let html = (totalWait + totalAlert > 0) ? `<div class="alert-capsule" onclick="setTab('${totalWait?'waiting':'alerts'}')"><span>${t('capsule')(totalWait, totalAlert)}</span><span>›</span></div>` : '';
-    html += `<div class="sec-title"><span>${t('products')}</span><span>${STATE.products.length} repos</span></div>`;
+    let html = (totalWait + totalAlert > 0) ? `<div class="alert-capsule" onclick="setTab('${totalWait?'waiting':'alerts'}')"><span>${escHtml(t('capsule')(totalWait, totalAlert))}</span><span>›</span></div>` : '';
+    html += `<div class="sec-title"><span>${escHtml(t('products'))}</span><span>${STATE.products.length} repos</span></div>`;
     for (const p of STATE.products) {
       const done = p.units.filter(x => x.overall === 'pass').length;
       const fu = p.units.find(x => x.name === p.focus_unit) || p.units[p.units.length - 1];
-      html += `<div class="card ${p.urgency===0?'danger':p.urgency===1?'waiting':''}" onclick="openProduct('${p.id}')">`;
-      html += `<div class="card-head"><div class="card-title">${p.name} <span class="pill idle">${done}/${p.units.length}</span>${fu?`<span class="pill idle">${fu.name}</span>`:''}</div><span class="pill ${p.guard_status==='OK'?'pass':p.guard_status==='BLOCK'?'fail':'wait'}">Guard ${p.guard_status}</span></div>`;
+      html += `<div class="card ${p.urgency===0?'danger':p.urgency===1?'waiting':''}" data-repo="${escAttr(p.id)}" onclick="openProduct(this.dataset.repo)">`;
+      html += `<div class="card-head"><div class="card-title">${escHtml(p.name)} <span class="pill idle">${done}/${p.units.length}</span>${fu?`<span class="pill idle">${escHtml(fu.name)}</span>`:''}</div><span class="pill ${p.guard_status==='OK'?'pass':p.guard_status==='BLOCK'?'fail':'wait'}">Guard ${escHtml(p.guard_status)}</span></div>`;
       if (fu) {
         const activeSt = fu.stages.find(s => s.status==='fail'||s.status==='wait'||s.status==='run') || fu.stages[fu.stages.length - 1];
-        html += `<div class="sub">${activeSt.summary || '—'}</div>`;
-        html += `<div class="stage-strip">` + fu.stages.map((s, idx) => `<div class="st-dot ${s.status}">${['KP1','ARCH','KP2a','KP2b','KP3','KP4'][idx]}</div>`).join('') + `</div>`;
+        html += `<div class="sub">${escHtml(activeSt.summary || '—')}</div>`;
+        html += `<div class="stage-strip">` + fu.stages.map((s, idx) => `<div class="st-dot ${String(s.status||'pending').replace(/[^a-z]/g,'')}">${['KP1','ARCH','KP2a','KP2b','KP3','KP4'][idx]}</div>`).join('') + `</div>`;
       } else {
-        html += `<div class="sub">尚未登記單元（點開查看 Git Guard 狀態）</div>`;
+        html += `<div class="sub">${lang==='zh'?'尚未登記單元（點開查看 Git Guard 狀態）':'No units registered yet (tap for Git Guard status)'}</div>`;
       }
       html += `</div>`;
     }
     app.innerHTML = html;
   } else if (activeTab === 'waiting') {
-    let html = `<div class="sec-title"><span>${t('waitingTitle')}</span></div>`;
+    let html = `<div class="sec-title"><span>${escHtml(t('waitingTitle'))}</span></div>`;
     let items = 0;
     for (const p of STATE.products) {
       if (p.guard_status === 'BLOCK') {
         items++;
-        html += `<div class="card danger" onclick="openProduct('${p.id}')"><div class="card-head"><div class="card-title">${p.name}</div><span class="pill fail">3 次熔斷 BLOCK</span></div><div class="sub">存在達上限的未驗證 Add-on，需討論重設計。</div></div>`;
+        html += `<div class="card danger" data-repo="${escAttr(p.id)}" onclick="openProduct(this.dataset.repo)"><div class="card-head"><div class="card-title">${escHtml(p.name)}</div><span class="pill fail">3 次熔斷 BLOCK</span></div><div class="sub">存在達上限的未驗證 Add-on，需討論重設計。</div></div>`;
       }
       for (const u of p.units) {
         u.stages.forEach((s, idx) => {
           if (s.status === 'wait') {
             items++;
-            html += `<div class="card waiting" onclick="openProduct('${p.id}','${u.name}')"><div class="card-head"><div class="card-title">${p.name} / ${u.name}</div><span class="pill wait">${t('stageNames')[idx]}</span></div>${s.error ? renderErrorCard(s.error, p.id) : `<div class="sub">${s.summary}</div>`}</div>`;
+            html += `<div class="card waiting" data-repo="${escAttr(p.id)}" data-unit="${escAttr(u.name)}" onclick="openProduct(this.dataset.repo,this.dataset.unit)"><div class="card-head"><div class="card-title">${escHtml(p.name)} / ${escHtml(u.name)}</div><span class="pill wait">${escHtml(t('stageNames')[idx])}</span></div>${s.error ? renderErrorCard(s.error, p.id) : `<div class="sub">${escHtml(s.summary)}</div>`}</div>`;
           }
         });
       }
     }
-    if (!items) html += `<div class="sub">${t('noWait')}</div>`;
+    if (!items) html += `<div class="sub">${escHtml(t('noWait'))}</div>`;
     app.innerHTML = html;
   } else {
-    let html = `<div class="sec-title"><span>${t('alertsTitle')}</span></div>`;
+    let html = `<div class="sec-title"><span>${escHtml(t('alertsTitle'))}</span></div>`;
     let items = 0;
     for (const e of docIssues) { items++; html += renderErrorCard(e, ''); }
     for (const p of STATE.products) {
       for (const ad of (p.addons || [])) {
         items++;
-        html += `<div class="card ${ad.state==='BLOCK'?'danger':'waiting'}" onclick="openProduct('${p.id}')"><div class="card-head"><div class="card-title">${p.name} · <code>${ad.file}</code></div><span class="pill ${ad.state==='BLOCK'?'fail':'wait'}">${ad.count}/${ad.limit} · ${ad.state}</span></div></div>`;
+        html += `<div class="card ${ad.state==='BLOCK'?'danger':'waiting'}" data-repo="${escAttr(p.id)}" onclick="openProduct(this.dataset.repo)"><div class="card-head"><div class="card-title">${escHtml(p.name)} · <code>${escHtml(ad.file)}</code></div><span class="pill ${ad.state==='BLOCK'?'fail':'wait'}">${Number(ad.count)||0}/${Number(ad.limit)||0} · ${escHtml(ad.state)}</span></div></div>`;
       }
       for (const u of p.units) {
         u.stages.forEach((s, idx) => {
           if (s.status === 'fail') {
             items++;
-            html += `<div class="card danger" onclick="openProduct('${p.id}','${u.name}')"><div class="card-head"><div class="card-title">${p.name} / ${u.name}</div><span class="pill fail">${t('stageNames')[idx]} FAIL</span></div>${s.error ? renderErrorCard(s.error, p.id) : `<div class="sub">${s.summary}</div>`}</div>`;
+            html += `<div class="card danger" data-repo="${escAttr(p.id)}" data-unit="${escAttr(u.name)}" onclick="openProduct(this.dataset.repo,this.dataset.unit)"><div class="card-head"><div class="card-title">${escHtml(p.name)} / ${escHtml(u.name)}</div><span class="pill fail">${escHtml(t('stageNames')[idx])} FAIL</span></div>${s.error ? renderErrorCard(s.error, p.id) : `<div class="sub">${escHtml(s.summary)}</div>`}</div>`;
           }
         });
       }
     }
-    if (!items) html += `<div class="sub">${t('noAlerts')}</div>`;
+    if (!items) html += `<div class="sub">${escHtml(t('noAlerts'))}</div>`;
     app.innerHTML = html;
   }
   if (showJson) document.getElementById('jsonDump').textContent = JSON.stringify(STATE, null, 2);
@@ -346,16 +359,17 @@ function render() {
 
 async function loadStatus(toast) {
   try {
-    const r = await fetch('/api/status');
+    const r = await fetch('/api/status', { headers: authHeaders() });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
     STATE = await r.json();
     if (!langManuallySet && STATE.lang) {
       lang = STATE.lang === 'en' ? 'en' : 'zh';
       document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '繁中';
     }
     render();
-    if (toast) showToast('已更新真實狀態');
+    if (toast) showToast(lang === 'zh' ? '已更新真實狀態' : 'Refreshed live status');
   } catch (e) {
-    document.getElementById('app').innerHTML = `<div class="sub">無法連線 /api/status：${e}</div>`;
+    document.getElementById('app').innerHTML = `<div class="sub">${lang==='zh'?'無法連線 /api/status：':'Failed to reach /api/status: '}${escHtml(e)}</div>`;
   }
 }
 loadStatus(false);

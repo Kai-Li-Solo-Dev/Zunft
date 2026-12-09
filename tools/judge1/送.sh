@@ -19,9 +19,13 @@
 main() {
 set -uo pipefail
 
-JUDGE=/home/kai/harness/judge
-SCHEDULE=/home/kai/Projects/SCHEDULE-li-dev.md
-MODEL=${JUDGE1_MODEL:-}   # 沒給環境變數：下面讀到 prompt 以後看這支 py 的資料夾有沒有 本機AI.txt，都沒有就是 flint
+JUDGE="${ZUNFT_JUDGE_DIR:-$HOME/harness/judge}"
+SCHEDULE="${ZUNFT_SCHEDULE_FILE:-$HOME/Projects/SCHEDULE-li-dev.md}"
+LLAMA_INKLING_BIN="${ZUNFT_LLAMA_BIN:-$HOME/llama-build/inkling-2card/build/bin/llama-server}"
+LLAMA_UP_BIN="${ZUNFT_LLAMA_UP_BIN:-$HOME/llama-build/up-master/build-7586/bin/llama-server}"
+INKLING_ENGINE_BIN="${ZUNFT_INKLING_ENGINE_BIN:-$HOME/history/harness/py工作/inkling_engine2/inkling_engine2}"
+HARNESS_ZONE_BIN="${ZUNFT_HARNESS_ZONE_BIN:-$HOME/.local/bin/harness-zone}"
+MODEL=${JUDGE1_MODEL:-}   # 沒給環境變數：下面讀到 prompt 以後看這支單元的 mode.txt / 模式.txt，都沒有則依 zunft.toml 模式決定
 
 if [ "$#" -ne 2 ]; then
     sed -n '2,5p' "$0"
@@ -30,89 +34,105 @@ fi
 prompt=$(realpath "$1")
 cases=$(realpath "$2")
 beside=import.txt   # 這支 py 的函式共用的東西：Python 是 import.txt；模式.txt 寫「語言：rust」的是 型別.rs（use 和共用的型別）
-mode_file="$(dirname "$cases")/模式.txt"
-[ -f "$mode_file" ] || mode_file="$(dirname "$cases")/../模式.txt"   # 引擎裡的一支沒有自己的 模式.txt 就照引擎的（跟 考.py 的 language_of 一樣，11/29）
-if grep -qE '^語言[：:][[:space:]]*rust' "$mode_file" 2>/dev/null; then
+unit_dir="$(dirname "$cases")"
+mode_file="$unit_dir/模式.txt"
+[ -f "$mode_file" ] || mode_file="$unit_dir/mode.txt"
+[ -f "$mode_file" ] || mode_file="$unit_dir/../模式.txt"   # 引擎裡的一支沒有自己的 模式.txt 就照引擎的（跟 考.py 的 language_of 一樣，11/29）
+[ -f "$mode_file" ] || mode_file="$unit_dir/../mode.txt"
+if grep -qiE '^(語言|language|lang)[：:][[:space:]]*rust' "$mode_file" 2>/dev/null; then
     beside=型別.rs
-    if [ ! -f "$(dirname "$cases")/型別.rs" ] && [ -f "$(dirname "$cases")/../型別.rs" ]; then
+    if [ ! -f "$unit_dir/型別.rs" ] && [ -f "$unit_dir/../型別.rs" ]; then
         beside=../型別.rs   # 引擎裡的一支：型別在上一層（整個引擎共用的一份）
     fi
 fi
-if grep -qE '^語言[：:][[:space:]]*c[[:space:]]*$' "$mode_file" 2>/dev/null; then
+if grep -qiE '^(語言|language|lang)[：:][[:space:]]*c[[:space:]]*$' "$mode_file" 2>/dev/null; then
     beside=型別.h   # C 的一支（11/29）：這一支的 型別.h（#include 和共用的型別），考的時候放最前面
 fi
-for f in "$prompt" "$cases" "$(dirname "$cases")/$beside"; do
+for f in "$prompt" "$cases" "$unit_dir/$beside"; do
     if [ ! -f "$f" ]; then
         echo "沒有這個檔：$f"
         exit 2
     fi
 done
 
-if [ -z "$MODEL" ] && [ ! -f "$(dirname "$prompt")/模式.txt" ] && [ -f "$(dirname "$prompt")/../模式.txt" ] && [ -f "$(dirname "$prompt")/../型別.rs" ]; then   # 引擎裡的一支沒有自己的 模式.txt：誰寫照引擎的（11/29：不然會掉到預設的 flint、去開兩張卡）
-    MODEL=$(sed -n 's/^誰寫[：:][[:space:]]*//p' "$(dirname "$prompt")/../模式.txt" | head -1 | tr -d ' \n')
+_read_builder() {
+    [ -f "$1" ] || return 0
+    sed -nE 's/^(誰寫|builder)[：:][[:space:]]*//Ip' "$1" | head -1 | tr -d ' \r\n'
+}
+if [ -z "$MODEL" ] && [ ! -f "$unit_dir/模式.txt" ] && [ ! -f "$unit_dir/mode.txt" ] && [ -f "$unit_dir/../型別.rs" ]; then
+    MODEL=$(_read_builder "$unit_dir/../模式.txt")
+    [ -n "$MODEL" ] || MODEL=$(_read_builder "$unit_dir/../mode.txt")
 fi
-if [ -z "$MODEL" ] && [ -f "$(dirname "$prompt")/模式.txt" ]; then   # 這支 py 的模式（設環境的人開工前挑的開關，一行一格）：「誰寫：deepseek」（kai 11/24 Y：mode 和 plug-in 分開放）
-    MODEL=$(sed -n 's/^誰寫[：:][[:space:]]*//p' "$(dirname "$prompt")/模式.txt" | head -1 | tr -d ' \n')
+if [ -z "$MODEL" ]; then
+    MODEL=$(_read_builder "$unit_dir/模式.txt")
+    [ -n "$MODEL" ] || MODEL=$(_read_builder "$unit_dir/mode.txt")
 fi
-if [ -z "$MODEL" ] && [ -f "$(dirname "$prompt")/本機AI.txt" ]; then   # 11/24 以前的資料夾：誰寫放在 本機AI.txt   # 這支 py 定了用誰寫（一行：flint、flint-terse、inkling、inkling-unc 或 deepseek）
-    MODEL=$(tr -d ' \n' < "$(dirname "$prompt")/本機AI.txt")
+if [ -z "$MODEL" ] && [ -f "$unit_dir/本機AI.txt" ]; then
+    MODEL=$(tr -d ' \r\n' < "$unit_dir/本機AI.txt")
 fi
-MODEL=${MODEL:-gemma4}
+if [ -z "$MODEL" ]; then
+    rt_mode=$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import zunft_config; print(zunft_config.get_runtime_mode())' "$(dirname "$0")" 2>/dev/null || echo hybrid)
+    if [ "$rt_mode" = "cloud" ]; then
+        MODEL=deepseek
+    else
+        MODEL=gemma4
+    fi
+fi
 # 每個模型的開法：跟 judge/實驗/模型卡.json 那張卡的開法一樣，改了模型卡這裡也要改。
 case "$MODEL" in
     flint)
         PORT=8071; LABEL="Flint 40B"; CARDS="0,1"; BORROW="3060＋2060（Flint -ts 4,1、32K）"; RUNNER=flint
-        SERVER=(nice -n 10 taskset -c 0-5 /home/kai/llama-build/up-master/build-7586/bin/llama-server
-               -m /home/kai/models-backup/flint-UD-Q4_K_XL.gguf --host 127.0.0.1 --port "$PORT"
+        SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_UP_BIN"
+               -m "$HOME/models-backup/flint-UD-Q4_K_XL.gguf" --host 127.0.0.1 --port "$PORT"
                -t 4 -ngl 99 -ts 4,1 --n-cpu-moe 20 -c 32768 -np 1 -fa on --jinja
                --reasoning-format deepseek --top-k 20 --min-p 0) ;;
     flint-terse)   # Flint 掛 gyohng 的 flint-terse LoRA（推理比較短）：作者只支援官方 int4 這個底；跑的設定照 flint（11/24 kai「Try Flint. Less thinking one」）
         PORT=8071; LABEL="Flint 40B terse"; CARDS="0,1"; BORROW="3060＋2060（Flint terse -ts 4,1、32K）"; RUNNER=flint
-        SERVER=(nice -n 10 taskset -c 0-5 /home/kai/llama-build/up-master/build-7586/bin/llama-server
-               -m /home/kai/models-backup/flint-int4/flint-int4-q4_1.gguf --lora /home/kai/models-backup/flint-terse-lora/flint-terse.gguf
+        SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_UP_BIN"
+               -m "$HOME/models-backup/flint-int4/flint-int4-q4_1.gguf" --lora "$HOME/models-backup/flint-terse-lora/flint-terse.gguf"
                --host 127.0.0.1 --port "$PORT"
                -t 4 -ngl 99 -ts 4,1 --n-cpu-moe 20 -c 32768 -np 1 -fa on --jinja
                --reasoning-format deepseek --top-k 20 --min-p 0) ;;
     inkling)   # 12/5：自家雙卡引擎 inkling_engine2 serve normal 動態掛載 k08 F16 LoRA（0 精度損失、對齊訓練溫度 1.0）
         PORT=8081; LABEL="Inkling 2 Mini k08-lora (inkling_engine2)"; CARDS="0,1"; BORROW="3060＋2060（inkling_engine2 normal、k08 F16 LoRA）"; RUNNER=inkling
         DSH_PATCH="$(dirname "$0")/dsh_inkling.patch.yml"
-        SERVER=(env INKLING_DEFAULT_TEMP=1.0 nice -n 10 taskset -c 0-5 /home/kai/history/harness/py工作/inkling_engine2/inkling_engine2
-               serve normal /home/kai/models-inkling/Inkling-2-Mini-IQ4_NL.gguf "127.0.0.1:$PORT"
-               --lora /home/kai/models-inkling/k08-lora/k08-lora-F16.gguf) ;;
+        SERVER=(env INKLING_DEFAULT_TEMP=1.0 nice -n 10 taskset -c 0-5 "$INKLING_ENGINE_BIN"
+               serve normal "$HOME/models-inkling/Inkling-2-Mini-IQ4_NL.gguf" "127.0.0.1:$PORT"
+               --lora "$HOME/models-inkling/k08-lora/k08-lora-F16.gguf") ;;
     inkling-base)   # 原版未微調 Inkling 2 Mini（留著對照／退回用）
         PORT=8081; LABEL="Inkling 2 Mini"; CARDS="0,1"; BORROW="3060＋2060（inkling_engine2 shared、原版）"; RUNNER=inkling
         DSH_PATCH="$(dirname "$0")/dsh_inkling.patch.yml"
-        SERVER=(nice -n 10 taskset -c 0-5 /home/kai/history/harness/py工作/inkling_engine2/inkling_engine2
-               serve shared /home/kai/models-inkling/Inkling-2-Mini-IQ4_NL.gguf "127.0.0.1:$PORT") ;;
+        SERVER=(nice -n 10 taskset -c 0-5 "$INKLING_ENGINE_BIN"
+               serve shared "$HOME/models-inkling/Inkling-2-Mini-IQ4_NL.gguf" "127.0.0.1:$PORT") ;;
     inkling-selftune|inkling-k08)   # 12/5：自家引擎 inkling_engine2 動態掛載 k08 F16 LoRA（考試模式不靜默退回 DeepSeek）
         PORT=8081; LABEL="Inkling self-fine-tuning（inkling_engine2＋F16 外掛）"; CARDS="0,1"; BORROW="3060＋2060（inkling_engine2 normal、k08 F16 LoRA）"; RUNNER=inkling; ALLOW_FALLBACK=0
         DSH_PATCH="$(dirname "$0")/dsh_inkling.patch.yml"
-        SERVER=(env INKLING_DEFAULT_TEMP=1.0 nice -n 10 taskset -c 0-5 /home/kai/history/harness/py工作/inkling_engine2/inkling_engine2
-               serve normal /home/kai/models-inkling/Inkling-2-Mini-IQ4_NL.gguf "127.0.0.1:$PORT"
-               --lora /home/kai/models-inkling/k08-lora/k08-lora-F16.gguf) ;;
+        SERVER=(env INKLING_DEFAULT_TEMP=1.0 nice -n 10 taskset -c 0-5 "$INKLING_ENGINE_BIN"
+               serve normal "$HOME/models-inkling/Inkling-2-Mini-IQ4_NL.gguf" "127.0.0.1:$PORT"
+               --lora "$HOME/models-inkling/k08-lora/k08-lora-F16.gguf") ;;
     inkling-llama)   # 對照組：llama.cpp（inkling-2card）跑原本的 IQ4_NL
         PORT=8081; LABEL="Inkling 2 Mini（llama.cpp）"; CARDS="0,1"; BORROW="3060＋2060（llama.cpp inkling-2card、原本）"; RUNNER=inkling; ALLOW_FALLBACK=0
         DSH_PATCH="$(dirname "$0")/dsh_inkling.patch.yml"
-        SERVER=(env LLAMA_INKLING_OUTER_DEV=1 nice -n 10 taskset -c 0-5 /home/kai/llama-build/inkling-2card/build/bin/llama-server
-               -m /home/kai/models-inkling/Inkling-2-Mini-IQ4_NL.gguf --host 127.0.0.1 --port "$PORT" -t 4 -c 32768 -np 1
+        SERVER=(env LLAMA_INKLING_OUTER_DEV=1 nice -n 10 taskset -c 0-5 "$LLAMA_INKLING_BIN"
+               -m "$HOME/models-inkling/Inkling-2-Mini-IQ4_NL.gguf" --host 127.0.0.1 --port "$PORT" -t 4 -c 32768 -np 1
                -fa on --jinja --reasoning-format deepseek -ngl 99 -ub 256 -ts 1,0 -ot 'blk\.(5|1[89]|2[0-3])\.ffn_.*_exps\.weight=CPU') ;;
     inkling-unc)   # 12/2 kai 定為預設引擎：自家雙卡引擎 inkling_engine2 跑 AtomicChat uncensored AD-Q4_K
         PORT=8081; LABEL="Inkling 2 Mini uncensored"; CARDS="0,1"; BORROW="3060＋2060（inkling_engine2 uncensored 雙卡、32K、KV 16-bit）"; RUNNER=inkling
         DSH_PATCH="$(dirname "$0")/dsh_inkling_unc.patch.yml"
-        SERVER=(nice -n 10 taskset -c 0-5 /home/kai/history/harness/py工作/inkling_engine2/inkling_engine2
-               serve unc /home/kai/models-inkling/atomicchat-uncensored/Inkling-2-Mini-Uncensored-AD-Q4_K.gguf "127.0.0.1:$PORT") ;;
+        SERVER=(nice -n 10 taskset -c 0-5 "$INKLING_ENGINE_BIN"
+               serve unc "$HOME/models-inkling/atomicchat-uncensored/Inkling-2-Mini-Uncensored-AD-Q4_K.gguf" "127.0.0.1:$PORT") ;;
     gemma4|gemma4-e4b)   # 12/9：預設本機 Code Builder：Gemma 4 E4B IT + 壬 LoRA（單卡 RTX 2060，:8019，2060 忙線自動退回 DeepSeek）
         PORT=8019; LABEL="Gemma 4 E4B IT (壬 LoRA)"; CARDS="1"; BORROW="2060（Gemma 4 E4B IT＋壬 LoRA，:8019）"; RUNNER=gemma4; ALLOW_FALLBACK=1
         DSH_PATCH="$(dirname "$0")/dsh_gemma4.patch.yml"
-        SERVER=(nice -n 10 taskset -c 0-5 /home/kai/llama-build/inkling-2card/build/bin/llama-server
-               -m /home/kai/models-gemma4e4b/gguf/gemma-4-E4B_q4_0-it.gguf
-               --lora /home/kai/products/cpt/考/gemma4e4b探針_1207/練/壬_IT三層_2e-5_2輪_僅attention_asstLoss/adapter.gguf
+        SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_INKLING_BIN"
+               -m "${ZUNFT_GEMMA4_MODEL:-$HOME/models-gemma4e4b/gguf/gemma-4-E4B_q4_0-it.gguf}"
+               --lora "${ZUNFT_GEMMA4_LORA:-$HOME/products/cpt/考/gemma4e4b探針_1207/練/壬_IT三層_2e-5_2輪_僅attention_asstLoss/adapter.gguf}"
                --host 127.0.0.1 --port "$PORT" -c 12288 -ngl 99 -fa on -np 1 --jinja) ;;
     gemma4-base)   # 本機 Gemma 4 E4B IT 原版（單卡 RTX 2060，:8019，對照用，不靜默退回 DeepSeek）
         PORT=8019; LABEL="Gemma 4 E4B IT (base)"; CARDS="1"; BORROW="2060（Gemma 4 E4B IT base，:8019）"; RUNNER=gemma4; ALLOW_FALLBACK=0
         DSH_PATCH="$(dirname "$0")/dsh_gemma4.patch.yml"
-        SERVER=(nice -n 10 taskset -c 0-5 /home/kai/llama-build/inkling-2card/build/bin/llama-server
-               -m /home/kai/models-gemma4e4b/gguf/gemma-4-E4B_q4_0-it.gguf
+        SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_INKLING_BIN"
+               -m "${ZUNFT_GEMMA4_MODEL:-$HOME/models-gemma4e4b/gguf/gemma-4-E4B_q4_0-it.gguf}"
                --host 127.0.0.1 --port "$PORT" -c 12288 -ngl 99 -fa on -np 1 --jinja) ;;
     deepseek)   # 不是本機模型：DeepSeek 1017 在 dsh 裡寫（寫_deepseek.py），不用顯卡、不登記使用表（kai 11/24「DeepSeek for the code」）
         PORT=0; LABEL="DeepSeek 1017"; CARDS=""; BORROW=""; RUNNER=deepseek; SERVER=() ;;
@@ -153,7 +173,8 @@ echo '[]' > "$list"
 
 model_up() { curl -sf -m 3 "http://127.0.0.1:$PORT/health" >/dev/null; }
 
-note() {   # 在使用表「登記」那一串的最後加一行，或在自己那一行後面接一句
+note() {   # 在使用表「登記」那一串的最後加一行，或在自己那一行後面接一句（若無使用表則略過）
+    [ -n "${SCHEDULE:-}" ] && [ -f "$SCHEDULE" ] || return 0
     python3 - "$SCHEDULE" "$tag" "$1" "$2" <<'EOF'
 import re, sys
 from pathlib import Path
@@ -207,9 +228,21 @@ if model_up; then
     fi
 fi
 if [ "$RUNNER" != deepseek ] && ! model_up; then
+    # 若本機推論執行檔或模型檔不存在，立即退回雲端 builder（避免空等 5 分鐘）
+    want_gguf=$(printf '%s\n' "${SERVER[@]}" | grep -m1 '\.gguf$' || true)
+    if [ -n "$want_gguf" ] && [ ! -f "$want_gguf" ]; then
+        if can_fallback; then
+            fallback_dsh "找不到本機模型檔（$want_gguf）"
+        else
+            echo "不送：找不到本機模型檔（$want_gguf），請設定 zunft.toml 或改用 builder: deepseek"
+            exit 1
+        fi
+    fi
+fi
+if [ "$RUNNER" != deepseek ] && ! model_up; then
     # 只有會用到 3060（GPU 0）的模型才讓 Scout 副手讓位；gemma4 跑 2060（GPU 1）不干擾 3060
-    if [ "$RUNNER" != gemma4 ] && [ -f /home/kai/.local/bin/harness-zone ] && bash /home/kai/.local/bin/harness-zone list 2>/dev/null | grep -q 'scout-gemma4'; then
-        bash /home/kai/.local/bin/harness-zone stop scout-gemma4 >/dev/null 2>&1 || true
+    if [ "$RUNNER" != gemma4 ] && [ -f "$HARNESS_ZONE_BIN" ] && bash "$HARNESS_ZONE_BIN" list 2>/dev/null | grep -q 'scout-gemma4'; then
+        bash "$HARNESS_ZONE_BIN" stop scout-gemma4 >/dev/null 2>&1 || true
         sleep 1
     fi
     busy_reason=""
@@ -291,7 +324,12 @@ elif [ -n "${DSH_PATCH:-}" ] && [ "$EFFECTIVE_RUNNER" != stage_run ]; then
     JUDGE1_DSH_PATCH="$DSH_PATCH" JUDGE1_WRITER="$writer_tag" \
         python3 "$(dirname "$0")/寫_deepseek.py" "$tag" "$send_prompt" "$cases" "${CHAIN_FRONT:-}" || status=$?
 else
-    "$JUDGE/實驗/連做.sh" "$RUNNER" "$tag" "$send_prompt" "$cases" "$list" || status=$?
+    if [ ! -x "$JUDGE/實驗/連做.sh" ]; then
+        echo "error: legacy runner '$JUDGE/實驗/連做.sh' not found; use default JUDGE1_RUNNER=direct" >&2
+        status=1
+    else
+        "$JUDGE/實驗/連做.sh" "$RUNNER" "$tag" "$send_prompt" "$cases" "$list" || status=$?
+    fi
 fi
 
 if [ "$started" = 1 ]; then

@@ -1,9 +1,22 @@
 import json
+import os
+import shlex
 from pathlib import Path
 import subprocess
 import sys
 
 GUARD = Path(__file__).with_name("guard.py").resolve()
+
+
+def _install_ref_tx_hook(repo: Path) -> None:
+    """Install universal .git/hooks/reference-transaction hook (works on all Git 2.28+ versions)."""
+    hook = repo / ".git" / "hooks" / "reference-transaction"
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    hook.write_text(
+        f"#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(GUARD))} hook \"$@\"\n",
+        encoding="utf-8",
+    )
+    os.chmod(hook, 0o755)
 
 
 def test_direct_git_changes_keep_lineage_and_require_scoped_review(tmp_path):
@@ -21,8 +34,7 @@ def test_direct_git_changes_keep_lineage_and_require_scoped_review(tmp_path):
     run("git", "init", "-q")
     run("git", "config", "user.name", "test")
     run("git", "config", "user.email", "test@localhost")
-    run("git", "config", "hook.structure.event", "reference-transaction")
-    run("git", "config", "hook.structure.command", f"{sys.executable} {GUARD} hook")
+    _install_ref_tx_hook(repo)
     run("git", "config", "productGuard.core", "core/*")
 
     def commit(message, ok=True):
@@ -96,8 +108,7 @@ def test_handoff_summaries_are_ignored_from_flags_and_lineage(tmp_path):
     run("git", "init", "-q")
     run("git", "config", "user.name", "test")
     run("git", "config", "user.email", "test@localhost")
-    run("git", "config", "hook.structure.event", "reference-transaction")
-    run("git", "config", "hook.structure.command", f"{sys.executable} {GUARD} hook")
+    _install_ref_tx_hook(repo)
 
     def commit(message, ok=True):
         run("git", "add", "-A")
@@ -387,3 +398,30 @@ def test_review_enforces_core_purity(tmp_path):
     run("git", "add", "core/engine.py")
     out4 = run(sys.executable, str(GUARD), "review", str(unit), ok=True)
     assert "已登記本次暫存內容的結構驗證" in out4, out4
+
+
+def test_init_product_installs_working_guard_hook(tmp_path):
+    """End-to-end check: `zunft init-product` installs a working reference-transaction hook that blocks core edits."""
+    judge1_dir = Path(__file__).resolve().parent.parent / "judge1"
+    if str(judge1_dir) not in sys.path:
+        sys.path.insert(0, str(judge1_dir))
+    import zunft_init  # noqa: E402
+    import status_io  # noqa: E402
+
+    repo = tmp_path / "guarded_product"
+    res = zunft_init.init_product(str(repo))
+    assert res["ok"]
+    assert status_io._has_guard_hook(repo)
+
+    subprocess.run(["git", "config", "user.name", "test"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "test@localhost"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "productGuard.core", "core/*"], cwd=repo, check=True)
+    (repo / "core").mkdir()
+    (repo / "core" / "a.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    blocked = subprocess.run(
+        ["git", "commit", "--no-verify", "-qm", "direct core edit"],
+        cwd=repo, capture_output=True, text=True,
+    )
+    assert blocked.returncode != 0
+    assert "核心變更" in (blocked.stdout + blocked.stderr)

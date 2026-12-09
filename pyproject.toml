@@ -12,6 +12,8 @@ license = { file = "LICENSE" }
 authors = [{ name = "Kai" }]
 keywords = ["ai", "coding-agent", "harness", "engineering-discipline", "maintainability", "lora"]
 dependencies = [
+    # Runtime dependency: tools/judge1/core/簡單分數.py uses `ruff check --select C901`
+    # to enforce cyclomatic complexity limits deterministically at KP2a/KP3/KP4.
     "ruff>=0.8.0",
 ]
 
@@ -31,3 +33,27 @@ zunft = "zunft_entry:main"
 
 [tool.setuptools]
 py-modules = ["zunft_entry"]
+packages = [
+    "zunft_runtime.cli",
+    "zunft_runtime.cli.bin",
+    "zunft_runtime.judge1",
+    "zunft_runtime.judge1.core",
+    "zunft_runtime.judge1.core.方法庫",
+    "zunft_runtime.product_guard",
+    "zunft_runtime.scout_bench",
+]
+
+[tool.setuptools.package-dir]
+"zunft_runtime.cli" = "tools/cli"
+"zunft_runtime.cli.bin" = "tools/cli/bin"
+"zunft_runtime.judge1" = "tools/judge1"
+"zunft_runtime.judge1.core" = "tools/judge1/core"
+"zunft_runtime.judge1.core.方法庫" = "tools/judge1/core/方法庫"
+"zunft_runtime.product_guard" = "tools/product_guard"
+"zunft_runtime.scout_bench" = "tools/scout_bench"
+
+[tool.setuptools.package-data]
+"zunft_runtime.cli.bin" = ["zunft", "harness"]
+"zunft_runtime.judge1" = ["*.sh", "*.html", "*.json", "*.yml", "*.toml", "*.md", "*.txt"]
+"zunft_runtime.judge1.core.方法庫" = ["*.json"]
+"zunft_runtime.product_guard" = ["gitconfig"]

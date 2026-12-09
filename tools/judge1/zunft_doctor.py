@@ -121,7 +121,24 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
     else:
         checks.append(_check("product_guard", "OK", _t(lang, f"Checked {len(repos)} product repo(s), all guarded", f"已檢查 {len(repos)} 個產品庫，無缺漏")))
 
-    # 8. Optional local acceleration (GPU)
+    # 8. Sandbox (bwrap, Linux only)
+    if sys.platform.startswith("linux"):
+        bwrap_bin = shutil.which("bwrap")
+        if bwrap_bin:
+            checks.append(_check("bwrap_sandbox", "OK", bwrap_bin))
+        else:
+            checks.append(_check(
+                "bwrap_sandbox", "WARN",
+                _t(lang, "bwrap (bubblewrap) not found — required for KP3 sandboxed test execution on Linux", "找不到 bwrap（bubblewrap）— Linux 執行 KP3 沙盒測試需要此工具"),
+                _t(lang, "Install bubblewrap (e.g. `sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`)", "請安裝 bubblewrap（如 `sudo apt install bubblewrap` 或 `sudo pacman -S bubblewrap`）"),
+            ))
+    else:
+        checks.append(_check(
+            "bwrap_sandbox", "INFO",
+            _t(lang, f"Platform {sys.platform}: bwrap sandbox is Linux-only (KP1/KP2/Board work cross-platform; KP3 sandbox requires Linux)", f"平台 {sys.platform}：bwrap 沙盒僅支援 Linux（KP1/KP2/Board 跨平台可用，KP3 沙盒需 Linux）"),
+        ))
+
+    # 9. Optional local acceleration (GPU)
     gpu_info = _t(lang, "No NVIDIA GPU detected (not required in cloud mode)", "無 NVIDIA GPU（全雲端模式不受影響）")
     try:
         out = subprocess.check_output(

@@ -180,6 +180,6 @@ bandit -r -lll tools/judge1 tools/cli tools/product_guard tools/scout_bench
 
 - **Individual developers, personal use, learning & noncommercial organizations**: **Free** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 - **Companies & commercial teams**: Affordable commercial licensing is available — see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
-- **Companion LoRA weights**: Dual-licensed under **CC-BY-NC-4.0** / Commercial, subject to the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).
+- **Companion LoRA weights**: Dual-licensed under **CC-BY-NC-4.0** / Commercial (built on Gemma 4, which is licensed under [Apache 2.0](https://ai.google.dev/gemma/apache_2)).
 
 > **v0.2 Roadmap Note**: All user-facing surfaces (CLI, Zunft Board, Skills, templates, docs, and project files) are English-first with full `zh-TW` support. A few legacy internal Python modules/comments under `tools/judge1/` retain their original Taiwanese working names and are scheduled for progressive refactoring in `v0.2`.

@@ -95,28 +95,28 @@ def run_self_test() -> int:
             "status": "OK",
             "evidence": [
                 {
-                    "path": "/home/kai/products/line-orders/v2/bot/dory_runner.py",
+                    "path": "/workspace/sample-app/v2/bot/dory_runner.py",
                     "start_line": 24,
                     "end_line": 24,
                     "symbol": "SITUATION",
                     "verbatim": 'SITUATION = "這是一家賣雞肉的店的員工工作群組。員工會把客人傳來的訊息原樣轉貼到這個群組，老闆娘也在這裡交代員工事情。\\n"',
                 },
                 {
-                    "path": "/home/kai/products/line-orders/v2/bot/dory_runner.py",
+                    "path": "/workspace/sample-app/v2/bot/dory_runner.py",
                     "start_line": 25,
                     "end_line": 27,
                     "symbol": "WORDS",
                     "verbatim": 'WORDS = (\n    "這一行的寫法：\\n"',
                 },
                 {
-                    "path": "/home/kai/products/line-orders/v2/bot/flow_router.py",
+                    "path": "/workspace/sample-app/v2/bot/flow_router.py",
                     "start_line": 14,
                     "end_line": 14,
                     "symbol": "MOM_TITLES",
                     "verbatim": 'MOM_TITLES = ("老闆娘", "阿姐", "阿姊", "阿姨", "姊姊", "姐姐", "阿霏", "阿菲")',
                 },
                 {
-                    "path": "/home/kai/products/line-orders/v2/bot/flow_router.py",
+                    "path": "/workspace/sample-app/v2/bot/flow_router.py",
                     "start_line": 15,
                     "end_line": 15,
                     "symbol": "GUIDE_REPLY",
@@ -130,14 +130,14 @@ def run_self_test() -> int:
             "status": "OK",
             "evidence": [
                 {
-                    "path": "/home/kai/products/line-orders/v2/bot/flow_router.py",
+                    "path": "/workspace/sample-app/v2/bot/flow_router.py",
                     "start_line": 68,
                     "end_line": 68,
                     "symbol": "_global_buttons",
                     "verbatim": 'any(w in text for w in acts["handoff"])',
                 },
                 {
-                    "path": "/home/kai/products/line-orders/舊摘要/摘要_Codex_20261205-0818.md",
+                    "path": "/workspace/sample-app/舊摘要/摘要_Codex_20261205-0818.md",
                     "start_line": 7,
                     "end_line": 7,
                     "symbol": "第6、7張長單",
