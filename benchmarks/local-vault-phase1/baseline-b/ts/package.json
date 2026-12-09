@@ -1,0 +1,13 @@
+{
+  "name": "vault-ts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Vault graph, search, stats and CLI/view layer (Node.js native .ts, no dependencies)",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "e2e": "node --experimental-strip-types --no-warnings --test ../e2e/*.test.ts",
+    "cli": "node --experimental-strip-types --no-warnings src/cli.ts"
+  }
+}

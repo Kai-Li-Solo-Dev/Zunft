@@ -1,0 +1,13 @@
+{
+  "name": "notes-engine-ts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript graph, search, stats and CLI layer for the notes engine (Node 22, no dependencies)",
+  "scripts": {
+    "test:rust": "cargo test --manifest-path rust/Cargo.toml --offline",
+    "test:ts": "node --experimental-strip-types --test ts/tests/graph.test.ts ts/tests/search.test.ts ts/tests/stats.test.ts ts/tests/rename-plan.test.ts ts/tests/e2e.test.ts",
+    "e2e": "bash e2e/run.sh",
+    "test": "npm run test:rust && npm run test:ts && npm run e2e"
+  }
+}

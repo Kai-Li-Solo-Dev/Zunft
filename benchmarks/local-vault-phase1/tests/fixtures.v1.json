@@ -1,0 +1,1023 @@
+{
+ "render": [
+  {
+   "name": "headings 1-6",
+   "markdown": "# One\n\n## Two\n\n### Three\n\n#### Four\n\n##### Five\n\n###### Six\n",
+   "html": "<h1>One</h1>\n<h2>Two</h2>\n<h3>Three</h3>\n<h4>Four</h4>\n<h5>Five</h5>\n<h6>Six</h6>\n",
+   "policy": false
+  },
+  {
+   "name": "paragraph soft break",
+   "markdown": "line one\nline two\n\nnext para\n",
+   "html": "<p>line one\nline two</p>\n<p>next para</p>\n",
+   "policy": false
+  },
+  {
+   "name": "bullet dash",
+   "markdown": "- a\n- b\n- c\n",
+   "html": "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "bullet star",
+   "markdown": "* a\n* b\n",
+   "html": "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "ordered",
+   "markdown": "1. first\n2. second\n3. third\n",
+   "html": "<ol>\n<li>first</li>\n<li>second</li>\n<li>third</li>\n</ol>\n",
+   "policy": false
+  },
+  {
+   "name": "fence with lang",
+   "markdown": "```rust\nfn main() { let a = 1 < 2 && b > c; }\n```\n",
+   "html": "<pre><code class=\"language-rust\">fn main() { let a = 1 &lt; 2 &amp;&amp; b &gt; c; }\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "fence without lang",
+   "markdown": "```\n<div>raw</div> & stuff\n```\n",
+   "html": "<pre><code>&lt;div&gt;raw&lt;/div&gt; &amp; stuff\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "inline code escaping",
+   "markdown": "use `a < b && c > d` here\n",
+   "html": "<p>use <code>a &lt; b &amp;&amp; c &gt; d</code> here</p>\n",
+   "policy": false
+  },
+  {
+   "name": "bold italic",
+   "markdown": "some **bold** and *italic* text\n",
+   "html": "<p>some <strong>bold</strong> and <em>italic</em> text</p>\n",
+   "policy": false
+  },
+  {
+   "name": "link",
+   "markdown": "see [the docs](https://example.com/a?b=1) now\n",
+   "html": "<p>see <a href=\"https://example.com/a?b=1\">the docs</a> now</p>\n",
+   "policy": false
+  },
+  {
+   "name": "escaping in text",
+   "markdown": "a & b < c > d\n",
+   "html": "<p>a &amp; b &lt; c &gt; d</p>\n",
+   "policy": false
+  },
+  {
+   "name": "html-like text is escaped",
+   "markdown": "<script>alert(1)</script>\n",
+   "html": "<script>alert(1)</script>\n",
+   "policy": false
+  },
+  {
+   "name": "mixed inline",
+   "markdown": "**bold** then `code` then *it* then [l](u)\n",
+   "html": "<p><strong>bold</strong> then <code>code</code> then <em>it</em> then <a href=\"u\">l</a></p>\n",
+   "policy": false
+  },
+  {
+   "name": "heading with inline",
+   "markdown": "## Title with `code` and **bold**\n",
+   "html": "<h2>Title with <code>code</code> and <strong>bold</strong></h2>\n",
+   "policy": false
+  },
+  {
+   "name": "list with inline",
+   "markdown": "- **a** item\n- item with `x<y`\n- [link](http://x)\n",
+   "html": "<ul>\n<li><strong>a</strong> item</li>\n<li>item with <code>x&lt;y</code></li>\n<li><a href=\"http://x\">link</a></li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "blocks together",
+   "markdown": "# H\n\npara\n\n- x\n- y\n\n```py\nprint(1 < 2)\n```\n\nend\n",
+   "html": "<h1>H</h1>\n<p>para</p>\n<ul>\n<li>x</li>\n<li>y</li>\n</ul>\n<pre><code class=\"language-py\">print(1 &lt; 2)\n</code></pre>\n<p>end</p>\n",
+   "policy": false
+  },
+  {
+   "name": "hash not heading without space",
+   "markdown": "#notheading here\n",
+   "html": "<p>#notheading here</p>\n",
+   "policy": false
+  },
+  {
+   "name": "seven hashes is paragraph",
+   "markdown": "####### seven\n",
+   "html": "<p>####### seven</p>\n",
+   "policy": false
+  },
+  {
+   "name": "star inside word stays",
+   "markdown": "a*b*c and 2 * 3 * 4\n",
+   "html": "<p>a<em>b</em>c and 2 * 3 * 4</p>\n",
+   "policy": true
+  },
+  {
+   "name": "ordered list start 3",
+   "markdown": "3. a\n4. b\n",
+   "html": "<ol start=\"3\">\n<li>a</li>\n<li>b</li>\n</ol>\n",
+   "policy": true
+  },
+  {
+   "name": "random-00",
+   "markdown": "### *beta* plain **note**\n",
+   "html": "<h3><em>beta</em> plain <strong>note</strong></h3>\n",
+   "policy": false
+  },
+  {
+   "name": "random-01",
+   "markdown": "## [alpha](https://ex.com/72) *plain* `value < x<y`\n",
+   "html": "<h2><a href=\"https://ex.com/72\">alpha</a> <em>plain</em> <code>value &lt; x&lt;y</code></h2>\n",
+   "policy": false
+  },
+  {
+   "name": "random-02",
+   "markdown": "```rust\n# not a heading\n<b>not html</b>\n<b>not html</b>\n```\n",
+   "html": "<pre><code class=\"language-rust\"># not a heading\n&lt;b&gt;not html&lt;/b&gt;\n&lt;b&gt;not html&lt;/b&gt;\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-03",
+   "markdown": "**note** **p>q** alpha plain\n**x<y** p>q beta **a&b** beta\n\n```\n<b>not html</b>\n# not a heading\n```\n",
+   "html": "<p><strong>note</strong> <strong>p&gt;q</strong> alpha plain\n<strong>x&lt;y</strong> p&gt;q beta <strong>a&amp;b</strong> beta</p>\n<pre><code>&lt;b&gt;not html&lt;/b&gt;\n# not a heading\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-04",
+   "markdown": "### beta gamma a&b\n\n#### plain *p>q* alpha *alpha*\n\n```python\nlet x = 1 < 2;\na && b > c\n```\n",
+   "html": "<h3>beta gamma a&amp;b</h3>\n<h4>plain <em>p&gt;q</em> alpha <em>alpha</em></h4>\n<pre><code class=\"language-python\">let x = 1 &lt; 2;\na &amp;&amp; b &gt; c\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-05",
+   "markdown": "```ts\n[[NotALink]] #nottag\n```\n\n- *plain* note note\n- [beta](https://ex.com/97) **beta** *gamma*\n- note `value < plain` *plain* alpha beta\n- p>q **note** *alpha* x<y gamma [beta](https://ex.com/81)\n\ngamma `gamma < plain` plain p>q [beta](https://ex.com/47) x<y\nbeta **value** plain\n\n```rust\n# not a heading\n- not a list\na && b > c\n```\n\n[a&b](https://ex.com/70) a&b note p>q [plain](https://ex.com/58) **a&b**\na&b alpha\n",
+   "html": "<pre><code class=\"language-ts\">[[NotALink]] #nottag\n</code></pre>\n<ul>\n<li><em>plain</em> note note</li>\n<li><a href=\"https://ex.com/97\">beta</a> <strong>beta</strong> <em>gamma</em></li>\n<li>note <code>value &lt; plain</code> <em>plain</em> alpha beta</li>\n<li>p&gt;q <strong>note</strong> <em>alpha</em> x&lt;y gamma <a href=\"https://ex.com/81\">beta</a></li>\n</ul>\n<p>gamma <code>gamma &lt; plain</code> plain p&gt;q <a href=\"https://ex.com/47\">beta</a> x&lt;y\nbeta <strong>value</strong> plain</p>\n<pre><code class=\"language-rust\"># not a heading\n- not a list\na &amp;&amp; b &gt; c\n</code></pre>\n<p><a href=\"https://ex.com/70\">a&amp;b</a> a&amp;b note p&gt;q <a href=\"https://ex.com/58\">plain</a> <strong>a&amp;b</strong>\na&amp;b alpha</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-06",
+   "markdown": "1. **alpha** beta [x<y](https://ex.com/86)\n",
+   "html": "<ol>\n<li><strong>alpha</strong> beta <a href=\"https://ex.com/86\">x&lt;y</a></li>\n</ol>\n",
+   "policy": false
+  },
+  {
+   "name": "random-07",
+   "markdown": "value *value* a&b\n`note < value` alpha beta **p>q** beta\n\ngamma [x<y](https://ex.com/60) *beta*\n\n```\n[[NotALink]] #nottag\n```\n\n```\na && b > c\n```\n",
+   "html": "<p>value <em>value</em> a&amp;b\n<code>note &lt; value</code> alpha beta <strong>p&gt;q</strong> beta</p>\n<p>gamma <a href=\"https://ex.com/60\">x&lt;y</a> <em>beta</em></p>\n<pre><code>[[NotALink]] #nottag\n</code></pre>\n<pre><code>a &amp;&amp; b &gt; c\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-08",
+   "markdown": "*note* gamma `note < x<y` value *plain*\n\n- plain **p>q**\n- [plain](https://ex.com/21) **plain** **gamma** **beta** a&b `a&b < alpha`\n",
+   "html": "<p><em>note</em> gamma <code>note &lt; x&lt;y</code> value <em>plain</em></p>\n<ul>\n<li>plain <strong>p&gt;q</strong></li>\n<li><a href=\"https://ex.com/21\">plain</a> <strong>plain</strong> <strong>gamma</strong> <strong>beta</strong> a&amp;b <code>a&amp;b &lt; alpha</code></li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-09",
+   "markdown": "###### p>q a&b p>q *note* **x<y** [beta](https://ex.com/2)\n\n- [gamma](https://ex.com/45) a&b `gamma < value`\n\n```ts\n[[NotALink]] #nottag\n- not a list\nlet x = 1 < 2;\n```\n\n1. gamma *beta*\n2. *x<y* p>q *x<y* [x<y](https://ex.com/7) **note** alpha\n3. `gamma < x<y` *value*\n\n- **gamma** p>q\n- [alpha](https://ex.com/40) `alpha < p>q` *a&b*\n- note gamma a&b gamma\n- *p>q* note\n",
+   "html": "<h6>p&gt;q a&amp;b p&gt;q <em>note</em> <strong>x&lt;y</strong> <a href=\"https://ex.com/2\">beta</a></h6>\n<ul>\n<li><a href=\"https://ex.com/45\">gamma</a> a&amp;b <code>gamma &lt; value</code></li>\n</ul>\n<pre><code class=\"language-ts\">[[NotALink]] #nottag\n- not a list\nlet x = 1 &lt; 2;\n</code></pre>\n<ol>\n<li>gamma <em>beta</em></li>\n<li><em>x&lt;y</em> p&gt;q <em>x&lt;y</em> <a href=\"https://ex.com/7\">x&lt;y</a> <strong>note</strong> alpha</li>\n<li><code>gamma &lt; x&lt;y</code> <em>value</em></li>\n</ol>\n<ul>\n<li><strong>gamma</strong> p&gt;q</li>\n<li><a href=\"https://ex.com/40\">alpha</a> <code>alpha &lt; p&gt;q</code> <em>a&amp;b</em></li>\n<li>note gamma a&amp;b gamma</li>\n<li><em>p&gt;q</em> note</li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-10",
+   "markdown": "`alpha < value` *value*\n\n```rust\nlet x = 1 < 2;\n```\n",
+   "html": "<p><code>alpha &lt; value</code> <em>value</em></p>\n<pre><code class=\"language-rust\">let x = 1 &lt; 2;\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-11",
+   "markdown": "x<y `plain < note` plain `alpha < beta`\n\nx<y **note** `p>q < note` plain **a&b** *note*\na&b `beta < p>q` beta x<y [note](https://ex.com/42) `x<y < plain`\n",
+   "html": "<p>x&lt;y <code>plain &lt; note</code> plain <code>alpha &lt; beta</code></p>\n<p>x&lt;y <strong>note</strong> <code>p&gt;q &lt; note</code> plain <strong>a&amp;b</strong> <em>note</em>\na&amp;b <code>beta &lt; p&gt;q</code> beta x&lt;y <a href=\"https://ex.com/42\">note</a> <code>x&lt;y &lt; plain</code></p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-12",
+   "markdown": "###### gamma x<y `alpha < x<y` *note* p>q\n\n- [gamma](https://ex.com/85) **plain** p>q **a&b** a&b gamma\n- beta [a&b](https://ex.com/92) value\n- alpha beta a&b\n- [plain](https://ex.com/32) beta [value](https://ex.com/86) plain value plain\n",
+   "html": "<h6>gamma x&lt;y <code>alpha &lt; x&lt;y</code> <em>note</em> p&gt;q</h6>\n<ul>\n<li><a href=\"https://ex.com/85\">gamma</a> <strong>plain</strong> p&gt;q <strong>a&amp;b</strong> a&amp;b gamma</li>\n<li>beta <a href=\"https://ex.com/92\">a&amp;b</a> value</li>\n<li>alpha beta a&amp;b</li>\n<li><a href=\"https://ex.com/32\">plain</a> beta <a href=\"https://ex.com/86\">value</a> plain value plain</li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-13",
+   "markdown": "```python\n[[NotALink]] #nottag\n```\n\n```python\na && b > c\n[[NotALink]] #nottag\n```\n\n[a&b](https://ex.com/36) [x<y](https://ex.com/31) *p>q* beta **a&b** `gamma < a&b`\n`value < note` **note** `alpha < note` [p>q](https://ex.com/39) note\n\n- [alpha](https://ex.com/50) `note < gamma` gamma plain\n- alpha **note** **value** *x<y* `a&b < value`\n",
+   "html": "<pre><code class=\"language-python\">[[NotALink]] #nottag\n</code></pre>\n<pre><code class=\"language-python\">a &amp;&amp; b &gt; c\n[[NotALink]] #nottag\n</code></pre>\n<p><a href=\"https://ex.com/36\">a&amp;b</a> <a href=\"https://ex.com/31\">x&lt;y</a> <em>p&gt;q</em> beta <strong>a&amp;b</strong> <code>gamma &lt; a&amp;b</code>\n<code>value &lt; note</code> <strong>note</strong> <code>alpha &lt; note</code> <a href=\"https://ex.com/39\">p&gt;q</a> note</p>\n<ul>\n<li><a href=\"https://ex.com/50\">alpha</a> <code>note &lt; gamma</code> gamma plain</li>\n<li>alpha <strong>note</strong> <strong>value</strong> <em>x&lt;y</em> <code>a&amp;b &lt; value</code></li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-14",
+   "markdown": "*note* *beta* [plain](https://ex.com/7) p>q *beta*\n\n1. *alpha* a&b **beta**\n\n- gamma beta gamma beta\n- note `a&b < beta` a&b **x<y**\n",
+   "html": "<p><em>note</em> <em>beta</em> <a href=\"https://ex.com/7\">plain</a> p&gt;q <em>beta</em></p>\n<ol>\n<li><em>alpha</em> a&amp;b <strong>beta</strong></li>\n</ol>\n<ul>\n<li>gamma beta gamma beta</li>\n<li>note <code>a&amp;b &lt; beta</code> a&amp;b <strong>x&lt;y</strong></li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-15",
+   "markdown": "```\n- not a list\n# not a heading\n```\n\n1. alpha value **p>q** value note *plain*\n\n```ts\n- not a list\n# not a heading\n# not a heading\n```\n\n*a&b* beta *value* *value* note `value < p>q`\n`x<y < p>q` *x<y* plain\n\n```\n[[NotALink]] #nottag\n```\n",
+   "html": "<pre><code>- not a list\n# not a heading\n</code></pre>\n<ol>\n<li>alpha value <strong>p&gt;q</strong> value note <em>plain</em></li>\n</ol>\n<pre><code class=\"language-ts\">- not a list\n# not a heading\n# not a heading\n</code></pre>\n<p><em>a&amp;b</em> beta <em>value</em> <em>value</em> note <code>value &lt; p&gt;q</code>\n<code>x&lt;y &lt; p&gt;q</code> <em>x&lt;y</em> plain</p>\n<pre><code>[[NotALink]] #nottag\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-16",
+   "markdown": "- [alpha](https://ex.com/12) *note* x<y p>q [plain](https://ex.com/45)\n- `value < x<y` `a&b < beta` p>q **plain** gamma *value*\n\nplain beta x<y *gamma* `plain < gamma` *alpha*\n\n1. **alpha** value [p>q](https://ex.com/24) x<y value\n2. note [alpha](https://ex.com/20)\n\n##### **a&b** **note** a&b note\n",
+   "html": "<ul>\n<li><a href=\"https://ex.com/12\">alpha</a> <em>note</em> x<y p>q <a href=\"https://ex.com/45\">plain</a></li>\n<li><code>value &lt; x&lt;y</code> <code>a&amp;b &lt; beta</code> p&gt;q <strong>plain</strong> gamma <em>value</em></li>\n</ul>\n<p>plain beta x&lt;y <em>gamma</em> <code>plain &lt; gamma</code> <em>alpha</em></p>\n<ol>\n<li><strong>alpha</strong> value <a href=\"https://ex.com/24\">p&gt;q</a> x&lt;y value</li>\n<li>note <a href=\"https://ex.com/20\">alpha</a></li>\n</ol>\n<h5><strong>a&amp;b</strong> <strong>note</strong> a&amp;b note</h5>\n",
+   "policy": false
+  },
+  {
+   "name": "random-17",
+   "markdown": "```ts\n# not a heading\n<b>not html</b>\n- not a list\n```\n\n1. x<y gamma *plain*\n\n# [value](https://ex.com/38) **x<y** value **a&b** a&b\n\n*gamma* gamma **gamma** x<y [value](https://ex.com/89) `note < x<y`\n",
+   "html": "<pre><code class=\"language-ts\"># not a heading\n&lt;b&gt;not html&lt;/b&gt;\n- not a list\n</code></pre>\n<ol>\n<li>x&lt;y gamma <em>plain</em></li>\n</ol>\n<h1><a href=\"https://ex.com/38\">value</a> <strong>x&lt;y</strong> value <strong>a&amp;b</strong> a&amp;b</h1>\n<p><em>gamma</em> gamma <strong>gamma</strong> x&lt;y <a href=\"https://ex.com/89\">value</a> <code>note &lt; x&lt;y</code></p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-18",
+   "markdown": "**note** x<y **a&b** alpha x<y gamma\n\n1. note value value\n2. `p>q < beta` p>q `value < x<y` note\n3. **beta** `p>q < beta` note alpha plain [alpha](https://ex.com/25)\n\n- *plain* **x<y**\n- **a&b** x<y plain `a&b < beta` [beta](https://ex.com/83)\n- x<y [x<y](https://ex.com/54) value *plain* **a&b**\n- gamma x<y note `plain < x<y` x<y value\n\n```python\n# not a heading\n<b>not html</b>\n<b>not html</b>\n```\n",
+   "html": "<p><strong>note</strong> x&lt;y <strong>a&amp;b</strong> alpha x&lt;y gamma</p>\n<ol>\n<li>note value value</li>\n<li><code>p&gt;q &lt; beta</code> p&gt;q <code>value &lt; x&lt;y</code> note</li>\n<li><strong>beta</strong> <code>p&gt;q &lt; beta</code> note alpha plain <a href=\"https://ex.com/25\">alpha</a></li>\n</ol>\n<ul>\n<li><em>plain</em> <strong>x&lt;y</strong></li>\n<li><strong>a&amp;b</strong> x&lt;y plain <code>a&amp;b &lt; beta</code> <a href=\"https://ex.com/83\">beta</a></li>\n<li>x&lt;y <a href=\"https://ex.com/54\">x&lt;y</a> value <em>plain</em> <strong>a&amp;b</strong></li>\n<li>gamma x&lt;y note <code>plain &lt; x&lt;y</code> x&lt;y value</li>\n</ul>\n<pre><code class=\"language-python\"># not a heading\n&lt;b&gt;not html&lt;/b&gt;\n&lt;b&gt;not html&lt;/b&gt;\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-19",
+   "markdown": "```python\n<b>not html</b>\na && b > c\n```\n\n```rust\n# not a heading\na && b > c\n# not a heading\n```\n\n###### note `gamma < value` gamma [p>q](https://ex.com/13) value\n\n#### note gamma\n\n### note p>q plain `p>q < value`\n",
+   "html": "<pre><code class=\"language-python\">&lt;b&gt;not html&lt;/b&gt;\na &amp;&amp; b &gt; c\n</code></pre>\n<pre><code class=\"language-rust\"># not a heading\na &amp;&amp; b &gt; c\n# not a heading\n</code></pre>\n<h6>note <code>gamma &lt; value</code> gamma <a href=\"https://ex.com/13\">p&gt;q</a> value</h6>\n<h4>note gamma</h4>\n<h3>note p&gt;q plain <code>p&gt;q &lt; value</code></h3>\n",
+   "policy": false
+  },
+  {
+   "name": "random-20",
+   "markdown": "# x<y beta [beta](https://ex.com/98)\n\n1. *x<y* alpha `alpha < x<y` `note < gamma` *note*\n\n- note a&b\n- **value** value *alpha* value plain *value*\n\n```ts\n# not a heading\n[[NotALink]] #nottag\n<b>not html</b>\n```\n\n- beta *p>q* x<y **note** *alpha*\n- x<y a&b p>q *a&b* gamma\n- `value < alpha` gamma\n",
+   "html": "<h1>x&lt;y beta <a href=\"https://ex.com/98\">beta</a></h1>\n<ol>\n<li><em>x&lt;y</em> alpha <code>alpha &lt; x&lt;y</code> <code>note &lt; gamma</code> <em>note</em></li>\n</ol>\n<ul>\n<li>note a&amp;b</li>\n<li><strong>value</strong> value <em>alpha</em> value plain <em>value</em></li>\n</ul>\n<pre><code class=\"language-ts\"># not a heading\n[[NotALink]] #nottag\n&lt;b&gt;not html&lt;/b&gt;\n</code></pre>\n<ul>\n<li>beta <em>p&gt;q</em> x&lt;y <strong>note</strong> <em>alpha</em></li>\n<li>x&lt;y a&amp;b p&gt;q <em>a&amp;b</em> gamma</li>\n<li><code>value &lt; alpha</code> gamma</li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-21",
+   "markdown": "```ts\n# not a heading\na && b > c\na && b > c\n```\n",
+   "html": "<pre><code class=\"language-ts\"># not a heading\na &amp;&amp; b &gt; c\na &amp;&amp; b &gt; c\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-22",
+   "markdown": "```ts\n- not a list\n<b>not html</b>\na && b > c\n```\n\nx<y p>q value gamma a&b\n",
+   "html": "<pre><code class=\"language-ts\">- not a list\n&lt;b&gt;not html&lt;/b&gt;\na &amp;&amp; b &gt; c\n</code></pre>\n<p>x<y p>q value gamma a&amp;b</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-23",
+   "markdown": "```ts\n# not a heading\n```\n\n##### [x<y](https://ex.com/75) `p>q < beta`\n\n1. plain `a&b < beta`\n2. x<y beta **alpha** `value < beta` **plain**\n3. `p>q < plain` `gamma < note` value\n4. `x<y < alpha` a&b [a&b](https://ex.com/47) **p>q** p>q **x<y**\n\n# **a&b** alpha **p>q** *gamma* a&b\n",
+   "html": "<pre><code class=\"language-ts\"># not a heading\n</code></pre>\n<h5><a href=\"https://ex.com/75\">x&lt;y</a> <code>p&gt;q &lt; beta</code></h5>\n<ol>\n<li>plain <code>a&amp;b &lt; beta</code></li>\n<li>x&lt;y beta <strong>alpha</strong> <code>value &lt; beta</code> <strong>plain</strong></li>\n<li><code>p&gt;q &lt; plain</code> <code>gamma &lt; note</code> value</li>\n<li><code>x&lt;y &lt; alpha</code> a&amp;b <a href=\"https://ex.com/47\">a&amp;b</a> <strong>p&gt;q</strong> p&gt;q <strong>x&lt;y</strong></li>\n</ol>\n<h1><strong>a&amp;b</strong> alpha <strong>p&gt;q</strong> <em>gamma</em> a&amp;b</h1>\n",
+   "policy": false
+  },
+  {
+   "name": "random-24",
+   "markdown": "```rust\na && b > c\na && b > c\n<b>not html</b>\n```\n",
+   "html": "<pre><code class=\"language-rust\">a &amp;&amp; b &gt; c\na &amp;&amp; b &gt; c\n&lt;b&gt;not html&lt;/b&gt;\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-25",
+   "markdown": "```\na && b > c\na && b > c\n```\n\n- **p>q** a&b\n- *alpha* **note**\n",
+   "html": "<pre><code>a &amp;&amp; b &gt; c\na &amp;&amp; b &gt; c\n</code></pre>\n<ul>\n<li><strong>p&gt;q</strong> a&amp;b</li>\n<li><em>alpha</em> <strong>note</strong></li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-26",
+   "markdown": "# [p>q](https://ex.com/66) value [alpha](https://ex.com/94) plain `alpha < alpha`\n\n```python\n[[NotALink]] #nottag\nlet x = 1 < 2;\n```\n\n- `gamma < beta` **plain**\n- plain *plain* beta beta plain\n- [a&b](https://ex.com/53) `value < note` `beta < p>q`\n- `gamma < value` **beta** **beta** p>q\n\n```\n- not a list\n- not a list\n<b>not html</b>\n```\n\n1. note alpha x<y `plain < a&b`\n2. a&b p>q p>q\n3. a&b plain\n4. plain **x<y** **x<y** x<y p>q **gamma**\n",
+   "html": "<h1><a href=\"https://ex.com/66\">p&gt;q</a> value <a href=\"https://ex.com/94\">alpha</a> plain <code>alpha &lt; alpha</code></h1>\n<pre><code class=\"language-python\">[[NotALink]] #nottag\nlet x = 1 &lt; 2;\n</code></pre>\n<ul>\n<li><code>gamma &lt; beta</code> <strong>plain</strong></li>\n<li>plain <em>plain</em> beta beta plain</li>\n<li><a href=\"https://ex.com/53\">a&amp;b</a> <code>value &lt; note</code> <code>beta &lt; p&gt;q</code></li>\n<li><code>gamma &lt; value</code> <strong>beta</strong> <strong>beta</strong> p&gt;q</li>\n</ul>\n<pre><code>- not a list\n- not a list\n&lt;b&gt;not html&lt;/b&gt;\n</code></pre>\n<ol>\n<li>note alpha x&lt;y <code>plain &lt; a&amp;b</code></li>\n<li>a&amp;b p&gt;q p&gt;q</li>\n<li>a&amp;b plain</li>\n<li>plain <strong>x&lt;y</strong> <strong>x&lt;y</strong> x<y p>q <strong>gamma</strong></li>\n</ol>\n",
+   "policy": false
+  },
+  {
+   "name": "random-27",
+   "markdown": "1. alpha **plain** *note*\n\n- beta gamma *alpha* x<y\n- [value](https://ex.com/54) *plain* **note** **value** x<y\n\n#### **a&b** `a&b < gamma` x<y `alpha < value` gamma **plain**\n\n1. `alpha < note` **beta**\n2. note note *note* **p>q**\n3. value p>q **beta**\n\n`beta < note` p>q *gamma* **beta** a&b p>q\n",
+   "html": "<ol>\n<li>alpha <strong>plain</strong> <em>note</em></li>\n</ol>\n<ul>\n<li>beta gamma <em>alpha</em> x&lt;y</li>\n<li><a href=\"https://ex.com/54\">value</a> <em>plain</em> <strong>note</strong> <strong>value</strong> x&lt;y</li>\n</ul>\n<h4><strong>a&amp;b</strong> <code>a&amp;b &lt; gamma</code> x&lt;y <code>alpha &lt; value</code> gamma <strong>plain</strong></h4>\n<ol>\n<li><code>alpha &lt; note</code> <strong>beta</strong></li>\n<li>note note <em>note</em> <strong>p&gt;q</strong></li>\n<li>value p&gt;q <strong>beta</strong></li>\n</ol>\n<p><code>beta &lt; note</code> p&gt;q <em>gamma</em> <strong>beta</strong> a&amp;b p&gt;q</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-28",
+   "markdown": "*gamma* beta *value*\n\n- p>q p>q *beta* [x<y](https://ex.com/36) p>q [x<y](https://ex.com/60)\n- `x<y < beta` beta\n- `plain < alpha` [a&b](https://ex.com/42) plain *alpha* [p>q](https://ex.com/92) **gamma**\n- plain gamma `x<y < note` `p>q < alpha` p>q\n",
+   "html": "<p><em>gamma</em> beta <em>value</em></p>\n<ul>\n<li>p&gt;q p&gt;q <em>beta</em> <a href=\"https://ex.com/36\">x&lt;y</a> p&gt;q <a href=\"https://ex.com/60\">x&lt;y</a></li>\n<li><code>x&lt;y &lt; beta</code> beta</li>\n<li><code>plain &lt; alpha</code> <a href=\"https://ex.com/42\">a&amp;b</a> plain <em>alpha</em> <a href=\"https://ex.com/92\">p&gt;q</a> <strong>gamma</strong></li>\n<li>plain gamma <code>x&lt;y &lt; note</code> <code>p&gt;q &lt; alpha</code> p&gt;q</li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-29",
+   "markdown": "x<y *gamma* `gamma < p>q` `note < gamma` beta `note < p>q`\n",
+   "html": "<p>x&lt;y <em>gamma</em> <code>gamma &lt; p&gt;q</code> <code>note &lt; gamma</code> beta <code>note &lt; p&gt;q</code></p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-30",
+   "markdown": "###### [alpha](https://ex.com/47) `a&b < p>q` value *gamma* *x<y*\n\n```\n- not a list\n[[NotALink]] #nottag\n- not a list\n```\n\n### **note** *gamma* gamma alpha `a&b < value` value\n\n`value < a&b` `value < value` note\n\ngamma alpha p>q\n",
+   "html": "<h6><a href=\"https://ex.com/47\">alpha</a> <code>a&amp;b &lt; p&gt;q</code> value <em>gamma</em> <em>x&lt;y</em></h6>\n<pre><code>- not a list\n[[NotALink]] #nottag\n- not a list\n</code></pre>\n<h3><strong>note</strong> <em>gamma</em> gamma alpha <code>a&amp;b &lt; value</code> value</h3>\n<p><code>value &lt; a&amp;b</code> <code>value &lt; value</code> note</p>\n<p>gamma alpha p&gt;q</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-31",
+   "markdown": "1. **gamma** *plain* **note** **a&b**\n",
+   "html": "<ol>\n<li><strong>gamma</strong> <em>plain</em> <strong>note</strong> <strong>a&amp;b</strong></li>\n</ol>\n",
+   "policy": false
+  },
+  {
+   "name": "random-32",
+   "markdown": "```\nlet x = 1 < 2;\n# not a heading\n```\n\n- `alpha < p>q` p>q\n- **value** gamma value\n\nalpha *gamma*\n\n```python\n<b>not html</b>\n```\n",
+   "html": "<pre><code>let x = 1 &lt; 2;\n# not a heading\n</code></pre>\n<ul>\n<li><code>alpha &lt; p&gt;q</code> p&gt;q</li>\n<li><strong>value</strong> gamma value</li>\n</ul>\n<p>alpha <em>gamma</em></p>\n<pre><code class=\"language-python\">&lt;b&gt;not html&lt;/b&gt;\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-33",
+   "markdown": "*value* **value**\n\n##### *gamma* *alpha* a&b gamma beta p>q\n",
+   "html": "<p><em>value</em> <strong>value</strong></p>\n<h5><em>gamma</em> <em>alpha</em> a&amp;b gamma beta p&gt;q</h5>\n",
+   "policy": false
+  },
+  {
+   "name": "random-34",
+   "markdown": "```\n# not a heading\nlet x = 1 < 2;\n```\n",
+   "html": "<pre><code># not a heading\nlet x = 1 &lt; 2;\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-35",
+   "markdown": "```ts\nlet x = 1 < 2;\n<b>not html</b>\nlet x = 1 < 2;\n```\n\np>q **p>q**\n\n```rust\n# not a heading\n[[NotALink]] #nottag\n# not a heading\n```\n\n1. value **a&b**\n2. alpha `x<y < plain`\n",
+   "html": "<pre><code class=\"language-ts\">let x = 1 &lt; 2;\n&lt;b&gt;not html&lt;/b&gt;\nlet x = 1 &lt; 2;\n</code></pre>\n<p>p&gt;q <strong>p&gt;q</strong></p>\n<pre><code class=\"language-rust\"># not a heading\n[[NotALink]] #nottag\n# not a heading\n</code></pre>\n<ol>\n<li>value <strong>a&amp;b</strong></li>\n<li>alpha <code>x&lt;y &lt; plain</code></li>\n</ol>\n",
+   "policy": false
+  },
+  {
+   "name": "random-36",
+   "markdown": "```python\nlet x = 1 < 2;\n[[NotALink]] #nottag\n```\n\n### p>q *p>q*\n\nnote `gamma < value` p>q plain *beta*\n\n##### p>q **p>q** x<y\n",
+   "html": "<pre><code class=\"language-python\">let x = 1 &lt; 2;\n[[NotALink]] #nottag\n</code></pre>\n<h3>p&gt;q <em>p&gt;q</em></h3>\n<p>note <code>gamma &lt; value</code> p&gt;q plain <em>beta</em></p>\n<h5>p&gt;q <strong>p&gt;q</strong> x&lt;y</h5>\n",
+   "policy": false
+  },
+  {
+   "name": "random-37",
+   "markdown": "1. p>q [p>q](https://ex.com/79) x<y\n2. **note** `gamma < alpha`\n3. value **beta** *p>q*\n4. `alpha < gamma` p>q `beta < gamma` note\n\n*beta* **gamma** [note](https://ex.com/72) **x<y**\n\n*value* *gamma* value *value* p>q beta\n\ngamma plain *a&b* a&b\n",
+   "html": "<ol>\n<li>p&gt;q <a href=\"https://ex.com/79\">p&gt;q</a> x&lt;y</li>\n<li><strong>note</strong> <code>gamma &lt; alpha</code></li>\n<li>value <strong>beta</strong> <em>p&gt;q</em></li>\n<li><code>alpha &lt; gamma</code> p&gt;q <code>beta &lt; gamma</code> note</li>\n</ol>\n<p><em>beta</em> <strong>gamma</strong> <a href=\"https://ex.com/72\">note</a> <strong>x&lt;y</strong></p>\n<p><em>value</em> <em>gamma</em> value <em>value</em> p&gt;q beta</p>\n<p>gamma plain <em>a&amp;b</em> a&amp;b</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-38",
+   "markdown": "`plain < gamma` beta **note** value note beta\nvalue [plain](https://ex.com/45) **plain** gamma\n",
+   "html": "<p><code>plain &lt; gamma</code> beta <strong>note</strong> value note beta\nvalue <a href=\"https://ex.com/45\">plain</a> <strong>plain</strong> gamma</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-39",
+   "markdown": "plain *gamma*\n`plain < x<y` x<y *plain*\n\nbeta [gamma](https://ex.com/76) gamma *p>q*\n",
+   "html": "<p>plain <em>gamma</em>\n<code>plain &lt; x&lt;y</code> x&lt;y <em>plain</em></p>\n<p>beta <a href=\"https://ex.com/76\">gamma</a> gamma <em>p&gt;q</em></p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-40",
+   "markdown": "# **x<y** note\n\n1. plain *x<y* [note](https://ex.com/39) [alpha](https://ex.com/21) [value](https://ex.com/60)\n\n**p>q** p>q gamma plain p>q *beta*\n**alpha** *note* note\n\np>q *gamma* [plain](https://ex.com/60)\n\n**note** [a&b](https://ex.com/28)\n",
+   "html": "<h1><strong>x&lt;y</strong> note</h1>\n<ol>\n<li>plain <em>x&lt;y</em> <a href=\"https://ex.com/39\">note</a> <a href=\"https://ex.com/21\">alpha</a> <a href=\"https://ex.com/60\">value</a></li>\n</ol>\n<p><strong>p&gt;q</strong> p&gt;q gamma plain p&gt;q <em>beta</em>\n<strong>alpha</strong> <em>note</em> note</p>\n<p>p&gt;q <em>gamma</em> <a href=\"https://ex.com/60\">plain</a></p>\n<p><strong>note</strong> <a href=\"https://ex.com/28\">a&amp;b</a></p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-41",
+   "markdown": "#### value *alpha* note **x<y** note `note < alpha`\n",
+   "html": "<h4>value <em>alpha</em> note <strong>x&lt;y</strong> note <code>note &lt; alpha</code></h4>\n",
+   "policy": false
+  },
+  {
+   "name": "random-42",
+   "markdown": "- `value < plain` *beta*\n- `p>q < plain` gamma\n- `alpha < alpha` **p>q** plain [plain](https://ex.com/18) `p>q < gamma` `x<y < p>q`\n\n- [alpha](https://ex.com/48) `beta < note` alpha x<y\n- alpha gamma note **a&b** **beta** *value*\n- `a&b < note` [value](https://ex.com/95) gamma\n- `value < plain` `gamma < value` p>q x<y a&b x<y\n\n- a&b value `p>q < plain` x<y\n- note note gamma *x<y* beta `value < x<y`\n\n```rust\n- not a list\n```\n\ngamma **a&b** *plain* *a&b* **note** `value < beta`\n",
+   "html": "<ul>\n<li>\n<p><code>value &lt; plain</code> <em>beta</em></p>\n</li>\n<li>\n<p><code>p&gt;q &lt; plain</code> gamma</p>\n</li>\n<li>\n<p><code>alpha &lt; alpha</code> <strong>p&gt;q</strong> plain <a href=\"https://ex.com/18\">plain</a> <code>p&gt;q &lt; gamma</code> <code>x&lt;y &lt; p&gt;q</code></p>\n</li>\n<li>\n<p><a href=\"https://ex.com/48\">alpha</a> <code>beta &lt; note</code> alpha x&lt;y</p>\n</li>\n<li>\n<p>alpha gamma note <strong>a&amp;b</strong> <strong>beta</strong> <em>value</em></p>\n</li>\n<li>\n<p><code>a&amp;b &lt; note</code> <a href=\"https://ex.com/95\">value</a> gamma</p>\n</li>\n<li>\n<p><code>value &lt; plain</code> <code>gamma &lt; value</code> p&gt;q x&lt;y a&amp;b x&lt;y</p>\n</li>\n<li>\n<p>a&amp;b value <code>p&gt;q &lt; plain</code> x&lt;y</p>\n</li>\n<li>\n<p>note note gamma <em>x&lt;y</em> beta <code>value &lt; x&lt;y</code></p>\n</li>\n</ul>\n<pre><code class=\"language-rust\">- not a list\n</code></pre>\n<p>gamma <strong>a&amp;b</strong> <em>plain</em> <em>a&amp;b</em> <strong>note</strong> <code>value &lt; beta</code></p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-43",
+   "markdown": "##### `value < value` x<y `alpha < beta`\n\n1. alpha gamma `gamma < alpha` note gamma x<y\n2. **beta** p>q\n",
+   "html": "<h5><code>value &lt; value</code> x&lt;y <code>alpha &lt; beta</code></h5>\n<ol>\n<li>alpha gamma <code>gamma &lt; alpha</code> note gamma x&lt;y</li>\n<li><strong>beta</strong> p&gt;q</li>\n</ol>\n",
+   "policy": false
+  },
+  {
+   "name": "random-44",
+   "markdown": "- value *beta* `value < x<y`\n- x<y a&b\n- plain `note < beta` *gamma* [a&b](https://ex.com/1) *a&b*\n- x<y alpha *p>q* alpha\n\n1. *plain* x<y x<y `a&b < a&b`\n2. [value](https://ex.com/96) p>q `plain < value`\n3. a&b beta plain beta beta **plain**\n4. *plain* **p>q** value **a&b** value **plain**\n\n[plain](https://ex.com/54) [alpha](https://ex.com/72)\n",
+   "html": "<ul>\n<li>value <em>beta</em> <code>value &lt; x&lt;y</code></li>\n<li>x&lt;y a&amp;b</li>\n<li>plain <code>note &lt; beta</code> <em>gamma</em> <a href=\"https://ex.com/1\">a&amp;b</a> <em>a&amp;b</em></li>\n<li>x&lt;y alpha <em>p&gt;q</em> alpha</li>\n</ul>\n<ol>\n<li><em>plain</em> x&lt;y x&lt;y <code>a&amp;b &lt; a&amp;b</code></li>\n<li><a href=\"https://ex.com/96\">value</a> p&gt;q <code>plain &lt; value</code></li>\n<li>a&amp;b beta plain beta beta <strong>plain</strong></li>\n<li><em>plain</em> <strong>p&gt;q</strong> value <strong>a&amp;b</strong> value <strong>plain</strong></li>\n</ol>\n<p><a href=\"https://ex.com/54\">plain</a> <a href=\"https://ex.com/72\">alpha</a></p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-45",
+   "markdown": "```python\nlet x = 1 < 2;\n[[NotALink]] #nottag\n```\n\n**p>q** plain\n\n```\nlet x = 1 < 2;\n<b>not html</b>\n```\n",
+   "html": "<pre><code class=\"language-python\">let x = 1 &lt; 2;\n[[NotALink]] #nottag\n</code></pre>\n<p><strong>p&gt;q</strong> plain</p>\n<pre><code>let x = 1 &lt; 2;\n&lt;b&gt;not html&lt;/b&gt;\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-46",
+   "markdown": "## `note < value` note `plain < gamma` p>q **plain**\n\na&b alpha value\n\n- [gamma](https://ex.com/36) *beta* **note**\n- *beta* **alpha**\n- *alpha* `a&b < plain`\n- **x<y** *p>q*\n\n- plain *x<y* *plain*\n- note alpha note\n- note **note** *plain* [a&b](https://ex.com/39)\n",
+   "html": "<h2><code>note &lt; value</code> note <code>plain &lt; gamma</code> p&gt;q <strong>plain</strong></h2>\n<p>a&amp;b alpha value</p>\n<ul>\n<li>\n<p><a href=\"https://ex.com/36\">gamma</a> <em>beta</em> <strong>note</strong></p>\n</li>\n<li>\n<p><em>beta</em> <strong>alpha</strong></p>\n</li>\n<li>\n<p><em>alpha</em> <code>a&amp;b &lt; plain</code></p>\n</li>\n<li>\n<p><strong>x&lt;y</strong> <em>p&gt;q</em></p>\n</li>\n<li>\n<p>plain <em>x&lt;y</em> <em>plain</em></p>\n</li>\n<li>\n<p>note alpha note</p>\n</li>\n<li>\n<p>note <strong>note</strong> <em>plain</em> <a href=\"https://ex.com/39\">a&amp;b</a></p>\n</li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-47",
+   "markdown": "```\n# not a heading\n# not a heading\n- not a list\n```\n\n- `beta < value` beta a&b\n- alpha a&b plain *a&b* p>q\n- *a&b* beta\n- a&b `a&b < plain` `x<y < note` [p>q](https://ex.com/40) *plain*\n",
+   "html": "<pre><code># not a heading\n# not a heading\n- not a list\n</code></pre>\n<ul>\n<li><code>beta &lt; value</code> beta a&amp;b</li>\n<li>alpha a&amp;b plain <em>a&amp;b</em> p&gt;q</li>\n<li><em>a&amp;b</em> beta</li>\n<li>a&amp;b <code>a&amp;b &lt; plain</code> <code>x&lt;y &lt; note</code> <a href=\"https://ex.com/40\">p&gt;q</a> <em>plain</em></li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-48",
+   "markdown": "- p>q `alpha < a&b` alpha *note*\n- `note < a&b` [p>q](https://ex.com/33) value\n- [p>q](https://ex.com/22) **plain** [plain](https://ex.com/83) plain **beta**\n- note **a&b**\n\n## *value* `value < value`\n\n##### `alpha < plain` plain alpha [note](https://ex.com/23) **beta** a&b\n\n##### x<y beta `note < value` a&b\n",
+   "html": "<ul>\n<li>p&gt;q <code>alpha &lt; a&amp;b</code> alpha <em>note</em></li>\n<li><code>note &lt; a&amp;b</code> <a href=\"https://ex.com/33\">p&gt;q</a> value</li>\n<li><a href=\"https://ex.com/22\">p&gt;q</a> <strong>plain</strong> <a href=\"https://ex.com/83\">plain</a> plain <strong>beta</strong></li>\n<li>note <strong>a&amp;b</strong></li>\n</ul>\n<h2><em>value</em> <code>value &lt; value</code></h2>\n<h5><code>alpha &lt; plain</code> plain alpha <a href=\"https://ex.com/23\">note</a> <strong>beta</strong> a&amp;b</h5>\n<h5>x&lt;y beta <code>note &lt; value</code> a&amp;b</h5>\n",
+   "policy": false
+  },
+  {
+   "name": "random-49",
+   "markdown": "1. **note** `value < alpha`\n\n1. [note](https://ex.com/83) beta\n2. a&b *value* *beta* x<y alpha *p>q*\n\n## **note** x<y *a&b* note plain `gamma < beta`\n",
+   "html": "<ol>\n<li>\n<p><strong>note</strong> <code>value &lt; alpha</code></p>\n</li>\n<li>\n<p><a href=\"https://ex.com/83\">note</a> beta</p>\n</li>\n<li>\n<p>a&amp;b <em>value</em> <em>beta</em> x&lt;y alpha <em>p&gt;q</em></p>\n</li>\n</ol>\n<h2><strong>note</strong> x&lt;y <em>a&amp;b</em> note plain <code>gamma &lt; beta</code></h2>\n",
+   "policy": false
+  },
+  {
+   "name": "random-50",
+   "markdown": "```ts\nlet x = 1 < 2;\n```\n\n`note < p>q` **x<y**\n\n- [note](https://ex.com/11) x<y beta **gamma** `gamma < note`\n- **x<y** [x<y](https://ex.com/14)\n\n## [plain](https://ex.com/66) `alpha < beta` `beta < p>q` alpha *note*\n\n```rust\n- not a list\na && b > c\n[[NotALink]] #nottag\n```\n",
+   "html": "<pre><code class=\"language-ts\">let x = 1 &lt; 2;\n</code></pre>\n<p><code>note &lt; p&gt;q</code> <strong>x&lt;y</strong></p>\n<ul>\n<li><a href=\"https://ex.com/11\">note</a> x&lt;y beta <strong>gamma</strong> <code>gamma &lt; note</code></li>\n<li><strong>x&lt;y</strong> <a href=\"https://ex.com/14\">x&lt;y</a></li>\n</ul>\n<h2><a href=\"https://ex.com/66\">plain</a> <code>alpha &lt; beta</code> <code>beta &lt; p&gt;q</code> alpha <em>note</em></h2>\n<pre><code class=\"language-rust\">- not a list\na &amp;&amp; b &gt; c\n[[NotALink]] #nottag\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-51",
+   "markdown": "### *gamma* **note** *x<y* [beta](https://ex.com/47)\n\nvalue a&b [gamma](https://ex.com/39)\n`note < p>q` [note](https://ex.com/84) gamma `a&b < value` `note < p>q`\n\na&b `x<y < note` `a&b < plain` *plain* **value**\n\nbeta note gamma a&b\nnote **value** plain\n",
+   "html": "<h3><em>gamma</em> <strong>note</strong> <em>x&lt;y</em> <a href=\"https://ex.com/47\">beta</a></h3>\n<p>value a&amp;b <a href=\"https://ex.com/39\">gamma</a>\n<code>note &lt; p&gt;q</code> <a href=\"https://ex.com/84\">note</a> gamma <code>a&amp;b &lt; value</code> <code>note &lt; p&gt;q</code></p>\n<p>a&amp;b <code>x&lt;y &lt; note</code> <code>a&amp;b &lt; plain</code> <em>plain</em> <strong>value</strong></p>\n<p>beta note gamma a&amp;b\nnote <strong>value</strong> plain</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-52",
+   "markdown": "```python\nlet x = 1 < 2;\n<b>not html</b>\n[[NotALink]] #nottag\n```\n\n```\na && b > c\n```\n\n1. alpha note p>q\n2. **beta** *plain* plain a&b [note](https://ex.com/60)\n3. gamma `alpha < value` **note** beta **gamma** `p>q < value`\n\n```python\n# not a heading\nlet x = 1 < 2;\n```\n\n`x<y < alpha` beta **p>q** gamma a&b\n",
+   "html": "<pre><code class=\"language-python\">let x = 1 &lt; 2;\n&lt;b&gt;not html&lt;/b&gt;\n[[NotALink]] #nottag\n</code></pre>\n<pre><code>a &amp;&amp; b &gt; c\n</code></pre>\n<ol>\n<li>alpha note p&gt;q</li>\n<li><strong>beta</strong> <em>plain</em> plain a&amp;b <a href=\"https://ex.com/60\">note</a></li>\n<li>gamma <code>alpha &lt; value</code> <strong>note</strong> beta <strong>gamma</strong> <code>p&gt;q &lt; value</code></li>\n</ol>\n<pre><code class=\"language-python\"># not a heading\nlet x = 1 &lt; 2;\n</code></pre>\n<p><code>x&lt;y &lt; alpha</code> beta <strong>p&gt;q</strong> gamma a&amp;b</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-53",
+   "markdown": "##### a&b gamma *note* `a&b < value` note\n\n## *beta* plain *p>q*\n\n# value p>q note p>q\n\nx<y beta p>q **x<y** **p>q**\n\n- `gamma < value` gamma value *gamma* `value < alpha` alpha\n- plain [value](https://ex.com/53) note\n- [beta](https://ex.com/73) **a&b** *x<y* *x<y* *value*\n- beta x<y p>q alpha value\n",
+   "html": "<h5>a&amp;b gamma <em>note</em> <code>a&amp;b &lt; value</code> note</h5>\n<h2><em>beta</em> plain <em>p&gt;q</em></h2>\n<h1>value p&gt;q note p&gt;q</h1>\n<p>x<y beta p>q <strong>x&lt;y</strong> <strong>p&gt;q</strong></p>\n<ul>\n<li><code>gamma &lt; value</code> gamma value <em>gamma</em> <code>value &lt; alpha</code> alpha</li>\n<li>plain <a href=\"https://ex.com/53\">value</a> note</li>\n<li><a href=\"https://ex.com/73\">beta</a> <strong>a&amp;b</strong> <em>x&lt;y</em> <em>x&lt;y</em> <em>value</em></li>\n<li>beta x<y p>q alpha value</li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-54",
+   "markdown": "**a&b** *alpha* [p>q](https://ex.com/12) [beta](https://ex.com/31) *p>q*\n\n1. a&b alpha plain\n2. gamma `x<y < x<y` plain beta\n3. note x<y gamma\n4. *p>q* note [x<y](https://ex.com/81)\n\n**beta** `x<y < p>q` [value](https://ex.com/42) beta value\n\n1. `note < a&b` [p>q](https://ex.com/37) `gamma < value` alpha **value** **gamma**\n\nnote *gamma*\n",
+   "html": "<p><strong>a&amp;b</strong> <em>alpha</em> <a href=\"https://ex.com/12\">p&gt;q</a> <a href=\"https://ex.com/31\">beta</a> <em>p&gt;q</em></p>\n<ol>\n<li>a&amp;b alpha plain</li>\n<li>gamma <code>x&lt;y &lt; x&lt;y</code> plain beta</li>\n<li>note x&lt;y gamma</li>\n<li><em>p&gt;q</em> note <a href=\"https://ex.com/81\">x&lt;y</a></li>\n</ol>\n<p><strong>beta</strong> <code>x&lt;y &lt; p&gt;q</code> <a href=\"https://ex.com/42\">value</a> beta value</p>\n<ol>\n<li><code>note &lt; a&amp;b</code> <a href=\"https://ex.com/37\">p&gt;q</a> <code>gamma &lt; value</code> alpha <strong>value</strong> <strong>gamma</strong></li>\n</ol>\n<p>note <em>gamma</em></p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-55",
+   "markdown": "### x<y **gamma**\n\n###### a&b [beta](https://ex.com/91) **a&b** [gamma](https://ex.com/76)\n\n**p>q** note value **note** **beta**\ngamma `gamma < gamma` **alpha** gamma\n",
+   "html": "<h3>x&lt;y <strong>gamma</strong></h3>\n<h6>a&amp;b <a href=\"https://ex.com/91\">beta</a> <strong>a&amp;b</strong> <a href=\"https://ex.com/76\">gamma</a></h6>\n<p><strong>p&gt;q</strong> note value <strong>note</strong> <strong>beta</strong>\ngamma <code>gamma &lt; gamma</code> <strong>alpha</strong> gamma</p>\n",
+   "policy": false
+  },
+  {
+   "name": "random-56",
+   "markdown": "gamma value beta\n\n# p>q p>q a&b *beta* *x<y* alpha\n\n```ts\n- not a list\n```\n\n1. *alpha* a&b [beta](https://ex.com/31) [beta](https://ex.com/68) alpha\n2. gamma `note < p>q` gamma beta\n",
+   "html": "<p>gamma value beta</p>\n<h1>p&gt;q p&gt;q a&amp;b <em>beta</em> <em>x&lt;y</em> alpha</h1>\n<pre><code class=\"language-ts\">- not a list\n</code></pre>\n<ol>\n<li><em>alpha</em> a&amp;b <a href=\"https://ex.com/31\">beta</a> <a href=\"https://ex.com/68\">beta</a> alpha</li>\n<li>gamma <code>note &lt; p&gt;q</code> gamma beta</li>\n</ol>\n",
+   "policy": false
+  },
+  {
+   "name": "random-57",
+   "markdown": "- note [plain](https://ex.com/99)\n",
+   "html": "<ul>\n<li>note <a href=\"https://ex.com/99\">plain</a></li>\n</ul>\n",
+   "policy": false
+  },
+  {
+   "name": "random-58",
+   "markdown": "**plain** gamma *x<y* **a&b** gamma\n\n`note < a&b` **beta**\n\n##### **gamma** **gamma** gamma [p>q](https://ex.com/67) [x<y](https://ex.com/22) `x<y < beta`\n\n```\n# not a heading\n<b>not html</b>\n```\n",
+   "html": "<p><strong>plain</strong> gamma <em>x&lt;y</em> <strong>a&amp;b</strong> gamma</p>\n<p><code>note &lt; a&amp;b</code> <strong>beta</strong></p>\n<h5><strong>gamma</strong> <strong>gamma</strong> gamma <a href=\"https://ex.com/67\">p&gt;q</a> <a href=\"https://ex.com/22\">x&lt;y</a> <code>x&lt;y &lt; beta</code></h5>\n<pre><code># not a heading\n&lt;b&gt;not html&lt;/b&gt;\n</code></pre>\n",
+   "policy": false
+  },
+  {
+   "name": "random-59",
+   "markdown": "###### value [p>q](https://ex.com/8) [gamma](https://ex.com/48) *beta* beta *plain*\n\n# **p>q** `gamma < gamma` alpha\n\n- `p>q < x<y` p>q **alpha**\n- note **value** x<y `plain < value` **a&b** *x<y*\n- [value](https://ex.com/99) plain a&b\n- **plain** `alpha < p>q` **note** x<y **plain**\n\n```python\nlet x = 1 < 2;\na && b > c\n```\n\n1. plain `p>q < value`\n",
+   "html": "<h6>value <a href=\"https://ex.com/8\">p&gt;q</a> <a href=\"https://ex.com/48\">gamma</a> <em>beta</em> beta <em>plain</em></h6>\n<h1><strong>p&gt;q</strong> <code>gamma &lt; gamma</code> alpha</h1>\n<ul>\n<li><code>p&gt;q &lt; x&lt;y</code> p&gt;q <strong>alpha</strong></li>\n<li>note <strong>value</strong> x&lt;y <code>plain &lt; value</code> <strong>a&amp;b</strong> <em>x&lt;y</em></li>\n<li><a href=\"https://ex.com/99\">value</a> plain a&amp;b</li>\n<li><strong>plain</strong> <code>alpha &lt; p&gt;q</code> <strong>note</strong> x&lt;y <strong>plain</strong></li>\n</ul>\n<pre><code class=\"language-python\">let x = 1 &lt; 2;\na &amp;&amp; b &gt; c\n</code></pre>\n<ol>\n<li>plain <code>p&gt;q &lt; value</code></li>\n</ol>\n",
+   "policy": false
+  }
+ ],
+ "wikirender": [
+  {
+   "name": "plain wikilink shows target",
+   "markdown": "See [[Project Plan]] today\n",
+   "text": "See Project Plan today",
+   "policy": false
+  },
+  {
+   "name": "aliased wikilink shows display",
+   "markdown": "See [[Project Plan|the plan]] today\n",
+   "text": "See the plan today",
+   "policy": false
+  },
+  {
+   "name": "wikilink in inline code stays literal",
+   "markdown": "Code `[[Keep]]` here\n",
+   "text": "Code [[Keep]] here",
+   "policy": false
+  },
+  {
+   "name": "wikilink in fence stays literal",
+   "markdown": "```\n[[Keep]]\n```\n",
+   "text": "[[Keep]]",
+   "policy": false
+  },
+  {
+   "name": "two wikilinks",
+   "markdown": "[[A]] and [[B|bee]]\n",
+   "text": "A and bee",
+   "policy": false
+  }
+ ],
+ "extract": [
+  {
+   "name": "simple link",
+   "markdown": "Go to [[Alpha]].\n",
+   "links": [
+    [
+     "Alpha",
+     "Alpha"
+    ]
+   ],
+   "tags": [],
+   "policy": false
+  },
+  {
+   "name": "aliased link",
+   "markdown": "Go to [[Alpha|first]].\n",
+   "links": [
+    [
+     "Alpha",
+     "first"
+    ]
+   ],
+   "tags": [],
+   "policy": false
+  },
+  {
+   "name": "several links",
+   "markdown": "[[A]] then [[B|bee]] and [[C]]\n",
+   "links": [
+    [
+     "A",
+     "A"
+    ],
+    [
+     "B",
+     "bee"
+    ],
+    [
+     "C",
+     "C"
+    ]
+   ],
+   "tags": [],
+   "policy": false
+  },
+  {
+   "name": "links in list and heading",
+   "markdown": "# About [[Topic]]\n\n- see [[Other]]\n",
+   "links": [
+    [
+     "Topic",
+     "Topic"
+    ],
+    [
+     "Other",
+     "Other"
+    ]
+   ],
+   "tags": [],
+   "policy": false
+  },
+  {
+   "name": "ignore link in fence",
+   "markdown": "```\n[[Hidden]]\n```\n\n[[Shown]]\n",
+   "links": [
+    [
+     "Shown",
+     "Shown"
+    ]
+   ],
+   "tags": [],
+   "policy": false
+  },
+  {
+   "name": "ignore link in inline code",
+   "markdown": "Use `[[Hidden]]` but [[Shown]]\n",
+   "links": [
+    [
+     "Shown",
+     "Shown"
+    ]
+   ],
+   "tags": [],
+   "policy": false
+  },
+  {
+   "name": "simple tags",
+   "markdown": "Tagged #work and #home today\n",
+   "links": [],
+   "tags": [
+    "work",
+    "home"
+   ],
+   "policy": false
+  },
+  {
+   "name": "tag with trailing punctuation",
+   "markdown": "Done #todo.\n",
+   "links": [],
+   "tags": [
+    "todo"
+   ],
+   "policy": false
+  },
+  {
+   "name": "heading hash is not a tag",
+   "markdown": "# Heading\n\ntext #real\n",
+   "links": [],
+   "tags": [
+    "real"
+   ],
+   "policy": false
+  },
+  {
+   "name": "tag at line start",
+   "markdown": "#first word\n",
+   "links": [],
+   "tags": [
+    "first"
+   ],
+   "policy": false
+  },
+  {
+   "name": "ignore tag in fence",
+   "markdown": "```\n#hidden\n```\n#shown\n",
+   "links": [],
+   "tags": [
+    "shown"
+   ],
+   "policy": false
+  },
+  {
+   "name": "ignore tag in inline code",
+   "markdown": "`#hidden` and #shown\n",
+   "links": [],
+   "tags": [
+    "shown"
+   ],
+   "policy": false
+  },
+  {
+   "name": "tags with dash and underscore",
+   "markdown": "#my-tag and #my_tag\n",
+   "links": [],
+   "tags": [
+    "my-tag",
+    "my_tag"
+   ],
+   "policy": false
+  },
+  {
+   "name": "link and tag together",
+   "markdown": "[[Note]] #idea\n",
+   "links": [
+    [
+     "Note",
+     "Note"
+    ]
+   ],
+   "tags": [
+    "idea"
+   ],
+   "policy": false
+  },
+  {
+   "name": "fence with lang hides both",
+   "markdown": "```md\n[[X]] #y\n```\n",
+   "links": [],
+   "tags": [],
+   "policy": false
+  },
+  {
+   "name": "policy: hash inside word is not a tag",
+   "markdown": "a#b c#d\n",
+   "links": [],
+   "tags": [],
+   "policy": true
+  },
+  {
+   "name": "policy: numeric-only tag ignored",
+   "markdown": "#123 #2026\n",
+   "links": [],
+   "tags": [],
+   "policy": true
+  },
+  {
+   "name": "policy: nested tag kept whole",
+   "markdown": "#area/sub\n",
+   "links": [],
+   "tags": [
+    "area/sub"
+   ],
+   "policy": true
+  }
+ ],
+ "rename": [
+  {
+   "name": "plain and alias",
+   "notes": {
+    "Hub": "See [[Old Note]] and [[Old Note|that one]].\n"
+   },
+   "old": "Old Note",
+   "new": "New Note",
+   "expect": {
+    "Hub": "See [[New Note]] and [[New Note|that one]].\n"
+   },
+   "policy": false
+  },
+  {
+   "name": "case-insensitive match",
+   "notes": {
+    "Hub": "[[old note]] / [[OLD NOTE|x]]\n"
+   },
+   "old": "Old Note",
+   "new": "New Note",
+   "expect": {
+    "Hub": "[[New Note]] / [[New Note|x]]\n"
+   },
+   "policy": false
+  },
+  {
+   "name": "other links untouched",
+   "notes": {
+    "Hub": "[[Old Note 2]] [[Older Note]] [[Old Note]]\n"
+   },
+   "old": "Old Note",
+   "new": "New Note",
+   "expect": {
+    "Hub": "[[Old Note 2]] [[Older Note]] [[New Note]]\n"
+   },
+   "policy": false
+  },
+  {
+   "name": "plain text untouched",
+   "notes": {
+    "Hub": "Old Note is mentioned but [[Old Note]] links\n"
+   },
+   "old": "Old Note",
+   "new": "New Note",
+   "expect": {
+    "Hub": "Old Note is mentioned but [[New Note]] links\n"
+   },
+   "policy": false
+  },
+  {
+   "name": "code fence untouched",
+   "notes": {
+    "Hub": "```\n[[Old Note]]\n```\n[[Old Note]]\n"
+   },
+   "old": "Old Note",
+   "new": "New Note",
+   "expect": {
+    "Hub": "```\n[[Old Note]]\n```\n[[New Note]]\n"
+   },
+   "policy": false
+  },
+  {
+   "name": "inline code untouched",
+   "notes": {
+    "Hub": "`[[Old Note]]` vs [[Old Note]]\n"
+   },
+   "old": "Old Note",
+   "new": "New Note",
+   "expect": {
+    "Hub": "`[[Old Note]]` vs [[New Note]]\n"
+   },
+   "policy": false
+  },
+  {
+   "name": "across several notes",
+   "notes": {
+    "A": "[[Old Note]]\n",
+    "B": "nothing\n",
+    "C": "x [[Old Note|y]] z\n"
+   },
+   "old": "Old Note",
+   "new": "New Note",
+   "expect": {
+    "A": "[[New Note]]\n",
+    "B": "nothing\n",
+    "C": "x [[New Note|y]] z\n"
+   },
+   "policy": false
+  }
+ ],
+ "vault": [
+  {
+   "name": "small",
+   "notes": {
+    "Home": "Welcome. See [[Projects]] and [[Reading List|books]].\n#index\n",
+    "Projects": "Active: [[Garden]], [[Home]].\nAlso [[Missing Page]].\n#work\n",
+    "Garden": "Plant tomatoes. Back to [[projects]].\n#home #outdoor\n",
+    "Reading List": "Books about gardens and design.\n#reading\n",
+    "Lonely": "Nobody links here and I link nowhere.\n#misc\n",
+    "Code Notes": "```\n[[Garden]] #ignored\n```\nInline `[[Home]]` too. Real link to [[Garden]].\n#dev\n"
+   },
+   "expect": {
+    "outgoing": {
+     "Home": [
+      "Projects",
+      "Reading List"
+     ],
+     "Projects": [
+      "Garden",
+      "Home"
+     ],
+     "Garden": [
+      "Projects"
+     ],
+     "Reading List": [],
+     "Lonely": [],
+     "Code Notes": [
+      "Garden"
+     ]
+    },
+    "backlinks": {
+     "Home": [
+      "Projects"
+     ],
+     "Projects": [
+      "Garden",
+      "Home"
+     ],
+     "Garden": [
+      "Code Notes",
+      "Projects"
+     ],
+     "Reading List": [
+      "Home"
+     ],
+     "Lonely": [],
+     "Code Notes": []
+    },
+    "orphans": [
+     "Lonely"
+    ],
+    "broken": [
+     [
+      "Projects",
+      "missing page"
+     ]
+    ],
+    "note_count": 6,
+    "tags": {
+     "index": 1,
+     "work": 1,
+     "outdoor": 1,
+     "home": 1,
+     "reading": 1,
+     "misc": 1,
+     "dev": 1
+    }
+   },
+   "search": [
+    {
+     "query": "home",
+     "title": [
+      "Home"
+     ],
+     "body": [
+      "Code Notes",
+      "Garden",
+      "Projects"
+     ],
+     "policy": true
+    },
+    {
+     "query": "books",
+     "title": [],
+     "body": [
+      "Home",
+      "Reading List"
+     ],
+     "policy": false
+    },
+    {
+     "query": "nobody",
+     "title": [],
+     "body": [
+      "Lonely"
+     ],
+     "policy": false
+    }
+   ],
+   "tagfilter": [
+    {
+     "tag": "dev",
+     "notes": [
+      "Code Notes"
+     ]
+    },
+    {
+     "tag": "home",
+     "notes": [
+      "Garden"
+     ]
+    },
+    {
+     "tag": "index",
+     "notes": [
+      "Home"
+     ]
+    },
+    {
+     "tag": "misc",
+     "notes": [
+      "Lonely"
+     ]
+    },
+    {
+     "tag": "outdoor",
+     "notes": [
+      "Garden"
+     ]
+    },
+    {
+     "tag": "reading",
+     "notes": [
+      "Reading List"
+     ]
+    },
+    {
+     "tag": "work",
+     "notes": [
+      "Projects"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "search",
+   "notes": {
+    "Gardening Basics": "Soil, water, light.\n",
+    "Tools": "A good gardening fork helps.\n",
+    "Recipes": "Tomato soup from the garden.\n",
+    "Travel": "Paris in spring.\n",
+    "Garden Log": "Planted beans.\n"
+   },
+   "expect": {
+    "outgoing": {
+     "Gardening Basics": [],
+     "Tools": [],
+     "Recipes": [],
+     "Travel": [],
+     "Garden Log": []
+    },
+    "backlinks": {
+     "Gardening Basics": [],
+     "Tools": [],
+     "Recipes": [],
+     "Travel": [],
+     "Garden Log": []
+    },
+    "orphans": [
+     "Garden Log",
+     "Gardening Basics",
+     "Recipes",
+     "Tools",
+     "Travel"
+    ],
+    "broken": [],
+    "note_count": 5,
+    "tags": {}
+   },
+   "search": [
+    {
+     "query": "garden",
+     "title": [
+      "Garden Log",
+      "Gardening Basics"
+     ],
+     "body": [
+      "Recipes",
+      "Tools"
+     ],
+     "policy": false
+    },
+    {
+     "query": "GARDEN",
+     "title": [
+      "Garden Log",
+      "Gardening Basics"
+     ],
+     "body": [
+      "Recipes",
+      "Tools"
+     ],
+     "policy": false
+    },
+    {
+     "query": "soup",
+     "title": [],
+     "body": [
+      "Recipes"
+     ],
+     "policy": false
+    },
+    {
+     "query": "zzz",
+     "title": [],
+     "body": [],
+     "policy": false
+    }
+   ],
+   "tagfilter": []
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+[package]
+name = "vault-core"
+version = "0.1.0"
+edition = "2021"
+description = "Markdown & wiki-link engine for a local-first notes vault (std only)"
+publish = false
+
+[lib]
+name = "vault_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vault-core"
+path = "src/main.rs"
+
+[dependencies]
