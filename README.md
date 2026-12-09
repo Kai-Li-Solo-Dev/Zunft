@@ -21,13 +21,14 @@ Real everyday apps built end-to-end with Zunft — including peer-referenced `st
 
 | Example App | Peer Reference | Mode | Verified Core (Zero Hand-Edits) | Pipeline API Cost* |
 |---|---|---|---|---|
-| **[`examples/sub-ledger/`](examples/sub-ledger/)** — Subscription & Expense Tracker (Python + local web UI) | Wallos | **All-Cloud (0 GPU)** | 5/5 functions (`core/ledger_core.py`) | **~\$0.02** |
 | **[`examples/focus-log/`](examples/focus-log/)** — Developer Focus Timer & Worklog (Python + local web UI) | Timewarrior | **Hybrid Local** | 5/5 functions (`core/timeline_core.py`) | **\$0.0041** (local 12B/4B LoRA \$0) |
 | **[`examples/bill-split/`](examples/bill-split/)** — Group Expense Splitter (TypeScript, Node.js native `.ts`) | Splitwise / Spliit | **All-Cloud (0 GPU)** | 3/3 functions (`core/split_core.ts`) | **~\$0.006** |
 | **[`examples/env-lint/`](examples/env-lint/)** — `.env` Duplicate & Diff Linter (Go) | dotenv-linter | **All-Cloud (0 GPU)** | 3/3 functions (`core/env_core.go`) | **~\$0.006** |
 | **[`examples/semver-check/`](examples/semver-check/)** — SemVer Caret Range Matcher (Rust) | dtolnay/semver | **All-Cloud (0 GPU)** | 3/3 functions (`core/semver_core.rs`) | **~\$0.006** |
 
 *\*Pipeline API cost covers Zunft's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It excludes your Lead/Maintainer agent session (e.g., Gemini, Claude Code, or Codex), which typically uses an estimated **~20k–50k total tokens (~15–25 tool turns)** for a clean 3–5 function unit — with zero tokens spent hand-writing core unit code.*
+
+**Benchmark subjects**: `sub-ledger`, `log-pulse` and `mini-tokei` also live under `examples/`, but they are used as subjects of head-to-head comparisons against plain AI agents rather than as showcase examples. Results, including where Zunft lost, are in **[`benchmarks/`](benchmarks/)** (`mini-tokei` in progress).
 
 ---
 
