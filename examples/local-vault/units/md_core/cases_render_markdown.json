@@ -1,0 +1,35 @@
+{
+ "函式": "render_markdown",
+ "題": [
+  {
+   "名字": "render_markdown heading and code",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"# Heading\\n```\\ncode\\n```\""
+   ],
+   "預期": "\"<h1>Heading</h1>\\n<pre><code>code\\n</code></pre>\""
+  },
+  {
+   "名字": "render_markdown unordered list",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"- item\\n* item\""
+   ],
+   "預期": "\"<ul><li>item</li>\\n<li>item</li></ul>\""
+  },
+  {
+   "名字": "render_markdown ordered list",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"1. item\\n2. item\""
+   ],
+   "預期": "\"<ol><li>item</li>\\n<li>item</li></ol>\""
+  }
+ ]
+}

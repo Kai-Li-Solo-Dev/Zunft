@@ -1,0 +1,29 @@
+{
+ "函式": "summarizeVault",
+ "題": [
+  {
+   "名字": "two connected notes with tag",
+   "reqs": [3],
+   "參數": [
+    [
+     {"key": "home", "title": "Home", "links": ["alpha"], "tags": ["index"]},
+     {"key": "alpha", "title": "Alpha", "links": [], "tags": ["index", "rust"]}
+    ],
+    {"outgoing": {"home": ["alpha"], "alpha": []}, "backlinks": {"home": [], "alpha": ["home"]}}
+   ],
+   "預期": {"note_count": 2, "link_count": 1, "broken_link_count": 0, "orphan_count": 0, "tag_counts": {"index": 2, "rust": 1}}
+  },
+  {
+   "名字": "orphan and broken link counts",
+   "reqs": [3],
+   "參數": [
+    [
+     {"key": "a", "title": "A", "links": ["missing"], "tags": []},
+     {"key": "b", "title": "B", "links": [], "tags": []}
+    ],
+    {"outgoing": {"a": ["missing"], "b": []}, "backlinks": {"a": [], "b": []}}
+   ],
+   "預期": {"note_count": 2, "link_count": 1, "broken_link_count": 1, "orphan_count": 1, "tag_counts": {}}
+  }
+ ]
+}

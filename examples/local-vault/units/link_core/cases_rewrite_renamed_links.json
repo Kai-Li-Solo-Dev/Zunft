@@ -1,0 +1,53 @@
+{
+ "函式": "rewrite_renamed_links",
+ "題": [
+  {
+   "名字": "basic rename",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[Project Alpha|Alpha]]\\n```\\n[[Ignored]]\\n```\"",
+    "\"Project Alpha\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Beta|Alpha]]\n```\n[[Ignored]]\n```\""
+  },
+  {
+   "名字": "simple target rename",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[target]]\"",
+    "\"target\"",
+    "\"new\""
+   ],
+   "預期": "\"[[new]]\""
+  },
+  {
+   "名字": "skip inline code",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"`[[Ignored]]`\"",
+    "\"Ignored\"",
+    "\"New\""
+   ],
+   "預期": "\"`[[Ignored]]`\""
+  },
+  {
+   "名字": "case-insensitive match",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[Target]]\"",
+    "\"target\"",
+    "\"new\""
+   ],
+   "預期": "\"[[new]]\""
+  }
+ ]
+}

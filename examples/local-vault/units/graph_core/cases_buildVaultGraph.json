@@ -1,0 +1,205 @@
+{
+ "函式": "buildVaultGraph",
+ "題": [
+  {
+   "名字": "valid notes array",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "A",
+      "links": [
+       "b"
+      ],
+      "tags": []
+     },
+     {
+      "key": "b",
+      "title": "B",
+      "links": [],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "outgoing": {
+     "a": [
+      "b"
+     ],
+     "b": []
+    },
+    "backlinks": {
+     "a": [],
+     "b": [
+      "a"
+     ]
+    }
+   }
+  },
+  {
+   "名字": "empty notes array",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid note - missing key",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": "A",
+      "links": [
+       "b"
+      ],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid note - empty key",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "",
+      "title": "A",
+      "links": [
+       "b"
+      ],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid note - missing title",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "links": [
+       "b"
+      ],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid note - missing links",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "A",
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid note - missing tags",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "A",
+      "links": [
+       "b"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "deduplicate and sort outgoing links",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "A",
+      "links": [
+       "b",
+       "c",
+       "b"
+      ],
+      "tags": []
+     },
+     {
+      "key": "b",
+      "title": "B",
+      "links": [],
+      "tags": []
+     },
+     {
+      "key": "c",
+      "title": "C",
+      "links": [],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "outgoing": {
+     "a": [
+      "b",
+      "c"
+     ],
+     "b": [],
+     "c": []
+    },
+    "backlinks": {
+     "a": [],
+     "b": [
+      "a"
+     ],
+     "c": [
+      "a"
+     ]
+    }
+   }
+  }
+ ]
+}

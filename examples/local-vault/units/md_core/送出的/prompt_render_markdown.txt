@@ -1,0 +1,32 @@
+task = {
+    "def": 'pub fn render_markdown(source: &str) -> String',
+    "gets": 'source: &str',
+    "returns": 'String',
+    "example": r'render_markdown("# Heading\n```\ncode\n```") => "<h1>Heading</h1>\n<pre><code>code\n</code></pre>"；render_markdown("- item\n* item") => "<ul><li>item</li>\n<li>item</li></ul>"；render_markdown("1. item\n2. item") => "<ol><li>item</li>\n<li>item</li></ol>"',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'split source into lines;'},
+    {"what": 'maintain block state machine;'},
+    {"what": r'handle fenced code blocks: ```lang\ncontent\n``` -> <pre><code class="language-lang">escaped_content</code></pre>;'},
+    {"what": 'handle ATX headings: # heading -> <h1>rendered</h1>;'},
+    {"what": 'handle unordered lists: - item -> <ul><li>rendered</li></ul>;'},
+    {"what": 'handle ordered lists: 1. item -> <ol><li>rendered</li></ol>;'},
+    {"what": 'handle paragraphs: consecutive plain lines -> <p>rendered</p>;'},
+    {"what": r'join blocks with \n;'},
+    {"what": 'return result'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=8, 巢狀=3, 行數=34, 結構：判斷 5（if 5、match 0）、迴圈 1；? 0 個；unsafe 0 個；一句裡串起來的呼叫最多 12 個；最長的一行 135 字): 路數 8、巢狀 3、行數 34（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\npub fn render_markdown(source: &str) -> String {\n    let (mut blocks, mut code) = (Vec::<(String, String, String)>::new(), false);\n    for l in source.lines() {\n        if let Some(lg) = l.strip_prefix("```") {\n            code = !code;\n            let cls = (!lg.trim().is_empty()).then_some(format!(" class=\\"language-{}\\"", escape_html(lg.trim()))).unwrap_or_default();\n            if code { blocks.push((format!("<pre><code{cls}>"), "</code></pre>".into(), String::new())); }\n            continue;\n        }\n        if code { blocks.last_mut().map(|b| b.2 += &escape_html(&format!("{l}\\n"))); continue; }\n        let h = l.split_once(\' \').filter(|(k, _)| k.trim_matches(\'#\').is_empty());\n        let ul = l.strip_prefix("- ").or(l.strip_prefix("* "));\n        let ol = l.split_once(". ").filter(|(n, _)| n.bytes().all(|b| b.is_ascii_digit()));\n        let (t, it) = h.map(|(k, r)| (format!("h{}", k.len()), render_inline(r.trim())))\n            .or(ul.map(|s| ("ul".into(), format!("<li>{}</li>", render_inline(s)))))\n            .or(ol.map(|(_, s)| ("ol".into(), format!("<li>{}</li>", render_inline(s)))))\n            .unwrap_or((if l.trim().is_empty() { "" } else { "p" }.into(), render_inline(l)));\n        let open = (!t.is_empty()).then_some(format!("<{t}>")).unwrap_or_default();\n        if let Some(b) = blocks.last_mut().filter(|b| b.0 == open && ["ul", "ol", "p"].contains(&t.as_str())) {\n            b.2 += &format!("\\n{it}");\n        } else { blocks.push((open, format!("</{t}>"), it)); }\n    }\n    blocks.into_iter().filter(|b| !b.0.is_empty()).map(|(o, c, b)| format!("{o}{b}{c}")).collect::<Vec<_>>().join("\\n")\n}',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   fn escape_html(input: &str) -> String: gets input: &str; returns String
+#     e.g. escape_html("a < b & c") => "a &lt; b &amp; c"；escape_html("") => ""；escape_html("\"test\"") => "&quot;test&quot;"
+#   fn render_inline(text: &str) -> String: gets text: &str; returns String
+#     e.g. render_inline("See [[Project Alpha]]") => "See <a class=\"wikilink\" data-target=\"project alpha\">Project Alpha</a>"；render_inline("`code` *italic*") => "<code>code</code> <em>italic</em>"；render_inline("**bold** [link](url)") => "<strong>bold</strong> <a href=\"url\">link</a>"
+
+# job: write the Rust function in task. Do each item in must_do.

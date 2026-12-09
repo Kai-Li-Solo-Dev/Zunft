@@ -1,0 +1,45 @@
+{
+ "函式": "extract_links_and_tags",
+ "題": [
+  {
+   "名字": "basic wiki-link and tag",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"See [[Project Alpha|Alpha]] #index\\n```\\n[[Ignored]] #nope\\n```\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"Project Alpha\".to_string(), normalized: \"project alpha\".to_string(), display: \"Alpha\".to_string() }], tags: vec![\"index\".to_string()] }"
+  },
+  {
+   "名字": "deduplicate tags",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[target]] #tag1 #tag1\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"target\".to_string(), normalized: \"target\".to_string(), display: \"target\".to_string() }], tags: vec![\"tag1\".to_string()] }"
+  },
+  {
+   "名字": "skip empty target",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[]]\""
+   ],
+   "預期": "NoteMeta { links: vec![], tags: vec![] }"
+  },
+  {
+   "名字": "skip inline code",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"`[[Ignored]]`\""
+   ],
+   "預期": "NoteMeta { links: vec![], tags: vec![] }"
+  }
+ ]
+}

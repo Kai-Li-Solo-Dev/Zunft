@@ -1,0 +1,35 @@
+{
+ "函式": "render_inline",
+ "題": [
+  {
+   "名字": "render_inline wiki-link",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"See [[Project Alpha]]\""
+   ],
+   "預期": "\"See <a class=\\\"wikilink\\\" data-target=\\\"project alpha\\\">Project Alpha</a>\""
+  },
+  {
+   "名字": "render_inline code and italic",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"`code` *italic*\""
+   ],
+   "預期": "\"<code>code</code> <em>italic</em>\""
+  },
+  {
+   "名字": "render_inline bold and link",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"**bold** [link](url)\""
+   ],
+   "預期": "\"<strong>bold</strong> <a href=\\\"url\\\">link</a>\""
+  }
+ ]
+}

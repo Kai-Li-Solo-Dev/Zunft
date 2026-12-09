@@ -21,18 +21,15 @@ def build_direct_messages(prompt_text, shared_text, language, fn_name, upstream_
 
 def strip_code_fence(text):
     s = (text or "").strip()
-    start = s.find("```")
-    if start == -1:
+    m_open = re.search(r"(?m)^[ \t]*(`{3,})[^\n]*\n", s)
+    if not m_open:
         return s
-    rest = s[start + 3:]
-    nl = rest.find("\n")
-    if nl == -1:
-        return s
-    body = rest[nl + 1:]
-    end = body.find("```")
-    if end == -1:
-        return s
-    return body[:end].strip()
+    fence_len = len(m_open.group(1))
+    body = s[m_open.end():]
+    closings = list(re.finditer(rf"(?m)^[ \t]*`{{{fence_len},}}[ \t]*$", body))
+    if closings:
+        return body[:closings[-1].start()].strip()
+    return body.strip()
 
 
 def select_upstream_sigs(all_fn_sigs, target_name, target_body):

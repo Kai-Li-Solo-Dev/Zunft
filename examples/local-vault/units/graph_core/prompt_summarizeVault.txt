@@ -1,0 +1,18 @@
+task = {
+    "def": 'export function summarizeVault(notes: ParsedNote[], graph: VaultGraph): VaultSummary',
+    "gets": 'notes: ParsedNote[], graph: VaultGraph',
+    "returns": 'VaultSummary',
+    "example": 'Input: [{ key: "a", title: "A", links: ["b"], tags: ["index"] }, { key: "b", title: "B", links: [], tags: [] }], { outgoing: { a: ["b"], b: [] }, backlinks: { a: [], b: ["a"] } }；Output: { note_count: 2, link_count: 1, broken_link_count: 0, orphan_count: 0, tag_counts: { index: 1 } }；Edge: Empty notes -> { note_count: 0, link_count: 0, broken_link_count: 0, orphan_count: 0, tag_counts: {} }',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Compute note_count (notes.length); link_count (sum outgoing lengths); broken_link_count (from findOrphansAndBroken.broken.length); orphan_count (from findOrphansAndBroken.orphans.length); tag_counts (count tags per note, sorted keys); return { note_count, link_count, broken_link_count, orphan_count, tag_counts }'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'export function findOrphansAndBroken(notes: ParsedNote[], graph: VaultGraph): { orphans: string[]; broken: BrokenLink[] }',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

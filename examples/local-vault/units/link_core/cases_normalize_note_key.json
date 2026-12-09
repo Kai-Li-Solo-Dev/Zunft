@@ -1,0 +1,45 @@
+{
+ "函式": "normalize_note_key",
+ "題": [
+  {
+   "名字": "trim and strip .md suffix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\" Home.md \""
+   ],
+   "預期": "\"home\""
+  },
+  {
+   "名字": "case-insensitive .md suffix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Project Alpha.MD\""
+   ],
+   "預期": "\"project alpha\""
+  },
+  {
+   "名字": "collapse internal whitespace",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Project   Alpha\""
+   ],
+   "預期": "\"project alpha\""
+  },
+  {
+   "名字": "lowercase",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Project Alpha\""
+   ],
+   "預期": "\"project alpha\""
+  }
+ ]
+}

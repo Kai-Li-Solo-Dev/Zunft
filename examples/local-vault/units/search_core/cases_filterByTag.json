@@ -1,0 +1,158 @@
+{
+ "函式": "filterByTag",
+ "題": [
+  {
+   "名字": "valid input with matching tag",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": [
+       "index"
+      ]
+     }
+    ],
+    "index"
+   ],
+   "預期": [
+    {
+     "key": "a",
+     "title": "Alpha",
+     "body": "Beta",
+     "tags": [
+      "index"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "valid input with matching tag including #",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": [
+       "index"
+      ]
+     }
+    ],
+    "#index"
+   ],
+   "預期": [
+    {
+     "key": "a",
+     "title": "Alpha",
+     "body": "Beta",
+     "tags": [
+      "index"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "valid input with matching tag case-insensitive",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": [
+       "index"
+      ]
+     }
+    ],
+    "INDEX"
+   ],
+   "預期": [
+    {
+     "key": "a",
+     "title": "Alpha",
+     "body": "Beta",
+     "tags": [
+      "index"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "empty tag",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": [
+       "index"
+      ]
+     }
+    ],
+    ""
+   ],
+   "預期": []
+  },
+  {
+   "名字": "empty notes",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    "index"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "invalid notes type",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null,
+    "index"
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid tag type",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": [
+       "index"
+      ]
+     }
+    ],
+    123
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  }
+ ]
+}

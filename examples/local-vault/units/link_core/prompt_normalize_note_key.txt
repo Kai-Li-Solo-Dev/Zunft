@@ -1,0 +1,17 @@
+task = {
+    "def": 'pub fn normalize_note_key(raw: &str) -> String',
+    "gets": 'raw: &str',
+    "returns": 'String',
+    "example": '`" Home.md "` -> `"home"`；`"Project Alpha.MD"` -> `"project alpha"`；`"notes/2023"` -> `"notes/2023"`',
+    "called_by": 'extract_links_and_tags',
+}
+
+must_do = [
+    {"what": 'Trim whitespace; strip `.md` suffix (case-insensitive); collapse internal whitespace to single spaces; lowercase.'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

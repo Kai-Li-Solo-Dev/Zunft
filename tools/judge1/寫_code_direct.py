@@ -97,7 +97,7 @@ def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = 
             {"role": "user", "content": usr_p},
         ],
         "temperature": 0.0,
-        "max_tokens": 4096,
+        "max_tokens": 8192,
     }
     if backend == "deepseek" and "8789" in url:
         payload["reasoning"] = {"effort": "low"}

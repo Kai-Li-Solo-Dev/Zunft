@@ -1,0 +1,30 @@
+task = {
+    "def": 'pub fn render_inline(text: &str) -> String',
+    "gets": 'text: &str',
+    "returns": 'String',
+    "example": r'render_inline("See [[Project Alpha]]") => "See <a class=\"wikilink\" data-target=\"project alpha\">Project Alpha</a>"；render_inline("`code` *italic*") => "<code>code</code> <em>italic</em>"；render_inline("**bold** [link](url)") => "<strong>bold</strong> <a href=\"url\">link</a>"',
+    "called_by": 'render_markdown',
+}
+
+must_do = [
+    {"what": 'scan text left-to-right;'},
+    {"what": 'handle inline code spans: `code` -> <code>escaped</code>;'},
+    {"what": 'handle wiki-links: [[target|display]] -> <a class="wikilink" data-target="normalized_target">escaped_display</a>;'},
+    {"what": 'handle standard links: [label](url) -> <a href="escaped_url">rendered_label</a>;'},
+    {"what": 'handle bold: **text** -> <strong>rendered</strong>;'},
+    {"what": 'handle italic: *text* -> <em>rendered</em>;'},
+    {"what": 'escape plain text via escape_html;'},
+    {"what": 'return combined result'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn escape_html(input: &str) -> String',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=7, 巢狀=2, 行數=35, 結構：判斷 5（if 5、match 0）、迴圈 1；? 0 個；unsafe 0 個；一句裡串起來的呼叫最多 6 個；最長的一行 165 字): 路數 7、巢狀 2、行數 35（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\npub fn render_inline(text: &str) -> String {\n    let (mut out, mut s) = (String::new(), text);\n    while !s.is_empty() {\n        if let Some((a, b)) = s.strip_prefix(\'`\').and_then(|r| r.split_once(\'`\')) {\n            out.push_str(&format!("<code>{}</code>", escape_html(a))); s = b;\n        } else if let Some((a, b)) = s.strip_prefix("[[").and_then(|r| r.split_once("]]")) {\n            let (t, d) = a.split_once(\'|\').unwrap_or((a, a));\n            out.push_str(&format!("<a class=\\"wikilink\\" data-target=\\"{}\\">{}</a>", escape_html(&t.trim().to_lowercase()), escape_html(d.trim()))); s = b;\n        } else if let Some(((l, u), r)) = s.strip_prefix(\'[\').and_then(|r| r.split_once("](")).and_then(|(l, r)| r.split_once(\')\').map(|(u, rest)| ((l, u), rest))) {\n            out.push_str(&format!("<a href=\\"{}\\">{}</a>", escape_html(u), render_inline(l))); s = r;\n        } else if let Some((a, b)) = s.strip_prefix("**").and_then(|r| r.split_once("**")) {\n            out.push_str(&format!("<strong>{}</strong>", render_inline(a))); s = b;\n        } else if let Some((a, b)) = s.strip_prefix(\'*\').and_then(|r| r.split_once(\'*\')) {\n            out.push_str(&format!("<em>{}</em>", render_inline(a))); s = b;\n        } else {\n            let c = s.chars().next().unwrap();\n            out.push_str(&escape_html(&c.to_string())); s = &s[c.len_utf8()..];\n        }\n    }\n    out\n}',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   fn escape_html(input: &str) -> String: gets input: &str; returns String
+#     e.g. escape_html("a < b & c") => "a &lt; b &amp; c"；escape_html("") => ""；escape_html("\"test\"") => "&quot;test&quot;"
+
+# job: write the Rust function in task. Do each item in must_do.

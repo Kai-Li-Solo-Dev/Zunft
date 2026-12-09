@@ -234,6 +234,10 @@ def test_mock_http_code_direct_and_architect_direct(monkeypatch):
     raw, dt, cost = 寫_code_direct._call_direct("gemma4", "sys", "usr")
     assert cost == 0.0 and direct_code_pack.strip_code_fence(raw) == "def foo(x):\n    return x"
 
+    # strip_code_fence：程式碼內含字面 ```（例如 Markdown 解析器）不可提早截斷
+    fenced_with_literal = '```rust\npub fn f(s: &str) -> bool {\n    s.starts_with("```")\n}\n```'
+    assert direct_code_pack.strip_code_fence(fenced_with_literal) == 'pub fn f(s: &str) -> bool {\n    s.starts_with("```")\n}'
+
     # 寫_code_direct：網路失敗必丟錯（Fail-Closed）
     def _boom(req, timeout=180):
         raise urllib.error.URLError("connection refused")

@@ -1,0 +1,133 @@
+{
+ "函式": "searchNotes",
+ "題": [
+  {
+   "名字": "valid input with title match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": []
+     }
+    ],
+    "alpha"
+   ],
+   "預期": [
+    {
+     "key": "a",
+     "title": "Alpha",
+     "score": 10
+    }
+   ]
+  },
+  {
+   "名字": "valid input with body match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": []
+     }
+    ],
+    "beta"
+   ],
+   "預期": [
+    {
+     "key": "a",
+     "title": "Alpha",
+     "score": 1
+    }
+   ]
+  },
+  {
+   "名字": "no match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": []
+     }
+    ],
+    "gamma"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "empty query",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": []
+     }
+    ],
+    ""
+   ],
+   "預期": []
+  },
+  {
+   "名字": "empty notes",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    "alpha"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "invalid notes type",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    null,
+    "alpha"
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid query type",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "Beta",
+      "tags": []
+     }
+    ],
+    123
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  }
+ ]
+}

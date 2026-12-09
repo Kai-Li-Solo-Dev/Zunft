@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-10 05:55:43",
+  "model": "deepseek/deepseek-chat",
+  "hashes": {
+    "spec.md": "4ee83c8e4c8995b9cd45d3e6250f5fb71133ba40cad2d386785371ba3bc14420",
+    "design.md": "d84607d091a82428422b506de611a3283471cdc0cd837158fd232491656946a2",
+    "cases_extract_links_and_tags.json": "d51d395a69f97024b55bc25a2b0dde99ee079d9d65950ce585a4ec9b32055f22",
+    "cases_normalize_note_key.json": "0033ff63b0159dd001b5f68508980459e77e198b9e634ce945ac41c44d4675e9",
+    "cases_rewrite_renamed_links.json": "c69a79d81eed909892daca6a41c9cb684f3227c3cdec358c93dabf5b21eb0975"
+  }
+}

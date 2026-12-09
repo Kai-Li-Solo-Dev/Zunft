@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function filterByTag(notes: SearchableNote[], tag: string): SearchableNote[]',
+    "gets": 'notes: SearchableNote[], tag: string',
+    "returns": 'SearchableNote[]',
+    "example": '`filterByTag([{key: "a", title: "Alpha", body: "Beta", tags: ["index"]}], "index")` -> `[{key: "a", title: "Alpha", body: "Beta", tags: ["index"]}]`；`filterByTag([{key: "a", title: "Alpha", body: "Beta", tags: ["index"]}], "#index")` -> `[{key: "a", title: "Alpha", body: "Beta", tags: ["index"]}]`；`filterByTag([{key: "a", title: "Alpha", body: "Beta", tags: ["index"]}], "INDEX")` -> `[{key: "a", title: "Alpha", body: "Beta", tags: ["index"]}]`；`filterByTag([{key: "a", title: "Alpha", body: "Beta", tags: ["index"]}], "")` -> `[]`；`filterByTag([], "index")` -> `[]`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Validate `Array.isArray(notes)` and `typeof tag === "string"` (else throw `Error`); Normalize `tag` by trimming, stripping optional leading `#`, and lowercasing; Return `[]` if empty; Return shallow copies of all notes whose `tags` array (normalized to lowercase) includes the target tag, sorted by `key` ascending.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

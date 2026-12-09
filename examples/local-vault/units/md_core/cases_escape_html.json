@@ -1,0 +1,35 @@
+{
+ "函式": "escape_html",
+ "題": [
+  {
+   "名字": "escape_html basic",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"a < b & c\""
+   ],
+   "預期": "\"a &lt; b &amp; c\""
+  },
+  {
+   "名字": "escape_html empty",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "\"\""
+  },
+  {
+   "名字": "escape_html quotes",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"\\\"test\\\"\""
+   ],
+   "預期": "\"&quot;test&quot;\""
+  }
+ ]
+}

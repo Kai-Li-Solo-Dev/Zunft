@@ -1,0 +1,22 @@
+task = {
+    "def": 'export function buildVaultGraph(notes: ParsedNote[]): VaultGraph',
+    "gets": 'notes: ParsedNote[]',
+    "returns": 'VaultGraph',
+    "example": 'Input: [{ key: "a", title: "A", links: ["b"], tags: [] }, { key: "b", title: "B", links: [], tags: [] }]；Output: { outgoing: { a: ["b"], b: [] }, backlinks: { a: [], b: ["a"] } }；Edge: Empty notes array -> Error；Edge: Invalid note -> Error',
+    "called_by": 'findOrphansAndBroken',
+}
+
+must_do = [
+    {"what": 'Validate notes is array of objects with non-empty key, title, links, tags; throw Error if invalid; for each note, deduplicate and sort outgoing[key] (keep all targets); populate backlinks[target] for every existing note key (deduplicated, sorted); ensure every key has entry in both outgoing and backlinks (even if empty); return { outgoing, backlinks }'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=4, 巢狀=0, 行數=14, 結構：判斷 2、迴圈 0；最長的一行 158 字): 路數 4、巢狀 0、行數 14（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\nexport function buildVaultGraph(notes: ParsedNote[]): VaultGraph {\n  if (!Array.isArray(notes) || notes.length === 0) throw new Error("Invalid notes");\n  const outgoing: Record<string, string[]> = {};\n  const backSets: Record<string, Set<string>> = {};\n  notes.forEach((n) => {\n    const valid = [typeof n?.key === "string", Boolean(n?.key), typeof n?.title === "string", Array.isArray(n?.links), Array.isArray(n?.tags)].every(Boolean);\n    if (!valid) throw new Error("Invalid note");\n    outgoing[n.key] = [...new Set(n.links)].sort();\n    backSets[n.key] = new Set();\n  });\n  Object.entries(outgoing).forEach(([src, targets]) => targets.forEach((t) => backSets[t]?.add(src)));\n  const backlinks = Object.fromEntries(Object.entries(backSets).map(([k, s]) => [k, [...s].sort()]));\n  return { outgoing, backlinks };\n}',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   export function findOrphansAndBroken(notes: ParsedNote[], graph: VaultGraph):: gets notes: ParsedNote[], graph: VaultGraph; returns { orphans: string[]; broken: BrokenLink[] }
+#     e.g. Input: [{ key: "a", title: "A", links: ["b"], tags: [] }, { key: "b", title: "B", links: [], tags: [] }], { outgoing: { a: ["b"], b: [] }, backlinks: { a: [], b: ["a"] } }；Output: { orphans: [], broken: [] }；Edge: Orphan note -> ["c"]；Edge: Broken link -> [{ source: "a", target: "c" }]
+
+# job: write the TypeScript function in task. Do each item in must_do.

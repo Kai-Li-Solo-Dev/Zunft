@@ -1,0 +1,18 @@
+task = {
+    "def": 'export function searchNotes(notes: SearchableNote[], query: string): SearchHit[]',
+    "gets": 'notes: SearchableNote[], query: string',
+    "returns": 'SearchHit[]',
+    "example": '`searchNotes([{key: "a", title: "Alpha", body: "Beta", tags: []}], "alpha")` -> `[{key: "a", title: "Alpha", score: 10}]`；`searchNotes([{key: "a", title: "Alpha", body: "Beta", tags: []}], "beta")` -> `[{key: "a", title: "Alpha", score: 1}]`；`searchNotes([{key: "a", title: "Alpha", body: "Beta", tags: []}], "gamma")` -> `[]`；`searchNotes([{key: "a", title: "Alpha", body: "Beta", tags: []}], "")` -> `[]`；`searchNotes([], "alpha")` -> `[]`',
+    "called_by": 'filterByTag',
+}
+
+must_do = [
+    {"what": 'Validate `Array.isArray(notes)` and `typeof query === "string"` (else throw `Error`); Trim and lowercase `query`; Split on whitespace into non-empty tokens; Return `[]` if no tokens; For each note, check if EVERY token appears in `note.title` or `note.body` (case-insensitive); Compute `score`: `+10` for each token in `title`, `+1` for each token in `body`; Return `{ key, title, score }` sorted by `score` descending, then `key` ascending.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=7, 巢狀=2, 行數=15, 結構：判斷 3、迴圈 1；最長的一行 95 字): 路數 7、巢狀 2、行數 15（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\nexport function searchNotes(notes: SearchableNote[], query: string): SearchHit[] {\n  if (!Array.isArray(notes) || typeof query !== "string") throw new Error("invalid input");\n  const tokens = query.trim().toLowerCase().split(/\\s+/).filter(Boolean);\n  if (tokens.length === 0) return [];\n  const hits: SearchHit[] = [];\n  for (const n of notes) {\n    const t = n.title.toLowerCase();\n    const b = n.body.toLowerCase();\n    const perTok = tokens.map((tok) => Number(t.includes(tok)) * 10 + Number(b.includes(tok)));\n    if (perTok.every((s) => s > 0)) {\n      hits.push({ key: n.key, title: n.title, score: perTok.reduce((a, c) => a + c, 0) });\n    }\n  }\n  return hits.sort((a, b) => (b.score - a.score) || a.key.localeCompare(b.key));\n}',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

@@ -1,0 +1,17 @@
+task = {
+    "def": 'pub fn escape_html(input: &str) -> String',
+    "gets": 'input: &str',
+    "returns": 'String',
+    "example": r'escape_html("a < b & c") => "a &lt; b &amp; c"；escape_html("") => ""；escape_html("\"test\"") => "&quot;test&quot;"',
+    "called_by": 'render_inline',
+}
+
+must_do = [
+    {"what": 'replace & with &amp;; replace < with &lt;; replace > with &gt;; replace " with &quot;; return result'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

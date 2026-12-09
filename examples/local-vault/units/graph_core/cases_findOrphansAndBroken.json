@@ -1,0 +1,207 @@
+{
+ "函式": "findOrphansAndBroken",
+ "題": [
+  {
+   "名字": "no orphans or broken links",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "A",
+      "links": [
+       "b"
+      ],
+      "tags": []
+     },
+     {
+      "key": "b",
+      "title": "B",
+      "links": [],
+      "tags": []
+     }
+    ],
+    {
+     "outgoing": {
+      "a": [
+       "b"
+      ],
+      "b": []
+     },
+     "backlinks": {
+      "a": [],
+      "b": [
+       "a"
+      ]
+     }
+    }
+   ],
+   "預期": {
+    "orphans": [],
+    "broken": []
+   }
+  },
+  {
+   "名字": "orphan note",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "A",
+      "links": [
+       "b"
+      ],
+      "tags": []
+     },
+     {
+      "key": "b",
+      "title": "B",
+      "links": [],
+      "tags": []
+     },
+     {
+      "key": "c",
+      "title": "C",
+      "links": [],
+      "tags": []
+     }
+    ],
+    {
+     "outgoing": {
+      "a": [
+       "b"
+      ],
+      "b": [],
+      "c": []
+     },
+     "backlinks": {
+      "a": [],
+      "b": [
+       "a"
+      ],
+      "c": []
+     }
+    }
+   ],
+   "預期": {
+    "orphans": [
+     "c"
+    ],
+    "broken": []
+   }
+  },
+  {
+   "名字": "broken link",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "A",
+      "links": [
+       "b",
+       "c"
+      ],
+      "tags": []
+     },
+     {
+      "key": "b",
+      "title": "B",
+      "links": [],
+      "tags": []
+     }
+    ],
+    {
+     "outgoing": {
+      "a": [
+       "b",
+       "c"
+      ],
+      "b": []
+     },
+     "backlinks": {
+      "a": [],
+      "b": [
+       "a"
+      ]
+     }
+    }
+   ],
+   "預期": {
+    "orphans": [],
+    "broken": [
+     {
+      "source": "a",
+      "target": "c"
+     }
+    ]
+   }
+  },
+  {
+   "名字": "orphan and broken link",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "a",
+      "title": "A",
+      "links": [
+       "b",
+       "c"
+      ],
+      "tags": []
+     },
+     {
+      "key": "b",
+      "title": "B",
+      "links": [],
+      "tags": []
+     },
+     {
+      "key": "d",
+      "title": "D",
+      "links": [],
+      "tags": []
+     }
+    ],
+    {
+     "outgoing": {
+      "a": [
+       "b",
+       "c"
+      ],
+      "b": [],
+      "d": []
+     },
+     "backlinks": {
+      "a": [],
+      "b": [
+       "a"
+      ],
+      "d": []
+     }
+    }
+   ],
+   "預期": {
+    "orphans": [
+     "d"
+    ],
+    "broken": [
+     {
+      "source": "a",
+      "target": "c"
+     }
+    ]
+   }
+  }
+ ]
+}

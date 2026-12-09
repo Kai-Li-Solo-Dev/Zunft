@@ -1,0 +1,22 @@
+task = {
+    "def": 'pub fn extract_links_and_tags(source: &str) -> NoteMeta',
+    "gets": 'source: &str',
+    "returns": 'NoteMeta',
+    "example": r'`"See [[Project Alpha|Alpha]] #index\n```\n[[Ignored]] #nope\n```"` -> `NoteMeta { links: [WikiLink { target: "Project Alpha", normalized: "project alpha", display: "Alpha" }], tags: ["index"] }`；`"[[target]] #tag1 #tag1"` -> `NoteMeta { links: [WikiLink { target: "target", normalized: "target", display: "target" }], tags: ["tag1"] }`',
+    "called_by": 'rewrite_renamed_links',
+}
+
+must_do = [
+    {"what": 'Skip fenced code blocks (lines starting with ``` ``` ```) and inline code spans (``` `...` ```); extract all `[[target]]` and `[[target|display]]` wiki-links (normalize target, trim target/display, skip empty targets); extract all `#tag` tokens (preceded by start-of-line or whitespace, tag chars ASCII alphanumeric, `_`, `-`, `/`, lowercase, deduplicated sorted); return NoteMeta { links, tags }.'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=8, 巢狀=3, 行數=32, 結構：判斷 4（if 4、match 0）、迴圈 2；? 0 個；unsafe 0 個；一句裡串起來的呼叫最多 5 個；最長的一行 142 字): 路數 8、巢狀 3、行數 32（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\npub fn extract_links_and_tags(source: &str) -> NoteMeta {\n    let (mut in_fence, mut kept) = (false, Vec::new());\n    for l in source.lines() {\n        if l.trim_start().starts_with("```") { in_fence = !in_fence; } else if !in_fence { kept.push(l); }\n    }\n    let plain = kept.join("\\n").split(\'`\').step_by(2).collect::<Vec<_>>().join(" ");\n    let mut links = Vec::new();\n    for p in plain.split("[[").skip(1) {\n        if let Some((inner, _)) = p.split_once("]]") {\n            let (t, d) = inner.split_once(\'|\').unwrap_or((inner, inner));\n            let target = t.trim().to_string();\n            if !target.is_empty() { links.push(WikiLink { normalized: normalize_note_key(&target), target, display: d.trim().to_string() }); }\n        }\n    }\n    let tags = plain.split_whitespace().filter_map(|w| w.strip_prefix(\'#\')).filter_map(|r| {\n        let t: String = r.chars().take_while(|c| c.is_ascii_alphanumeric() || "_-/".contains(*c)).collect();\n        (!t.is_empty()).then_some(t.to_ascii_lowercase())\n    }).collect::<std::collections::BTreeSet<_>>().into_iter().collect();\n    NoteMeta { links, tags }\n}',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   fn normalize_note_key(raw: &str) -> String: gets raw: &str; returns String
+#     e.g. `" Home.md "` -> `"home"`；`"Project Alpha.MD"` -> `"project alpha"`；`"notes/2023"` -> `"notes/2023"`
+
+# job: write the Rust function in task. Do each item in must_do.

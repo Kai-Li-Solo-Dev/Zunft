@@ -1,0 +1,22 @@
+task = {
+    "def": 'pub fn rewrite_renamed_links(source: &str, old_title: &str, new_title: &str) -> String',
+    "gets": 'source: &str, old_title: &str, new_title: &str',
+    "returns": 'String',
+    "example": r'`"[[Project Alpha|Alpha]]\n```\n[[Ignored]]\n```"`, `"Project Alpha"`, `"Beta"` -> `"[[Beta|Alpha]]\n```\n[[Ignored]]\n```"`；`"[[target]]"`, `"target"`, `"new"` -> `"[[new]]"`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Normalize old_title; rewrite every `[[target]]` -> `[[new_title]]` and `[[target|alias]]` -> `[[new_title|alias]]` where normalized target == normalized old_title; strictly leave fenced code blocks and inline code spans untouched; preserve all other text and newlines verbatim.'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=6, 巢狀=1, 行數=35, 結構：判斷 4（if 3、match 1）、迴圈 0；? 0 個；unsafe 0 個；一句裡串起來的呼叫最多 4 個；最長的一行 123 字): 路數 6、巢狀 1、行數 35（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\npub fn rewrite_renamed_links(source: &str, old_title: &str, new_title: &str) -> String {\n    let (ok, mut fence) = (normalize_note_key(old_title), false);\n    let rw = |c: &str| {\n        let mut it = c.split("[[");\n        it.fold(it.next().unwrap_or("").to_string(), |a, seg| {\n            let Some((inn, tail)) = seg.split_once("]]") else { return format!("{a}[[{seg}"); };\n            let (t, al) = inn.split_once(\'|\').unwrap_or((inn, ""));\n            let r = match (normalize_note_key(t) == ok, al) {\n                (false, _) => format!("[[{inn}]]"),\n                (true, "") => format!("[[{new_title}]]"),\n                (true, x) => format!("[[{new_title}|{x}]]"),\n            };\n            format!("{a}{r}{tail}")\n        })\n    };\n    source.split_inclusive(\'\\n\').map(|l| {\n        if l.trim_start().starts_with("```") { fence = !fence; return l.into(); }\n        if fence { return l.into(); }\n        l.split(\'`\').enumerate().map(|(i, c)| if i % 2 == 1 { c.into() } else { rw(c) }).collect::<Vec<String>>().join("`")\n    }).collect()\n}',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   fn normalize_note_key(raw: &str) -> String: gets raw: &str; returns String
+#     e.g. `" Home.md "` -> `"home"`；`"Project Alpha.MD"` -> `"project alpha"`；`"notes/2023"` -> `"notes/2023"`
+
+# job: write the Rust function in task. Do each item in must_do.

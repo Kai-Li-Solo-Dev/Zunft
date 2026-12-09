@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function findOrphansAndBroken(notes: ParsedNote[], graph: VaultGraph): { orphans: string[]; broken: BrokenLink[] }',
+    "gets": 'notes: ParsedNote[], graph: VaultGraph',
+    "returns": '{ orphans: string[]; broken: BrokenLink[] }',
+    "example": 'Input: [{ key: "a", title: "A", links: ["b"], tags: [] }, { key: "b", title: "B", links: [], tags: [] }], { outgoing: { a: ["b"], b: [] }, backlinks: { a: [], b: ["a"] } }；Output: { orphans: [], broken: [] }；Edge: Orphan note -> ["c"]；Edge: Broken link -> [{ source: "a", target: "c" }]',
+    "called_by": 'summarizeVault',
+}
+
+must_do = [
+    {"what": 'Find orphans where outgoing[key].length === 0 and backlinks[key].length === 0 (sorted); find broken links where target not in existing note keys (sorted by source, then target); return { orphans, broken }'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.
