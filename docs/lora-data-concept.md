@@ -195,10 +195,10 @@ path to \$0 marginal cost, offline independence, and deeper behavioral alignment
 
 ## 6. Licensing & Base Model Compliance
 
-- Companion LoRA weights released by Zunft are dual-licensed under
-  **CC-BY-NC-4.0** (free for individual/noncommercial use) and **Commercial
-  License** (see `COMMERCIAL-LICENSE.md`).
+- The v1 companion LoRA weights released by Zunft are licensed under the
+  [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (free for everyone, including commercial use).
+  Future adapter versions will state their own license.
 - **Base Model (Gemma 4 — Apache 2.0)**: These adapters target Gemma 4 base
   models, which are licensed by Google under
   [Apache 2.0](https://ai.google.dev/gemma/apache_2). Base weights are not
-  bundled; CC-BY-NC-4.0 / Commercial terms apply only to Zunft's adapter weights.
+  bundled; the adapter weights and the base model each carry their own Apache 2.0 notice.
