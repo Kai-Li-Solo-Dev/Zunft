@@ -7,6 +7,12 @@ from pathlib import Path
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     root = Path(__file__).resolve().parent
     candidates = (
         root / "tools" / "cli" / "bin" / "zunft",
