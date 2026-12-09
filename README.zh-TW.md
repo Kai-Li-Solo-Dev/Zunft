@@ -160,6 +160,13 @@ zunft board --lan --port 8765
 
 ---
 
+## 配套 LoRA 權重與訓練哲學
+
+- **下載配套權重（僅含輕量 `.gguf` LoRA，不含底座）**：Hugging Face **[`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)**（含 `gemma4-e4b-cpt-lora-level1.gguf` 與 `gemma4-12b-cpt-lora-level12.gguf`）。
+- 完整第一性原理、RunPod 訓練成本帳本、Inkling 失敗案例與實作 Q&A 見 **[`docs/lora-data-concept.zh-TW.md`](docs/lora-data-concept.zh-TW.md)** 與 **[`docs/cpt-authoring-template.zh-TW.md`](docs/cpt-authoring-template.zh-TW.md)**。
+
+---
+
 ## 測試與公開穩定標準驗證
 
 ```bash

@@ -158,7 +158,9 @@ zunft board --lan --port 8765
 
 ---
 
-## Companion LoRA Training Philosophy
+## Companion LoRA Weights & Training Philosophy
+
+- **Download adapters (GGUF LoRA only)**: **[`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)** on Hugging Face (`gemma4-e4b-cpt-lora-level1.gguf` for Code Builder, `gemma4-12b-cpt-lora-level12.gguf` for Cold Auditor).
 
 Zunft's local models (**Gemma 4 E4B CPT-LoRA** for Code Builder and **Gemma 4 12B CPT-LoRA** for Cold Auditor) are trained with a very different philosophy from generic coding benchmarks — including a full negative case study on why forcing an incompatible base model fails. Read **[`docs/lora-data-concept.md`](docs/lora-data-concept.md)** before training or forking your own adapters.
 

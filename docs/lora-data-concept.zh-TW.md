@@ -6,6 +6,7 @@ Zunft 並不把本機小模型當成「便宜版旗艦模型」。相反地，Zu
 
 本指南完整記錄我們的**第一性原理、教材結構、訓練成本帳本、真實失敗教訓與實戰 Q&A**，提供給想為 Zunft 自訓模型或 Fork 這套方法論的開發者。
 
+> 想直接試用我們練好的輕量 `.gguf` LoRA？請至 Hugging Face 下載：**[`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)**。
 > 準備動手寫自己的教材？請先看 **[`docs/cpt-authoring-template.zh-TW.md`](cpt-authoring-template.zh-TW.md)**（含差寫法 vs 好寫法對照、JSONL 格式與 4 步實作檢查表）。
 
 ---

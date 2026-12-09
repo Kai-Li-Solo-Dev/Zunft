@@ -11,6 +11,7 @@ This guide documents **our first principles, dataset structure, real failures,
 and a practical Q&A** for anyone who wants to CPT / LoRA-train their own models
 for Zunft or fork the methodology.
 
+> Ready to use our pre-trained adapters? Download the lightweight `.gguf` LoRAs from **[`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)** on Hugging Face.
 > Ready to author your own dataset? See **[`docs/cpt-authoring-template.md`](cpt-authoring-template.md)** for a bad-vs-good format example, JSONL schema, and 4-step training checklist.
 
 ---
