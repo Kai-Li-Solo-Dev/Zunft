@@ -196,8 +196,9 @@ bandit -r -lll tools/judge1 tools/cli tools/product_guard tools/scout_bench
 
 ## License
 
-- **Individual developers, personal use, learning & noncommercial organizations**: **Free** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
-- **Companies & commercial teams**: Affordable commercial licensing is available — see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+- **Individual developers, freelancers, small businesses & noncommercial organizations**: **Free — including for commercial products** — under the [PolyForm Small Business License 1.0.0](LICENSE). "Small business" means fewer than 100 people (employees + contractors) **and** under USD 1M revenue (2019 dollars, inflation-adjusted) in the prior tax year.
+- **Larger companies**: Affordable commercial licensing is available — see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+- **Your code is yours**: Code and other output you produce with Zunft belongs to you. Zunft's license covers Zunft itself, not the software you build with it.
 - **Companion LoRA weights**: Dual-licensed under **CC-BY-NC-4.0** / Commercial (built on Gemma 4, which is licensed under [Apache 2.0](https://ai.google.dev/gemma/apache_2)).
 
 > **v0.2 Roadmap Note**: All user-facing surfaces (CLI, Zunft Board, Skills, templates, docs, and project files) are English-first with full `zh-TW` support. A few legacy internal Python modules/comments under `tools/judge1/` retain their original Taiwanese working names and are scheduled for progressive refactoring in `v0.2`.

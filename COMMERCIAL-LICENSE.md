@@ -1,27 +1,29 @@
 # Commercial Licensing & Model Weights Notice
 
-Zunft is **free for individual developers**, personal projects, learning,
-research, and noncommercial organizations under the
-[PolyForm Noncommercial License 1.0.0](LICENSE).
+Zunft is **free for individual developers, freelancers, small businesses and
+noncommercial organizations — including for commercial work** — under the
+[PolyForm Small Business License 1.0.0](LICENSE).
 
-## Why Dual-Licensed?
+## Who Needs a Commercial License?
 
-Zunft is built and maintained independently, focusing on slow, high-thinking,
-maintainable software engineering rather than throwaway code generation.
+- **Free**: Any individual, or any company with **fewer than 100 people**
+  (employees and independent contractors) **and less than USD 1,000,000 total
+  revenue** in the prior tax year (2019 dollars, adjusted for inflation), plus
+  noncommercial organizations. You may use Zunft to build and sell your own
+  products.
+- **Commercial license required**: Companies above either threshold that use
+  Zunft (including internal engineering workflows, unmodified or forked).
 
-- **Individual developers & noncommercial use**: **\$0 — Free forever.** Use,
-  modify, fork, and adapt Zunft freely for your personal or noncommercial work.
-- **Companies & commercial teams**: If you use Zunft (including internal
-  engineering workflows, unmodified or forked) for a commercial entity, please
-  obtain a modest commercial license.
+Code and other output you produce with Zunft belongs to you. The license
+covers Zunft itself, not the software you build with it.
 
 ## Obtaining a Commercial License
 
-Commercial licenses are intentionally affordable for small teams and companies:
+Commercial licenses are intentionally affordable:
 
 - **Contact**: `jopu9908@gmail.com`
-- **What you get**: Commercial right to run, modify, and integrate Zunft across
-  your engineering team without the noncommercial restriction.
+- **What you get**: The right to run, modify, and integrate Zunft across your
+  engineering team without the small-business limits.
 
 ## Companion LoRA Weights & Base Model Notice
 
