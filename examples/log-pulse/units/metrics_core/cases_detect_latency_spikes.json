@@ -1,0 +1,53 @@
+{
+ "函式": "detect_latency_spikes",
+ "題": [
+  {
+   "名字": "no spikes",
+   "reqs": [3],
+   "參數": [
+    [{"service": "auth", "level": "INFO", "status": 200, "latency_ms": 100, "timestamp": "2026-04-10T12:00:00Z"}],
+    10
+   ],
+   "預期": []
+  },
+  {
+   "名字": "spike detected above 2.0x p50",
+   "reqs": [3],
+   "參數": [
+    [
+     {"service": "auth", "level": "INFO", "status": 200, "latency_ms": 100, "timestamp": "2026-04-10T12:00:00Z"},
+     {"service": "auth", "level": "INFO", "status": 200, "latency_ms": 100, "timestamp": "2026-04-10T12:00:01Z"},
+     {"service": "auth", "level": "INFO", "status": 200, "latency_ms": 1000, "timestamp": "2026-04-10T12:00:02Z"}
+    ],
+    20
+   ],
+   "預期": [
+    {"service": "auth", "level": "INFO", "status": 200, "latency_ms": 1000, "timestamp": "2026-04-10T12:00:02Z", "p50_ms": 100}
+   ]
+  },
+  {
+   "名字": "zero p50 spike",
+   "reqs": [3],
+   "參數": [
+    [
+     {"service": "fast", "level": "INFO", "status": 200, "latency_ms": 0, "timestamp": "2026-04-10T12:00:00Z"},
+     {"service": "fast", "level": "INFO", "status": 200, "latency_ms": 0, "timestamp": "2026-04-10T12:00:01Z"},
+     {"service": "fast", "level": "INFO", "status": 200, "latency_ms": 5, "timestamp": "2026-04-10T12:00:02Z"}
+    ],
+    20
+   ],
+   "預期": [
+    {"service": "fast", "level": "INFO", "status": 200, "latency_ms": 5, "timestamp": "2026-04-10T12:00:02Z", "p50_ms": 0}
+   ]
+  },
+  {
+   "名字": "invalid multiplier",
+   "reqs": [3],
+   "參數": [
+    [{"service": "auth", "level": "INFO", "status": 200, "latency_ms": 100, "timestamp": "2026-04-10T12:00:00Z"}],
+    9
+   ],
+   "預期": {"丟出": "ValueError"}
+  }
+ ]
+}

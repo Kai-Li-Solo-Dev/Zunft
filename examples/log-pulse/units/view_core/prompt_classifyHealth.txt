@@ -1,0 +1,18 @@
+task = {
+    "def": 'export function classifyHealth(metric: ServiceMetric): "healthy" | "degraded" | "critical"',
+    "gets": 'metric: ServiceMetric',
+    "returns": '"healthy" | "degraded" | "critical"',
+    "example": '{service: "auth", total: 1, error_count: 1, error_rate_bps: 10000, p50_ms: 1200, p95_ms: 1200} -> "critical"；{service: "auth", total: 1, error_count: 1, error_rate_bps: 400, p50_ms: 800, p95_ms: 800} -> "degraded"；{service: "auth", total: 1, error_count: 0, error_rate_bps: 0, p50_ms: 200, p95_ms: 300} -> "healthy"',
+    "called_by": 'buildServiceCards',
+}
+
+must_do = [
+    {"what": 'Validate metric is non-null object with finite numbers total > 0, 0 <= error_rate_bps <= 10000, p95_ms >= 0; else throw Error; Return "critical" if error_rate_bps >= 500 or p95_ms >= 1000; Return "degraded" if error_rate_bps >= 100 or p95_ms >= 400; Otherwise return "healthy".'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=8, 巢狀=0, 行數=12, 結構：判斷 4、迴圈 0；最長的一行 87 字): 路數 8、巢狀 0、行數 12（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\nexport function classifyHealth(metric: ServiceMetric): HealthStatus {\n  if (!metric || typeof metric !== "object") throw new Error("Invalid service metric");\n  const { total, error_rate_bps: err, p95_ms: p95 } = metric;\n  const checks = [\n    Number.isFinite(total), Number.isFinite(err), Number.isFinite(p95),\n    total > 0, err >= 0, err <= 10000, p95 >= 0,\n  ];\n  if (!checks.every(Boolean)) throw new Error("Invalid service metric");\n  if (err >= 500 || p95 >= 1000) return "critical";\n  if (err >= 100 || p95 >= 400) return "degraded";\n  return "healthy";\n}',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

@@ -1,0 +1,41 @@
+{
+ "函式": "parse_log_line",
+ "題": [
+  {
+   "名字": "valid error line",
+   "reqs": [1],
+   "參數": ["\"2026-04-10T12:00:00Z|ERROR|auth|503|1200\""],
+   "預期": "Ok(LogEntry { timestamp: \"2026-04-10T12:00:00Z\".to_string(), level: \"ERROR\".to_string(), service: \"auth\".to_string(), status: 503, latency_ms: 1200 })"
+  },
+  {
+   "名字": "valid trimmed line",
+   "reqs": [1],
+   "參數": ["\" 2026-04-10T00:59:59Z | INFO | api-gw | 200 | 0 \""],
+   "預期": "Ok(LogEntry { timestamp: \"2026-04-10T00:59:59Z\".to_string(), level: \"INFO\".to_string(), service: \"api-gw\".to_string(), status: 200, latency_ms: 0 })"
+  },
+  {
+   "名字": "invalid lowercase level",
+   "reqs": [1],
+   "參數": ["\"2026-04-10T12:00:00Z|error|auth|500|10\""],
+   "預期": "Err(\"invalid log line\".to_string())"
+  },
+  {
+   "名字": "invalid status out of range",
+   "reqs": [1],
+   "參數": ["\"2026-04-10T12:00:00Z|INFO|auth|600|10\""],
+   "預期": "Err(\"invalid log line\".to_string())"
+  },
+  {
+   "名字": "invalid timestamp month 13",
+   "reqs": [1],
+   "參數": ["\"2026-13-10T12:00:00Z|INFO|auth|200|10\""],
+   "預期": "Err(\"invalid log line\".to_string())"
+  },
+  {
+   "名字": "invalid service with space",
+   "reqs": [1],
+   "參數": ["\"2026-04-10T12:00:00Z|INFO|my svc|200|10\""],
+   "預期": "Err(\"invalid log line\".to_string())"
+  }
+ ]
+}

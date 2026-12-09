@@ -1,0 +1,147 @@
+{
+ "函式": "classifyHealth",
+ "題": [
+  {
+   "名字": "critical due to error_rate_bps",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "service": "auth",
+     "total": 1,
+     "error_count": 1,
+     "error_rate_bps": 500,
+     "p50_ms": 200,
+     "p95_ms": 300
+    }
+   ],
+   "預期": "critical"
+  },
+  {
+   "名字": "critical due to p95_ms",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "service": "auth",
+     "total": 1,
+     "error_count": 0,
+     "error_rate_bps": 0,
+     "p50_ms": 200,
+     "p95_ms": 1000
+    }
+   ],
+   "預期": "critical"
+  },
+  {
+   "名字": "degraded due to error_rate_bps",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "service": "auth",
+     "total": 1,
+     "error_count": 1,
+     "error_rate_bps": 100,
+     "p50_ms": 200,
+     "p95_ms": 300
+    }
+   ],
+   "預期": "degraded"
+  },
+  {
+   "名字": "degraded due to p95_ms",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "service": "auth",
+     "total": 1,
+     "error_count": 0,
+     "error_rate_bps": 0,
+     "p50_ms": 200,
+     "p95_ms": 400
+    }
+   ],
+   "預期": "degraded"
+  },
+  {
+   "名字": "healthy",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "service": "auth",
+     "total": 1,
+     "error_count": 0,
+     "error_rate_bps": 0,
+     "p50_ms": 200,
+     "p95_ms": 300
+    }
+   ],
+   "預期": "healthy"
+  },
+  {
+   "名字": "invalid total",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "service": "auth",
+     "total": 0,
+     "error_count": 0,
+     "error_rate_bps": 0,
+     "p50_ms": 200,
+     "p95_ms": 300
+    }
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid error_rate_bps",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "service": "auth",
+     "total": 1,
+     "error_count": 0,
+     "error_rate_bps": -1,
+     "p50_ms": 200,
+     "p95_ms": 300
+    }
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "invalid p95_ms",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "service": "auth",
+     "total": 1,
+     "error_count": 0,
+     "error_rate_bps": 0,
+     "p50_ms": 200,
+     "p95_ms": -1
+    }
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  }
+ ]
+}

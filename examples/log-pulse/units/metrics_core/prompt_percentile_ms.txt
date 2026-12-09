@@ -1,0 +1,17 @@
+task = {
+    "def": 'def percentile_ms(latencies, pct)',
+    "gets": 'latencies: List[int], pct: int',
+    "returns": 'int',
+    "example": 'percentile_ms([100, 200, 300], 50) -> 200；percentile_ms([100, 200, 300], 95) -> 300；percentile_ms([100], 50) -> 100；percentile_ms([100, 200, 300], 0) -> ValueError；percentile_ms([100, 200, 300], 101) -> ValueError；percentile_ms([], 50) -> ValueError；percentile_ms([100, -1], 50) -> ValueError；percentile_ms([100, True], 50) -> ValueError',
+    "called_by": 'compute_service_metrics',
+}
+
+must_do = [
+    {"what": 'Validate latencies is non-empty list of ints >= 0; validate pct is int with 1 <= pct <= 100; sort latencies ascending; compute idx using nearest-rank formula idx = max(0, min(len(sorted_vals) - 1, math.ceil(pct / 100 * len(sorted_vals)) - 1)); return sorted_vals[idx].'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import List, Dict; import math. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

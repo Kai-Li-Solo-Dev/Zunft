@@ -1,0 +1,5 @@
+{"函式": "percentile_ms", "場": "j1-percentile_ms-1210-044609-1", "時間": "2026-12-10 04:46", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "compute_service_metrics", "場": "j1-compute_service_metrics-1210-044612-1", "時間": "2026-12-10 04:46", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "detect_latency_spikes", "場": "j1-detect_latency_spikes-1210-044618-1", "時間": "2026-12-10 04:46", "全過": false, "結束碼": 1, "模型": "DeepSeek 1017"}
+{"函式": "compute_service_metrics", "場": "j1-compute_service_metrics-1210-044903-1", "時間": "2026-12-10 04:49", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "detect_latency_spikes", "場": "j1-detect_latency_spikes-1210-044912-1", "時間": "2026-12-10 04:49", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}

@@ -1,0 +1,79 @@
+{
+ "函式": "compute_service_metrics",
+ "題": [
+  {
+   "名字": "single entry",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "service": "auth",
+      "level": "ERROR",
+      "status": 503,
+      "latency_ms": 1200
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "service": "auth",
+     "total": 1,
+     "error_count": 1,
+     "error_rate_bps": 10000,
+     "p50_ms": 1200,
+     "p95_ms": 1200
+    }
+   ]
+  },
+  {
+   "名字": "empty entries",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "invalid status",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "service": "auth",
+      "level": "INFO",
+      "status": 99,
+      "latency_ms": 100
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  },
+  {
+   "名字": "invalid latency",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "service": "auth",
+      "level": "INFO",
+      "status": 200,
+      "latency_ms": -1
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "ValueError"
+   }
+  }
+ ]
+}

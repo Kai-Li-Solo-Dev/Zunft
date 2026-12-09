@@ -1,0 +1,17 @@
+{
+ "函式": "filter_valid_logs",
+ "題": [
+  {
+   "名字": "skips blanks and counts invalids",
+   "reqs": [3],
+   "參數": ["&[\"2026-04-10T12:00:00Z|INFO|auth|200|10\", \"   \", \"bad-line\", \"\"]"],
+   "預期": "(vec![LogEntry { timestamp: \"2026-04-10T12:00:00Z\".to_string(), level: \"INFO\".to_string(), service: \"auth\".to_string(), status: 200, latency_ms: 10 }], 1usize)"
+  },
+  {
+   "名字": "empty input",
+   "reqs": [3],
+   "參數": ["&[]"],
+   "預期": "(vec![], 0usize)"
+  }
+ ]
+}

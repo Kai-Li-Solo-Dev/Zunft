@@ -1,0 +1,22 @@
+task = {
+    "def": 'pub fn filter_valid_logs(lines: &[&str]) -> (Vec<LogEntry>, usize)',
+    "gets": '`lines: &[&str]`',
+    "returns": '`(Vec<LogEntry>, usize)`',
+    "example": '`&["2026-04-10T12:00:00Z|INFO|auth|200|10", "   ", "bad"]` -> `(vec![LogEntry { timestamp: "2026-04-10T12:00:00Z".to_string(), level: "INFO".to_string(), service: "auth".to_string(), status: 200, latency_ms: 10 }], 1usize)`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Initialize `entries = Vec::new()` and `invalid_count = 0usize`; for each `&line` in `lines`, skip if `line.trim().is_empty()`; otherwise call `parse_log_line(line)`: on `Ok(e)` push `e` to `entries`, on `Err(_)` increment `invalid_count`; return `(entries, invalid_count)`.'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn parse_log_line(line: &str) -> Result<LogEntry, String>',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   fn parse_log_line(line: &str) -> Result<LogEntry, String>: gets `line: &str`; returns `Result<LogEntry, String>`
+#     e.g. `"2026-04-10T12:00:00Z|ERROR|auth|503|1200"` -> `Ok(LogEntry { timestamp: "2026-04-10T12:00:00Z".to_string(), level: "ERROR".to_string(), service: "auth".to_string(), status: 503, latency_ms: 1200 })`；`"2026-04-10T12:00:00Z|ERROR|auth|999|1200"` -> `Err("invalid log line".to_string())`
+
+# job: write the Rust function in task. Do each item in must_do.

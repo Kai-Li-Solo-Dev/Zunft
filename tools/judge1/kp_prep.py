@@ -237,7 +237,8 @@ def parse_words_md(text):
 
     req_fns = []
     for line in scope.splitlines():
-        if "不管" in line or "不負責" in line:
+        low_s = line.lower()
+        if any(k in low_s for k in ("不管", "不負責", "zero ", "no ", "never ", "do not ", "don't ", "forbid", "prohibit")):
             continue
         for tok in _extract_backticks(line):
             m_fn = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*\(", tok)

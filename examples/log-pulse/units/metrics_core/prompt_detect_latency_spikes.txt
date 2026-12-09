@@ -1,0 +1,18 @@
+task = {
+    "def": 'def detect_latency_spikes(entries, multiplier_x10)',
+    "gets": 'entries: List[Dict], multiplier_x10: int',
+    "returns": 'List[Dict]',
+    "example": 'detect_latency_spikes([{"service": "auth", "level": "INFO", "status": 200, "latency_ms": 100, "timestamp": "2026-04-10T12:00:00Z"}], 10) -> []；detect_latency_spikes([{"service": "auth", "level": "INFO", "status": 200, "latency_ms": 1000, "timestamp": "2026-04-10T12:00:00Z"}], 10) -> [{"service": "auth", "level": "INFO", "status": 200, "latency_ms": 1000, "timestamp": "2026-04-10T12:00:00Z", "p50_ms": 100}]；detect_latency_spikes([{"service": "auth", "level": "INFO", "status": 200, "latency_ms": 100, "timestamp": "2026-04-10T12:00:00Z"}], 9) -> ValueError；detect_latency_spikes([{"service": "auth", "level": "INFO", "status": 200, "latency_ms": 100, "timestamp": "2026-04-10T12:00:00Z"}], True) -> ValueError',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Validate multiplier_x10 is int >= 10; compute service metrics using compute_service_metrics(entries); for each entry, copy dict with p50_ms if latency_ms * 10 > p50_ms * multiplier_x10 (when p50_ms == 0, any latency_ms > 0 counts as spike); sort copied dicts by (-latency_ms, service, timestamp); return sorted list of spike dicts.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import List, Dict; import math. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def compute_service_metrics(entries)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

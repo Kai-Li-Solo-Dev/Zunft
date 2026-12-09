@@ -1,0 +1,100 @@
+{
+ "函式": "summarizeDashboard",
+ "題": [
+  {
+   "名字": "critical overall",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "service": "auth",
+      "total": 1,
+      "error_count": 1,
+      "error_rate_bps": 500,
+      "p50_ms": 200,
+      "p95_ms": 300
+     }
+    ]
+   ],
+   "預期": {
+    "total_services": 1,
+    "total_requests": 1,
+    "critical_count": 1,
+    "degraded_count": 0,
+    "healthy_count": 0,
+    "overall_health": "critical"
+   }
+  },
+  {
+   "名字": "degraded overall",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "service": "auth",
+      "total": 1,
+      "error_count": 1,
+      "error_rate_bps": 100,
+      "p50_ms": 200,
+      "p95_ms": 300
+     }
+    ]
+   ],
+   "預期": {
+    "total_services": 1,
+    "total_requests": 1,
+    "critical_count": 0,
+    "degraded_count": 1,
+    "healthy_count": 0,
+    "overall_health": "degraded"
+   }
+  },
+  {
+   "名字": "healthy overall",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "service": "auth",
+      "total": 1,
+      "error_count": 0,
+      "error_rate_bps": 0,
+      "p50_ms": 200,
+      "p95_ms": 300
+     }
+    ]
+   ],
+   "預期": {
+    "total_services": 1,
+    "total_requests": 1,
+    "critical_count": 0,
+    "degraded_count": 0,
+    "healthy_count": 1,
+    "overall_health": "healthy"
+   }
+  },
+  {
+   "名字": "empty input",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {
+    "total_services": 0,
+    "total_requests": 0,
+    "critical_count": 0,
+    "degraded_count": 0,
+    "healthy_count": 0,
+    "overall_health": "healthy"
+   }
+  }
+ ]
+}

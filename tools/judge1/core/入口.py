@@ -114,12 +114,15 @@ def box_args(folder, command):
     if local.exists():
         args += ["--ro-bind", str(local), str(local)]
     import shutil
+    seen_roots = set()
     for tool_name in ("node", "go", "rustc"):
         tbin = shutil.which(tool_name)
         if tbin:
-            troot = Path(tbin).resolve().parent.parent
-            if troot.is_dir() and (str(troot).startswith("/opt/") or str(troot).startswith(str(HOME) + "/")):
-                args += ["--ro-bind", str(troot), str(troot)]
+            for cand in (Path(tbin).parent.parent, Path(tbin).resolve().parent.parent):
+                s = str(cand)
+                if s not in seen_roots and cand.is_dir() and (s.startswith("/opt/") or s.startswith(str(HOME) + "/")):
+                    seen_roots.add(s)
+                    args += ["--ro-bind", s, s]
     args += ["--bind", str(folder), str(folder), "--chdir", str(folder)]
     args += ["prlimit", f"--as={MEMORY}", f"--fsize={FILE_SIZE}", "--", "bash", "-c", command]
     return args

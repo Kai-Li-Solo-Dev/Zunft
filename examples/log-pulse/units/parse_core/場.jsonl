@@ -1,0 +1,4 @@
+{"函式": "parse_log_line", "場": "j1-parse_log_line-1210-044818-1", "時間": "2026-12-10 04:48", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "is_error_entry", "場": "j1-is_error_entry-1210-044834-1", "時間": "2026-12-10 04:48", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "filter_valid_logs", "場": "j1-filter_valid_logs-1210-044836-1", "時間": "2026-12-10 04:48", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "parse_log_line", "場": "j1-parse_log_line-1210-045033-1", "時間": "2026-12-10 04:50", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}

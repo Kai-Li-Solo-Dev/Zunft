@@ -1,0 +1,16 @@
+{
+  "case": "log-pulse 3-language end-to-end pipeline (Rust parse_core -> Python metrics_core -> TypeScript view_core)",
+  "method": "real_run",
+  "expected": {
+    "rust_passed": true,
+    "python_passed": true,
+    "ts_passed": true,
+    "overall_health": "critical"
+  },
+  "actual": {
+    "rust_passed": true,
+    "python_passed": true,
+    "ts_passed": true,
+    "overall_health": "critical"
+  }
+}

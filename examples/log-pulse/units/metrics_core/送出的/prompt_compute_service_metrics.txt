@@ -1,0 +1,23 @@
+task = {
+    "def": 'def compute_service_metrics(entries)',
+    "gets": 'entries: List[Dict]',
+    "returns": 'List[Dict]',
+    "example": 'compute_service_metrics([{"service": "auth", "level": "ERROR", "status": 503, "latency_ms": 1200}]) -> [{"service": "auth", "total": 1, "error_count": 1, "error_rate_bps": 10000, "p50_ms": 1200, "p95_ms": 1200}]；compute_service_metrics([{"service": "auth", "level": "INFO", "status": 200, "latency_ms": 100}]) -> [{"service": "auth", "total": 1, "error_count": 0, "error_rate_bps": 0, "p50_ms": 100, "p95_ms": 100}]；compute_service_metrics([]) -> []；compute_service_metrics([{"service": "", "level": "INFO", "status": 200, "latency_ms": 100}]) -> ValueError；compute_service_metrics([{"service": "auth", "level": "INFO", "status": 99, "latency_ms": 100}]) -> ValueError；compute_service_metrics([{"service": "auth", "level": "INFO", "status": 200, "latency_ms": -1}]) -> ValueError；compute_service_metrics([{"service": "auth", "level": "INFO", "status": True, "latency_ms": 100}]) -> ValueError',
+    "called_by": 'detect_latency_spikes',
+}
+
+must_do = [
+    {"what": 'Validate entries is list of dicts; validate each dict has service (non-empty str after strip), level in {"DEBUG", "INFO", "WARN", "ERROR"}, status (int in 100..599), latency_ms (int >= 0); return [] if entries is empty; group by service sorted ascending; for each service compute total, error_count (level == "ERROR" or status >= 500), error_rate_bps (round(error_count * 10000 / total)), p50_ms (percentile_ms(latencies, 50)), p95_ms (percentile_ms(latencies, 95)); return list of service metrics dicts.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import List, Dict; import math. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def percentile_ms(latencies, pct)',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=4, 巢狀=2, 行數=20, 結構：寫出來的判斷 2、迴圈 1；擠在一行裡的判斷 0、迴圈 4；最長的一行 102 字): 路數 4、巢狀 2、行數 20（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\ndef compute_service_metrics(entries):\n    if not isinstance(entries, list):\n        raise ValueError("invalid entries")\n    by_svc = {}\n    for e in entries:\n        ok = (isinstance(e, dict) and isinstance(e.get("service"), str) and bool(e["service"].strip())\n              and e.get("level") in ("DEBUG", "INFO", "WARN", "ERROR")\n              and type(e.get("status")) is int and 100 <= e["status"] <= 599\n              and type(e.get("latency_ms")) is int and e["latency_ms"] >= 0)\n        if not ok:\n            raise ValueError("invalid entry")\n        by_svc.setdefault(e["service"], []).append(e)\n    return [\n        {"service": svc, "total": len(g),\n         "error_count": (errs := sum(1 for x in g if x["level"] == "ERROR" or x["status"] >= 500)),\n         "error_rate_bps": round(errs * 10000 / len(g)),\n         "p50_ms": percentile_ms([x["latency_ms"] for x in g], 50),\n         "p95_ms": percentile_ms([x["latency_ms"] for x in g], 95)}\n        for svc, g in sorted(by_svc.items())\n    ]',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   percentile_ms(latencies, pct): gets latencies: List[int], pct: int; returns int
+#     e.g. percentile_ms([100, 200, 300], 50) -> 200；percentile_ms([100, 200, 300], 95) -> 300；percentile_ms([100], 50) -> 100；percentile_ms([100, 200, 300], 0) -> ValueError；percentile_ms([100, 200, 300], 101) -> ValueError；percentile_ms([], 50) -> ValueError；percentile_ms([100, -1], 50) -> ValueError；percentile_ms([100, True], 50) -> ValueError
+
+# job: write the Python function in task. Do each item in must_do.

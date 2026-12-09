@@ -1,0 +1,17 @@
+task = {
+    "def": 'pub fn is_error_entry(entry: &LogEntry) -> bool',
+    "gets": '`entry: &LogEntry`',
+    "returns": '`bool`',
+    "example": '`&LogEntry { timestamp: "2026-04-10T12:00:00Z".to_string(), level: "ERROR".to_string(), service: "auth".to_string(), status: 200, latency_ms: 10 }` -> `true`；`&LogEntry { timestamp: "2026-04-10T12:00:00Z".to_string(), level: "INFO".to_string(), service: "auth".to_string(), status: 200, latency_ms: 10 }` -> `false`；`&LogEntry { timestamp: "2026-04-10T12:00:00Z".to_string(), level: "WARN".to_string(), service: "auth".to_string(), status: 503, latency_ms: 10 }` -> `true`',
+    "called_by": 'filter_valid_logs',
+}
+
+must_do = [
+    {"what": 'Return `true` if `entry.level == "ERROR"` OR `entry.status >= 500`; otherwise `false`.'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.
