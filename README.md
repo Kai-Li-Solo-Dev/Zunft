@@ -10,7 +10,7 @@ You and your AI agent (the *Maintainer*) agree on *what* the product is: a `stru
 
 **Four things to know first:**
 
-- **License:** free for individuals and small companies (fewer than 100 people and under US$1M revenue), including for commercial products; larger companies pay US$299 once. Not open source. [Details](#license)
+- **License:** free for individuals and small companies (fewer than 100 people and under US$1M revenue), including for commercial products; larger companies can evaluate it free for 60 days, then pay US$299 once. Not open source. [Details](#license)
 - **It sits under your existing tools.** Lock existing code with `zunft scope` and run KP1–KP4 only on the load-bearing core; it does not replace your whole workflow.
 - **The shape is not free.** Building once costs more than asking a model directly (unattended run: Maintainer ~360k tokens, 29 min; the pipeline itself $0.08). The bet is long-term: as long as you keep maintaining or rebuilding through Zunft, the code stays at a size a person can manage, instead of growing layer on layer the way autopilot code does. That has not been measured yet.
 - **The harness has not passed its own gate yet.** `zunft/` still has functions over CC 10; so far only `precheck_all` has been rebuilt, into functions of CC ≤ 6. A CI ratchet now stops the rest from getting worse.
@@ -136,9 +136,9 @@ Issues and benchmark reproductions are welcome.
 
 ## License
 
-**Can I just `pip install` it?** Yes, if you are an individual, a noncommercial organization, or a business with fewer than 100 people and under US$1M revenue. Larger companies need a commercial license first.
+**Can I just `pip install` it?** Yes, if you are an individual, a noncommercial organization, or a business with fewer than 100 people and under US$1M revenue. Larger companies can evaluate it free for 60 days, then need a commercial license.
 
-- **Zunft**: free for individuals, small businesses (< 100 people and < US$1M revenue) and noncommercial use, including commercial products, under [PolyForm Small Business 1.0.0](LICENSE). Larger companies: **USD $299 one-time company-wide buyout** (covers all `v0.x` and `v1.x` releases) — see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+- **Zunft**: free for individuals, small businesses (< 100 people and < US$1M revenue) and noncommercial use, including commercial products, under [PolyForm Small Business 1.0.0](LICENSE). Larger companies: free **60-day evaluation** (see the additional permission at the top of [LICENSE](LICENSE)), then a **USD $299 one-time company-wide buyout** (covers all `v0.x` and `v1.x` releases) — see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 - **Your code is yours.** The license covers Zunft, not what you build with it.
 - **LoRA adapters (v1)**: Apache 2.0.
 
