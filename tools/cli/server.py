@@ -20,9 +20,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 # Make the package importable here and in every subprocess, whether running from a source
 # checkout (tools/ -> repo root) or an installed wheel (zunft_runtime/ -> site-packages).
 _ZUNFT_ROOT = Path(__file__).resolve().parents[2]
-if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists() and str(_ZUNFT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ZUNFT_ROOT))
-    os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(_ZUNFT_ROOT), os.environ.get("PYTHONPATH", "")) if p)
+if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists():
+    if str(_ZUNFT_ROOT) not in sys.path:
+        sys.path.insert(0, str(_ZUNFT_ROOT))
+    if str(_ZUNFT_ROOT) not in os.environ.get("PYTHONPATH", "").split(os.pathsep):
+        os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(_ZUNFT_ROOT), os.environ.get("PYTHONPATH", "")) if p)
 import fact_report as 事實報告   # noqa: E402
 
 
@@ -57,7 +59,8 @@ def run_py_report(arguments):
         path, len(full), "\n".join(keep))
 
 
-SEND = Path(__file__).resolve().parent.parent / "judge1" / "送.sh"
+from zunft import pipeline as _pipeline   # noqa: E402
+SEND = Path(_pipeline.__file__).resolve().parent / "send.sh"   # 原 tools/judge1/送.sh（#15）
 
 
 
@@ -208,7 +211,6 @@ def run_try(arguments):
     return "\n".join(lines)
 
 
-ASSEMBLE = Path(__file__).resolve().parent.parent / "judge1" / "assemble_py.py"
 
 
 def link_flags(folder_path):
@@ -356,7 +358,7 @@ def run_build(arguments):
         )
         return json.dumps({"written": str(out_path), "placed": placed, "skipped": skipped}, ensure_ascii=False)
     out_path = folder_path / (folder_path.name + ".py")
-    command = [sys.executable, str(ASSEMBLE), str(folder_path), str(外面.where() / "stages"), str(out_path)]
+    command = [sys.executable, "-m", "zunft.pipeline.assemble_py", str(folder_path), str(外面.where() / "stages"), str(out_path)]
     if start != "":
         command.append(start)
     done = subprocess.run(command, capture_output=True, text=True)
@@ -560,10 +562,9 @@ def run_architect(arguments):
     extra = (arguments.get("options") or "").strip()
     if not folder:
         raise ValueError("architect 需要單元資料夾")
-    script = Path(__file__).resolve().parent.parent / "judge1" / "寫_architect_direct.py"
     import shlex
     import subprocess
-    cmd = [sys.executable, str(script), folder] + (shlex.split(extra) if extra else [])
+    cmd = [sys.executable, "-m", "zunft.pipeline.architect_direct", folder] + (shlex.split(extra) if extra else [])
     done = subprocess.run(cmd, capture_output=True, text=True)
     out = (done.stdout + done.stderr).rstrip("\n")
     if done.returncode != 0:
@@ -575,9 +576,8 @@ def run_audit(arguments):
     folder = arguments.get("folder") or ""
     if not folder:
         raise ValueError("audit 需要單元資料夾")
-    script = Path(__file__).resolve().parent.parent / "judge1" / "audit_kp.py"
     import subprocess
-    done = subprocess.run([sys.executable, str(script), folder], capture_output=True, text=True)
+    done = subprocess.run([sys.executable, "-m", "zunft.pipeline.audit_kp", folder], capture_output=True, text=True)
     out = (done.stdout + done.stderr).rstrip("\n")
     if done.returncode != 0:
         raise ValueError(out or "audit 未通過（FLAG）")
@@ -941,7 +941,7 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
         "name": "architect",
         "參數": ["folder", "options"],
         "一句": "第 2 站 Architect（DeepSeek Direct）：產出 設計.md 與 cases_*.json，支援 --only fn1,fn2 局部替換不洗已過線函式",
-        "description": "judge1.0 Architect 統一入口：呼叫 寫_architect_direct.py 產出設計與假例子並驗 check-design；傳 --only fn1,fn2 可機械鎖住其餘函式原字不動。",
+        "description": "judge1.0 Architect 統一入口：呼叫 zunft.pipeline.architect_direct 產出設計與假例子並驗 check-design；傳 --only fn1,fn2 可機械鎖住其餘函式原字不動。",
         "inputSchema": {
             "type": "object",
             "properties": {

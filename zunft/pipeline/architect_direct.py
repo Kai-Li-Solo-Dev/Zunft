@@ -430,7 +430,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
 def main():
     args = sys.argv[1:]
     if not args:
-        sys.exit("用法：python3 寫_architect_direct.py <單元資料夾> [--only fn1,fn2] [說明]")
+        sys.exit("用法：python3 -m zunft.pipeline.architect_direct <單元資料夾> [--only fn1,fn2] [說明]")
     folder_arg = args[0]
     only_fns = None
     rest = []
