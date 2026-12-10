@@ -6,7 +6,7 @@
 > "Used by" comes from a static scan of imports and script names. Product code is disposable; **this harness is not**, so this map is meant to be read.
 > 「被誰使用」是靜態掃描 import 和腳本檔名的結果。產品程式碼可以丟，**harness 不能丟**，所以這份地圖是要讓人讀懂的。
 
-**Moved so far / 已搬移：** batch 1 (✅ below) — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`. Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
+**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/` (✅ below). Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
 
 **Status / 狀態**
 - **core**: on the main KP1→KP4 path / 主要產線上
@@ -68,18 +68,18 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 | `zunft_paths.py` → **`zunft/paths.py`** ✅ | Resolves English/Chinese project file names | 解析中英文專案檔名 | many / 很多 | support | move |
 | `zunft_doctor.py`, `zunft_init.py`, `zunft_rules.py` | `doctor`, `init-product/unit`, `rules` commands | `doctor`、`init-*`、`rules` 指令 | `server.py` | support | move |
 
-## `tools/judge1/core/` — sandbox and measurement / 沙箱與測量
+## `tools/judge1/core/` → `zunft/sandbox/` + `zunft/metrics/` ✅ — sandbox and measurement / 沙箱與測量
 
 | File | What it does | 做什麼 | Used by | Status | Refactor |
 |---|---|---|---|---|---|
-| `入口.py` | Sandboxed `execute_bash` for running code (no network, no home dir) | 沙箱化的 `execute_bash`（無網路、看不到家目錄） | `考.py` | core *(marked 臨時)* | → `sandbox/agent_entry.py` |
-| `箱子.py` | Builds the working "box" where code actually runs | 建立程式實際執行的「工作箱」 | `入口.py` | core *(marked 臨時)* | → `sandbox/box.py` |
-| `箱子_inner.py` | The half that runs inside the box: loads code, runs inputs | 在工作箱裡執行的那一半 | `箱子.py` | core *(marked 臨時)* | → `sandbox/box_inner.py` |
-| `簡單分數.py` | Measures complexity (ruff C901), nesting, length | 量複雜度（ruff C901）、巢狀、行數 | `kp_*`, `server.py`, `fact_report.py` | core | → `sandbox/complexity.py` |
-| `拿掉註解.py` | Strips `#` comments without touching anything else | 只拿掉 `#` 註解，其他不動 | `簡單分數.py`, `plan_check.py` | core | → `sandbox/strip_comments.py` |
-| `外面.py` | Returns the data directory outside the harness | 回答 harness 外面的資料夾在哪 | many / 很多 | core | → `sandbox/data_dir.py` |
-| `plan_check.py`, `方法庫/計畫目錄.json` | Checks whether a function follows a known "plan" pattern | 檢查函式有沒有照已知的寫法模式 | `fact_report.py`, `箱子_inner.py` | experimental | move; decide later |
-| `問句落點.py` | Counts the local model's self-questions per prompt word | 統計本機模型自問句提到 prompt 的哪些字 | `fact_report.py` | experimental | move; decide later |
+| `入口.py` → **`zunft/sandbox/agent_entry.py`** | Sandboxed `execute_bash` for running code (no network, no home dir) | 沙箱化的 `execute_bash`（無網路、看不到家目錄） | `考.py` | core *(marked 臨時)* | moved |
+| `箱子.py` → **`zunft/sandbox/box.py`** | Builds the working "box" where code actually runs | 建立程式實際執行的「工作箱」 | `入口.py` | core *(marked 臨時)* | moved |
+| `箱子_inner.py` → **`zunft/sandbox/box_inner.py`** | The half that runs inside the box: loads code, runs inputs | 在工作箱裡執行的那一半 | `箱子.py` | core *(marked 臨時)* | moved |
+| `簡單分數.py` → **`zunft/metrics/complexity.py`** | Measures complexity (ruff C901), nesting, length | 量複雜度（ruff C901）、巢狀、行數 | `kp_*`, `server.py`, `fact_report.py` | core | moved |
+| `拿掉註解.py` → **`zunft/metrics/strip_comments.py`** | Strips `#` comments without touching anything else | 只拿掉 `#` 註解，其他不動 | `簡單分數.py`, `plan_check.py` | core | moved |
+| `外面.py` → **`zunft/data_dir.py`** | Returns the data directory outside the harness | 回答 harness 外面的資料夾在哪 | many / 很多 | core | moved; still reads an existing `tools/judge1/core/外面.json` |
+| `plan_check.py`, `方法庫/計畫目錄.json` → **`zunft/metrics/plan_check.py`, `zunft/metrics/method_library/`** | Checks whether a function follows a known "plan" pattern | 檢查函式有沒有照已知的寫法模式 | `fact_report.py`, `箱子_inner.py` | experimental | moved; decide later |
+| `問句落點.py` → **`zunft/metrics/question_trace.py`** | Counts the local model's self-questions per prompt word | 統計本機模型自問句提到 prompt 的哪些字 | `fact_report.py` | experimental | moved; decide later |
 
 ## `tools/product_guard/`
 
@@ -95,7 +95,7 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 | `scout.py` | `zunft scout`: local helper that finds code pointers for a question | `zunft scout`：本機探路，回答問題相關的程式位置 | `server.py` | support | → `zunft/scout/` |
 | `compressor.py` | `zunft compress`: ≤3 KB handoff card from AST hotspots | `zunft compress`：產生 ≤3 KB 交接卡 | `server.py` | support | move |
 | `gate.py` | `zunft gate`: filters large failure logs, first-pass diff review | `zunft gate`：過濾大型失敗日誌、初審 diff | `server.py` | support | move |
-| `prompt.py`, `cases.py`, `run_bench.py`, `gate_bench.py` | Scout/Gate prompts and blind benchmarks | Scout/Gate 的 prompt 與盲測 | `scout.py`, `gate.py` | experimental | move; decide later |
+| `prompt.py`, `cases.py`, `run_bench.py`, `gate_bench.py` | Scout/Gate prompts and blind benchmarks | Scout/Gate 的 prompt 與盲測 | `scout.py`, `gate.py` | experimental | moved; decide later |
 
 ## Known loose ends / 已知的待處理項目
 

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fact_report as R   # noqa: E402
 
 sys.path.insert(0, str(R.JUDGE))
-import 問句落點   # noqa: E402
+from zunft.metrics import question_trace as 問句落點   # noqa: E402
 
 
 def bad_lines(text):

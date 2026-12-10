@@ -17,9 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import 外面
+from zunft import data_dir as 外面
 
 QUESTION = re.compile(r"[^.?!\n]{15,220}\?")   # 跟 N版本/記問題.py 同一個數法
 WORD = re.compile(r"[A-Za-z_]{3,}|[一-鿿]+")

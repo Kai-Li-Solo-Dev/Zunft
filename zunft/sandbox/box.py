@@ -18,9 +18,9 @@ import re
 import subprocess
 from pathlib import Path
 
-JUDGE = Path(__file__).resolve().parents[2]
+JUDGE = Path(__file__).resolve().parents[1]   # the harness code folder (was tools/ before #15; now the zunft package)
 HOME = Path.home()
-INNER = Path(__file__).with_name("箱子_inner.py").read_text(encoding="utf-8")
+INNER = Path(__file__).with_name("box_inner.py").read_text(encoding="utf-8")
 SECRET = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIAL|SSH_|GPG_|DBUS|XDG_RUNTIME", re.I)
 HIDE = [p for p in ("/var", "/opt", "/srv", "/mnt", "/media", "/root", "/boot", "/swap") if Path(p).exists()]   # 蓋成空的：系統紀錄、別的程式的暫存不給看（11/19 kai Y：sc-fl-e 卡住時 grep -r 整個根目錄，翻到 /var/log/journal、/var/tmp/pytest-of-kai）；python 用的 /usr、/etc 照留
 

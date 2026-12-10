@@ -456,7 +456,7 @@ def test_kp2_requirement_traceability_and_audit_enforcement(tmp_path):
 
 def test_true_ast_complexity_and_cost_ledger(tmp_path):
     from zunft import cost_log
-    import 簡單分數
+    from zunft.metrics import complexity as 簡單分數
 
     # 1. True AST CC catches boolean chains + comprehensions that ruff C901 undercounts
     tricky = (

@@ -13,13 +13,14 @@
 import ast
 import json
 import subprocess
+import os
 import sys
 from pathlib import Path
 
 JUDGE = Path(__file__).resolve().parent.parent / "judge1" / "core"
 sys.path.insert(0, str(JUDGE))
-import plan_check   # noqa: E402
-import 外面   # noqa: E402
+from zunft.metrics import plan_check   # noqa: E402
+from zunft import data_dir as 外面   # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
 import 函式清單 as function_list   # noqa: E402
@@ -49,8 +50,10 @@ def pairs(data):
 
 
 def printed_by(tool, arguments):
-    """跑 judge 的一支工具，交回它自己印出來的字（原樣）。"""
-    done = subprocess.run([sys.executable, str(JUDGE / tool)] + arguments, capture_output=True, text=True)
+    """跑 judge 的一支工具（zunft 套件裡的模組，例 zunft.metrics.complexity），交回它自己印出來的字（原樣）。"""
+    root = str(Path(plan_check.__file__).resolve().parents[2])   # 讓子行程也找得到 zunft 套件（原始碼或安裝版都適用）
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in (root, os.environ.get("PYTHONPATH", "")) if p)}
+    done = subprocess.run([sys.executable, "-m", tool] + arguments, capture_output=True, text=True, env=env)
     return (done.stdout + done.stderr).rstrip("\n")
 
 
@@ -82,7 +85,7 @@ def question_part(run, folder):
     for other in stages().iterdir():
         if other.name.startswith(run) and _has_resp(other):
             same_start += 1
-    printed = printed_by("問句落點.py", [str(folder / "寫_prompt.txt"), run])
+    printed = printed_by("zunft.metrics.question_trace", [str(folder / "寫_prompt.txt"), run])
     if same_start == 1:
         return lines + [printed]
     kept = []
@@ -163,7 +166,7 @@ def score_part(folder, code):
         arguments.append("--ts")
     if language == "go":
         arguments.append("--go")
-    return lines + [printed_by("簡單分數.py", arguments)]
+    return lines + [printed_by("zunft.metrics.complexity", arguments)]
 
 
 def plan_part(folder, code, name):
@@ -183,7 +186,7 @@ def plan_part(folder, code, name):
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name == name:
             text = ast.unparse(node)
-    catalog = plan_check.load_catalog(str(JUDGE / "方法庫" / "計畫目錄.json"))
+    catalog = plan_check.load_catalog(str(Path(plan_check.__file__).resolve().parent / "method_library" / "計畫目錄.json"))
     got = plan_check.followed(text, plans, catalog)
     return lines + ["推給它的計畫：{}｜{}".format(json.dumps(plans, ensure_ascii=False), pairs(got))]
 
@@ -277,7 +280,7 @@ def engine_report(folder):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     sys.path.insert(0, str(JUDGE / "實驗"))
     import 已有的函式
-    import 簡單分數
+    from zunft.metrics import complexity as 簡單分數
     parts = sorted((已有的函式.first_time(d), d) for d in folder.iterdir() if d.is_dir() and 已有的函式.first_time(d) is not None)
     rows = []   # 每個函式：支、名字、程式、場、送了幾次、全過沒
     for _, part in parts:

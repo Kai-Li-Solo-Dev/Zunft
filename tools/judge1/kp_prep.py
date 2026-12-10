@@ -33,9 +33,9 @@ import 函式清單   # noqa: E402
 def _t(en: str, zh: str) -> str:
     return zh if zunft_config.get_lang() == "zh-TW" else en
 import 已有的函式   # noqa: E402
-import 外面   # noqa: E402
+from zunft import data_dir as 外面   # noqa: E402
 import 考   # noqa: E402
-import 簡單分數   # noqa: E402
+from zunft.metrics import complexity as 簡單分數   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 VALID_LANGS = {

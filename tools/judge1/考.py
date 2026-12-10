@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
-import 入口   # noqa: E402
+from zunft.sandbox import agent_entry as 入口   # noqa: E402
 
 INNER = r'''
 import json, sys
