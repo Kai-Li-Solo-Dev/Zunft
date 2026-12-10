@@ -244,11 +244,13 @@ def find_ruff(start_dir: Path | str | None = None) -> str:
     cfg_ruff = str(tools.get("ruff") or "").strip()
     if cfg_ruff:
         return str(Path(cfg_ruff).expanduser())
+    exe_dir = Path(sys.executable).parent
     for cand in (
         shutil.which("ruff"),
+        str(exe_dir / "ruff"),
+        str(exe_dir / "ruff.exe"),
         str(Path(sys.executable).resolve().parent / "ruff"),
         str(REPO_ROOT / ".venv" / "bin" / "ruff"),
-        str(Path.home() / "tools" / "kev" / ".venv" / "bin" / "ruff"),
     ):
         if cand and Path(cand).is_file():
             return cand
