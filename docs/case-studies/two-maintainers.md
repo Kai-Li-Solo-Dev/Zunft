@@ -6,9 +6,9 @@ them. This page puts the two runs side by side. Each run has its own detailed, t
 - **Claude Code** — rebuild `precheck_all`, the harness's most complex function (#30):
   [`examples/dogfood-precheck/CASE_STUDY.md`](../../examples/dogfood-precheck/CASE_STUDY.md)
 - **Antigravity** — add a brownfield scope guard (`scope_core`, allow / forbid lists for edits in an existing
-  codebase): `units/scope_core/CASE_STUDY.md` in PR #48
+  codebase, PR #48): [`units/scope_core/CASE_STUDY.md`](../../units/scope_core/CASE_STUDY.md)
 
-The Antigravity column only uses what its own case study reports.
+The two columns below use only verified logs and timelines from each run's own case study and `usage.jsonl`.
 
 ## Side by side
 
@@ -16,7 +16,7 @@ The Antigravity column only uses what its own case study reports.
 |---|---|---|
 | Job | rebuild an existing harness function; behavior may change on purpose | new feature for existing codebases |
 | Time (UTC+8) | 15:49–20:10 | 15:59–17:18 |
-| Units built by Zunft | 5 units, 40 functions | 1 unit, 8 functions |
+| Units built by Zunft | 5 units, 40 functions | 1 unit, 8 functions, 132 cases (83 lines, all CCN ≤ 6) |
 | Architect | Claude, subscription CLI (`mode = "command"`) | DeepSeek V4.1 Flash, API |
 | Auditor (cold, KP2b) | local Gemma 4 12B + CPT LoRA | local Gemma 4 12B + CPT LoRA |
 | Builder (blind, KP3) | Claude, subscription CLI (one call went to local Gemma E4B by a harness bug) | local Gemma 4 E4B + LoRA, DeepSeek fallback |
@@ -27,7 +27,7 @@ The Antigravity column only uses what its own case study reports.
 | KP2b audit FLAGs | 3: an old Go alias-import bug copied into the spec; a C case shape; two readings of a spec sentence | 1: a `None` input the design would crash on |
 | KP3 simplicity gate | blocked 2 times (paths 8 / 7, then 7 → all ≤ 6) | blocked 3 functions (17 / 8 / 7 → 5 / 4 / 6) |
 | Harness problems found | 8 (6 fixed in their own PRs) | stale cases after re-running the Architect; small-model literal quirks |
-| Pipeline cost shown | $0 — 51 of 64 calls ran on the Claude subscription, which command mode cannot meter | $0.0714 API (plus local GPU) |
+| Pipeline cost shown | $0 — 51 of 64 calls ran on the Claude subscription, which command mode cannot meter | $0.0714 API across 29 calls / 218,712 tokens (Architect 1 call $0.0700; local 12B Auditor 7 calls $0.0000; local E4B Builder + DeepSeek fallback 21 calls $0.0014) |
 
 ## What both runs show
 
@@ -63,5 +63,38 @@ The Antigravity column only uses what its own case study reports.
 - Antigravity fixed three harness bugs found by the Claude run while both were running: PR #52 (Architect prompt
   without impossible tool steps, KP3 passes measured complexity), PR #53 (build-unit stuck after a failed run),
   PR #57 (the "no input" design format).
+- Together, the two runs also surfaced two harness improvements shipped the same evening: PR #54 (louder
+  `[MAINTAINER CHECK]` handoffs at KP1, KP2b, and `AGENTS.md` to catch shortcuts earlier) and PR #55
+  (`[models.gate]` so `zunft gate diff` can use a dedicated system-level auditor like Claude in read-only command
+  mode).
 - The Claude run stopped at each harness bug (its rule: no `zunft/` change inside the run) and waited for the fix
   PR to merge before going on; every fix was its own small PR.
+- **Measured effect on `zunft/` itself (after PR #48 + PR #58 merged):** max cyclomatic complexity in `zunft/`
+  dropped from **114 → 67** (`precheck_all` removed), average CC dropped from **8.50 → 7.58**, and all new core
+  units (`scope_core` + the 5 `precheck` units) sit strictly at **CCN ≤ 6**.
+
+## How to Use Zunft Well (Playbook from These Two Runs)
+
+If you want to reproduce what worked in both runs without hitting the same early traps, follow these five rules:
+
+1. **Start from the need and real data, never from legacy code.**
+   In `structure_map.md` and `spec.md`, state *what* the unit must do and the target language's real rules — never
+   copy old implementation steps into `spec.md`. When refactoring existing behavior, check real inputs first (as in
+   the 1,178 C cases and 161 TypeScript cases run through real `tsc`).
+2. **Press stop the moment an AI Maintainer cuts a corner.**
+   Both Claude Code (rushing past `structure-map` without discussion) and Antigravity (hand-writing `scope.py`
+   instead of running KP1–KP4) tried to take shortcuts. Keypoints catch format, spec/design drift, and complexity;
+   **only the human catches a Maintainer skipping the conversation or the pipeline**.
+3. **Use the 80/20 split and match each model to its best role.**
+   - Keep the fast 80% (thin I/O shells, UI, experiments, live ops) outside KP1–KP4, protected by `zunft scope`
+     (per-worktree allow/forbid lock, `FLAG` log, `BLOCK` commit rejection) and `product_guard`.
+   - Run KP1–KP4 on the 20% load-bearing pure core using cheap APIs or `$0` local GPUs (DeepSeek / local 12B / E4B).
+   - Use a deep system-level model (such as Claude via `[models.gate]` in `zunft gate diff`) for cross-file PR
+     and architecture audits rather than routine unit babysitting.
+4. **Read the signals, fix upstream, and clear stale generated artifacts.**
+   A KP2b `FLAG` or KP3 `BlockedGate` means the map, spec, or design needs simplification — never patch generated
+   unit code by hand. Before a full re-architect, delete old generated `design.md` / `cases_*.json` / `prompt_*.txt`
+   so stale test cases cannot drift from the new design.
+5. **Keep harness fixes and product work in separate small PRs.**
+   When a tool or environment bug appears mid-run, stop, open a tiny focused PR with a regression test (like
+   PRs #49, #52, #53, #57), merge it, and then resume the product build.

@@ -15,7 +15,7 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | 想看什麼 | 直接點這裡 |
 |---|---|
 | **為什麼做 Zunft**（真實起源故事與誠實複雜度盤點） | [`docs/origin-story.md`](docs/origin-story.md) |
-| **人機協作實戰案例**（真實 dogfood 時間軸、喊停點與成本） | [`units/scope_core/CASE_STUDY.md`](units/scope_core/CASE_STUDY.md) *（Antigravity Maintainer + 本機混合 GPU；Claude Code `dogfood-precheck` 對照案例即將補上）* |
+| **人機協作實戰案例與操作手冊**（Claude Code vs. Antigravity 並排對照、真實喊停與成本） | [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md) · [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) |
 | **公開基準測試**（完整收錄 Zunft 輸掉的場次） | [`benchmarks/`](benchmarks/) |
 | **四關管線規格與各語言複雜度上限** | [`docs/pipeline-spec.md`](docs/pipeline-spec.md) |
 | **模型槽位設定**（雲端 API、訂閱 CLI `claude -p`、本機 LoRA、`[models.gate]`） | [`docs/models.zh-TW.md`](docs/models.zh-TW.md) |
