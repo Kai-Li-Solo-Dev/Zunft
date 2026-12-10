@@ -493,3 +493,49 @@ def test_doctor_flags_a_broken_hook(tmp_path):
     hook.write_text(f"#!/bin/sh\nexec {sys.executable} /nonexistent/guard.py hook \"$@\"\n", encoding="utf-8")
     text = doctor.format_doctor(doctor.run_doctor([str(repo)]))
     assert "Missing or broken product_guard hook" in text and "init-product" in text
+
+
+def test_review_and_status_follow_custom_guarded_limit(tmp_path):
+    """zunft.toml 設 guarded_limit=2：product-review 與 status 都照 2，不寫死 3。"""
+    repo = tmp_path / "product"
+    repo.mkdir()
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        if ok:
+            assert result.returncode == 0, result.stderr
+        else:
+            assert result.returncode != 0
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    (repo / "zunft.toml").write_text("[guard]\nguarded_limit = 2\n", encoding="utf-8")
+    run("git", "add", "zunft.toml")
+    run("git", "commit", "--no-verify", "-qm", "config")
+    _install_ref_tx_hook(repo)
+
+    def commit(message, ok=True):
+        run("git", "add", "-A")
+        return run("git", "commit", "--no-verify", "-qm", message, ok=ok)
+
+    (repo / "helper").write_text("v1")
+    assert "[FLAG]" in commit("add")
+    (repo / "helper").write_text("v2")
+    commit("edit 1")
+    (repo / "helper").write_text("v2b")
+    commit("edit 2")
+    assert "helper（2/2" in run(sys.executable, str(GUARD), "status")
+    (repo / "helper").write_text("v3")
+    assert "over adding up layers" in commit("third", ok=False)
+
+    unit = tmp_path / "unit"
+    unit.mkdir()
+    (unit / "原話.md").write_text("## 目標\nCSV\n## 範圍\n顯示\n## 要求\n1. 匯出")
+    (tmp_path / "結構圖.md").write_text("## 參考\n既有\n## 現在\n匯出\n## 合我們需要\n外層\n## 拆成的單元\n1. unit（語言：python｜依賴：無）：匯出")
+    report = {"方式": "實跑", "案例": "CSV", "預期": {"CSV": "A"}, "交付": {"CSV": "A"},
+              "結構驗證": {"單元": "unit", "歸屬理由": "外層", "變更檔案": ["helper"]}}
+    (tmp_path / "產品驗收.json").write_text(json.dumps(report))
+    out = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "已達 2 次上限" in out and "kai討論決議" in out
