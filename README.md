@@ -52,13 +52,23 @@ Zunft cannot notice it for you. What it does is make drift **show up**, so the p
    Each of these usually means **the map or spec is wrong**, not the code.
 4. **Fix upstream, then rebuild.** Correct `structure_map.md` / `spec.md`, delete the generated code, and rebuild. Don't patch the output by hand.
 
-### Who gets what out of it
+### Who it is for
 
-Zunft is built for people who **already supervise AI agents** and want that supervision to be a mechanical process rather than a habit. Experienced engineers already stop an agent the moment it goes off course and write sharp maps and specs; Zunft turns that judgment into rules every AI step must pass, every time.
+**Zunft is not a tool for everyone.** It assumes the person in the loop brings two things:
 
-Zunft does not supply judgment. The signals above still have to be read by someone who can tell what they mean.
+- **Structural critical thinking:** cutting a problem apart and asking from the base what it really is, not
+  treating the symptom. (In the [`precheck_all` rebuild](docs/case-studies/two-maintainers.md) the problem was not
+  "this function is too long" but "language knowledge does not belong here".)
+- **Programming sense:** knowing what grows in a codebase, where the boundaries are and what should not be mixed
+  together. Not necessarily writing the code yourself.
 
-> **About the author:** I started learning programming in September 2026. The examples in this repo were built the way described above: by arguing over the structure map, watching the signals, and stopping the AI when it drifted, rather than by reading every line of generated code. That is one person's experience, not evidence that it works for every newcomer.
+With both, Zunft turns that judgment into gates every AI step must pass, every time. Missing either, it builds a
+wrong map very neatly: every test green, cut in the wrong place.
+
+Zunft does not supply judgment, and its gates only check what they measure: a green run means it passed these
+gates, not that nothing is wrong.
+
+> **About the author:** I started learning programming in September 2026. What I bring is cutting problems apart and a sense for program structure; the code comes from the models and the gates, and I stop the AI when it drifts rather than reading every generated line. That is one person's experience, not evidence that anyone can do the same.
 
 In short: **a weak map produces a well-tested but weak product; a strong map — and a human who stops the agent at the right moment — produces a strong product that stays maintainable.**
 
@@ -222,7 +232,7 @@ Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per uni
 Zunft is at **v0.1**. Being honest about where it stands:
 
 - Benchmarks so far have no human in the loop and test one-shot builds (A has 1 run; B and D have 2; C has 1). Zunft does not yet stop on its own when the Maintainer drifts; it relies on you to. The main claim — that rebuilding from the map keeps a product maintainable over many changes — needs phase-2 (change request) benchmarks, which are not done yet.
-- **The harness itself needs the same discipline as the code it guards.** The package refactor is done ([#15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)): the harness is now a standard `zunft` Python package with English identifiers and a normal `zunft` entry point (data formats such as `結構圖.md` and JSON keys are unchanged). It does **not** yet pass its own complexity gate: 42 functions are over CC 10 ([#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)).
+- **The harness itself needs the same discipline as the code it guards.** The package refactor is done ([#15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)): the harness is now a standard `zunft` Python package with English identifiers and a normal `zunft` entry point (data formats such as `結構圖.md` and JSON keys are unchanged). `precheck_all` was rebuilt through Zunft's own pipeline (59 → 4, see [the case study](docs/case-studies/two-maintainers.md)), but the harness as a whole does **not** yet pass its own complexity gate: 40 functions are over CC 10 (ruff C901), and nothing yet stops new ones ([#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)).
 
 Issues and benchmark reproductions are welcome.
 
