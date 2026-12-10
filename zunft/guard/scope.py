@@ -1,19 +1,15 @@
-"""Single-task change-boundary guard (Brownfield / Scope-Locked Mode).
+"""Thin I/O shell for Zunft's single-task change-boundary guard (Brownfield Mode).
 
-Zero-LLM-cost, fail-closed boundary enforcement for adding new units or
-changes into an existing codebase without touching neighbor files:
-- Scope lock lives per-worktree in `<git-dir>/zunft-scope.json` (outside the
-  working tree, so working-tree edits or `zunft rules` cannot tamper with it).
-- All scope violations and lock removals are recorded in an append-only
-  `<git-dir>/zunft-scope-events.jsonl` audit log (`FLAG` / `BLOCK`).
-- Commit-time `[BLOCK]` events trigger a best-effort desktop notification so
-  the human owner is alerted immediately.
+All pure logic (POSIX glob matching, allow/forbid evaluation, NUL diff parsing,
+alert window extraction, violation message formatting) lives in
+`zunft/guard/scope_core.py`, built end-to-end through Zunft KP1-KP4 (`units/scope_core`).
+This shell only handles Git subprocess calls, per-worktree `.git/` persistence,
+and best-effort desktop notifications on `[BLOCK]`.
 """
 from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -21,74 +17,34 @@ import time
 from pathlib import Path
 from typing import Any
 
+from zunft.guard.scope_core import (
+    check_paths,
+    extract_recent_alerts,
+    format_violation_msg as _format_violation_msg,
+    match_scope_pattern,
+    parse_name_status_z,
+)
+
 SCOPE_FILENAME = "zunft-scope.json"
 EVENTS_FILENAME = "zunft-scope-events.jsonl"
 
-
-def _norm_path(raw: str) -> str:
-    text = raw.strip().replace("\\", "/")
-    while text.startswith("./"):
-        text = text[2:]
-    return text.lstrip("/")
-
-
-def _glob_to_regex(pattern: str) -> re.Pattern[str]:
-    """Translate a POSIX path glob to regex (* stays within one segment; ** crosses /)."""
-    pat = _norm_path(pattern)
-    if pat.endswith("/"):
-        pat = pat + "**"
-    out: list[str] = ["^"]
-    i = 0
-    n = len(pat)
-    while i < n:
-        if pat[i:i + 3] == "**/":
-            out.append("(?:[^/]+/)*")
-            i += 3
-        elif pat[i:i + 2] == "**":
-            out.append(".*")
-            i += 2
-        elif pat[i] == "*":
-            out.append("[^/]*")
-            i += 1
-        elif pat[i] == "?":
-            out.append("[^/]")
-            i += 1
-        else:
-            out.append(re.escape(pat[i]))
-            i += 1
-    out.append("$")
-    return re.compile("".join(out))
-
-
-def match_scope_pattern(path: str, pattern: str) -> bool:
-    """Strictly match a repo-relative POSIX path against a glob pattern."""
-    clean_path = _norm_path(path)
-    clean_pat = _norm_path(pattern)
-    if not clean_path or not clean_pat:
-        return False
-    return _glob_to_regex(clean_pat).match(clean_path) is not None
-
-
-def check_paths(
-    touched: list[str],
-    allow: list[str] | None = None,
-    forbid: list[str] | None = None,
-) -> dict[str, Any]:
-    """Check touched paths against forbid (highest priority) and allow lists."""
-    allow_list = [p for p in (allow or []) if p and p.strip()]
-    forbid_list = [p for p in (forbid or []) if p and p.strip()]
-    forbidden: list[str] = []
-    out_of_scope: list[str] = []
-    for raw in sorted({_norm_path(p) for p in touched if p and p.strip()}):
-        if any(match_scope_pattern(raw, pat) for pat in forbid_list):
-            forbidden.append(raw)
-        elif allow_list and not any(match_scope_pattern(raw, pat) for pat in allow_list):
-            out_of_scope.append(raw)
-    return {
-        "ok": not forbidden and not out_of_scope,
-        "forbidden": forbidden,
-        "out_of_scope": out_of_scope,
-    }
+__all__ = [
+    "SCOPE_FILENAME",
+    "EVENTS_FILENAME",
+    "match_scope_pattern",
+    "check_paths",
+    "scope_path",
+    "events_path",
+    "record_event",
+    "notify_user",
+    "load_scope",
+    "set_scope",
+    "clear_scope",
+    "collect_working_changes",
+    "check_working_scope",
+    "enforce_commit_scope",
+    "recent_alerts",
+]
 
 
 def _git_dir(repo: Path | None = None) -> Path:
@@ -210,20 +166,6 @@ def clear_scope(reason: str = "", repo: Path | None = None) -> dict[str, Any]:
     return {"cleared": existed, "flagged": existed, "scope_file": str(sp)}
 
 
-def _parse_name_status_z(raw: bytes) -> list[str]:
-    entries = raw.decode(errors="surrogateescape").split("\0")
-    touched: list[str] = []
-    fields = iter(entries[:-1])
-    for status in fields:
-        src = next(fields, "")
-        if status and status[0] in "RC":
-            dst = next(fields, "")
-            touched.extend([src, dst])
-        else:
-            touched.append(src)
-    return [p for p in touched if p]
-
-
 def collect_working_changes(repo: Path | None = None) -> list[str]:
     """Collect staged (with rename src+dst), unstaged, and untracked paths."""
     base = ["git"] + (["-C", str(Path(repo).resolve())] if repo is not None else [])
@@ -234,20 +176,11 @@ def collect_working_changes(repo: Path | None = None) -> list[str]:
     ):
         res = subprocess.run(base + extra, capture_output=True)
         if res.returncode == 0 and res.stdout:
-            touched.update(_parse_name_status_z(res.stdout))
+            touched.update(parse_name_status_z(res.stdout.decode(errors="surrogateescape")))
     untracked = subprocess.run(base + ["ls-files", "--others", "--exclude-standard", "-z"], capture_output=True)
     if untracked.returncode == 0 and untracked.stdout:
         touched.update(p for p in untracked.stdout.decode(errors="surrogateescape").split("\0") if p)
     return sorted(touched)
-
-
-def _format_violation_msg(prefix: str, result: dict[str, Any]) -> str:
-    parts: list[str] = []
-    if result["forbidden"]:
-        parts.append("forbidden: " + ", ".join(result["forbidden"]))
-    if result["out_of_scope"]:
-        parts.append("out-of-scope: " + ", ".join(result["out_of_scope"]))
-    return f"{prefix} Scope boundary violated ({'; '.join(parts)})"
 
 
 def check_working_scope(repo: Path | None = None) -> dict[str, Any]:
@@ -287,16 +220,4 @@ def recent_alerts(repo: Path | None = None, limit: int = 20) -> list[dict[str, A
         return []
     if not ep.is_file():
         return []
-    alerts: list[dict[str, Any]] = []
-    for line in ep.read_text(encoding="utf-8", errors="ignore").splitlines():
-        if not line.strip():
-            continue
-        try:
-            ev = json.loads(line)
-        except Exception:
-            continue
-        if ev.get("action") == "scope_set":
-            alerts = []
-        elif ev.get("level") in ("FLAG", "BLOCK"):
-            alerts.append(ev)
-    return alerts[-limit:]
+    return extract_recent_alerts(ep.read_text(encoding="utf-8", errors="ignore").splitlines(), limit)
