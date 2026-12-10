@@ -17,7 +17,7 @@ You and your AI agent (the *Maintainer*) agree on *what* the product is: a `stru
 
 Works with Claude Code, Cursor, Codex, Antigravity, OpenCode or any agent that can run a CLI. Runs fully in the cloud (no GPU) or with small local models fine-tuned for it — the author's own [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA), not stock Gemma.
 
-<!-- TODO: add a 20–30s GIF of `zunft board` walking one unit from KP1 to KP4 -->
+![One unit from KP1 to KP4, with one gate block (real run, waiting sped up)](docs/demo/zunft-demo.gif)
 
 ---
 
