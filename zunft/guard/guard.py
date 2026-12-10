@@ -488,6 +488,7 @@ def review(unit):
     verify_core_purity(repo, paths)
     verify_acceptance_gates(repo, map_path, report)
     kai_note = expected_review.get("kai討論決議")
+    limit = guarded_limit(repo)
     with connect() as db:
         over_limit = []
         if parent and parent != empty_tree():
@@ -495,11 +496,11 @@ def review(unit):
             if row:
                 old_paths, old_flags = load_state(row[0])
                 touched_gids = set().union(*(old_paths.get(p, []) for p in paths))
-                over_limit = [g for g in sorted(touched_gids) if old_flags.get(g, -1) >= 3]
+                over_limit = [g for g in sorted(touched_gids) if old_flags.get(g, -1) >= limit]
         if over_limit and (not isinstance(kai_note, str) or not kai_note.strip()):
             raise ValueError(
                 "[BLOCK] this is now over adding up layers："
-                f"{'、'.join(over_limit)} 已達 3 次上限，須先與 kai 討論重設計並在 結構驗證 填入「kai討論決議」才能放行"
+                f"{'、'.join(over_limit)} 已達 {limit} 次上限，須先與 kai 討論重設計並在 結構驗證 填入「kai討論決議」才能放行"
             )
         payload = {"歸屬理由": reason, "案例": report.get("案例") or report.get("case", ""), "單元": folder.name}
         if isinstance(kai_note, str) and kai_note.strip():
@@ -508,7 +509,9 @@ def review(unit):
     print("已登記本次暫存內容的結構驗證：" + reason)
 
 
-def summarize_flags(raw_state):
+def summarize_flags(raw_state, limit=None):
+    if limit is None:
+        limit = guarded_limit()
     paths, flags = load_state(raw_state)
     by_group = {}
     for path, groups in paths.items():
@@ -519,8 +522,8 @@ def summarize_flags(raw_state):
         n = flags[gid]
         flagged.append({
             "外掛": gid,
-            "修改次數": f"{n}/3",
-            "狀態": "達上限（3/3，下次修改將觸發阻擋，須找 kai 討論重設計）" if n >= 3 else "未經結構驗證",
+            "修改次數": f"{n}/{limit}",
+            "狀態": f"達上限（{limit}/{limit}，下次修改將觸發阻擋，須找 kai 討論重設計）" if n >= limit else "未經結構驗證",
             "檔案": sorted(by_group.get(gid, [])),
         })
     return flagged
