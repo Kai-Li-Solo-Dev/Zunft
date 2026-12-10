@@ -10,6 +10,18 @@
 
 Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配為它微調過的小型本機模型：作者自己訓練的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，不是原版 Gemma。
 
+### 快速導覽：文件與實證入口
+
+| 想看什麼 | 直接點這裡 |
+|---|---|
+| **為什麼做 Zunft**（真實起源故事與誠實複雜度盤點） | [`docs/origin-story.md`](docs/origin-story.md) |
+| **人機協作實戰案例**（真實 dogfood 時間軸、喊停點與成本） | [`units/scope_core/CASE_STUDY.md`](units/scope_core/CASE_STUDY.md) *（Antigravity Maintainer + 本機混合 GPU；Claude Code `dogfood-precheck` 對照案例即將補上）* |
+| **公開基準測試**（完整收錄 Zunft 輸掉的場次） | [`benchmarks/`](benchmarks/) |
+| **四關管線規格與各語言複雜度上限** | [`docs/pipeline-spec.md`](docs/pipeline-spec.md) |
+| **模型槽位設定**（雲端 API、訂閱 CLI `claude -p`、本機 LoRA、`[models.gate]`） | [`docs/models.zh-TW.md`](docs/models.zh-TW.md) |
+| **`zunft/` 完整原始碼地圖** | [`docs/harness-map.md`](docs/harness-map.md) |
+| **商業授權**（USD $299 單次全公司買斷） | [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) |
+
 <!-- TODO: 放一段 20–30 秒的 GIF，展示 `zunft board` 帶一個單元從 KP1 走到 KP4 -->
 
 ---
@@ -49,6 +61,14 @@ Zunft 不提供判斷力。上面那些訊號，仍然需要一個看得懂它�
 > **關於作者：**我是 2026 年 9 月才開始學程式的。這個 repo 裡的範例都是照上面的方式做出來的：和 AI 爭論結構圖、留意訊號、在它走偏時喊停，而不是逐行讀完所有生成的程式碼。這是一個人的經驗，不代表對每個新手都有效。
 
 一句話：**結構圖弱，做出來的是測試完整但很弱的產品；結構圖強，再加上一個在對的時間點喊停的人，做出來的才是強大又好維護的產品。**
+
+### Zunft 該放在哪裡（80/20 協作定位）
+
+Zunft 的定位是**墊在你現有 AI 工具與專案底下的護欄＋核心鍛造台**，不是要取代整套開發流程：
+
+- **保留你原本的 80% 快速通道**（原型實驗、UI、薄 I/O 外殼、既有舊系統）——用 **`zunft scope`** 在既有大系統上鎖單次任務白名單／禁碰清單（越界或拆鎖留 `FLAG` 紀錄、越界 commit 直接 `BLOCK`＋彈桌面通知），防止 AI 順手改壞鄰居檔案。
+- **把 20% 關鍵純核心送進 KP1–KP4**（計費、解析、狀態機、權限與守門規則），讓這 20% 永遠維持低複雜度、可單獨替換。
+- **需要跨檔案 PR 總審查時**，用 **`zunft gate diff`**（可接 `[models.gate]`，例如唯讀 `command` 模式的 Claude），對整份 `git diff` 對照 `structure_map.md` 與 `scope` 邊界做系統級審查。
 
 ---
 
@@ -96,7 +116,7 @@ flowchart LR
 1. **結構圖才是原始碼，單元程式碼可以丟掉。**你要維護的是 `structure_map.md` 和 spec；生成的單元程式碼只是建置產物，隨時可以刪掉重建。*適用範圍：*這只在建置單元的階段成立。Zunft 是照著結構圖建出單元，不是用來營運一個上線中的系統。產品有了真實使用者之後，資料遷移、相容性承諾和線上 bug 都不是一張結構圖能決定的，有些修改得由人手動進行並審查。
 2. **角色分權。**每個角色（Architect、Auditor、Builder）都是獨立的模型呼叫，只拿到很窄的上下文。Auditor 沒有任何對話紀錄；Builder 永遠看不到評分用的測試案例。
 3. **失敗即停的關卡。**任何一個關鍵點（KP）沒過，產線就停下，並把問題退回給造成問題的角色，下游不會自己打補丁繞過去。
-4. **Git 防護。**`product_guard` 會擋下對你標記為嚴格路徑的未驗證修改。
+4. **Git 防護與單次任務邊界鎖。**`product_guard` 會擋下對嚴格路徑的未驗證修改；`zunft scope` 則為既有大系統提供 worktree 隔離的單次任務白名單／禁碰清單（越界或拆鎖留 `FLAG` 稽核紀錄，越界 commit 直接 `BLOCK` 並彈出桌面通知）。
 
 你的代理扮演 **Maintainer**：負責操作 `zunft` CLI，但從不親手寫產品程式碼。完整產線規格見 [`docs/pipeline-spec.md`](docs/pipeline-spec.md)。
 
@@ -130,11 +150,14 @@ zunft doctor                            # 檢查環境
 zunft lang zh-TW                        # 切換為繁體中文
 ```
 
-### 從套件重構（#15）之前的版本升級
+<details>
+<summary>從套件重構（#15）之前的版本升級</summary>
 
 1. 重新安裝，讓新的 `zunft` 進入點生效：`pip install -e ".[dev]"`。
 2. 每個產品各跑一次 `zunft init-product <repo>`：它會把產品的 Git hook 改指向新的 guard（`zunft doctor` 會標出仍指向不存在檔案的 hook）。
 3. 如果有 MCP 用戶端是用路徑執行 Zunft 的 server（`tools/cli/server.py`），請改成 `<你的 venv>/bin/python -m zunft.cli.server`。
+
+</details>
 
 建立第一個單元：
 
