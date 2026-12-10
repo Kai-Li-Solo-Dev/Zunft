@@ -33,7 +33,7 @@ import 簡單分數   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
-VALID_WRITERS = {"inkling", "inkling-unc", "gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "haiku", "flint", "flint-terse"}
+VALID_WRITERS = {"gemma4", "gemma4-e4b", "gemma4-base", "deepseek"}
 CHEAT_LINE_RE = re.compile(
     r"(?:at\s+most|under|max(?:imum)?|fewer\s+than|no\s+more\s+than|<=)\s*\d+\s*lines"
     r"|不超過\s*\d+\s*行|最多\s*\d+\s*行",

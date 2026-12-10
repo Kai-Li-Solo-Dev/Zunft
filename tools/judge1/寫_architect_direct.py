@@ -1,7 +1,7 @@
 """寫_architect_direct.py：零工具迴圈的 Prompt-to-Prompt Architect（系統打包 → 2 次直接呼叫 → 系統驗 KP2）。
 
 使用 `===FILE: <檔名>===` 分段輸出（避免多行 Rust/Python 程式碼塞進 JSON 造成跳脫字元錯誤）。
-支援後端（JUDGE1_ARCH_BACKEND）：deepseek（預設）、bolt、inkling、flint。
+支援後端（JUDGE1_ARCH_BACKEND）：deepseek（預設）、gemma4。其他 OpenAI 相容端點或訂閱制 CLI：在 zunft.toml 的 architect slot 設定。
 """
 from __future__ import annotations
 
@@ -30,9 +30,6 @@ import 關鍵點 as KP  # noqa: E402
 
 BACKENDS = {
     "deepseek": ("http://127.0.0.1:8789/api/v1/chat/completions", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek 1017 (direct)"),
-    "bolt": ("http://127.0.0.1:8011/v1/chat/completions", "bolt", "NVIDIA Bolt (local direct)"),
-    "inkling": ("http://127.0.0.1:8081/v1/chat/completions", "inkling", "Inkling 2 Mini (local direct)"),
-    "flint": ("http://127.0.0.1:8071/v1/chat/completions", "flint", "Flint 40B (local direct)"),
     "gemma4": ("http://127.0.0.1:8019/v1/chat/completions", "gemma4", "Gemma 4 E4B (local direct)"),
 }
 FILE_HDR_RE = re.compile(r"^===FILE:\s*([^\n=]+?)\s*===\s*$", re.M)

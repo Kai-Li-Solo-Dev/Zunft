@@ -45,6 +45,10 @@ For the Maintainer, benchmark scores matter less than **how easily you can spot 
 
 Pick whichever model's failure modes you read best.
 
+## Other Local Builders the Author Tried
+
+**Flint 40B (terse, less-reasoning variant)** and **Inkling 2 Mini** both work as Code Builders, but take **several minutes per function**, while Gemma 4 E4B and DeepSeek finish in **20–70 seconds**. Their built-in presets were removed in v0.2 refactoring (#15); to use them or any other local model, point the `builder` slot in `zunft.toml` at its OpenAI-compatible endpoint (e.g. a `llama-server` on `http://127.0.0.1:8081/v1`).
+
 ## Companion LoRA Adapters
 
 GGUF LoRA adapters: [`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA) — `gemma4-e4b-cpt-lora-level1.gguf` (Builder) and `gemma4-12b-cpt-lora-level12.gguf` (Auditor). Apache 2.0. Read [`lora-data-concept.md`](lora-data-concept.md) before training or forking your own.
