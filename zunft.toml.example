@@ -61,6 +61,13 @@ url = "https://api.deepseek.com/v1/chat/completions"
 model = "deepseek-chat"
 api_key_env = "DEEPSEEK_API_KEY"
 
+# Optional stateless Overall Auditor for `zunft gate map` (pre-KP1) and `zunft gate diff` (pre-PR).
+# Recommended: a read-only CLI from a different model family than your Maintainer.
+# [models.gate]
+# mode = "command"
+# timeout = 120
+# command = ["claude", "-p", "--tools", "", "--setting-sources", "project"]
+
 [guard]
 # Discipline layers for this product repo (reset anytime via `zunft rules reset`):
 strict = []                     # 0-tolerance paths (e.g. ["core/*.py"]) — every change requires verification
