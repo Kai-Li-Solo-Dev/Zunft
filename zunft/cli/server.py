@@ -696,6 +696,89 @@ def run_rules_tool(arguments):
     return json.dumps(data, ensure_ascii=False, indent=2) if as_json else zunft_rules.format_rules(data)
 
 
+def _parse_scope_cli_args(parts: list[str]) -> tuple[list[str], list[str], str, Path | None]:
+    allow: list[str] = []
+    forbid: list[str] = []
+    note = ""
+    repo: Path | None = None
+    i = 0
+    while i < len(parts):
+        tok = parts[i]
+        if tok == "--allow" and i + 1 < len(parts):
+            allow.extend(x.strip() for x in parts[i + 1].split(",") if x.strip())
+            i += 2
+        elif tok == "--forbid" and i + 1 < len(parts):
+            forbid.extend(x.strip() for x in parts[i + 1].split(",") if x.strip())
+            i += 2
+        elif tok in ("--note", "--reason") and i + 1 < len(parts):
+            note = parts[i + 1]
+            i += 2
+        elif tok == "--repo" and i + 1 < len(parts):
+            repo = Path(parts[i + 1])
+            i += 2
+        elif not tok.startswith("-"):
+            repo = Path(tok)
+            i += 1
+        else:
+            raise ValueError(f"[SCOPE] Unknown option: {tok}")
+    return allow, forbid, note, repo
+
+
+def run_scope_tool(arguments):
+    """Manage per-worktree change-boundary lock (`zunft scope set|check|show|clear`)."""
+    import shlex
+    from zunft.guard import scope as guard_scope
+
+    raw = (arguments.get("options") or "").strip()
+    parts = shlex.split(raw) if raw else []
+    as_json = "--json" in parts
+    parts = [p for p in parts if p != "--json"]
+    sub = parts[0].lower() if parts else "show"
+    rest = parts[1:] if parts else []
+
+    if sub == "set":
+        allow, forbid, note, repo = _parse_scope_cli_args(rest)
+        data = guard_scope.set_scope(allow=allow, forbid=forbid, note=note, repo=repo)
+        if as_json:
+            return json.dumps(data, ensure_ascii=False, indent=2)
+        return f"Scope lock active ({data['scope_file']})\n  allow : {data['allow']}\n  forbid: {data['forbid']}"
+    if sub == "check":
+        _, _, _, repo = _parse_scope_cli_args(rest)
+        data = guard_scope.check_working_scope(repo=repo)
+        if as_json:
+            out = json.dumps(data, ensure_ascii=False, indent=2)
+            if not data["ok"]:
+                raise ValueError(out)
+            return out
+        if not data["active"]:
+            return "Scope check: PASS (no active scope lock)"
+        if not data["ok"]:
+            raise ValueError(guard_scope._format_violation_msg("[FLAG]", data))
+        return f"Scope check: PASS ({len(data['touched'])} changed file(s) within boundary)"
+    if sub == "clear":
+        _, _, reason, repo = _parse_scope_cli_args(rest)
+        data = guard_scope.clear_scope(reason=reason, repo=repo)
+        if as_json:
+            return json.dumps(data, ensure_ascii=False, indent=2)
+        return "[FLAG] Scope lock cleared (audit event recorded)." if data["cleared"] else "No active scope lock to clear."
+    if sub == "show":
+        _, _, _, repo = _parse_scope_cli_args(rest)
+        active = guard_scope.load_scope(repo=repo)
+        alerts = guard_scope.recent_alerts(repo=repo)
+        payload = {"active": active is not None, "scope": active, "alerts": alerts}
+        if as_json:
+            return json.dumps(payload, ensure_ascii=False, indent=2)
+        if not active:
+            return f"Scope lock: inactive (recent alerts: {len(alerts)})"
+        return (
+            f"Scope lock: ACTIVE ({active['scope_file']})\n"
+            f"  allow : {active['allow']}\n"
+            f"  forbid: {active['forbid']}\n"
+            f"  alerts: {len(alerts)}"
+        )
+    raise ValueError("Usage: zunft scope <set|check|show|clear> [--allow p1,p2] [--forbid p3] [--repo path] [--json]")
+
+
 TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）、一句（門列清單用）、給 Claude 看的說明、參數的格子、做事的函式
     {
         "name": "product-status", "參數": ["repo"], "一句": "產品本次提交的結構判定與工作目錄待接受的變更",
@@ -1068,6 +1151,18 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
             "required": [],
         },
         "function": run_rules_tool,
+    },
+    {
+        "name": "scope",
+        "參數": ["options"],
+        "一句": "單次任務變更邊界鎖（既有大系統擴充模式）：set / check / show / clear，越界留 FLAG、commit 擋下並彈出通知",
+        "description": "Manage per-worktree change-boundary lock (`set`, `check`, `show`, `clear`) for existing codebases.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"options": {"type": "string", "description": "set --allow <globs> [--forbid <globs>] [repo] | check [repo] | show [repo] | clear [--reason ...] [repo] | --json"}},
+            "required": [],
+        },
+        "function": run_scope_tool,
     },
 ]
 

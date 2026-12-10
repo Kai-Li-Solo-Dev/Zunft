@@ -151,6 +151,8 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
              if not (is_ignored(row[1], ignores) and is_ignored(row[2], ignores))]
     touched = sorted({name for _, src, dst in delta for name in (src, dst)
                       if not is_ignored(name, ignores)})
+    from zunft.guard import scope as guard_scope
+    guard_scope.enforce_commit_scope(touched)
     key = acceptance_key(parent, tree)
     verified = db.execute("SELECT reason FROM reviews WHERE id=?", (key,)).fetchone()
     protected = [p for p in touched if any(fnmatch.fnmatchcase(p, g) for g in core)]
@@ -192,10 +194,12 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
         else:
             n = 1
         if n > limit:
-            raise ValueError(
+            block_msg = (
                 f"[BLOCK] this is now over adding up layers：{gid} 未驗證修改已超過 {limit} 次，"
                 f"請停下來與 kai 討論重設計並依標準流程重寫（檔案：{'、'.join(touched)}）"
             )
+            guard_scope.notify_user("Zunft [BLOCK] — Add-on Circuit Breaker", block_msg)
+            raise ValueError(block_msg)
         flags[gid] = n
         if not was_flagged:
             messages.append(f"[FLAG] {gid} 未經結構驗證（not verified）")

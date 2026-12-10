@@ -19,6 +19,7 @@ from zunft.pipeline import kp_prep  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
 from zunft import rules as zunft_rules  # noqa: E402
+from zunft.guard import scope as guard_scope  # noqa: E402
 from zunft.pipeline import passed_functions  # noqa: E402
 
 
@@ -33,29 +34,35 @@ def _read_json(path: Path) -> dict | None:
 def _guard_info(repo: Path) -> tuple[str, int, list[dict]]:
     if not (repo / ".git").exists():
         return "OK", 0, []
+    addons: list[dict] = []
+    status = "OK"
     try:
         res = subprocess.run(
             [sys.executable, str(GUARD_PY), "status"],
             cwd=repo, capture_output=True, text=True, timeout=5,
         )
-        if res.returncode != 0 or not res.stdout.strip():
-            return "OK", 0, []
-        data = json.loads(res.stdout)
+        if res.returncode == 0 and res.stdout.strip().startswith("{"):
+            data = json.loads(res.stdout)
+            for item in data.get("未驗證外掛") or []:
+                cnt_str = str(item.get("修改次數") or "0/3")
+                n = int(cnt_str.split("/")[0]) if cnt_str.split("/")[0].isdigit() else 0
+                st = "BLOCK" if n >= 3 else "FLAG"
+                if st == "BLOCK":
+                    status = "BLOCK"
+                elif status == "OK":
+                    status = "FLAG"
+                files = item.get("檔案") or [item.get("外掛", "")]
+                addons.append({"file": ", ".join(files[:2]), "count": n, "limit": 3, "state": st})
     except Exception:
-        return "OK", 0, []
-    flagged = data.get("未驗證外掛") or []
-    addons = []
-    status = "OK"
-    for item in flagged:
-        cnt_str = str(item.get("修改次數") or "0/3")
-        n = int(cnt_str.split("/")[0]) if cnt_str.split("/")[0].isdigit() else 0
-        st = "BLOCK" if n >= 3 else "FLAG"
-        if st == "BLOCK":
+        pass
+    for ev in guard_scope.recent_alerts(repo):
+        lv = ev.get("level", "FLAG")
+        if lv == "BLOCK":
             status = "BLOCK"
         elif status == "OK":
             status = "FLAG"
-        files = item.get("檔案") or [item.get("外掛", "")]
-        addons.append({"file": ", ".join(files[:2]), "count": n, "limit": 3, "state": st})
+        ev_paths = ev.get("paths") or [ev.get("action", "scope")]
+        addons.append({"file": ", ".join(ev_paths[:2]), "count": 1, "limit": 1, "state": lv, "message": ev.get("message", "")})
     return status, len(addons), addons
 
 

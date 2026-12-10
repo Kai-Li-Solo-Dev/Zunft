@@ -31,6 +31,7 @@ EN_HELP = {
     "doctor": "Diagnose environment (Python, git, ruff, zunft.toml, model slots, guard hooks)",
     "lang": "List available languages or switch CLI & Board language (en / zh-TW)",
     "rules": "Inspect, customize, or factory-reset project guard layers (strict/guarded/sandbox)",
+    "scope": "Manage single-task change-boundary lock (set/check/show/clear) for existing codebases",
     "init-product": "Scaffold a new product repo (structure map, acceptance, AGENTS.md, guard hook)",
     "init-unit": "Scaffold a new unit folder ready to pass KP1 check-prep",
     "board": "Start local cross-platform Zunft Board web UI (--lan for phone/Tailscale)",
@@ -59,14 +60,14 @@ EN_HELP = {
 }
 
 GROUPS = [
-    ("Setup & Overview", "初始化與檢視", ["doctor", "lang", "rules", "init-product", "init-unit", "board", "status"]),
+    ("Setup & Overview", "初始化與檢視", ["doctor", "lang", "rules", "scope", "init-product", "init-unit", "board", "status"]),
     ("Core Pipeline (KP1 -> KP4)", "核心開發管線（KP1 -> KP4）", ["check-prep", "architect", "check-design", "audit", "build-unit", "build"]),
     ("Scout, Gate & Reports", "探路、門禁與報告", ["scout", "compress", "gate", "product-status", "product-review", "py", "cost", "report"]),
 ]
 
 LOW_LEVEL = ["compare", "compare-save", "design", "precheck", "scaffold-prompts", "send", "try"]
 
-OPTIONAL_ARG_CMDS = {"status", "board", "doctor", "lang", "rules", "cost"}
+OPTIONAL_ARG_CMDS = {"status", "board", "doctor", "lang", "rules", "scope", "cost"}
 
 
 def _prog() -> str:
