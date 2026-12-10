@@ -12,6 +12,13 @@ import sys
 import tomllib
 
 
+def _msg(en, zh):
+    """User-facing text in the configured language (zunft.config.msg); imported lazily because
+    this file also runs as a Git hook script."""
+    from zunft.config import msg
+    return msg(en, zh)
+
+
 def git(*args):
     return subprocess.check_output(["git", *args])
 
@@ -70,12 +77,14 @@ def load_guard_toml(repo: Path | None = None) -> dict:
     try:
         raw = tomllib.loads(cfg_path.read_text(encoding="utf-8"))
     except Exception as exc:
-        raise ValueError(f"[GUARD] 無法解析 {cfg_path}：{exc}") from exc
+        raise ValueError(_msg(f"[GUARD] Cannot parse {cfg_path}: {exc}",
+                              f"[GUARD] 無法解析 {cfg_path}：{exc}")) from exc
     section = raw.get("guard")
     if section is None:
         return {}
     if not isinstance(section, dict):
-        raise ValueError(f"[GUARD] {cfg_path} 的 [guard] 必須是 table")
+        raise ValueError(_msg(f"[GUARD] [guard] in {cfg_path} must be a table",
+                              f"[GUARD] {cfg_path} 的 [guard] 必須是 table"))
     return section
 
 
@@ -109,7 +118,8 @@ def guarded_limit(repo: Path | None = None) -> int:
     if raw is None:
         return DEFAULT_GUARDED_LIMIT
     if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
-        raise ValueError(f"[GUARD] zunft.toml [guard].guarded_limit 必須是 >= 1 的整數：{raw!r}")
+        raise ValueError(_msg(f"[GUARD] zunft.toml [guard].guarded_limit must be an integer >= 1: {raw!r}",
+                              f"[GUARD] zunft.toml [guard].guarded_limit 必須是 >= 1 的整數：{raw!r}"))
     return raw
 
 
@@ -141,7 +151,8 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
     for ancestor in parents:
         stored = db.execute("SELECT state FROM commits WHERE id=?", (ancestor,)).fetchone()
         if not stored:
-            raise ValueError("缺少上游提交紀錄，請先檢查產品歷史")
+            raise ValueError(_msg("No guard record for a parent commit; check the product history first",
+                                  "缺少上游提交紀錄，請先檢查產品歷史"))
         old_paths, old_flags = load_state(stored[0])
         for path, groups in old_paths.items():
             paths.setdefault(path, set()).update(groups)
@@ -164,7 +175,8 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
     anchors = metadata("%(trailers:key=Product-Addon,valueonly)", identity).splitlines()
     for anchor in anchors:
         if anchor not in paths:
-            raise ValueError(f"Product-Addon 找不到已登記的路徑：{anchor}")
+            raise ValueError(_msg(f"Product-Addon names a path the guard has not recorded: {anchor}",
+                                  f"Product-Addon 找不到已登記的路徑：{anchor}"))
         group_ids.update(paths[anchor])
     inherited = set(group_ids)
     newly_created = set()
@@ -180,7 +192,8 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
                 newly_created.add(gid)
         group_ids.update(paths[dst])
     if protected and not verified:
-        raise ValueError("核心變更需先做結構驗證：" + "、".join(protected))
+        raise ValueError(_msg("Core changes need a structure review first: " + ", ".join(protected),
+                              "核心變更需先做結構驗證：" + "、".join(protected)))
     messages = []
     for gid in sorted(group_ids):
         if verified:
@@ -194,18 +207,22 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
         else:
             n = 1
         if n > limit:
-            block_msg = (
+            block_msg = _msg(
+                f"[BLOCK] this is now over adding up layers: {gid} has had more than {limit} unverified edits. "
+                f"Stop, discuss a redesign with the Human Owner, and rewrite it through the standard flow "
+                f"(files: {', '.join(touched)})",
                 f"[BLOCK] this is now over adding up layers：{gid} 未驗證修改已超過 {limit} 次，"
-                f"請停下來與 Human Owner 討論重設計並依標準流程重寫（檔案：{'、'.join(touched)}）"
+                f"請停下來與 Human Owner 討論重設計並依標準流程重寫（檔案：{'、'.join(touched)}）",
             )
             guard_scope.notify_user("Zunft [BLOCK] — Add-on Circuit Breaker", block_msg)
             raise ValueError(block_msg)
         flags[gid] = n
         if not was_flagged:
-            messages.append(f"[FLAG] {gid} 未經結構驗證（not verified）")
+            messages.append(_msg(f"[FLAG] {gid} has no structure review (not verified)",
+                                 f"[FLAG] {gid} 未經結構驗證（not verified）"))
     # Historical names stay in paths so delete/recreate cannot reset a counter.
     if verified:
-        messages.append("結構已驗證：" + verified[0])
+        messages.append(_msg("Structure review passed: ", "結構已驗證：") + verified[0])
     state = [{k: sorted(v) for k, v in paths.items()}, flags]
     return state, messages, touched
 
@@ -305,19 +322,25 @@ def verify_core_purity(repo, paths):
         m_phone = CORE_PHONE_RE.search(src)
         if m_phone:
             raise ValueError(
-                f"[BLOCK] Layer 1 Core 純度違規：{rel} 含硬寫聯絡電話「{m_phone.group(0)}」，核心不得硬寫店家資料"
+                _msg(f"[BLOCK] Layer 1 Core purity violation: {rel} hard-codes a contact phone number "
+                     f"\"{m_phone.group(0)}\"; the Core must not hard-code shop data",
+                     f"[BLOCK] Layer 1 Core 純度違規：{rel} 含硬寫聯絡電話「{m_phone.group(0)}」，核心不得硬寫店家資料")
             )
         m_ind = CORE_INDUSTRY_PROMPT_RE.search(src)
         if m_ind:
             raise ValueError(
-                f"[BLOCK] Layer 1 Core 純度違規：{rel} 含硬寫行業背景提示「{m_ind.group(0)}」，"
-                "請抽回客戶端設定檔由外層注入"
+                _msg(f"[BLOCK] Layer 1 Core purity violation: {rel} hard-codes an industry prompt "
+                     f"\"{m_ind.group(0)}\"; move it to the client config file and inject it from the outer layer",
+                     f"[BLOCK] Layer 1 Core 純度違規：{rel} 含硬寫行業背景提示「{m_ind.group(0)}」，"
+                     "請抽回客戶端設定檔由外層注入")
             )
         for tok in forbid_tokens:
             if tok in src:
                 raise ValueError(
-                    f"[BLOCK] Layer 1 Core 純度違規：{rel} 含禁止的店家／行業硬寫詞「{tok}」，"
-                    "請抽回客戶端設定檔由外層注入"
+                    _msg(f"[BLOCK] Layer 1 Core purity violation: {rel} hard-codes the forbidden shop/industry word "
+                         f"\"{tok}\"; move it to the client config file and inject it from the outer layer",
+                         f"[BLOCK] Layer 1 Core 純度違規：{rel} 含禁止的店家／行業硬寫詞「{tok}」，"
+                         "請抽回客戶端設定檔由外層注入")
                 )
 
 
@@ -339,10 +362,13 @@ def verify_acceptance_gates(repo, map_path, report):
                 or not isinstance(rm.get("模型"), str) or not rm["模型"].strip()
                 or rm.get("非模擬") is not True
                 or not rm.get("結果")):
-            raise ValueError(
+            raise ValueError(_msg(
+                "[BLOCK] Missing real-model acceptance run: this product has a local-model Core, so the acceptance "
+                "report (acceptance.json or 產品驗收.json) must contain "
+                "\"真模型實跑\": {\"模型\": \"...\", \"非模擬\": true, \"結果\": \"...\"}; a Mock-only run does not pass",
                 "[BLOCK] 缺少真模型實跑驗收：本產品含本機模型 Core，須在 產品驗收.json 填入 "
-                "\"真模型實跑\": {\"模型\": \"...\", \"非模擬\": true, \"結果\": \"...\"}，不得只靠 Mock 放行"
-            )
+                "\"真模型實跑\": {\"模型\": \"...\", \"非模擬\": true, \"結果\": \"...\"}，不得只靠 Mock 放行",
+            ))
 
     if is_interactive or "盲測" in report:
         bt = report.get("盲測")
@@ -354,10 +380,14 @@ def verify_acceptance_gates(repo, map_path, report):
                 or not isinstance(scenes, list) or not scenes
                 or not all(isinstance(s, str) and s.strip() for s in scenes)
                 or not isinstance(fallback, str) or not fallback.strip()):
-            raise ValueError(
+            raise ValueError(_msg(
+                "[BLOCK] Missing blind test by someone who does not know the system: an interactive product's "
+                "acceptance report (acceptance.json or 產品驗收.json) must contain "
+                "\"盲測\": {\"案例數\": >=1, \"場景\": [\"...\"], \"退路驗證\": \"...\"}, showing that random or "
+                "off-format input does not leave the user stuck in a loop",
                 "[BLOCK] 缺少不懂系統盲測驗收：互動型產品須在 產品驗收.json 填入 "
-                "\"盲測\": {\"案例數\": >=1, \"場景\": [\"...\"], \"退路驗證\": \"...\"}，驗證亂打或不照格式時不會鬼打牆"
-            )
+                "\"盲測\": {\"案例數\": >=1, \"場景\": [\"...\"], \"退路驗證\": \"...\"}，驗證亂打或不照格式時不會鬼打牆",
+            ))
 
 
 def verify_thin_shells(repo, declared_units, paths):
@@ -378,35 +408,51 @@ def verify_thin_shells(repo, declared_units, paths):
         src = staged_file.read_text(encoding="utf-8")
         lines = src.splitlines()
         if len(lines) > max_lines:
-            raise ValueError(
+            raise ValueError(_msg(
+                f"[BLOCK] Thin shell too long: {rel} has {len(lines)} lines (limit {max_lines}); "
+                f"move the static front end out, or extract the business logic into a judge1.0 unit",
                 f"[BLOCK] 薄外殼超線：{rel} 共 {len(lines)} 行（上限 {max_lines} 行）；"
-                f"請將靜態前端拆出或把業務邏輯抽成 judge1.0 單元"
-            )
+                f"請將靜態前端拆出或把業務邏輯抽成 judge1.0 單元",
+            ))
         try:
             tree = ast.parse(src, filename=rel)
         except SyntaxError as exc:
-            raise ValueError(f"[BLOCK] 薄外殼語法錯誤：{rel}（{exc}）") from exc
+            raise ValueError(_msg(f"[BLOCK] Thin shell has a syntax error: {rel} ({exc})",
+                                  f"[BLOCK] 薄外殼語法錯誤：{rel}（{exc}）")) from exc
         for node in ast.walk(tree):
             if isinstance(node, ast.Import) and any(a.name == "fcntl" for a in node.names):
-                raise ValueError(f"[BLOCK] 薄外殼禁直接鎖檔：{rel} 匯入了 fcntl，檔案鎖請抽成 judge1.0 儲存單元")
+                raise ValueError(_msg(
+                    f"[BLOCK] Thin shells must not lock files directly: {rel} imports fcntl; "
+                    f"put file locking in a judge1.0 storage unit",
+                    f"[BLOCK] 薄外殼禁直接鎖檔：{rel} 匯入了 fcntl，檔案鎖請抽成 judge1.0 儲存單元"))
             if isinstance(node, ast.ImportFrom) and node.module == "fcntl":
-                raise ValueError(f"[BLOCK] 薄外殼禁直接鎖檔：{rel} 匯入了 fcntl，檔案鎖請抽成 judge1.0 儲存單元")
+                raise ValueError(_msg(
+                    f"[BLOCK] Thin shells must not lock files directly: {rel} imports fcntl; "
+                    f"put file locking in a judge1.0 storage unit",
+                    f"[BLOCK] 薄外殼禁直接鎖檔：{rel} 匯入了 fcntl，檔案鎖請抽成 judge1.0 儲存單元"))
             if isinstance(node, ast.Attribute) and node.attr == "flock":
-                raise ValueError(f"[BLOCK] 薄外殼禁直接鎖檔：{rel} 呼叫了 flock，檔案鎖請抽成 judge1.0 儲存單元")
+                raise ValueError(_msg(
+                    f"[BLOCK] Thin shells must not lock files directly: {rel} calls flock; "
+                    f"put file locking in a judge1.0 storage unit",
+                    f"[BLOCK] 薄外殼禁直接鎖檔：{rel} 呼叫了 flock，檔案鎖請抽成 judge1.0 儲存單元"))
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 str_lines = len(node.value.splitlines())
                 if str_lines > max_str_lines:
-                    raise ValueError(
+                    raise ValueError(_msg(
+                        f"[BLOCK] Thin shells must not embed long strings: {rel} has a {str_lines}-line string "
+                        f"constant (limit {max_str_lines}); move the front-end HTML/CSS/JS into separate static files",
                         f"[BLOCK] 薄外殼禁內嵌長字串：{rel} 含 {str_lines} 行字串常數（上限 {max_str_lines} 行）；"
-                        f"請將前端 HTML/CSS/JS 拆成獨立靜態檔"
-                    )
+                        f"請將前端 HTML/CSS/JS 拆成獨立靜態檔",
+                    ))
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 fn_lines = (node.end_lineno or node.lineno) - node.lineno + 1
                 if fn_lines > max_fn_lines:
-                    raise ValueError(
+                    raise ValueError(_msg(
+                        f"[BLOCK] Thin shell function too long: {rel}::{node.name} has {fn_lines} lines "
+                        f"(limit {max_fn_lines}); extract the business logic into a judge1.0 unit",
                         f"[BLOCK] 薄外殼函式過長：{rel}::{node.name} 共 {fn_lines} 行（上限 {max_fn_lines} 行）；"
-                        f"請把業務邏輯抽成 judge1.0 單元"
-                    )
+                        f"請把業務邏輯抽成 judge1.0 單元",
+                    ))
 
 
 def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths):
@@ -432,28 +478,38 @@ def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths):
             built_file = unit_dir / f"{stem}.py"
             runs_file = unit_dir / "場.jsonl"
             if not (unit_dir.is_dir() and built_file.is_file() and runs_file.is_file()):
-                raise ValueError(
+                raise ValueError(_msg(
+                    f"[BLOCK] Hand-written code smuggled in: unit \"{stem}\" ({rel}) is listed in {map_path.name}, "
+                    f"but its judge1.0 build and harness build were not done in {unit_dir} "
+                    f"(missing {stem}.py or 場.jsonl); hand-written units are not allowed",
                     f"[BLOCK] 防夾帶手寫碼：單元「{stem}」（{rel}）已列在 結構圖.md，"
-                    f"但未在 {unit_dir} 完成 judge1.0 建置與 harness build（缺少 {stem}.py 或 場.jsonl），禁止手寫夾帶"
-                )
+                    f"但未在 {unit_dir} 完成 judge1.0 建置與 harness build（缺少 {stem}.py 或 場.jsonl），禁止手寫夾帶",
+                ))
             staged_hash = _file_sha256(staged_file)
             if staged_hash != _file_sha256(built_file):
-                raise ValueError(
-                    f"[BLOCK] 防夾帶手寫碼：暫存檔案 {rel} 的內容與 harness build 產物（{built_file}）不一致，禁止繞過 harness 手改單元程式"
-                )
+                raise ValueError(_msg(
+                    f"[BLOCK] Hand-written code smuggled in: staged file {rel} differs from the harness build output "
+                    f"({built_file}); do not edit unit code by hand around the harness",
+                    f"[BLOCK] 防夾帶手寫碼：暫存檔案 {rel} 的內容與 harness build 產物（{built_file}）不一致，禁止繞過 harness 手改單元程式",
+                ))
             manifest_path = unit_dir / ".build_manifest.json"
             if manifest_path.is_file():
                 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
                 if manifest.get("sha256") != staged_hash:
-                    raise ValueError(
-                        f"[BLOCK] 防夾帶手寫碼：{rel} 與 {manifest_path} 紀錄的 harness build 雜湊不符，請重新跑 harness build"
-                    )
+                    raise ValueError(_msg(
+                        f"[BLOCK] Hand-written code smuggled in: {rel} does not match the harness build hash recorded "
+                        f"in {manifest_path}; run the harness build again",
+                        f"[BLOCK] 防夾帶手寫碼：{rel} 與 {manifest_path} 紀錄的 harness build 雜湊不符，請重新跑 harness build",
+                    ))
             kp.check_ready_to_build(unit_dir)
         elif rel in added_paths and not is_ignored(rel, shell_patterns):
-            raise ValueError(
+            raise ValueError(_msg(
+                f"[BLOCK] Hand-written code smuggled in: new module {rel} is not in the unit list of {map_path.name} "
+                f"and was not built with judge1.0; add it to the structure map and run it through the harness, "
+                f"or, if it is a thin I/O shell, register it with git config --local --add productGuard.shell {rel}",
                 f"[BLOCK] 防夾帶手寫碼：新增的正式模組 {rel} 未列在 結構圖.md 的單元清單，也未經 judge1.0 建置；"
-                f"請先納入結構圖走完 harness，或若屬薄 I/O 外殼請以 git config --local --add productGuard.shell {rel} 登記"
-            )
+                f"請先納入結構圖走完 harness，或若屬薄 I/O 外殼請以 git config --local --add productGuard.shell {rel} 登記",
+            ))
     verify_thin_shells(repo, declared_units, paths)
 
 
@@ -478,12 +534,16 @@ def review(unit):
         report_name = report_path.relative_to(repo).as_posix()
         paths = [path for path in paths if path != report_name]
     if subprocess.run(["git", "diff", "--quiet", "--", *paths]).returncode:
-        raise ValueError("待驗檔案的工作副本與暫存版本不同，請驗同一份內容")
+        raise ValueError(_msg("The working copy of the files under review differs from the staged version; review the same content",
+                              "待驗檔案的工作副本與暫存版本不同，請驗同一份內容"))
     reason = expected_review.get("歸屬理由") if isinstance(expected_review, dict) else None
     is_real_run = (report.get("方式") == "實跑" or report.get("method") == "real_run")
     if (not is_real_run or not paths or not isinstance(reason, str) or not reason.strip()
             or expected_review.get("單元") != folder.name or expected_review.get("變更檔案") != paths):
-        raise ValueError("需要本次實跑報告的結構驗證：單元、歸屬理由、變更檔案須符合暫存變更（驗收報告本身免列）")
+        raise ValueError(_msg(
+            "A structure review needs this run's real-run report: 結構驗證 must have 單元, 歸屬理由 and 變更檔案 "
+            "matching the staged changes (the acceptance report itself is not listed)",
+            "需要本次實跑報告的結構驗證：單元、歸屬理由、變更檔案須符合暫存變更（驗收報告本身免列）"))
     verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths)
     verify_core_purity(repo, paths)
     verify_acceptance_gates(repo, map_path, report)
@@ -498,15 +558,18 @@ def review(unit):
                 touched_gids = set().union(*(old_paths.get(p, []) for p in paths))
                 over_limit = [g for g in sorted(touched_gids) if old_flags.get(g, -1) >= limit]
         if over_limit and (not isinstance(kai_note, str) or not kai_note.strip()):
-            raise ValueError(
+            raise ValueError(_msg(
+                "[BLOCK] this is now over adding up layers: "
+                f"{', '.join(over_limit)} reached the limit of {limit} edits. Discuss a redesign with the Human Owner "
+                f"and fill in \"kai討論決議\" under 結構驗證 before this can pass",
                 "[BLOCK] this is now over adding up layers："
-                f"{'、'.join(over_limit)} 已達 {limit} 次上限，須先與 Human Owner 討論重設計並在 結構驗證 填入「kai討論決議」才能放行"
-            )
+                f"{'、'.join(over_limit)} 已達 {limit} 次上限，須先與 Human Owner 討論重設計並在 結構驗證 填入「kai討論決議」才能放行",
+            ))
         payload = {"歸屬理由": reason, "案例": report.get("案例") or report.get("case", ""), "單元": folder.name}
         if isinstance(kai_note, str) and kai_note.strip():
             payload["kai討論決議"] = kai_note.strip()
         db.execute("INSERT OR REPLACE INTO reviews VALUES (?,?)", (acceptance_key(parent, tree), json.dumps(payload, ensure_ascii=False)))
-    print("已登記本次暫存內容的結構驗證：" + reason)
+    print(_msg("Structure review recorded for the staged content: ", "已登記本次暫存內容的結構驗證：") + reason)
 
 
 def summarize_flags(raw_state, limit=None):
@@ -523,7 +586,9 @@ def summarize_flags(raw_state, limit=None):
         flagged.append({
             "外掛": gid,
             "修改次數": f"{n}/{limit}",
-            "狀態": f"達上限（{limit}/{limit}，下次修改將觸發阻擋，須找 Human Owner 討論重設計）" if n >= limit else "未經結構驗證",
+            "狀態": (_msg(f"at the limit ({limit}/{limit}); the next edit will be blocked, discuss a redesign with the Human Owner",
+                          f"達上限（{limit}/{limit}，下次修改將觸發阻擋，須找 Human Owner 討論重設計）")
+                     if n >= limit else _msg("no structure review", "未經結構驗證")),
             "檔案": sorted(by_group.get(gid, [])),
         })
     return flagged
@@ -547,12 +612,14 @@ def main():
     elif args.action == "baseline":
         with connect() as db:
             if db.execute("SELECT count(*) FROM commits").fetchone()[0]:
-                raise ValueError("已有追蹤紀錄，不能重設基線")
+                raise ValueError(_msg("The guard already has records; the baseline cannot be reset",
+                                      "已有追蹤紀錄，不能重設基線"))
             for commit in git("rev-list", "--branches").decode().splitlines():
                 db.execute("INSERT INTO commits VALUES (?,?,?)", (commit, '[{},{}]', '{"判定":["啟用前歷史"]}'))
     elif args.action == "review":
         if not args.argument:
-            raise ValueError("請指定已走結構流程的單元資料夾")
+            raise ValueError(_msg("Name the unit folder that went through the structure flow",
+                                  "請指定已走結構流程的單元資料夾"))
         review(args.argument)
     elif args.staged:
         tree = git("write-tree").decode().strip()
@@ -565,26 +632,30 @@ def main():
             commit = head() if not args.argument else git("rev-parse", "--verify", args.argument + "^{commit}").decode().strip()
             row = db.execute("SELECT state, summary FROM commits WHERE id=?", (commit,)).fetchone()
             if not row:
-                print("尚無驗證紀錄")
+                print(_msg("No guard record yet", "尚無驗證紀錄"))
             else:
                 flagged = summarize_flags(row[0])
                 if not flagged:
-                    print("狀態：正常（全部已驗證，無 flag）")
+                    print(_msg("Status: OK (everything reviewed, no flags)", "狀態：正常（全部已驗證，無 flag）"))
                 else:
-                    print(f"狀態：有 {len(flagged)} 個未經結構驗證的外層外掛（FLAG）")
+                    print(_msg(f"Status: {len(flagged)} outer add-on(s) without a structure review (FLAG)",
+                               f"狀態：有 {len(flagged)} 個未經結構驗證的外層外掛（FLAG）"))
                     for item in flagged:
-                        files = "、".join(item["檔案"])
-                        print(f"- [FLAG] {item['外掛']}（{item['修改次數']}｜{item['狀態']}）：{files}")
+                        print(_msg(f"- [FLAG] {item['外掛']} ({item['修改次數']} | {item['狀態']}): {', '.join(item['檔案'])}",
+                                   f"- [FLAG] {item['外掛']}（{item['修改次數']}｜{item['狀態']}）：{'、'.join(item['檔案'])}"))
                 summary = json.loads(row[1])
-                verdicts = summary.get("判定") or []
+                # "啟用前歷史" is the marker `baseline` stores; show it in the current language.
+                verdicts = [_msg("history before the guard was enabled", v) if v == "啟用前歷史" else v
+                            for v in (summary.get("判定") or [])]
                 if verdicts:
-                    print("最新提交：" + "；".join(verdicts))
+                    print(_msg("Latest commit: " + "; ".join(verdicts), "最新提交：" + "；".join(verdicts)))
 
         if not args.argument:
             pending = git("-c", "core.quotepath=false", "status", "--short").decode(errors="replace").strip("\n")
             if pending:
                 lines = pending.splitlines()
-                print(f"工作目錄有 {len(lines)} 個未提交項目（尚未計次）")
+                print(_msg(f"{len(lines)} uncommitted item(s) in the working tree (not counted yet)",
+                           f"工作目錄有 {len(lines)} 個未提交項目（尚未計次）"))
 
 
 if __name__ == "__main__":

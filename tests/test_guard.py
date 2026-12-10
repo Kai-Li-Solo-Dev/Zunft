@@ -1,11 +1,22 @@
 import json
 import os
+import re
 import shlex
 from pathlib import Path
 import subprocess
 import sys
 
+import pytest
+
 GUARD = (Path(__file__).resolve().parents[1] / "zunft" / "guard" / "guard.py")   # moved in #15
+HAN = re.compile(r"[一-鿿]")
+
+
+@pytest.fixture(autouse=True)
+def _zh_tw(monkeypatch):
+    """The tests in this file check the Chinese wording (zh-TW), which must stay word for word;
+    the guard and its Git hook inherit ZUNFT_LANG. English is checked in the tests marked `en`."""
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
 
 
 def _install_ref_tx_hook(repo: Path) -> None:
@@ -484,7 +495,8 @@ def test_init_product_repoints_hooks_running_another_guard(tmp_path):
     assert zunft_init.init_product(str(repo))["guard_hook"].startswith("installed")   # idempotent afterwards
 
 
-def test_doctor_flags_a_broken_hook(tmp_path):
+def test_doctor_flags_a_broken_hook(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZUNFT_LANG", "en")   # this test checks the English doctor text
     from zunft import doctor, init_product as zunft_init  # noqa: E402
 
     repo = tmp_path / "products" / "app"
@@ -539,3 +551,92 @@ def test_review_and_status_follow_custom_guarded_limit(tmp_path):
     (tmp_path / "產品驗收.json").write_text(json.dumps(report))
     out = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
     assert "已達 2 次上限" in out and "kai討論決議" in out
+
+
+def test_en_hook_and_status_messages_have_no_chinese(tmp_path, monkeypatch):
+    """`en`: FLAG, the add-on circuit breaker, the core-change block and status are English;
+    the counting and blocking are the same as in zh-TW."""
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    repo = tmp_path / "product"
+    repo.mkdir()
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        assert (result.returncode == 0) == ok, result.stdout + result.stderr
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    _install_ref_tx_hook(repo)
+    run("git", "config", "productGuard.core", "core/*")
+
+    def commit(message, ok=True):
+        run("git", "add", "-A")
+        return run("git", "commit", "--no-verify", "-qm", message, ok=ok)
+
+    (repo / "export").write_text("CSV\n")
+    out = commit("add")
+    assert "[FLAG]" in out and "has no structure review (not verified)" in out and not HAN.search(out)
+    for i in range(3):
+        (repo / "export").write_text(f"edit {i}\n")
+        commit(f"edit {i}")
+    status = run(sys.executable, str(GUARD), "status")
+    assert "Status: 1 outer add-on(s) without a structure review (FLAG)" in status, status
+    assert "3/3" in status and "the next edit will be blocked" in status and not HAN.search(status)
+    (repo / "export").write_text("edit 4\n")
+    blocked = commit("fourth", ok=False)
+    assert "this is now over adding up layers" in blocked and "Human Owner" in blocked
+    assert not HAN.search(blocked), blocked
+    run("git", "reset", "-q", "--hard")
+    (repo / "core").mkdir()
+    (repo / "core/x").write_text("misplaced")
+    core = commit("core", ok=False)
+    assert "Core changes need a structure review first: core/x" in core and not HAN.search(core), core
+
+
+def test_en_review_gate_messages_have_no_chinese(tmp_path, monkeypatch):
+    """`en`: the thin-shell, Core-purity and acceptance gates block the same input as in zh-TW, in English.
+    Data-format words (report keys such as 真模型實跑 / 盲測, file names) stay as they are."""
+    from zunft.guard import guard as G
+    repo = tmp_path / "product"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "productGuard.core", "core/*"], cwd=repo, check=True)
+    monkeypatch.chdir(repo)
+    (repo / "shell.py").write_text("import fcntl\n", encoding="utf-8")
+    (repo / "core").mkdir()
+    (repo / "core/engine.py").write_text("PHONE = '0912-345-678'\n", encoding="utf-8")
+    smap = repo / "structure_map.md"
+    smap.write_text("chatbot with a local model: llama-server\n", encoding="utf-8")
+
+    cases = {
+        "shell": lambda: G.verify_thin_shells(repo, {}, ["shell.py"]),
+        "core": lambda: G.verify_core_purity(repo, ["core/engine.py"]),
+        "model": lambda: G.verify_acceptance_gates(repo, smap, {}),
+        "blind": lambda: G.verify_acceptance_gates(
+            repo, smap, {"真模型實跑": {"模型": "m", "非模擬": True, "結果": "ok"}}),
+    }
+    expected_en = {
+        "shell": "Thin shells must not lock files directly: shell.py imports fcntl",
+        "core": "Layer 1 Core purity violation: core/engine.py hard-codes a contact phone number",
+        "model": "Missing real-model acceptance run",
+        "blind": "Missing blind test",
+    }
+    expected_zh = {
+        "shell": "薄外殼禁直接鎖檔：shell.py 匯入了 fcntl",
+        "core": "Layer 1 Core 純度違規：core/engine.py 含硬寫聯絡電話",
+        "model": "缺少真模型實跑驗收",
+        "blind": "缺少不懂系統盲測驗收",
+    }
+    data_words = re.compile(r"產品驗收\.json|真模型實跑|模型|非模擬|結果|盲測|案例數|場景|退路驗證")
+    for name, call in cases.items():
+        monkeypatch.setenv("ZUNFT_LANG", "en")
+        with pytest.raises(ValueError) as en:
+            call()
+        assert expected_en[name] in str(en.value), str(en.value)
+        assert not HAN.search(data_words.sub("", str(en.value))), str(en.value)
+        monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+        with pytest.raises(ValueError) as zh:
+            call()
+        assert expected_zh[name] in str(zh.value), str(zh.value)
