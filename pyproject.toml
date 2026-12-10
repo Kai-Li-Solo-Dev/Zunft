@@ -40,11 +40,11 @@ packages = [
     "zunft.pipeline",
     "zunft.guard",
     "zunft.board",
+    "zunft.scout",
     "zunft_runtime.cli",
     "zunft_runtime.cli.bin",
     "zunft_runtime.judge1",
     "zunft_runtime.product_guard",
-    "zunft_runtime.scout_bench",
 ]
 
 [tool.setuptools.package-dir]
@@ -52,7 +52,6 @@ packages = [
 "zunft_runtime.cli.bin" = "tools/cli/bin"
 "zunft_runtime.judge1" = "tools/judge1"
 "zunft_runtime.product_guard" = "tools/product_guard"
-"zunft_runtime.scout_bench" = "tools/scout_bench"
 
 [tool.setuptools.package-data]
 "zunft_runtime.cli.bin" = ["zunft", "harness"]

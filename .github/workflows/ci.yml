@@ -78,7 +78,7 @@ jobs:
             tools/cli/test_cli_functional.py
       - name: Run bandit High severity security scan
         run: |
-          bandit -r -lll -q zunft tools/judge1 tools/cli tools/product_guard tools/scout_bench
+          bandit -r -lll -q zunft tools/judge1 tools/cli tools/product_guard
 
   cross-platform:
     runs-on: ${{ matrix.os }}

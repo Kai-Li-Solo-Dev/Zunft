@@ -6,7 +6,7 @@
 > "Used by" comes from a static scan of imports and script names. Product code is disposable; **this harness is not**, so this map is meant to be read.
 > 「被誰使用」是靜態掃描 import 和腳本檔名的結果。產品程式碼可以丟，**harness 不能丟**，所以這份地圖是要讓人讀懂的。
 
-**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/`; batch 3a — keypoint and helper modules; batch 3b — Architect, Builder, Auditor and `send.sh`; all into `zunft/pipeline/`; batch 4 — guard, board, status, doctor, init, rules (✅ below). Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
+**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/`; batch 3a — keypoint and helper modules; batch 3b — Architect, Builder, Auditor and `send.sh`; all into `zunft/pipeline/`; batch 4 — guard, board, status, doctor, init, rules; batch 5 — Scout (✅ below). Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
 
 **Status / 狀態**
 - **core**: on the main KP1→KP4 path / 主要產線上
@@ -88,16 +88,19 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 | `guard.py` → **`zunft/guard/guard.py`** ✅ | Git guard: tracks accepted changes by commit and staged tree | Git 防護：依 commit 與暫存樹追蹤已接受的變更 | `server.py`, `status_io.py`, `zunft_init.py` | core | moved; `tools/product_guard/guard.py` kept as a forwarding shim for hooks installed earlier |
 | `gitconfig` → **`zunft/guard/gitconfig`** ✅ | Example config-based hook for Git 2.54+ | Git 2.54+ 的設定式 hook 範例 | — | support | move |
 
-## `tools/scout_bench/`
+## `tools/scout_bench/` → `zunft/scout/` ✅
 
 | File | What it does | 做什麼 | Used by | Status | Refactor |
 |---|---|---|---|---|---|
-| `scout.py` | `zunft scout`: local helper that finds code pointers for a question | `zunft scout`：本機探路，回答問題相關的程式位置 | `server.py` | support | → `zunft/scout/` |
-| `compressor.py` | `zunft compress`: ≤3 KB handoff card from AST hotspots | `zunft compress`：產生 ≤3 KB 交接卡 | `server.py` | support | move |
-| `gate.py` | `zunft gate`: filters large failure logs, first-pass diff review | `zunft gate`：過濾大型失敗日誌、初審 diff | `server.py` | support | move |
-| `prompt.py`, `cases.py`, `run_bench.py`, `gate_bench.py` | Scout/Gate prompts and blind benchmarks | Scout/Gate 的 prompt 與盲測 | `scout.py`, `gate.py` | experimental | moved; decide later |
+| `scout.py` → **`zunft/scout/scout.py`** | `zunft scout`: local helper that finds code pointers for a question | `zunft scout`：本機探路，回答問題相關的程式位置 | `server.py` | support | moved |
+| `compressor.py` → **`zunft/scout/compressor.py`** | `zunft compress`: ≤3 KB handoff card from AST hotspots | `zunft compress`：產生 ≤3 KB 交接卡 | `server.py` | support | move |
+| `gate.py` → **`zunft/scout/gate.py`** | `zunft gate`: filters large failure logs, first-pass diff review | `zunft gate`：過濾大型失敗日誌、初審 diff | `server.py` | support | move |
+| `prompt.py`, `cases.py`, `run_bench.py`, `gate_bench.py` → **`zunft/scout/`** | Scout/Gate prompts and blind benchmarks | Scout/Gate 的 prompt 與盲測 | `scout.py`, `gate.py` | experimental | moved; decide later |
 
 ## Known loose ends / 已知的待處理項目
+
+- `zunft scout` / `compress` / `gate` crash on load: `zunft/scout/scout.py` uses `os` without importing it (since commit 17d4efb, before #15). Fixed in a separate PR.
+- `zunft scout`、`compress`、`gate` 一載入就崩潰：`scout.py` 用了 `os` 卻沒 import（#15 之前的 17d4efb 引入）。另開 PR 修。
 
 - `箱子.run_full()` / `箱子_inner.py` are not called by the current pipeline (`入口.py` only borrows `SECRET` and `hide_args` from `箱子.py`). Candidate for removal once confirmed.
 - `箱子.run_full()` 和 `箱子_inner.py` 目前產線沒有呼叫（`入口.py` 只借用 `箱子.py` 的 `SECRET`、`hide_args`）。確認後可刪。

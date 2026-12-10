@@ -16,8 +16,8 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from run_bench import call_chat  # noqa: E402
-from scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
+from zunft.scout.run_bench import call_chat  # noqa: E402
+from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
 
 COMPRESSOR_SYSTEM_PROMPT = """You are Compressor, a lossless technical State Card writer for a senior Maintainer.
 Given deterministic AST symbol inventories, cross-file call sites, config keys, recent summary, and pending steps, produce a concise Traditional Chinese Markdown State Card (開工狀態交接卡) that lets a brand-new Maintainer start work immediately WITHOUT reading 15 files.
