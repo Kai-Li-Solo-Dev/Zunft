@@ -1201,9 +1201,14 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
 
 def listed():
     """tools/list 的回話：每個工具的名字、說明、參數（不含做事的函式）。"""
+    from zunft.config import get_lang
+    from zunft.cli.mcp_en import english
     out = []
     for tool in TOOLS:
-        out.append({"name": tool["name"], "description": tool["description"], "inputSchema": tool["inputSchema"]})
+        if get_lang() == "en":
+            out.append(english(tool))
+        else:
+            out.append({"name": tool["name"], "description": tool["description"], "inputSchema": tool["inputSchema"]})
     return {"tools": out}
 
 

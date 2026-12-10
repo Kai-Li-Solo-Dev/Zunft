@@ -136,3 +136,21 @@ def test_server_errors_and_compare_in_english(monkeypatch, tmp_path):
         data_dir.where()
     except ValueError as e:
         assert not han.search(str(e)), str(e)
+
+
+def test_mcp_tool_list_in_english(monkeypatch):
+    """tools/list in en: every description and parameter description is English (file names on disk aside)."""
+    import json
+    import re
+    from zunft.cli import server
+    from zunft.cli.mcp_en import MCP_EN
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    text = json.dumps(server.listed(), ensure_ascii=False)
+    for word in ("原話.md", "場.jsonl", "報告.txt", "假的.py", "外面/", "模式.txt", "審查報告.md", "現況卡.md", "py工作"):
+        text = text.replace(word, "")
+    assert not re.search("[一-鿿]", text), re.findall(".{20}[一-鿿]+.{5}", text)
+    names = {t["name"] for t in server.TOOLS}
+    assert set(MCP_EN) <= names
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    zh = server.listed()["tools"]
+    assert [t["description"] for t in zh] == [t["description"] for t in server.TOOLS]
