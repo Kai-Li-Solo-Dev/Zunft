@@ -1,13 +1,13 @@
 STAGE_KEYS = ("kp1", "arch", "kp2a", "kp2b", "kp3", "kp4")
 VALID_STATUSES = ("pending", "run", "pass", "wait", "fail")
 ERROR_TABLE = {
-    "doctor_env": ("ENV", "doctor_env", "harness doctor"),
-    "guard": ("GUARD", "guard_addon_block", "harness product-review"),
-    "kp1": ("MAINTAINER", "kp1_pending", "harness check-prep"),
-    "kp2b": ("ARCHITECT", "kp2b_flag", "harness architect --only"),
-    "kp3": ("ARCHITECT", "kp3_fail_stop", "harness architect --only"),
+    "doctor_env": ("ENV", "doctor_env", "zunft doctor"),
+    "guard": ("GUARD", "guard_addon_block", "zunft product-review"),
+    "kp1": ("MAINTAINER", "kp1_pending", "zunft check-prep"),
+    "kp2b": ("ARCHITECT", "kp2b_flag", "zunft architect --only"),
+    "kp3": ("ARCHITECT", "kp3_fail_stop", "zunft architect --only"),
 }
-DEFAULT_ERROR = ("ENV", "doctor_env", "harness doctor")
+DEFAULT_ERROR = ("ENV", "doctor_env", "zunft doctor")
 
 
 def classify_error(stage_key, raw_error, source_ref):

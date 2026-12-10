@@ -640,3 +640,72 @@ def test_en_review_gate_messages_have_no_chinese(tmp_path, monkeypatch):
         with pytest.raises(ValueError) as zh:
             call()
         assert expected_zh[name] in str(zh.value), str(zh.value)
+
+
+def test_review_accepts_english_keys(tmp_path, monkeypatch):
+    """acceptance.json written with English keys (structure_review / unit / reason / changed_files /
+    owner_decision, real_model_run, blind_test) releases a change exactly like the Chinese keys."""
+    from zunft.guard import guard as G
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    repo = tmp_path / "product"
+    repo.mkdir()
+
+    def run(*cmd, ok=True):
+        result = subprocess.run(cmd, cwd=repo, capture_output=True, text=True)
+        assert (result.returncode == 0) == ok, result.stdout + result.stderr
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    _install_ref_tx_hook(repo)
+
+    def commit(message, ok=True):
+        run("git", "add", "-A")
+        return run("git", "commit", "--no-verify", "-qm", message, ok=ok)
+
+    (repo / "helper").write_text("v0")
+    commit("add")
+    for i in range(1, 4):
+        (repo / "helper").write_text(f"v{i}")
+        commit(f"edit {i}")
+    (repo / "helper").write_text("v4")
+    run("git", "add", "-A")
+
+    unit = tmp_path / "unit"
+    unit.mkdir()
+    (unit / "spec.md").write_text("## Goal\nCSV\n## Scope\nshow\n## Requirements\n1. export")
+    (tmp_path / "structure_map.md").write_text(
+        "## Reference\nexisting\n## Current\nexport\n## Target\nouter\n## Units\n1. unit (lang: python | deps: none): export")
+    report = {"method": "real_run", "case": "CSV", "expected": {"CSV": "A"}, "actual": {"CSV": "A"},
+              "structure_review": {"unit": "unit", "reason": "keeps the outer summary", "changed_files": ["helper"]}}
+    (tmp_path / "acceptance.json").write_text(json.dumps(report))
+
+    # over the limit: owner_decision is required, and the message names the English keys
+    out = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert "this is now over adding up layers" in out and "owner_decision" in out and "structure_review" in out, out
+    report["structure_review"]["owner_decision"] = "discussed with the owner: rewrite as a standard export unit"
+    (tmp_path / "acceptance.json").write_text(json.dumps(report))
+    out = run(sys.executable, str(GUARD), "review", str(unit))
+    assert "Structure review recorded for the staged content: keeps the outer summary" in out, out
+    assert "Structure review passed" in commit("reviewed")
+
+    # a wrong unit name is still blocked, and the message names the English keys
+    report["structure_review"]["unit"] = "other"
+    (tmp_path / "acceptance.json").write_text(json.dumps(report))
+    (repo / "helper").write_text("v5")
+    run("git", "add", "-A")
+    out = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
+    assert '"structure_review": {"unit", "reason", "changed_files"}' in out, out
+
+    # the acceptance gates read the English keys too
+    smap = tmp_path / "structure_map.md"
+    smap.write_text("chatbot with a local model: llama-server\n")
+    monkeypatch.chdir(repo)
+    good = {"real_model_run": {"model": "m", "not_mocked": True, "result": "ok"},
+            "blind_test": {"cases": 2, "scenes": ["random input"], "fallback_check": "menu comes back"}}
+    G.verify_acceptance_gates(repo, smap, good)
+    with pytest.raises(ValueError, match="real_model_run"):
+        G.verify_acceptance_gates(repo, smap, {**good, "real_model_run": {"model": "m", "not_mocked": False, "result": "ok"}})
+    with pytest.raises(ValueError, match="blind_test"):
+        G.verify_acceptance_gates(repo, smap, {**good, "blind_test": {"cases": 0, "scenes": ["x"], "fallback_check": "y"}})

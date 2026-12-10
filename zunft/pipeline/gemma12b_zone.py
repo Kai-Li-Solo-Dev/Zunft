@@ -47,10 +47,31 @@ def _gpu0_free_mib() -> int | None:
         return None
 
 
+def missing_parts() -> list[str]:
+    """What the local 12B auditor zone needs on this machine and is not there (empty list: all present).
+    Named by their setting ([tools] harness_zone / llama_server, [models.auditor] model_path / lora_path):
+    the built-in default paths are one developer's machine and mean nothing to anyone else."""
+    parts = [("[tools] harness_zone", HARNESS_ZONE), ("[tools] llama_server", LLAMA_BIN),
+             ("[models.auditor] model_path", MODEL_PATH), ("[models.auditor] lora_path", LORA_PATH)]
+    return [name for name, path in parts if not Path(path).expanduser().is_file()]
+
+
 def ensure_server(idle_s: int = 300) -> str:
     touch()
     if _health_ok():
         return CHAT_URL
+    missing = missing_parts()
+    if missing:
+        raise ValueError(zunft_config.msg(
+            "[ENV] No auditor model is set up: [models.auditor] is not configured, so the audit would start the "
+            "local Gemma 12B zone, but this machine does not have: " + ", ".join(missing) + ". "
+            "Set [models.auditor] in zunft.toml (mode = \"cloud\" + url + model, or mode = \"command\"; "
+            "see zunft.toml.example), then check with: zunft doctor",
+            "[ENV] 沒有可用的審查模型：zunft.toml 沒有設定 [models.auditor]，審查會改開本機 Gemma 12B，"
+            "但這台機器缺少：" + "、".join(missing) + "。"
+            "請在 zunft.toml 設定 [models.auditor]（mode = \"cloud\" + url + model，或 mode = \"command\"；"
+            "見 zunft.toml.example），再用 zunft doctor 檢查",
+        ))
     free_mib = _gpu0_free_mib()
     if free_mib is not None and free_mib < MIN_FREE_MIB:
         raise RuntimeError(f"GPU_BUSY: RTX 3060 僅剩 {free_mib} MiB（需 >= {MIN_FREE_MIB} MiB），暫不啟動 12B CPT")

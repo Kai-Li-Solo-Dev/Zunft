@@ -62,6 +62,28 @@ def msg(en: str, zh: str) -> str:
     Both are written out in full at the call site, so each language reads naturally on its own."""
     return zh if get_lang() == "zh-TW" else en
 
+def model_call_failed(slot: str, url: str, exc: BaseException) -> str:
+    """Why a model call failed, for a person: which slot, which address, and what to set.
+    Used when the HTTP call itself fails (no server, refused, timeout, 401/403/404, ...)."""
+    import urllib.error
+    code = getattr(exc, "code", None)
+    if isinstance(exc, urllib.error.HTTPError) and code in (401, 403):
+        return msg(
+            f"[ENV] The {slot} model at {url} refused the request (HTTP {code}): the API key is missing or wrong. "
+            f"Set the key named by api_key_env in [models.{slot}] (for example DEEPSEEK_API_KEY), then check with: zunft doctor",
+            f"[ENV] {slot} 模型 {url} 拒絕了請求（HTTP {code}）：API Key 沒設或不對。"
+            f"請設定 [models.{slot}] 的 api_key_env 指定的變數（例如 DEEPSEEK_API_KEY），再用 zunft doctor 檢查",
+        )
+    reason = f"HTTP {code}" if code else str(getattr(exc, "reason", "") or exc)
+    return msg(
+        f"[ENV] Cannot reach the {slot} model at {url} ({reason}). "
+        f"Set [models.{slot}] in zunft.toml (url + model, or mode = \"command\"; see zunft.toml.example), "
+        f"then check with: zunft doctor",
+        f"[ENV] 連不到 {slot} 模型 {url}（{reason}）。"
+        f"請在 zunft.toml 設定 [models.{slot}]（url + model，或 mode = \"command\"；見 zunft.toml.example），再用 zunft doctor 檢查",
+    )
+
+
 def set_lang(lang: str, target_path: Path | None = None) -> tuple[str, Path]:
     """驗證並持久化 [zunft].lang 至 zunft.toml（保留其餘設定不覆寫）。"""
     canonical = normalize_lang(lang)

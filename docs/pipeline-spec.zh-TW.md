@@ -92,6 +92,7 @@ Core 檔案在 `zunft.toml` 的 `[guard].strict` 登記，或用 `git config --l
 2. 把改動加進暫存區，在同一份 `產品驗收.json` 加上：
    `"結構驗證":{"單元":"<單元資料夾名>","變更檔案":["<依字排序的實際路徑>"],"歸屬理由":"<為何由這個單元負責>"}`。
    若該 add-on 已達上限，須先和人討論重新設計，並多填 `"kai討論決議":"…"`。
+   英文欄位名也可以用（`structure_review` / `unit` / `changed_files` / `reason` / `owner_decision`，`real_model_run`，`blind_test`）。
 3. 執行 `zunft product-review`，它會檢查：
    - **防夾帶手寫碼：** 暫存區內所有列在 `結構圖.md` 的單元 `.py`，必須和 `zunft build` 產物及 `.build_manifest.json` 雜湊完全一致，並通過可建置檢查。不在結構圖裡的新正式 `.py` 模組一律擋下（測試和回放腳本除外），除非走完 Zunft，或登記成薄 I/O 外殼（`[guard].shell` 或 `productGuard.shell`）。
    - **薄外殼上限：** 外殼 `.py` 不得匯入 `fcntl` 直接鎖檔；內嵌字串每段最多 120 行、每個函式最多 120 行、總共最多 500 行（`productGuard.shellMaxStringLines`、`shellMaxFnLines`、`shellMaxLines` 可調）。超線就把靜態內容拆出去，或抽成單元。

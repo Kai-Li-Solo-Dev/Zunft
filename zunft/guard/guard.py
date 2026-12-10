@@ -344,6 +344,13 @@ def verify_core_purity(repo, paths):
                 )
 
 
+def _field(obj, zh, en):
+    """A field of the acceptance report under its Chinese or its English name (the Chinese name wins if both)."""
+    if not isinstance(obj, dict):
+        return None
+    return obj[zh] if zh in obj else obj.get(en)
+
+
 def verify_acceptance_gates(repo, map_path, report):
     """產品實跑驗收門檻：互動產品必附「盲測」防鬼打牆，含本機模型 Core 必附「真模型實跑」（禁只用 Mock）。"""
     map_text = map_path.read_text(encoding="utf-8") if map_path.is_file() else ""
@@ -356,25 +363,26 @@ def verify_acceptance_gates(repo, map_path, report):
         or any(tok in map_text for tok in ("對話狀態", "按鈕導引", "機器人", "LINE", "chatbot"))
     )
 
-    if has_model_core or "真模型實跑" in report:
-        rm = report.get("真模型實跑")
+    if has_model_core or "真模型實跑" in report or "real_model_run" in report:
+        rm = _field(report, "真模型實跑", "real_model_run")
+        model = _field(rm, "模型", "model")
         if (not isinstance(rm, dict)
-                or not isinstance(rm.get("模型"), str) or not rm["模型"].strip()
-                or rm.get("非模擬") is not True
-                or not rm.get("結果")):
+                or not isinstance(model, str) or not model.strip()
+                or _field(rm, "非模擬", "not_mocked") is not True
+                or not _field(rm, "結果", "result")):
             raise ValueError(_msg(
-                "[BLOCK] Missing real-model acceptance run: this product has a local-model Core, so the acceptance "
-                "report (acceptance.json or 產品驗收.json) must contain "
-                "\"真模型實跑\": {\"模型\": \"...\", \"非模擬\": true, \"結果\": \"...\"}; a Mock-only run does not pass",
+                "[BLOCK] Missing real-model acceptance run: this product has a local-model Core, so acceptance.json "
+                "must contain \"real_model_run\": {\"model\": \"...\", \"not_mocked\": true, \"result\": \"...\"} "
+                "(Chinese keys also work: 真模型實跑 / 模型 / 非模擬 / 結果); a Mock-only run does not pass",
                 "[BLOCK] 缺少真模型實跑驗收：本產品含本機模型 Core，須在 產品驗收.json 填入 "
                 "\"真模型實跑\": {\"模型\": \"...\", \"非模擬\": true, \"結果\": \"...\"}，不得只靠 Mock 放行",
             ))
 
-    if is_interactive or "盲測" in report:
-        bt = report.get("盲測")
-        cnt = bt.get("案例數") if isinstance(bt, dict) else None
-        scenes = bt.get("場景") if isinstance(bt, dict) else None
-        fallback = bt.get("退路驗證") if isinstance(bt, dict) else None
+    if is_interactive or "盲測" in report or "blind_test" in report:
+        bt = _field(report, "盲測", "blind_test")
+        cnt = _field(bt, "案例數", "cases")
+        scenes = _field(bt, "場景", "scenes")
+        fallback = _field(bt, "退路驗證", "fallback_check")
         if (not isinstance(bt, dict)
                 or not isinstance(cnt, int) or isinstance(cnt, bool) or cnt < 1
                 or not isinstance(scenes, list) or not scenes
@@ -382,8 +390,9 @@ def verify_acceptance_gates(repo, map_path, report):
                 or not isinstance(fallback, str) or not fallback.strip()):
             raise ValueError(_msg(
                 "[BLOCK] Missing blind test by someone who does not know the system: an interactive product's "
-                "acceptance report (acceptance.json or 產品驗收.json) must contain "
-                "\"盲測\": {\"案例數\": >=1, \"場景\": [\"...\"], \"退路驗證\": \"...\"}, showing that random or "
+                "acceptance.json must contain "
+                "\"blind_test\": {\"cases\": >=1, \"scenes\": [\"...\"], \"fallback_check\": \"...\"} "
+                "(Chinese keys also work: 盲測 / 案例數 / 場景 / 退路驗證), showing that random or "
                 "off-format input does not leave the user stuck in a loop",
                 "[BLOCK] 缺少不懂系統盲測驗收：互動型產品須在 產品驗收.json 填入 "
                 "\"盲測\": {\"案例數\": >=1, \"場景\": [\"...\"], \"退路驗證\": \"...\"}，驗證亂打或不照格式時不會鬼打牆",
@@ -522,7 +531,7 @@ def review(unit):
     if not report_path.is_file():
         report_path = map_path.with_name("產品驗收.json")
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    expected_review = report.get("結構驗證", {})
+    expected_review = _field(report, "結構驗證", "structure_review") or {}
     tree = git("write-tree").decode().strip()
     parent = head() or empty_tree()
     ignores = ignore_patterns()
@@ -536,18 +545,21 @@ def review(unit):
     if subprocess.run(["git", "diff", "--quiet", "--", *paths]).returncode:
         raise ValueError(_msg("The working copy of the files under review differs from the staged version; review the same content",
                               "待驗檔案的工作副本與暫存版本不同，請驗同一份內容"))
-    reason = expected_review.get("歸屬理由") if isinstance(expected_review, dict) else None
+    reason = _field(expected_review, "歸屬理由", "reason")
     is_real_run = (report.get("方式") == "實跑" or report.get("method") == "real_run")
     if (not is_real_run or not paths or not isinstance(reason, str) or not reason.strip()
-            or expected_review.get("單元") != folder.name or expected_review.get("變更檔案") != paths):
+            or _field(expected_review, "單元", "unit") != folder.name
+            or _field(expected_review, "變更檔案", "changed_files") != paths):
         raise ValueError(_msg(
-            "A structure review needs this run's real-run report: 結構驗證 must have 單元, 歸屬理由 and 變更檔案 "
-            "matching the staged changes (the acceptance report itself is not listed)",
+            "A structure review needs this run's real-run report (\"method\": \"real_run\") with "
+            "\"structure_review\": {\"unit\", \"reason\", \"changed_files\"} matching the staged changes "
+            "(the acceptance report itself is not listed). "
+            "Chinese keys also work: 結構驗證 / 單元 / 歸屬理由 / 變更檔案",
             "需要本次實跑報告的結構驗證：單元、歸屬理由、變更檔案須符合暫存變更（驗收報告本身免列）"))
     verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths)
     verify_core_purity(repo, paths)
     verify_acceptance_gates(repo, map_path, report)
-    kai_note = expected_review.get("kai討論決議")
+    kai_note = _field(expected_review, "kai討論決議", "owner_decision")
     limit = guarded_limit(repo)
     with connect() as db:
         over_limit = []
@@ -561,7 +573,7 @@ def review(unit):
             raise ValueError(_msg(
                 "[BLOCK] this is now over adding up layers: "
                 f"{', '.join(over_limit)} reached the limit of {limit} edits. Discuss a redesign with the Human Owner "
-                f"and fill in \"kai討論決議\" under 結構驗證 before this can pass",
+                f"and fill in \"owner_decision\" under structure_review (or kai討論決議 under 結構驗證) before this can pass",
                 "[BLOCK] this is now over adding up layers："
                 f"{'、'.join(over_limit)} 已達 {limit} 次上限，須先與 Human Owner 討論重設計並在 結構驗證 填入「kai討論決議」才能放行",
             ))

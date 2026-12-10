@@ -23,12 +23,17 @@ set -uo pipefail
 # Run every Python step with the interpreter that runs Zunft (server.py passes it as ZUNFT_PYTHON),
 # so the zunft package is importable even when that venv is not activated.
 PY="${ZUNFT_PYTHON:-python3}"
+# Messages in the configured language (zunft.config.get_lang): say "<English>" "<中文>"
+ZLANG=$("$PY" -c 'from zunft.config import get_lang; print(get_lang())' 2>/dev/null)
+say() { if [ "$ZLANG" = zh-TW ]; then echo "$2"; else echo "$1"; fi; }
+# exit 2 = setup or usage problem found before any model was called (build-unit reports it as setup, not as a design failure)
 
 SCHEDULE="${ZUNFT_SCHEDULE_FILE:-$HOME/Projects/SCHEDULE-li-dev.md}"   # GPU 使用表（作者自用）；檔案不存在就略過
 LLAMA_INKLING_BIN="${ZUNFT_LLAMA_BIN:-$HOME/llama-build/inkling-2card/build/bin/llama-server}"
 MODEL=${JUDGE1_MODEL:-}
 if [ -n "${JUDGE1_RUNNER:-}" ] && [ "${JUDGE1_RUNNER}" != direct ]; then
-    echo "error: JUDGE1_RUNNER=${JUDGE1_RUNNER} 已移除（#15 第 1 階段）；只剩 direct" >&2
+    say "error: JUDGE1_RUNNER=${JUDGE1_RUNNER} was removed (#15 phase 1); only direct is left" \
+        "error: JUDGE1_RUNNER=${JUDGE1_RUNNER} 已移除（#15 第 1 階段）；只剩 direct" >&2
     exit 2
 fi   # 沒給環境變數：下面讀到 prompt 以後看這支單元的 mode.txt / 模式.txt，都沒有則依 zunft.toml 模式決定
 
@@ -55,7 +60,7 @@ if grep -qiE '^(語言|language|lang)[：:][[:space:]]*c[[:space:]]*$' "$mode_fi
 fi
 for f in "$prompt" "$cases" "$unit_dir/$beside"; do
     if [ ! -f "$f" ]; then
-        echo "沒有這個檔：$f"
+        say "File not found: $f" "沒有這個檔：$f"
         exit 2
     fi
 done
@@ -111,11 +116,13 @@ case "$MODEL" in
     config)   # 照 zunft.toml 的 [models.builder]（任何 command CLI 或 OpenAI 相容 url）；沒設就停，不默默改用別的模型
         LABEL=$(_slot_label)
         if [ -z "$LABEL" ]; then
-            echo "writer: config，但 zunft.toml 沒有設定 [models.builder]（mode = \"command\" + command，或 url + model）。不送。"
+            say "writer: config, but zunft.toml has no [models.builder] (mode = \"command\" + command, or url + model). Nothing was sent. Check with: zunft doctor" \
+                "writer: config，但 zunft.toml 沒有設定 [models.builder]（mode = \"command\" + command，或 url + model）。不送。"
             exit 2
         fi
         PORT=0; CARDS=""; BORROW=""; RUNNER=deepseek; SERVER=() ;;
-    *) echo "不認得的 Builder：$MODEL（gemma4、gemma4-e4b、gemma4-base、deepseek、config；其他模型請在 zunft.toml 的 [models.builder] 設定並寫 writer: config）"; exit 2 ;;
+    *) say "Unknown Builder: $MODEL (gemma4, gemma4-e4b, gemma4-base, deepseek, config; for any other model set [models.builder] in zunft.toml and write writer: config)" \
+           "不認得的 Builder：$MODEL（gemma4、gemma4-e4b、gemma4-base、deepseek、config；其他模型請在 zunft.toml 的 [models.builder] 設定並寫 writer: config）"; exit 2 ;;
 esac
 
 exec 9>/tmp/judge1_送.lock
