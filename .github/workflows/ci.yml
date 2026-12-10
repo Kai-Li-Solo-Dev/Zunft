@@ -14,24 +14,49 @@ jobs:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Detect a Markdown-only change
+        id: changes
+        shell: bash
+        run: |
+          # Compare with the parent: on a pull request HEAD is GitHub's merge commit and HEAD^1 is
+          # the base branch; on main every change arrives as a merge, so HEAD^1 is the previous main.
+          # Markdown-only changes skip the heavy steps below but still report success, so the
+          # required checks always appear (a skipped workflow would leave a PR waiting forever).
+          if ! git rev-parse -q --verify HEAD^1 >/dev/null; then echo "docs_only=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed=$(git -c core.quotePath=false diff --name-only HEAD^1 HEAD)
+          echo "$changed"
+          if [ -n "$changed" ] && ! echo "$changed" | grep -qv '\.md$'; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"; echo "Markdown-only change: skipping install, tests and scans."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Check relative links in Markdown files
+        run: python .github/scripts/check_md_links.py
       - uses: actions/setup-node@v4
+        if: steps.changes.outputs.docs_only != 'true'
         with:
           node-version: "24"
       - name: Install the TypeScript type checker (KP2a precheck / exams run tsc)
+        if: steps.changes.outputs.docs_only != 'true'
         run: npm install -g typescript@5
       - uses: actions/setup-go@v5
+        if: steps.changes.outputs.docs_only != 'true'
         with:
           go-version: "1.23"
           cache: false
       - name: Install dependencies (editable + wheel smoke test)
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           zunft --version
       - name: Run full test suite (tests/, examples)
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           mkdir -p /tmp/zunft_ci_data
           pytest -q tests/   # tests/conftest.py gives each run its own data directory
@@ -42,6 +67,7 @@ jobs:
           rustc --edition 2021 --test examples/semver-check/main.rs -o /tmp/test_semver_check
           /tmp/test_semver_check
       - name: Run multi-language examples (mini-just, local-vault) and benchmark subjects (log-pulse, mini-tokei)
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           # mini-just (Rust + Python + TypeScript)
           rustc --edition 2021 --test examples/mini-just/rust_cli.rs -o /tmp/mini_just_rust_test && /tmp/mini_just_rust_test
@@ -59,6 +85,7 @@ jobs:
           rustc --edition 2021 --test examples/mini-tokei/rust_cli.rs -o /tmp/mini_tokei_rust_test && /tmp/mini_tokei_rust_test
           node examples/mini-tokei/test_report_core.ts
       - name: Verify non-editable wheel install
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           python -m venv /tmp/zunft_wheel_venv
           /tmp/zunft_wheel_venv/bin/pip install --no-deps .
@@ -68,6 +95,7 @@ jobs:
           /tmp/zunft_wheel_venv/bin/python -c "import zunft.cli.server, zunft.pipeline.keypoints, zunft.guard.guard, zunft.board.server, zunft.metrics.plan_check; import importlib.resources as r; assert r.files('zunft.pipeline').joinpath('send.sh').is_file() and r.files('zunft.board').joinpath('board.html').is_file()"
           W=$(mktemp -d) && (cd "$W" && ZUNFT_DATA_DIR="$W" /tmp/zunft_wheel_venv/bin/zunft init-product ./app && ZUNFT_DATA_DIR="$W" /tmp/zunft_wheel_venv/bin/zunft init-unit ./app/units/core_unit && PATH="/tmp/zunft_wheel_venv/bin:$PATH" ZUNFT_DATA_DIR="$W" /tmp/zunft_wheel_venv/bin/zunft check-prep ./app/units/core_unit)
       - name: Run ruff static checks
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           ruff check --select F841,SIM115 \
             zunft/config.py \
@@ -83,11 +111,13 @@ jobs:
             zunft/cli/main.py \
             tests/test_cli_functional.py
       - name: Check for undefined names across the whole harness
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           # The ruff step above only lints a fixed list of files; this catches load-time
           # crashes such as a missing import anywhere in zunft/ or tests/.
           ruff check --select F821,F822,F823 zunft tests
       - name: Run bandit High severity security scan
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           bandit -r -lll -q zunft
 
@@ -99,16 +129,36 @@ jobs:
         os: [macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Detect a Markdown-only change
+        id: changes
+        shell: bash
+        run: |
+          # Compare with the parent: on a pull request HEAD is GitHub's merge commit and HEAD^1 is
+          # the base branch; on main every change arrives as a merge, so HEAD^1 is the previous main.
+          # Markdown-only changes skip the heavy steps below but still report success, so the
+          # required checks always appear (a skipped workflow would leave a PR waiting forever).
+          if ! git rev-parse -q --verify HEAD^1 >/dev/null; then echo "docs_only=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed=$(git -c core.quotePath=false diff --name-only HEAD^1 HEAD)
+          echo "$changed"
+          if [ -n "$changed" ] && ! echo "$changed" | grep -qv '\.md$'; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"; echo "Markdown-only change: skipping install, tests and scans."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install editable package and verify CLI
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           zunft --version
           zunft lang
       - name: Smoke test KP1 scaffold and cross-platform suites
+        if: steps.changes.outputs.docs_only != 'true'
         shell: python
         run: |
           import os, subprocess, sys, tempfile
