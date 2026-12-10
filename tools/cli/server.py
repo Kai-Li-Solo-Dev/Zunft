@@ -591,8 +591,7 @@ def run_scout_tool(arguments):
     files = arguments.get("files")
     if not isinstance(query, str) or not query.strip() or not isinstance(files, str) or not files.strip():
         raise ValueError('scout 要兩樣：查證問題、目標檔案清單（逗號或空白分隔，可含 glob）')
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scout_bench"))
-    import scout  # noqa: E402
+    from zunft.scout import scout  # noqa: E402
     return scout.run_scout(query, files)
 
 
@@ -604,8 +603,7 @@ def run_compress_tool(arguments):
     pdir = Path(folder).expanduser().resolve()
     if not pdir.is_dir():
         raise ValueError(f"找不到產品資料夾：{pdir}")
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scout_bench"))
-    import compressor  # noqa: E402
+    from zunft.scout import compressor  # noqa: E402
     return compressor.compress_product(pdir, None, pdir / "現況卡.md")
 
 
@@ -615,8 +613,7 @@ def run_gate_tool(arguments):
     target = arguments.get("target")
     if mode not in ("log", "diff") or not isinstance(target, str) or not target.strip():
         raise ValueError('gate 要兩樣：模式（log 或 diff）、目標（測試指令或產品資料夾）')
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scout_bench"))
-    import gate  # noqa: E402
+    from zunft.scout import gate  # noqa: E402
     return gate.run_gate_log(target) if mode == "log" else gate.run_gate_diff(target)
 
 

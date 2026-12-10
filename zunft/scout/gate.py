@@ -15,9 +15,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT  # noqa: E402
-from run_bench import call_chat, extract_json  # noqa: E402
-from scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
+from zunft.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT  # noqa: E402
+from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402
+from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
 
 LOG_FILTER_THRESHOLD = 3000   # 失敗輸出 > 3KB 才啟用本機 12B 過濾
 MAX_INPUT_BYTES = 55_000      # 保留安全餘裕在 32K 窗口內

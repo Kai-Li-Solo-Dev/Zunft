@@ -21,9 +21,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from cases import _verify_verbatim  # noqa: E402
-from prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt  # noqa: E402
-from run_bench import call_chat, extract_json  # noqa: E402
+from zunft.scout.cases import _verify_verbatim  # noqa: E402
+from zunft.scout.prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt  # noqa: E402
+from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402
 
 PORT = 8015
 BASE_URL = f"http://127.0.0.1:{PORT}"

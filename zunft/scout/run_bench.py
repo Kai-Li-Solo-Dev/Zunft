@@ -13,8 +13,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from cases import CASES, grade_response
-from prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt
+from zunft.scout.cases import CASES, grade_response
+from zunft.scout.prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 THINK_RE = re.compile(r"<think>.*?</think>", re.S)
