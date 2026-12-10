@@ -12,7 +12,7 @@ Each pipeline role is a slot in `zunft.toml`. Any slot can use:
 
 > **Local results depend on the CPT-LoRA training.** Every local-model run in this repo (for example [`local-vault-hybrid`](../examples/local-vault-hybrid/) and [`focus-log`](../examples/focus-log/)) uses these continued-pretraining adapters, not stock Gemma 4. In the author's runs, the untrained base models behaved differently in Zunft's roles: they got caught in thinking loops and did not follow the role formats reliably. Expect different results if you plug in an untrained local model.
 
-Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Model recommendations, the author's own setup and training notes are in [`docs/models.md`](../docs/models.md) and [`docs/lora-data-concept.md`](../docs/lora-data-concept.md).
+Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Training notes for the local adapters are in [`lora-data-concept.md`](lora-data-concept.md).
 
 ## Slot Modes
 
@@ -86,7 +86,7 @@ Pick whichever model's failure modes you read best.
 
 ## Other Local Builders the Author Tried
 
-**Flint 40B (terse, less-reasoning variant)** and **Inkling 2 Mini** both work as Code Builders, but take **several minutes per function**, while Gemma 4 E4B and DeepSeek finish in **20–70 seconds**. Their built-in presets were removed in v0.2 refactoring (#15); to use them or any other local model, point the `builder` slot in `zunft.toml` at its OpenAI-compatible endpoint (e.g. a `llama-server` on `http://127.0.0.1:8081/v1`).
+**Flint 40B (terse, less-reasoning variant)** and **Inkling 2 Mini** both work as Code Builders, but take **several minutes per function**, while Gemma 4 E4B and DeepSeek finish in **20–70 seconds**. Their built-in presets were removed in the package refactor (#15); to use them or any other local model, point the `builder` slot in `zunft.toml` at its OpenAI-compatible endpoint (e.g. a `llama-server` on `http://127.0.0.1:8081/v1`).
 
 ## Companion LoRA Adapters
 
