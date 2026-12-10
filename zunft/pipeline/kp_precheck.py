@@ -94,10 +94,17 @@ def _parse_prompt_sections(text):
 # ---------------------------------------------------------------------------
 STUB_MARKER = "ZUNFT_STUB"
 
-# Per language, only what truly differs: display name, tools that must exist, and the stub body.
-# The signature line comes from _canonical_def_sig; the runner is exam.check.
+def _json_param_problems(fn, file):
+    """Python cases pass JSON values, so a parameter annotated with a type JSON cannot carry can never get it."""
+    return [{"file": file, "case": None, "name": fn["name"], "reason": "param_not_json", "detail": f"{hit['param']}: {hit['annotation']}"}
+            for hit in python_param_types.python_param_types(fn["params"])]
+
+
+# Per language, only what truly differs: display name, tools that must exist, the stub body, and an optional
+# design check (no program run). The signature line comes from _canonical_def_sig; the runner is exam.check.
 LANGUAGES = {
-    "python": {"label": "Python", "tools": [], "stub": '{sig}:\n    raise NotImplementedError("ZUNFT_STUB")\n'},
+    "python": {"label": "Python", "tools": [], "stub": '{sig}:\n    raise NotImplementedError("ZUNFT_STUB")\n',
+               "design_check": _json_param_problems},
     "rust": {"label": "Rust", "tools": ["rustc"], "stub": '{sig} {{\n    panic!("ZUNFT_STUB")\n}}\n'},
     "c": {"label": "C", "tools": ["gcc"], "stub": "{sig} {{\n    judge1_stub_reached();\n}}\n"},
     "typescript": {"label": "TypeScript", "tools": ["node", "tsc"], "stub": '{sig} {{\n    throw new Error("ZUNFT_STUB");\n}}\n'},
@@ -166,14 +173,6 @@ def _language_of(lang):
     return entry
 
 
-def _design_problems(fn, lang, file):
-    """設計層的檢查（不用跑程式）：Python 參數型別 JSON 傳不進去。"""
-    if lang != "python":
-        return []
-    return [{"file": file, "case": None, "name": fn["name"], "reason": "param_not_json", "detail": f"{hit['param']}: {hit['annotation']}"}
-            for hit in python_param_types.python_param_types(fn["params"])]
-
-
 def _contract_problems(fn, items, file):
     said = case_contract_check.check_exception_format(fn["name"], items)
     said += case_contract_check.check_spec_key_coverage(fn["name"], fn.get("raw_section") or "", items)
@@ -187,7 +186,8 @@ def _function_problems(folder, fn, lang, entry):
     fakes_path = folder / "假的.py"
     fakes = fakes_path.read_text(encoding="utf-8") if fakes_path.is_file() else ""
     result = exam.check(stub, str(folder / file), fakes=fakes)
-    problems = _design_problems(fn, lang, file) + _contract_problems(fn, items, file)
+    design_check = entry.get("design_check")
+    problems = (design_check(fn, file) if design_check else []) + _contract_problems(fn, items, file)
     return problems + precheck_core.runner_problems(file, result, STUB_MARKER)
 
 
