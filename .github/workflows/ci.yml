@@ -73,7 +73,7 @@ jobs:
             zunft/board/server.py \
             tools/judge1/test_board_security.py \
             zunft/guard/guard.py \
-            tools/cli/server.py \
+            zunft/cli/server.py \
             tools/cli/bin/zunft \
             tools/cli/test_cli_functional.py
       - name: Check for undefined names across the whole harness

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fact_report as R   # noqa: E402
+from zunft.cli import fact_report as R   # noqa: E402
 
 sys.path.insert(0, str(R.JUDGE))
 from zunft.metrics import question_trace as 問句落點   # noqa: E402
@@ -155,7 +155,7 @@ def test_py_report_takes_last_run_of_each_function(tmp_path, fake_stages):
 
 def test_compare_rust_and_python(tmp_path):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import server
+    from zunft.cli import server
 
     a = tmp_path / "a.rs"
     b = tmp_path / "b.rs"

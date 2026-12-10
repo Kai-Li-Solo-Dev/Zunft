@@ -28,7 +28,7 @@ PACKAGE = REPO_ROOT / "zunft"
 CLI_BIN = TOOLS / "cli" / "bin" / "zunft"
 
 sys.path.insert(0, str(TOOLS / "cli"))
-import server as mcp_server  # noqa: E402
+from zunft.cli import server as mcp_server  # noqa: E402
 
 CLI_SCRIPTS = [TOOLS / "cli" / "bin" / "zunft", TOOLS / "cli" / "bin" / "harness"]
 
@@ -148,7 +148,7 @@ SCRIPT_REF = re.compile(r"""["']([^"'\s/{}]+\.(?:py|sh))["']""")
 def test_scripts_run_by_name_exist() -> None:
     """Scripts that the CLI and 送.sh launch by file name must exist under tools/ or zunft/."""
     existing = {p.name for root in (TOOLS, PACKAGE) for p in root.rglob("*") if p.is_file()}
-    launchers = [TOOLS / "cli" / "server.py", PACKAGE / "pipeline" / "send.sh"]
+    launchers = [PACKAGE / "cli" / "server.py", PACKAGE / "pipeline" / "send.sh"]
     # Names that are created at run time, not shipped with the harness.
     generated = {"寫_code.py", "假的.py", "inner.py", "f.py", "x.py", "examples.py", "md_input.py"}
     missing = []
