@@ -59,7 +59,7 @@ In short: **a weak map produces a well-tested but weak product; a strong map —
 
 ## How It Works
 
-<p align="center"><img src="docs/images/pipeline.en.png" width="360" alt="Zunft pipeline: you and your agent write structure_map.md and spec.md; KP1 prep check; Architect writes design and test cases; KP2 design check and cold audit; Builder writes one function at a time without seeing the tests; KP3 runs tests in a sandbox; KP4 assembles with a Git guard; result is a verified unit. KP1 and KP2 failures go back to you; KP3 failures go back to the Architect."></p>
+<p align="center"><img src="docs/images/pipeline.en.png" width="400" alt="Zunft pipeline: you and your agent write structure_map.md and spec.md; KP1 prep check; Architect writes design and test cases; KP2 design check and cold audit; Builder writes one function at a time without seeing the tests; KP3 runs tests in a sandbox; KP4 assembles with a Git guard; result is a verified unit. An optional Overall Auditor runs zunft gate map before KP1 and zunft gate diff before the pull request; FLAG or BLOCK goes back to you. KP1 and KP2 failures go back to you; KP3 failures go back to the Architect."></p>
 
 <!-- Source: docs/images/pipeline.en.mmd. Regenerate: npx @mermaid-js/mermaid-cli -i docs/images/pipeline.en.mmd -o docs/images/pipeline.en.png -s 2 -b white -->
 
@@ -70,7 +70,7 @@ Four rules do most of the work:
 3. **Fail-closed gates.** A failed keypoint (KP) stops the pipeline and sends the problem back to the role that caused it — nobody downstream patches around it.
 4. **Git guard & task scope.** `product_guard` blocks unverified edits to strict paths, and `zunft scope` locks per-worktree allow/forbid boundaries when adding features to existing codebases (`FLAG` audit trail on working-tree drift or unlock; `BLOCK` + desktop notice on out-of-scope commits).
 
-Your agent acts as the **Maintainer**: it drives the `zunft` CLI and never hand-writes product code. The full pipeline is specified in [`docs/pipeline-spec.md`](docs/pipeline-spec.md).
+Your agent acts as the **Maintainer**: it drives the `zunft` CLI and never hand-writes product code. Optionally, a stateless **Overall Auditor** (`[models.gate]`, e.g. read-only Claude) checks the whole picture at two points: `zunft gate map` reviews `structure_map.md` before KP1, and `zunft gate diff` reviews the cross-file diff before a PR. It answers only `PASS / FLAG / BLOCK` and never rewrites anything; setup in [`docs/models.md`](docs/models.md). The full pipeline is specified in [`docs/pipeline-spec.md`](docs/pipeline-spec.md).
 
 How this differs from Spec Kit, Kiro and Tessl: [`docs/comparison.md`](docs/comparison.md).
 
