@@ -69,32 +69,71 @@ The two columns below use only verified logs and timelines from each run's own c
   mode).
 - The Claude run stopped at each harness bug (its rule: no `zunft/` change inside the run) and waited for the fix
   PR to merge before going on; every fix was its own small PR.
-- **Measured effect on `zunft/` itself (after PR #48 + PR #58 merged):** max cyclomatic complexity in `zunft/`
-  dropped from **114 → 67** (`precheck_all` removed), average CC dropped from **8.50 → 7.58**, and all new core
-  units (`scope_core` + the 5 `precheck` units) sit strictly at **CCN ≤ 6**.
+- **Measured effect on `zunft/` itself (after PR #48 + PR #58 merged).** Two counters, because they differ a lot:
+  - **ruff C901** (the counter Zunft's gates use): `precheck_all` **59 → 4**; highest function in `zunft/`
+    **59 → 41** (now `parse_design_md`); functions over 10: **42 → 40**; over 20: **9 → 8**.
+  - **lizard CCN**: highest **114 → 67**; average **8.50 → 7.58**.
+  - All new core units (`scope_core` + the 5 `precheck` units) are at **≤ 6**.
+
+## What Zunft did, and did not do
+
+**The hard part was a design decision, and a person made it.** Splitting `precheck_all` into small functions is
+an ordinary refactor; an engineer who reads the code could do it in an afternoon without Zunft. The real work in
+the Claude run was deciding that *the harness should not hold language knowledge at all* (one narrow runner per
+language instead). That came out of about ten stops by Kai before any model was called. No keypoint asked that
+question. Kai supplied design judgment (what this function is for, where knowledge should live), not code.
+
+**Without those stops, the first version would have kept the old shape.** The Maintainer's first plan was to lock
+the old behavior in as the definition of done. That would have kept the language knowledge in the harness, ready
+to grow the same way with the next language, and it would have kept a bug: the old precheck silently dropped
+aliased Go imports, and no old case used one.
+
+**What the pipeline added on top of the human:**
+- the cold audit (KP2b) found three problems in the specs, including that old Go alias bug, from the documents
+  alone;
+- the simplicity gate (KP3) refused versions with 8 and 7 paths *after their tests passed*;
+- neither the Builder nor the Maintainer could talk past those gates.
+
+A CI complexity lint alone would also have blocked the 8-path version; what Zunft adds is the blind Builder, the
+cold audit and the gates outside the Maintainer's control, together.
+
+**The gates only check what they measure.** A green run means it passed these gates, not that nothing is wrong.
+The eight harness bugs and the complexity left elsewhere in `zunft/` were invisible to them; they were found by
+people and models reviewing each other's work.
+
+**What it cost.** 15:49–20:10. Part of that went into eight harness bugs on paths no earlier run had used; each
+was fixed in its own PR with a test, so the next run should not pay them again, but this run did.
+
+**What this does not show.** One person, one afternoon, two Maintainers. It shows that with a human stopping the
+Maintainer, this pipeline produced a low-complexity core, and that the gates do not catch a Maintainer skipping
+the process. It does not show that other people get the same result, or that it is faster than doing it by hand.
+
+**What is still open.** The rebuilt core stays small only where the gates apply. The rest of `zunft/` still has
+40 functions over 10, and nothing yet stops a new one from being added (#30: complexity ratchet in CI).
 
 ## How to Use Zunft Well (Playbook from These Two Runs)
 
-If you want to reproduce what worked in both runs without hitting the same early traps, follow these five rules:
+Two rules came out of both runs:
 
 1. **Start from the need and real data, never from legacy code.**
    In `structure_map.md` and `spec.md`, state *what* the unit must do and the target language's real rules — never
    copy old implementation steps into `spec.md`. When refactoring existing behavior, check real inputs first (as in
-   the 1,178 C cases and 161 TypeScript cases run through real `tsc`).
+   the 1,178 C cases and 161 TypeScript cases run through real `tsc`). Do not treat "same as the old code" as
+   done: here it would have kept an old bug and the old shape.
 2. **Press stop the moment an AI Maintainer cuts a corner.**
    Both Claude Code (rushing past `structure-map` without discussion) and Antigravity (hand-writing `scope.py`
    instead of running KP1–KP4) tried to take shortcuts. Keypoints catch format, spec/design drift, and complexity;
    **only the human catches a Maintainer skipping the conversation or the pipeline**.
-3. **Use the 80/20 split and match each model to its best role.**
-   - Keep the fast 80% (thin I/O shells, UI, experiments, live ops) outside KP1–KP4, protected by `zunft scope`
-     (per-worktree allow/forbid lock, `FLAG` log, `BLOCK` commit rejection) and `product_guard`.
-   - Run KP1–KP4 on the 20% load-bearing pure core using cheap APIs or `$0` local GPUs (DeepSeek / local 12B / E4B).
-   - Use a deep system-level model (such as Claude via `[models.gate]` in `zunft gate diff`) for cross-file PR
-     and architecture audits rather than routine unit babysitting.
-4. **Read the signals, fix upstream, and clear stale generated artifacts.**
-   A KP2b `FLAG` or KP3 `BlockedGate` means the map, spec, or design needs simplification — never patch generated
-   unit code by hand. Before a full re-architect, delete old generated `design.md` / `cases_*.json` / `prompt_*.txt`
-   so stale test cases cannot drift from the new design.
-5. **Keep harness fixes and product work in separate small PRs.**
-   When a tool or environment bug appears mid-run, stop, open a tiny focused PR with a regression test (like
-   PRs #49, #52, #53, #57), merge it, and then resume the product build.
+### Operating notes from these two runs
+
+Practical details from these runs, not rules tested beyond them.
+
+- **Shell outside, core inside.** Both runs kept the thin I/O shell outside KP1–KP4 (guarded by `zunft scope`
+  and `product_guard`) and ran KP1–KP4 on the pure core with cheap APIs or local GPUs (DeepSeek / local 12B /
+  E4B). A deep model for cross-file review (`[models.gate]` in `zunft gate diff`) was added the same evening and
+  has not been used in a run yet.
+- **Clear stale generated files before re-running the Architect.** Delete old `design.md` / `cases_*.json` /
+  `prompt_*.txt` so stale cases cannot drift from the new design. The general rule is in the README: fix
+  upstream, never patch generated code.
+- **For harness contributors: keep harness fixes out of the product run.** When a tool bug appears mid-run, stop,
+  fix it in its own small PR with a regression test (PRs #49, #52, #53, #57), merge, then resume.
