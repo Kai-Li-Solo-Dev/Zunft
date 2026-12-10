@@ -1,0 +1,115 @@
+{
+ "函式": "normalize_note_key",
+ "題": [
+  {
+   "名字": "trim_and_strip_md_and_lowercase",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"  Project   Alpha.MD \""
+   ],
+   "預期": "\"project alpha\".to_string()"
+  },
+  {
+   "名字": "strip_only_one_md_suffix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"A.md.md\""
+   ],
+   "預期": "\"a.md\".to_string()"
+  },
+  {
+   "名字": "whitespace_only_becomes_empty",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"  \""
+   ],
+   "預期": "\"\".to_string()"
+  },
+  {
+   "名字": "dot_md_only_becomes_empty",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\".MD\""
+   ],
+   "預期": "\"\".to_string()"
+  },
+  {
+   "名字": "collapse_tab_whitespace",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Foo\\tBar\""
+   ],
+   "預期": "\"foo bar\".to_string()"
+  },
+  {
+   "名字": "lowercase_plain",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"Hello\""
+   ],
+   "預期": "\"hello\".to_string()"
+  },
+  {
+   "名字": "trim_and_collapse_spaces",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"  Foo   Bar  \""
+   ],
+   "預期": "\"foo bar\".to_string()"
+  },
+  {
+   "名字": "case_insensitive_md_suffix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"A.MD\""
+   ],
+   "預期": "\"a\".to_string()"
+  },
+  {
+   "名字": "trim_before_md_suffix",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"A.md \""
+   ],
+   "預期": "\"a\".to_string()"
+  },
+  {
+   "名字": "empty_string",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "\"\".to_string()"
+  },
+  {
+   "名字": "newline_whitespace_collapse",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\" Foo\\nBar \""
+   ],
+   "預期": "\"foo bar\".to_string()"
+  }
+ ]
+}

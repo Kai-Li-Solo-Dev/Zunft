@@ -1,0 +1,10 @@
+{"time": "2026-12-10 14:29:34", "role": "auditor", "model": "gemma12b", "prompt_tokens": 6441, "completion_tokens": 2520, "total_tokens": 8961, "cost_usd": 0.0, "elapsed_s": 73.98, "detail": "PASS"}
+{"time": "2026-12-10 14:33:11", "role": "auditor", "model": "gemma12b", "prompt_tokens": 6354, "completion_tokens": 2438, "total_tokens": 8792, "cost_usd": 0.0, "elapsed_s": 71.23, "detail": "PASS"}
+{"time": "2026-12-10 14:34:35", "role": "builder", "model": "gemma4", "prompt_tokens": 1510, "completion_tokens": 1731, "total_tokens": 3241, "cost_usd": 0.0, "elapsed_s": 29.38, "detail": "buildVaultGraph"}
+{"time": "2026-12-10 14:40:42", "role": "auditor", "model": "gemma12b", "prompt_tokens": 6326, "completion_tokens": 2514, "total_tokens": 8840, "cost_usd": 0.0, "elapsed_s": 73.84, "detail": "PASS"}
+{"time": "2026-12-10 14:42:29", "role": "builder", "model": "gemma4", "prompt_tokens": 1878, "completion_tokens": 2112, "total_tokens": 3990, "cost_usd": 0.0, "elapsed_s": 36.12, "detail": "buildVaultGraph"}
+{"time": "2026-12-10 14:42:56", "role": "builder", "model": "gemma4", "prompt_tokens": 1377, "completion_tokens": 1180, "total_tokens": 2557, "cost_usd": 0.0, "elapsed_s": 20.33, "detail": "findOrphansAndBroken"}
+{"time": "2026-12-10 14:43:20", "role": "builder", "model": "gemma4", "prompt_tokens": 1901, "completion_tokens": 971, "total_tokens": 2872, "cost_usd": 0.0, "elapsed_s": 17.03, "detail": "summarizeVault"}
+{"time": "2026-12-10 14:46:09", "role": "auditor", "model": "gemma12b", "prompt_tokens": 6242, "completion_tokens": 2681, "total_tokens": 8923, "cost_usd": 0.0, "elapsed_s": 78.52, "detail": "FLAG"}
+{"time": "2026-12-10 14:48:02", "role": "auditor", "model": "gemma12b", "prompt_tokens": 6252, "completion_tokens": 2644, "total_tokens": 8896, "cost_usd": 0.0, "elapsed_s": 77.5, "detail": "PASS"}
+{"time": "2026-12-10 14:49:40", "role": "builder", "model": "gemma4", "prompt_tokens": 2166, "completion_tokens": 1009, "total_tokens": 3175, "cost_usd": 0.0, "elapsed_s": 17.7, "detail": "buildVaultGraph"}

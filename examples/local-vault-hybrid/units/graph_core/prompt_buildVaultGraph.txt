@@ -1,0 +1,22 @@
+task = {
+    "def": 'export function buildVaultGraph(notes: ParsedNote[]): VaultGraph',
+    "gets": 'notes: ParsedNote[]',
+    "returns": '`VaultGraph` — `{ outgoing: Record<string, string[]>; backlinks: Record<string, string[]> }`.',
+    "example": '輸入 `notes = [{ title: "Home", key: "home", links: [{ target: "Project Alpha", normalized: "project alpha", display: "Alpha" }, { target: "Project Alpha", normalized: "project alpha", display: "Alpha" }, { target: "Ghost", normalized: "ghost", display: "Ghost" }], tags: ["index"] }, { title: "Project Alpha", key: "project alpha", links: [], tags: [] }]`；輸出 `{ outgoing: { "home": ["project alpha"], "project alpha": [] }, backlinks: { "home": [], "project alpha": ["home"] } }`（重複 link 去重；`ghost` 不存在被忽略）。；輸入 `notes = []` -> 拋 `Error("notes must be a non-empty array")`。；輸入 `notes = null` -> 拋 `Error("notes must be a non-empty array")`。；輸入 `notes = [{ title: "X", key: "", links: [], tags: [] }]` -> 拋 `Error("invalid note")`。',
+    "called_by": 'findOrphansAndBroken',
+}
+
+must_do = [
+    {"what": '1. 若 `!Array.isArray(notes) || notes.length === 0`，`throw new Error("notes must be a non-empty array")`。'},
+    {"what": '2. 用 `notes.forEach` 驗證每個元素：`[Boolean(n), typeof n === "object", typeof n?.key === "string", Boolean(n?.key), typeof n?.title === "string", Array.isArray(n?.links), Array.isArray(n?.tags)].every(Boolean)`，否則 `throw new Error("invalid note")`。'},
+    {"what": '3. 令 `keys = new Set(notes.map(n => n.key))`，用 `Object.fromEntries(notes.map(n => [n.key, new Set<string>()]))` 初始化 `outSets` 與 `backSets`。'},
+    {"what": '4. 用 `notes.forEach(n => n.links.filter(l => keys.has(l.normalized)).forEach(l => { outSets[n.key].add(l.normalized); backSets[l.normalized].add(n.key); }))` 填充所有有效出邊與反向連結（忽略不存在的 target）。'},
+    {"what": '5. 用 `Object.fromEntries` 將 `outSets`、`backSets` 各自轉為 `[...s].sort()`（無 comparator）得到 `outgoing` 與 `backlinks`，返回 `{ outgoing, backlinks }`。'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=4, 巢狀=0, 行數=14, 結構：判斷 2、迴圈 0；最長的一行 190 字): 路數 4、巢狀 0、行數 14（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\nexport function buildVaultGraph(notes: ParsedNote[]): VaultGraph {\n  if (!Array.isArray(notes) || notes.length === 0) throw new Error("notes must be a non-empty array");\n  notes.forEach((n) => {\n    const ok = [Boolean(n), typeof n === "object", typeof n?.key === "string", Boolean(n?.key), typeof n?.title === "string", Array.isArray(n?.links), Array.isArray(n?.tags)].every(Boolean);\n    if (!ok) throw new Error("invalid note");\n  });\n  const keys = new Set(notes.map((n) => n.key));\n  const outSets: Record<string, Set<string>> = Object.fromEntries(notes.map((n) => [n.key, new Set<string>()]));\n  const backSets: Record<string, Set<string>> = Object.fromEntries(notes.map((n) => [n.key, new Set<string>()]));\n  notes.forEach((n) => n.links.filter((l) => keys.has(l.normalized)).forEach((l) => { outSets[n.key].add(l.normalized); backSets[l.normalized].add(n.key); }));\n  const outgoing = Object.fromEntries(Object.entries(outSets).map(([k, s]) => [k, [...s].sort()]));\n  const backlinks = Object.fromEntries(Object.entries(backSets).map(([k, s]) => [k, [...s].sort()]));\n  return { outgoing, backlinks };\n}',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

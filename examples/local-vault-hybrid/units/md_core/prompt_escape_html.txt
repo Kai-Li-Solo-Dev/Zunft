@@ -1,0 +1,24 @@
+task = {
+    "def": 'pub fn escape_html(input: &str) -> String',
+    "gets": '`input: &str`（不可為 None；空字串合法；可含多位元組 UTF-8）',
+    "returns": '`String`',
+    "example": r'''`escape_html("")` -> `""`；`escape_html("plain")` -> `"plain"`；`escape_html("a & b < c > d \" e")` -> `"a &amp; b &lt; c &gt; d &quot; e"`；`escape_html("'")` -> `"'"`；`escape_html("&amp;")` -> `"&amp;amp;"`（`&` 先被轉義）。''',
+    "called_by": 'render_inline',
+}
+
+must_do = [
+    {"what": '建立 `out = String::with_capacity(input.len())`'},
+    {"what": '用 `for c in input.chars()` 逐字元走訪'},
+    {"what": '`match c`：`\'&\'` -> `out.push_str("&amp;")`'},
+    {"what": '`\'<\'` -> `out.push_str("&lt;")`'},
+    {"what": '`\'>\'` -> `out.push_str("&gt;")`'},
+    {"what": '`\'"\'` -> `out.push_str("&quot;")`'},
+    {"what": '其他 `_` -> `out.push(c)`'},
+    {"what": "迴圈結束回傳 `out`。單引號 `'` 不轉義。"},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

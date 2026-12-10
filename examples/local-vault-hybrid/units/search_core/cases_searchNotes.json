@@ -1,0 +1,698 @@
+{
+ "函式": "searchNotes",
+ "題": [
+  {
+   "名字": "基本：title 命中 +10 排在 body 命中 +1 前",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "See [[Project Alpha|Alpha]] #index",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "Details & **bold**",
+      "tags": []
+     }
+    ],
+    "alpha"
+   ],
+   "預期": [
+    {
+     "key": "project alpha",
+     "title": "Project Alpha",
+     "score": 10
+    },
+    {
+     "key": "home",
+     "title": "Home",
+     "score": 1
+    }
+   ]
+  },
+  {
+   "名字": "多 token 全部命中：title alpha +10、body bold +1",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "See [[Project Alpha|Alpha]] #index",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "Details & **bold**",
+      "tags": []
+     }
+    ],
+    "alpha bold"
+   ],
+   "預期": [
+    {
+     "key": "project alpha",
+     "title": "Project Alpha",
+     "score": 11
+    }
+   ]
+  },
+  {
+   "名字": "空白 query 回傳空陣列",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "See [[Project Alpha|Alpha]] #index",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "Details & **bold**",
+      "tags": []
+     }
+    ],
+    "  "
+   ],
+   "預期": []
+  },
+  {
+   "名字": "空字串 query 回傳空陣列",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "See [[Project Alpha|Alpha]] #index",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "Details & **bold**",
+      "tags": []
+     }
+    ],
+    ""
+   ],
+   "預期": []
+  },
+  {
+   "名字": "多種空白字元 token 化",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "See [[Project Alpha|Alpha]] #index",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "Details & **bold**",
+      "tags": []
+     }
+    ],
+    "\t Alpha \n BOLD  "
+   ],
+   "預期": [
+    {
+     "key": "project alpha",
+     "title": "Project Alpha",
+     "score": 11
+    }
+   ]
+  },
+  {
+   "名字": "大小寫不敏感 title 命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "ALPHA",
+      "body": "nothing",
+      "tags": []
+     }
+    ],
+    "aLpHa"
+   ],
+   "預期": [
+    {
+     "key": "n1",
+     "title": "ALPHA",
+     "score": 10
+    }
+   ]
+  },
+  {
+   "名字": "同一 token 同時命中 title 與 body 得 +11",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "both",
+      "title": "Alpha",
+      "body": "alpha",
+      "tags": []
+     }
+    ],
+    "alpha"
+   ],
+   "預期": [
+    {
+     "key": "both",
+     "title": "Alpha",
+     "score": 11
+    }
+   ]
+  },
+  {
+   "名字": "多 token 分數累加",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "multi",
+      "title": "Alpha Beta",
+      "body": "alpha gamma",
+      "tags": []
+     }
+    ],
+    "alpha beta"
+   ],
+   "預期": [
+    {
+     "key": "multi",
+     "title": "Alpha Beta",
+     "score": 21
+    }
+   ]
+  },
+  {
+   "名字": "必須所有 token 都命中，部分命中排除",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     },
+     {
+      "key": "n2",
+      "title": "Beta",
+      "body": "",
+      "tags": []
+     }
+    ],
+    "alpha beta"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "無命中回傳空陣列",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     }
+    ],
+    "zzz"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "空 notes 陣列回傳空陣列",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    "alpha"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "依分數降冪排序",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "body-only",
+      "title": "Other",
+      "body": "alpha",
+      "tags": []
+     },
+     {
+      "key": "title-only",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     },
+     {
+      "key": "both",
+      "title": "Alpha",
+      "body": "alpha",
+      "tags": []
+     }
+    ],
+    "alpha"
+   ],
+   "預期": [
+    {
+     "key": "both",
+     "title": "Alpha",
+     "score": 11
+    },
+    {
+     "key": "title-only",
+     "title": "Alpha",
+     "score": 10
+    },
+    {
+     "key": "body-only",
+     "title": "Other",
+     "score": 1
+    }
+   ]
+  },
+  {
+   "名字": "同分依 key 升冪排序",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "b",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     },
+     {
+      "key": "a",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     },
+     {
+      "key": "c",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     }
+    ],
+    "alpha"
+   ],
+   "預期": [
+    {
+     "key": "a",
+     "title": "Alpha",
+     "score": 10
+    },
+    {
+     "key": "b",
+     "title": "Alpha",
+     "score": 10
+    },
+    {
+     "key": "c",
+     "title": "Alpha",
+     "score": 10
+    }
+   ]
+  },
+  {
+   "名字": "同分 body 命中依 key 升冪排序",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "z",
+      "title": "Other",
+      "body": "alpha",
+      "tags": []
+     },
+     {
+      "key": "a",
+      "title": "Other",
+      "body": "alpha",
+      "tags": []
+     }
+    ],
+    "alpha"
+   ],
+   "預期": [
+    {
+     "key": "a",
+     "title": "Other",
+     "score": 1
+    },
+    {
+     "key": "z",
+     "title": "Other",
+     "score": 1
+    }
+   ]
+  },
+  {
+   "名字": "body 大小寫不敏感命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Other",
+      "body": "ALPHA",
+      "tags": []
+     }
+    ],
+    "alpha"
+   ],
+   "預期": [
+    {
+     "key": "n1",
+     "title": "Other",
+     "score": 1
+    }
+   ]
+  },
+  {
+   "名字": "子字串命中（includes）",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Alphabet",
+      "body": "",
+      "tags": []
+     }
+    ],
+    "alpha"
+   ],
+   "預期": [
+    {
+     "key": "n1",
+     "title": "Alphabet",
+     "score": 10
+    }
+   ]
+  },
+  {
+   "名字": "驗證 notes 非陣列（字串）",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "not array",
+    "x"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "驗證 notes 非陣列（null）",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    null,
+    "x"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "驗證 notes 非陣列（物件）",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {},
+    "x"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "驗證 query 非字串（數字）",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    123
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "query must be a string"
+   }
+  },
+  {
+   "名字": "驗證 query 非字串（null）",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    null
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "query must be a string"
+   }
+  },
+  {
+   "名字": "驗證 query 非字串（布林）",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    true
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "query must be a string"
+   }
+  },
+  {
+   "名字": "驗證 query 非字串（物件）",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    {}
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "query must be a string"
+   }
+  },
+  {
+   "名字": "驗證順序：notes 錯誤優先於 query 錯誤",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "not array",
+    123
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "空白 query 但 notes 非法仍先拋 notes 錯誤",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    null,
+    "  "
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "query 前後多餘空白仍正確 token 化",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     }
+    ],
+    "   alpha   "
+   ],
+   "預期": [
+    {
+     "key": "n1",
+     "title": "Alpha",
+     "score": 10
+    }
+   ]
+  },
+  {
+   "名字": "query 只有換行與 tab 回傳空陣列",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     }
+    ],
+    "\n\t "
+   ],
+   "預期": []
+  },
+  {
+   "名字": "多 token 中一個只在 body 命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Alpha",
+      "body": "beta",
+      "tags": []
+     }
+    ],
+    "alpha beta"
+   ],
+   "預期": [
+    {
+     "key": "n1",
+     "title": "Alpha",
+     "score": 11
+    }
+   ]
+  },
+  {
+   "名字": "多 token 中一個只在 title 命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Alpha Beta",
+      "body": "",
+      "tags": []
+     }
+    ],
+    "alpha beta"
+   ],
+   "預期": [
+    {
+     "key": "n1",
+     "title": "Alpha Beta",
+     "score": 20
+    }
+   ]
+  },
+  {
+   "名字": "重複 token 會重複累加",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "Alpha",
+      "body": "",
+      "tags": []
+     }
+    ],
+    "alpha alpha"
+   ],
+   "預期": [
+    {
+     "key": "n1",
+     "title": "Alpha",
+     "score": 20
+    }
+   ]
+  }
+ ]
+}

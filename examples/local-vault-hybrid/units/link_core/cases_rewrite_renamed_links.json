@@ -1,0 +1,151 @@
+{
+ "函式": "rewrite_renamed_links",
+ "題": [
+  {
+   "名字": "design_example_full_rewrite",
+   "reqs": [
+    1,
+    3
+   ],
+   "參數": [
+    "\"# Home\\nSee [[Project Alpha|Alpha]] #index\\n`[[Project Alpha|Code]]`\\n```\\n[[Project Alpha]] #nope\\n```\\n[[ Project Alpha | Alpha ]] [[Other]]\"",
+    "\" project   alpha.md \"",
+    "\"Beta\""
+   ],
+   "預期": "\"# Home\\nSee [[Beta|Alpha]] #index\\n`[[Project Alpha|Code]]`\\n```\\n[[Project Alpha]] #nope\\n```\\n[[Beta| Alpha ]] [[Other]]\".to_string()"
+  },
+  {
+   "名字": "rewrite_multiple_links",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[Other]] [[Project Alpha]]\"",
+    "\"project alpha.md\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Other]] [[Beta]]\".to_string()"
+  },
+  {
+   "名字": "rewrite_with_surrounding_spaces",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[ Project Alpha ]]\"",
+    "\"Project Alpha\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Beta]]\".to_string()"
+  },
+  {
+   "名字": "no_match_leaves_unchanged",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[Other]] [[Project Alpha]]\"",
+    "\"Missing\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Other]] [[Project Alpha]]\".to_string()"
+  },
+  {
+   "名字": "preserve_alias_exactly_with_extra_pipe_and_spaces",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[ Project Alpha |  Alias  | Extra ]]\"",
+    "\"project alpha\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Beta|  Alias  | Extra ]]\".to_string()"
+  },
+  {
+   "名字": "new_title_used_exactly_not_normalized",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[Project Alpha]]\"",
+    "\"project alpha\"",
+    "\"  New   Title.MD \""
+   ],
+   "預期": "\"[[  New   Title.MD ]]\".to_string()"
+  },
+  {
+   "名字": "preserve_newlines_and_multiple_links",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[Project Alpha]]\\n[[Project Alpha|Alias]]\\n[[Other]]\\n\"",
+    "\"project alpha\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Beta]]\\n[[Beta|Alias]]\\n[[Other]]\\n\".to_string()"
+  },
+  {
+   "名字": "fenced_code_with_leading_spaces_untouched",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"  ```\\n[[Project Alpha]]\\n  ```\\n[[Project Alpha]]\"",
+    "\"project alpha\"",
+    "\"Beta\""
+   ],
+   "預期": "\"  ```\\n[[Project Alpha]]\\n  ```\\n[[Beta]]\".to_string()"
+  },
+  {
+   "名字": "inline_code_span_untouched",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"`[[Project Alpha]]` [[Project Alpha]]\"",
+    "\"project alpha\"",
+    "\"Beta\""
+   ],
+   "預期": "\"`[[Project Alpha]]` [[Beta]]\".to_string()"
+  },
+  {
+   "名字": "wikilink_cannot_span_backtick",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[Project `Alpha]]` [[Project Alpha]]\"",
+    "\"project alpha\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Project `Alpha]]` [[Beta]]\".to_string()"
+  },
+  {
+   "名字": "empty_old_norm_matches_empty_target",
+   "reqs": [
+    1,
+    3
+   ],
+   "參數": [
+    "\"[[ ]] [[Foo]]\"",
+    "\".MD\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Beta]] [[Foo]]\".to_string()"
+  },
+  {
+   "名字": "alias_with_no_spaces",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"[[Project Alpha|Alias]]\"",
+    "\"project alpha\"",
+    "\"Beta\""
+   ],
+   "預期": "\"[[Beta|Alias]]\".to_string()"
+  }
+ ]
+}

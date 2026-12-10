@@ -1,0 +1,315 @@
+{
+ "函式": "render_markdown",
+ "題": [
+  {
+   "名字": "empty_string",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "String::new()"
+  },
+  {
+   "名字": "blank_lines_only",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"\\n\\n\""
+   ],
+   "預期": "String::new()"
+  },
+  {
+   "名字": "heading_h1_with_inline",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"# **Home**\""
+   ],
+   "預期": "\"<h1><strong>Home</strong></h1>\".to_string()"
+  },
+  {
+   "名字": "heading_h6",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"###### H6\""
+   ],
+   "預期": "\"<h6>H6</h6>\".to_string()"
+  },
+  {
+   "名字": "seven_hashes_is_paragraph",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"####### seven\""
+   ],
+   "預期": "\"<p>####### seven</p>\".to_string()"
+  },
+  {
+   "名字": "heading_without_space_is_paragraph",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"#NoSpace\""
+   ],
+   "預期": "\"<p>#NoSpace</p>\".to_string()"
+  },
+  {
+   "名字": "heading_content_trimmed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"#   H   \""
+   ],
+   "預期": "\"<h1>H</h1>\".to_string()"
+  },
+  {
+   "名字": "fenced_code_with_lang_and_escaping",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"```rust\\nlet x = 1 < 2;\\n```\""
+   ],
+   "預期": "\"<pre><code class=\\\"language-rust\\\">let x = 1 &lt; 2;\\n</code></pre>\".to_string()"
+  },
+  {
+   "名字": "fenced_code_without_lang_no_inline_parse",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"```\\n[[Ignored]] #nope\\n```\""
+   ],
+   "預期": "\"<pre><code>[[Ignored]] #nope\\n</code></pre>\".to_string()"
+  },
+  {
+   "名字": "empty_fenced_code_block",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"```\\n```\""
+   ],
+   "預期": "\"<pre><code></code></pre>\".to_string()"
+  },
+  {
+   "名字": "unclosed_fenced_code_block",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"```\\na\\nb\""
+   ],
+   "預期": "\"<pre><code>a\\nb\\n</code></pre>\".to_string()"
+  },
+  {
+   "名字": "unordered_list_dash",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"- a\\n- b\""
+   ],
+   "預期": "\"<ul><li>a</li>\\n<li>b</li>\\n</ul>\".to_string()"
+  },
+  {
+   "名字": "unordered_list_star_with_inline",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"* **a**\\n* b\""
+   ],
+   "預期": "\"<ul><li><strong>a</strong></li>\\n<li>b</li>\\n</ul>\".to_string()"
+  },
+  {
+   "名字": "unordered_list_mixed_markers",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"- a\\n* b\""
+   ],
+   "預期": "\"<ul><li>a</li>\\n<li>b</li>\\n</ul>\".to_string()"
+  },
+  {
+   "名字": "ordered_list",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"1. a\\n2. b\""
+   ],
+   "預期": "\"<ol><li>a</li>\\n<li>b</li>\\n</ol>\".to_string()"
+  },
+  {
+   "名字": "ordered_list_multidigit_with_inline",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"10. **a**\\n11. b\""
+   ],
+   "預期": "\"<ol><li><strong>a</strong></li>\\n<li>b</li>\\n</ol>\".to_string()"
+  },
+  {
+   "名字": "ordered_list_stops_at_non_list",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"1. a\\nnot list\""
+   ],
+   "預期": "\"<ol><li>a</li>\\n</ol>\\n<p>not list</p>\".to_string()"
+  },
+  {
+   "名字": "paragraph_single_line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"line1\""
+   ],
+   "預期": "\"<p>line1</p>\".to_string()"
+  },
+  {
+   "名字": "paragraph_multiline_joined",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"line1\\nline2\""
+   ],
+   "預期": "\"<p>line1 line2</p>\".to_string()"
+  },
+  {
+   "名字": "paragraph_with_inline",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"See [[Project Alpha|Alpha]] #index\""
+   ],
+   "預期": "\"<p>See <a class=\\\"wikilink\\\" data-target=\\\"project alpha\\\">Alpha</a> #index</p>\".to_string()"
+  },
+  {
+   "名字": "paragraph_stops_at_heading",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"para\\n# H\""
+   ],
+   "預期": "\"<p>para</p>\\n<h1>H</h1>\".to_string()"
+  },
+  {
+   "名字": "paragraph_stops_at_blank_line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"para\\n\\nnext\""
+   ],
+   "預期": "\"<p>para</p>\\n<p>next</p>\".to_string()"
+  },
+  {
+   "名字": "paragraph_stops_at_list",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"para\\n- item\""
+   ],
+   "預期": "\"<p>para</p>\\n<ul><li>item</li>\\n</ul>\".to_string()"
+  },
+  {
+   "名字": "paragraph_stops_at_code_fence",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"para\\n```\\ncode\\n```\""
+   ],
+   "預期": "\"<p>para</p>\\n<pre><code>code\\n</code></pre>\".to_string()"
+  },
+  {
+   "名字": "multiple_blocks_joined",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"# H\\n\\npara\""
+   ],
+   "預期": "\"<h1>H</h1>\\n<p>para</p>\".to_string()"
+  },
+  {
+   "名字": "design_seam_example",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"# Home\\nSee [[Project Alpha|Alpha]] #index\\n```\\n[[Ignored]] #nope\\n```\""
+   ],
+   "預期": "\"<h1>Home</h1>\\n<p>See <a class=\\\"wikilink\\\" data-target=\\\"project alpha\\\">Alpha</a> #index</p>\\n<pre><code>[[Ignored]] #nope\\n</code></pre>\".to_string()"
+  },
+  {
+   "名字": "crlf_lines_handled",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"# H\\r\\npara\""
+   ],
+   "預期": "\"<h1>H</h1>\\n<p>para</p>\".to_string()"
+  },
+  {
+   "名字": "fenced_code_lang_escaped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"```a&b\\nx\\n```\""
+   ],
+   "預期": "\"<pre><code class=\\\"language-a&amp;b\\\">x\\n</code></pre>\".to_string()"
+  },
+  {
+   "名字": "unordered_list_item_trimmed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"-   a  \""
+   ],
+   "預期": "\"<ul><li>a</li>\\n</ul>\".to_string()"
+  },
+  {
+   "名字": "ordered_list_item_trimmed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"1.   a  \""
+   ],
+   "預期": "\"<ol><li>a</li>\\n</ol>\".to_string()"
+  },
+  {
+   "名字": "paragraph_lines_trimmed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"  line1  \\n  line2  \""
+   ],
+   "預期": "\"<p>line1 line2</p>\".to_string()"
+  }
+ ]
+}

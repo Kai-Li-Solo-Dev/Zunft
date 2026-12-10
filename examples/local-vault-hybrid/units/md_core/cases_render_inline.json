@@ -1,0 +1,255 @@
+{
+ "函式": "render_inline",
+ "題": [
+  {
+   "名字": "empty_string",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "String::new()"
+  },
+  {
+   "名字": "plain_text_escaped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"plain & <text>\""
+   ],
+   "預期": "\"plain &amp; &lt;text&gt;\".to_string()"
+  },
+  {
+   "名字": "code_span_simple",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"`a < b`\""
+   ],
+   "預期": "\"<code>a &lt; b</code>\".to_string()"
+  },
+  {
+   "名字": "code_span_never_parses_markdown",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"`**not bold** [[x]]`\""
+   ],
+   "預期": "\"<code>**not bold** [[x]]</code>\".to_string()"
+  },
+  {
+   "名字": "unclosed_code_span_plain",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"unclosed `code\""
+   ],
+   "預期": "\"unclosed `code\".to_string()"
+  },
+  {
+   "名字": "wikilink_simple",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[Note]]\""
+   ],
+   "預期": "\"<a class=\\\"wikilink\\\" data-target=\\\"note\\\">Note</a>\".to_string()"
+  },
+  {
+   "名字": "wikilink_normalizes_target",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[  Project   Alpha.MD | Alpha ]]\""
+   ],
+   "預期": "\"<a class=\\\"wikilink\\\" data-target=\\\"project alpha\\\">Alpha</a>\".to_string()"
+  },
+  {
+   "名字": "wikilink_display_escaped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[x|<b>]]\""
+   ],
+   "預期": "\"<a class=\\\"wikilink\\\" data-target=\\\"x\\\">&lt;b&gt;</a>\".to_string()"
+  },
+  {
+   "名字": "wikilink_target_escaped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[A&B]]\""
+   ],
+   "預期": "\"<a class=\\\"wikilink\\\" data-target=\\\"a&amp;b\\\">A&amp;B</a>\".to_string()"
+  },
+  {
+   "名字": "unclosed_wikilink_plain",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[unclosed\""
+   ],
+   "預期": "\"[[unclosed\".to_string()"
+  },
+  {
+   "名字": "standard_link_simple",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[Google](https://x.com)\""
+   ],
+   "預期": "\"<a href=\\\"https://x.com\\\">Google</a>\".to_string()"
+  },
+  {
+   "名字": "standard_link_url_escaped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[Google](https://x.com?a=1&b=2)\""
+   ],
+   "預期": "\"<a href=\\\"https://x.com?a=1&amp;b=2\\\">Google</a>\".to_string()"
+  },
+  {
+   "名字": "standard_link_label_recursively_rendered",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[**Bold**](url)\""
+   ],
+   "預期": "\"<a href=\\\"url\\\"><strong>Bold</strong></a>\".to_string()"
+  },
+  {
+   "名字": "unclosed_standard_link_plain",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[label](url\""
+   ],
+   "預期": "\"[label](url\".to_string()"
+  },
+  {
+   "名字": "bold_simple",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"**bold**\""
+   ],
+   "預期": "\"<strong>bold</strong>\".to_string()"
+  },
+  {
+   "名字": "bold_with_nested_italic",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"**a *b* c**\""
+   ],
+   "預期": "\"<strong>a <em>b</em> c</strong>\".to_string()"
+  },
+  {
+   "名字": "unclosed_bold_plain",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"**bold\""
+   ],
+   "預期": "\"**bold\".to_string()"
+  },
+  {
+   "名字": "italic_simple",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"*italic*\""
+   ],
+   "預期": "\"<em>italic</em>\".to_string()"
+  },
+  {
+   "名字": "unclosed_italic_plain",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"*italic\""
+   ],
+   "預期": "\"*italic\".to_string()"
+  },
+  {
+   "名字": "multiple_inline_constructs",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"**bold** and *italic*\""
+   ],
+   "預期": "\"<strong>bold</strong> and <em>italic</em>\".to_string()"
+  },
+  {
+   "名字": "plain_special_and_inline",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"a & <b> **c**\""
+   ],
+   "預期": "\"a &amp; &lt;b&gt; <strong>c</strong>\".to_string()"
+  },
+  {
+   "名字": "wikilink_display_not_recursively_rendered",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[x|**b**]]\""
+   ],
+   "預期": "\"<a class=\\\"wikilink\\\" data-target=\\\"x\\\">**b**</a>\".to_string()"
+  },
+  {
+   "名字": "standard_link_label_with_code",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[`code`](url)\""
+   ],
+   "預期": "\"<a href=\\\"url\\\"><code>code</code></a>\".to_string()"
+  },
+  {
+   "名字": "wikilink_no_display_strips_md_target",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[Note.md]]\""
+   ],
+   "預期": "\"<a class=\\\"wikilink\\\" data-target=\\\"note\\\">Note.md</a>\".to_string()"
+  },
+  {
+   "名字": "wikilink_display_trimmed",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[x|  y  ]]\""
+   ],
+   "預期": "\"<a class=\\\"wikilink\\\" data-target=\\\"x\\\">y</a>\".to_string()"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+task = {
+    "def": 'pub fn render_inline(text: &str) -> String',
+    "gets": '`text: &str`（不可為 None；空字串合法；可含多位元組 UTF-8）',
+    "returns": '`String`（HTML 片段；不包外層 tag）',
+    "example": r'`render_inline("")` -> `""`；`render_inline("plain & <text>")` -> `"plain &amp; &lt;text&gt;"`；`render_inline("`a < b`")` -> `"<code>a &lt; b</code>"`；`render_inline("[[Project Alpha|Alpha]]")` -> `"<a class=\"wikilink\" data-target=\"project alpha\">Alpha</a>"`；`render_inline("[[Note.md]]")` -> `"<a class=\"wikilink\" data-target=\"note\">Note.md</a>"`；`render_inline("[Google](https://x.com?a=1&b=2)")` -> `"<a href=\"https://x.com?a=1&amp;b=2\">Google</a>"`；`render_inline("**bold** and *italic*")` -> `"<strong>bold</strong> and <em>italic</em>"`；`render_inline("**a *b* c**")` -> `"<strong>a <em>b</em> c</strong>"`；`render_inline("unclosed `code")` -> `"unclosed `code"`。',
+    "called_by": 'render_markdown',
+}
+
+must_do = [
+    {"what": '建立 `(mut out, mut s) = (String::new(), text)`，用 `while !s.is_empty()` 依序檢查前綴（反引號 -> `[[` -> `[` -> `**` -> `*`）：(1) `` `a` `` -> `<code>{escape_html(a)}</code>`'},
+    {"what": '(2) `[[inner]]` -> `split_once(\'|\').unwrap_or((inner, inner))`，對 `t.trim()` 去除結尾大小寫無關 `.md` 一次後 `split_whitespace().join(" ").to_lowercase()` 得 `norm`，輸出 `<a class="wikilink" data-target="{escape_html(&norm)}">{escape_html(d.trim())}</a>`'},
+    {"what": '(3) `[label](url)` -> `<a href="{escape_html(url)}">{render_inline(label)}</a>`'},
+    {"what": '(4) `**a**` -> `<strong>{render_inline(a)}</strong>`'},
+    {"what": '(5) `*a*`（僅當 `!s.starts_with("**")` 且 `!a.is_empty()`）-> `<em>{render_inline(a)}</em>`'},
+    {"what": '(6) 皆不符時取第一個字元 `escape_html` 後推進 `s`'},
+    {"what": '最後回傳 `out`。採用扁平 `strip_prefix().and_then(|r| r.split_once(...))` 寫法，不用額外 `plain` 暫存與 `hit` 變數。'},
+]
+
+terms = {
+    "scope": 'Shared types and imports from 型別.rs are already in scope. Do NOT redefine shared types, do NOT write `use` statements, do NOT use `unsafe`, do NOT use `unwrap()` or `expect()`, no extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'pub fn escape_html(input: &str) -> String',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=7, 巢狀=2, 行數=35, 結構：判斷 5（if 5、match 0）、迴圈 1；? 0 個；unsafe 0 個；一句裡串起來的呼叫最多 6 個；最長的一行 165 字): 路數 7、巢狀 2、行數 35（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\npub fn render_inline(text: &str) -> String {\n    let (mut out, mut s) = (String::new(), text);\n    while !s.is_empty() {\n        if let Some((a, b)) = s.strip_prefix(\'`\').and_then(|r| r.split_once(\'`\')) {\n            out += &format!("<code>{}</code>", escape_html(a)); s = b;\n        } else if let Some((a, b)) = s.strip_prefix("[[").and_then(|r| r.split_once("]]")) {\n            let (t, d) = a.split_once(\'|\').unwrap_or((a, a));\n            let lo = t.trim().to_lowercase();\n            let norm = lo.strip_suffix(".md").unwrap_or(&lo).split_whitespace().collect::<Vec<_>>().join(" ");\n            out += &format!("<a class=\\"wikilink\\" data-target=\\"{}\\">{}</a>", escape_html(&norm), escape_html(d.trim())); s = b;\n        } else if let Some(((l, u), r)) = s.strip_prefix(\'[\').and_then(|r| r.split_once("](")).and_then(|(l, r)| r.split_once(\')\').map(|(u, rest)| ((l, u), rest))) {\n            out += &format!("<a href=\\"{}\\">{}</a>", escape_html(u), render_inline(l)); s = r;\n        } else if let Some((a, b)) = s.strip_prefix("**").and_then(|r| r.split_once("**")) {\n            out += &format!("<strong>{}</strong>", render_inline(a)); s = b;\n        } else if let Some((a, b)) = s.strip_prefix(\'*\').and_then(|r| r.split_once(\'*\')).filter(|(a, _)| !a.is_empty()) {\n            out += &format!("<em>{}</em>", render_inline(a)); s = b;\n        } else {\n            let c = s.chars().next().unwrap_or(\' \');\n            out += &escape_html(&c.to_string()); s = &s[c.len_utf8()..];\n        }\n    }\n    out\n}',
+}
+
+# job: write the Rust function in task. Do each item in must_do.

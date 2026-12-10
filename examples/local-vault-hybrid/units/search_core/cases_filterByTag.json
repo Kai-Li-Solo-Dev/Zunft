@@ -1,0 +1,783 @@
+{
+ "函式": "filterByTag",
+ "題": [
+  {
+   "名字": "基本：#Index 正規化為 index",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "#Index"
+   ],
+   "預期": [
+    {
+     "key": "home",
+     "title": "Home",
+     "body": "",
+     "tags": [
+      "index"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "大寫 tag 比對小寫 tags",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "WORK"
+   ],
+   "預期": [
+    {
+     "key": "project alpha",
+     "title": "Project Alpha",
+     "body": "",
+     "tags": [
+      "work"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "空白與 # 正規化後為空回傳空陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "  #  "
+   ],
+   "預期": []
+  },
+  {
+   "名字": "空字串 tag 回傳空陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    ""
+   ],
+   "預期": []
+  },
+  {
+   "名字": "純空白 tag 回傳空陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "   "
+   ],
+   "預期": []
+  },
+  {
+   "名字": "只有 # 的 tag 回傳空陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "#"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "空白包圍 # 的 tag 回傳空陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    " # "
+   ],
+   "預期": []
+  },
+  {
+   "名字": "tag 前後空白 trim",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    " work "
+   ],
+   "預期": [
+    {
+     "key": "project alpha",
+     "title": "Project Alpha",
+     "body": "",
+     "tags": [
+      "work"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "tag 大小寫不敏感",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "INDEX"
+   ],
+   "預期": [
+    {
+     "key": "home",
+     "title": "Home",
+     "body": "",
+     "tags": [
+      "index"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "無命中回傳空陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "missing"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "空 notes 陣列回傳空陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    "x"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "依 key 升冪排序",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "b",
+      "title": "B",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     },
+     {
+      "key": "a",
+      "title": "A",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     },
+     {
+      "key": "c",
+      "title": "C",
+      "body": "",
+      "tags": [
+       "WORK"
+      ]
+     }
+    ],
+    "work"
+   ],
+   "預期": [
+    {
+     "key": "a",
+     "title": "A",
+     "body": "",
+     "tags": [
+      "work"
+     ]
+    },
+    {
+     "key": "b",
+     "title": "B",
+     "body": "",
+     "tags": [
+      "work"
+     ]
+    },
+    {
+     "key": "c",
+     "title": "C",
+     "body": "",
+     "tags": [
+      "WORK"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "只去除一個前置 #",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "hash",
+      "title": "Hash",
+      "body": "",
+      "tags": [
+       "#work"
+      ]
+     },
+     {
+      "key": "plain",
+      "title": "Plain",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "##work"
+   ],
+   "預期": [
+    {
+     "key": "hash",
+     "title": "Hash",
+     "body": "",
+     "tags": [
+      "#work"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "tag 內部空白保留",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "multi",
+      "title": "Multi",
+      "body": "",
+      "tags": [
+       "work tag"
+      ]
+     },
+     {
+      "key": "single",
+      "title": "Single",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    " work tag "
+   ],
+   "預期": [
+    {
+     "key": "multi",
+     "title": "Multi",
+     "body": "",
+     "tags": [
+      "work tag"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "多個 tags 中任一符合",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "n1",
+      "title": "N1",
+      "body": "",
+      "tags": [
+       "personal",
+       "Work"
+      ]
+     },
+     {
+      "key": "n2",
+      "title": "N2",
+      "body": "",
+      "tags": [
+       "home"
+      ]
+     }
+    ],
+    "work"
+   ],
+   "預期": [
+    {
+     "key": "n1",
+     "title": "N1",
+     "body": "",
+     "tags": [
+      "personal",
+      "Work"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "空正規化 tag 即使 note 有空白 tag 也回傳空陣列",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "empty",
+      "title": "Empty",
+      "body": "",
+      "tags": [
+       ""
+      ]
+     }
+    ],
+    " "
+   ],
+   "預期": []
+  },
+  {
+   "名字": "驗證 notes 非陣列（字串）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "not array",
+    "x"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "驗證 notes 非陣列（null）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null,
+    "x"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "驗證 notes 非陣列（物件）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {},
+    "x"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "驗證 tag 非字串（數字）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    42
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "tag must be a string"
+   }
+  },
+  {
+   "名字": "驗證 tag 非字串（null）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    null
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "tag must be a string"
+   }
+  },
+  {
+   "名字": "驗證 tag 非字串（布林）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    true
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "tag must be a string"
+   }
+  },
+  {
+   "名字": "驗證 tag 非字串（物件）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    {}
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "tag must be a string"
+   }
+  },
+  {
+   "名字": "驗證順序：notes 錯誤優先於 tag 錯誤",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null,
+    42
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "tag 正規化前後空白與 # 組合",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    " #WORK "
+   ],
+   "預期": [
+    {
+     "key": "project alpha",
+     "title": "Project Alpha",
+     "body": "",
+     "tags": [
+      "work"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "tag 只有 # 與空白且 notes 非法仍先拋 notes 錯誤",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null,
+    " # "
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "notes must be an array"
+   }
+  },
+  {
+   "名字": "tag 為 ## 正規化為 #",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "hash",
+      "title": "Hash",
+      "body": "",
+      "tags": [
+       "#"
+      ]
+     },
+     {
+      "key": "empty",
+      "title": "Empty",
+      "body": "",
+      "tags": [
+       ""
+      ]
+     }
+    ],
+    "##"
+   ],
+   "預期": [
+    {
+     "key": "hash",
+     "title": "Hash",
+     "body": "",
+     "tags": [
+      "#"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "tag 為 #work 正規化為 work",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "home",
+      "title": "Home",
+      "body": "",
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "key": "project alpha",
+      "title": "Project Alpha",
+      "body": "",
+      "tags": [
+       "work"
+      ]
+     }
+    ],
+    "#work"
+   ],
+   "預期": [
+    {
+     "key": "project alpha",
+     "title": "Project Alpha",
+     "body": "",
+     "tags": [
+      "work"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "tag 正規化為空時不進行過濾（即使 note 有 # tag）",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "key": "hash",
+      "title": "Hash",
+      "body": "",
+      "tags": [
+       "#"
+      ]
+     }
+    ],
+    "#"
+   ],
+   "預期": []
+  }
+ ]
+}
