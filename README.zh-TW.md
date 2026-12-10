@@ -8,7 +8,7 @@
 
 你和你的 AI 代理（*Maintainer*）先講定產品「是什麼」：一份 `structure_map.md` 和幾份簡短的 spec。接著 Zunft 讓每個單元依序通過四道失敗即停（Fail-Closed）的關卡：設計、冷審核、盲建、驗證組裝。如果發現結構錯了，就修改結構圖，把生成的程式碼丟掉，重新建一次。
 
-Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配小型本機模型。
+Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配為它微調過的小型本機模型：作者自己訓練的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，不是原版 Gemma。
 
 <!-- TODO: 放一段 20–30 秒的 GIF，展示 `zunft board` 帶一個單元從 KP1 走到 KP4 -->
 
@@ -178,6 +178,8 @@ zunft cost ./my-app                     # 從 usage.jsonl 統計 token 與美元
 - **OpenAI 相容 API**（DeepSeek、OpenRouter、OpenAI 等），
 - **訂閱制 CLI**（`mode = "command"`，例如 `claude -p`），在空的暫存目錄中執行，或
 - **本機 `llama-server`**，例如配套的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)（Apache 2.0）。
+
+> **本機模型的結果取決於 CPT-LoRA 訓練。** 這個 repo 裡所有本機模型的執行（例如 [`local-vault-hybrid`](examples/local-vault-hybrid/) 和 [`focus-log`](examples/focus-log/)）用的都是這組持續預訓練 adapters，不是原版 Gemma 4。在作者的實測中，未訓練的原版模型在 Zunft 各角色裡表現不同：會陷入思考迴圈，也無法穩定遵守角色的輸出格式。如果你接上未訓練的本機模型，結果會不一樣。
 
 產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。模型推薦、作者自己的配置與訓練筆記，見 [`docs/models.zh-TW.md`](docs/models.zh-TW.md) 和 [`docs/lora-data-concept.zh-TW.md`](docs/lora-data-concept.zh-TW.md)。
 
