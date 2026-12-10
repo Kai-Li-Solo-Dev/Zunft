@@ -106,3 +106,33 @@ def test_precheck_load_failure_detail_in_english(monkeypatch):
     assert kp_precheck._problem_text(problem).endswith(": node failed to load it / syntax error:\nSyntaxError: Unexpected token")
     monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
     assert kp_precheck._problem_text(problem).endswith("：node 載入／語法失敗：\nSyntaxError: Unexpected token")
+
+
+def test_server_errors_and_compare_in_english(monkeypatch, tmp_path):
+    """zunft compare / try / build and the board's file reader speak English in en mode."""
+    import re
+    from zunft.cli import server
+    from zunft.board import server as board
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    han = re.compile("[\u4e00-\u9fff]")
+    code = tmp_path / "a.py"
+    code.write_text("def f(x):\n    if x:\n        return 1\n    return 2\n", encoding="utf-8")
+    text = server.run_compare({"a": str(code), "b": str(code)})
+    assert "| within limits" in text and "== Comparison ==" in text
+    assert not han.search(text), text
+    for call, args in ((server.run_compare, {}), (server.run_try, {}), (server.run_build, {}),
+                       (server.run_design, {}), (server.run_architect, {}), (server.run_audit, {})):
+        try:
+            call(args)
+        except ValueError as e:
+            assert not han.search(str(e)), str(e)
+        else:
+            raise AssertionError(call.__name__)
+    assert not han.search(server.called({"name": "nope"})["content"][0]["text"])
+    assert board._read_ref("x", "../etc", None) == "(invalid file reference)"
+    monkeypatch.setenv("ZUNFT_DATA_DIR", str(tmp_path / "missing"))
+    from zunft import data_dir
+    try:
+        data_dir.where()
+    except ValueError as e:
+        assert not han.search(str(e)), str(e)
