@@ -54,7 +54,7 @@ def test_direct_git_changes_keep_lineage_and_require_scoped_review(tmp_path):
     assert "[FLAG]" not in commit("edit")
     (repo / "helper").write_text("changed again")
     blocked_out = commit("fourth", ok=False)
-    assert "this is now over adding up layers" in blocked_out and "kai" in blocked_out
+    assert "this is now over adding up layers" in blocked_out and "Human Owner" in blocked_out
     assert "this is now over adding up layers" in commit("retry", ok=False)
 
     unit = tmp_path / "unit"

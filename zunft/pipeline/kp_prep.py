@@ -273,7 +273,7 @@ def product_result(map_path):
                 or not all(isinstance(x, str) and x.strip() for x in choices)
                 or len({x.strip() for x in choices}) < 2):
             raise ValueError(f"退回 Maintainer：{case} 需要列出不同的產品結果")
-        raise ValueError(f"交 kai 決定：{case}｜" + " 或 ".join(choices))
+        raise ValueError(f"交 Human Owner 決定：{case}｜" + " 或 ".join(choices))
 
     mode = report.get("method") or report.get("方式")
     if mode not in ("實跑", "紙上", "real_run", "dry_run"):
