@@ -76,6 +76,11 @@ jobs:
             tools/cli/server.py \
             tools/cli/bin/zunft \
             tools/cli/test_cli_functional.py
+      - name: Check for undefined names across the whole harness
+        run: |
+          # The ruff step above only lints a fixed list of files; this catches load-time
+          # crashes such as a missing import anywhere in zunft/ or tools/.
+          ruff check --select F821,F822,F823 zunft tools tools/cli/bin/zunft
       - name: Run bandit High severity security scan
         run: |
           bandit -r -lll -q zunft tools/judge1 tools/cli tools/product_guard
