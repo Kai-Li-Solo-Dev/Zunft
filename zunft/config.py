@@ -1,4 +1,4 @@
-"""zunft_config.py：統一設定載入器（zunft.toml + ZUNFT_* 環境變數 + 向下相容預設值）。
+"""zunft/config.py（原 tools/judge1/zunft_config.py）：統一設定載入器（zunft.toml + ZUNFT_* 環境變數 + 向下相容預設值）。
 
 設計原則：
 1. 全雲端（0 GPU）與本地混合模式皆透過 4 個標準 OpenAI 相容模型槽設定：
@@ -16,7 +16,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[1]   # zunft/config.py -> repo root (or site-packages when installed)
 DEFAULT_USER_CONFIG = Path.home() / ".config" / "zunft" / "zunft.toml"
 
 VALID_SLOTS = ("architect", "auditor", "builder", "builder_fallback", "scout")

@@ -27,7 +27,7 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
         sys.path.insert(0, _p)
 
 import case_contract_check   # noqa: E402
-import zunft_paths   # noqa: E402
+from zunft import paths as zunft_paths   # noqa: E402
 import 函式清單   # noqa: E402
 import 已有的函式   # noqa: E402
 import 外面   # noqa: E402

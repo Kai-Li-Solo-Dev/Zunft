@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import zunft_config  # noqa: E402
+from zunft import config as zunft_config  # noqa: E402
 
 FACTORY_GUARD = {
     "strict": [],

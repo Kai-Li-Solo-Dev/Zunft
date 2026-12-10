@@ -22,9 +22,9 @@ for _p in (str(HERE), str(HERE / "core")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import command_backend  # noqa: E402
+from zunft import command_backend  # noqa: E402
 import status_io  # noqa: E402
-import zunft_config  # noqa: E402
+from zunft import config as zunft_config  # noqa: E402
 import 外面  # noqa: E402
 
 

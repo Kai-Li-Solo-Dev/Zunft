@@ -25,8 +25,8 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import zunft_config  # noqa: E402
-import zunft_paths  # noqa: E402
+from zunft import config as zunft_config  # noqa: E402
+from zunft import paths as zunft_paths  # noqa: E402
 import 函式清單   # noqa: E402
 
 

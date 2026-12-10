@@ -12,6 +12,7 @@ Supports:
 from __future__ import annotations
 
 import difflib
+import os
 import shlex
 import sys
 from pathlib import Path
@@ -27,8 +28,15 @@ for _stream in (sys.stdout, sys.stderr):
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "judge1"))
+# Transitional (#15 phase 2): the harness is moving from tools/ into the `zunft` package.
+# Make the package importable here and in every subprocess, whether running from a source
+# checkout (tools/ -> repo root) or an installed wheel (zunft_runtime/ -> site-packages).
+_ZUNFT_ROOT = Path(__file__).resolve().parents[3]
+if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists() and str(_ZUNFT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ZUNFT_ROOT))
+    os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(_ZUNFT_ROOT), os.environ.get("PYTHONPATH", "")) if p)
 import server  # noqa: E402
-import zunft_config  # noqa: E402
+from zunft import config as zunft_config  # noqa: E402
 
 EN_HELP = {
     "doctor": "Diagnose environment (Python, git, ruff, zunft.toml, model slots, guard hooks)",

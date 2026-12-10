@@ -34,6 +34,7 @@ zunft = "zunft_entry:main"
 [tool.setuptools]
 py-modules = ["zunft_entry"]
 packages = [
+    "zunft",
     "zunft_runtime.cli",
     "zunft_runtime.cli.bin",
     "zunft_runtime.judge1",

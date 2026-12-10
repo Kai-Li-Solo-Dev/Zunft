@@ -1,4 +1,4 @@
-"""zunft_paths.py：中英文雙語專案檔名相容解析（英文優先、100% 向下相容既有中文產品）。"""
+"""zunft/paths.py（原 tools/judge1/zunft_paths.py）：中英文雙語專案檔名相容解析（英文優先、100% 向下相容既有中文產品）。"""
 from __future__ import annotations
 
 from pathlib import Path

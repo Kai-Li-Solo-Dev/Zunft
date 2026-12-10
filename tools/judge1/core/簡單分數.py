@@ -24,7 +24,7 @@ def _default_ruff() -> str:
         jdir = str(Path(__file__).resolve().parent.parent)
         if jdir not in sys.path:
             sys.path.insert(0, jdir)
-        import zunft_config  # noqa: E402
+        from zunft import config as zunft_config  # noqa: E402
         return zunft_config.find_ruff()
     except Exception:
         return shutil.which("ruff") or "ruff"

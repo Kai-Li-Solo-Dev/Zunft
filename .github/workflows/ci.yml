@@ -64,10 +64,10 @@ jobs:
       - name: Run ruff static checks
         run: |
           ruff check --select F841,SIM115 \
-            tools/judge1/zunft_config.py \
+            zunft/config.py \
             tools/judge1/zunft_doctor.py \
             tools/judge1/zunft_init.py \
-            tools/judge1/zunft_paths.py \
+            zunft/paths.py \
             tools/judge1/zunft_rules.py \
             tools/judge1/status_io.py \
             tools/judge1/board_server.py \

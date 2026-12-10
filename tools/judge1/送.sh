@@ -20,6 +20,11 @@
 main() {
 set -uo pipefail
 
+# Transitional (#15 phase 2): make the `zunft` package importable for every python3 call below
+# (source checkout: tools/judge1/../.. = repo root; installed wheel: zunft_runtime/judge1/../.. = site-packages).
+ZUNFT_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+[ -f "$ZUNFT_ROOT/zunft/__init__.py" ] && export PYTHONPATH="$ZUNFT_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+
 SCHEDULE="${ZUNFT_SCHEDULE_FILE:-$HOME/Projects/SCHEDULE-li-dev.md}"   # GPU 使用表（作者自用）；檔案不存在就略過
 LLAMA_INKLING_BIN="${ZUNFT_LLAMA_BIN:-$HOME/llama-build/inkling-2card/build/bin/llama-server}"
 MODEL=${JUDGE1_MODEL:-}
@@ -72,7 +77,7 @@ if [ -z "$MODEL" ] && [ -f "$unit_dir/本機AI.txt" ]; then
     MODEL=$(tr -d ' \r\n' < "$unit_dir/本機AI.txt")
 fi
 if [ -z "$MODEL" ]; then
-    rt_mode=$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import zunft_config; print(zunft_config.get_runtime_mode())' "$(dirname "$0")" 2>/dev/null || echo hybrid)
+    rt_mode=$(python3 -c 'from zunft import config as zunft_config; print(zunft_config.get_runtime_mode())' 2>/dev/null || echo hybrid)
     if [ "$rt_mode" = "cloud" ]; then
         MODEL=deepseek
     else
