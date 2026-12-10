@@ -1,0 +1,213 @@
+{
+  "c_case_item_not_dict": {
+    "kind": "error",
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'get'"
+  },
+  "c_compile_error": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "C 空殼預檢失敗（gcc -fsyntax-only）：\n<COMPILER_OUTPUT>"
+  },
+  "c_pass": {
+    "kind": "pass",
+    "message": "PASS precheck（C，3 個函式，共 6 題）"
+  },
+  "common_cases_bad_json": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "precheck 失敗：\n- cases_add.json JSON 語法錯誤：Expecting property name enclosed in double quotes: line 1 column 3 (char 2)"
+  },
+  "common_cases_not_list": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "precheck 失敗：\n- cases_add.json 的「題」至少要有 2 題（涵蓋正常與邊界／錯誤），目前只有 0 題"
+  },
+  "common_design_format_error": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "設計.md 格式錯誤：\n- 函式 add 缺少 `- 交出：`\n- 函式 add 缺少 `- 要做的事：`"
+  },
+  "common_design_no_functions": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "設計.md 格式錯誤：\n- 設計.md 沒有讀到任何 `### <函式名>` 段落"
+  },
+  "common_fn_field_mismatch_only": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "precheck 失敗：\n- cases_add.json 的「函式」欄位為 'plus'，應為 'add'"
+  },
+  "common_lang_alias_py": {
+    "kind": "pass",
+    "message": "PASS precheck（Python，1 個函式，共 2 題）"
+  },
+  "common_lang_uppercase_rust_no_rustc": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust 結構檢查，1 個函式，共 2 題；未偵測到 rustc 略過編譯預檢）"
+  },
+  "common_many_errors_across_functions": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "precheck 失敗：\n- cases_add.json 的「函式」欄位為 'wrong_name'，應為 'add'\n- cases_add.json 的「題」至少要有 2 題（涵蓋正常與邊界／錯誤），目前只有 1 題\n- cases_sub.json JSON 語法錯誤：Expecting value: line 1 column 2 (char 1)\n- 缺少假例子檔：cases_neg.json"
+  },
+  "common_missing_cases_file": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "precheck 失敗：\n- 缺少假例子檔：cases_add.json"
+  },
+  "common_missing_design": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "找不到 <UNIT>/design.md"
+  },
+  "common_one_case_only": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "precheck 失敗：\n- cases_add.json 的「題」至少要有 2 題（涵蓋正常與邊界／錯誤），目前只有 1 題"
+  },
+  "common_unsupported_language": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "不支援的預檢語言：java"
+  },
+  "go_case_problems": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Go 空殼預檢失敗：\n- cases_Add.json 第 1 題缺少 名字／參數／預期\n- cases_Add.json 第 2 題「參數」必須是 JSON list"
+  },
+  "go_pass": {
+    "kind": "pass",
+    "message": "PASS precheck（Go，1 個函式，共 2 題）"
+  },
+  "python_bad_signature": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Python 空殼預檢失敗：\n- 函式 weird 簽章 'def weird(a, 9b)' 語法不合法：<SYNTAX_ERROR> (<unknown>, line 1)"
+  },
+  "python_case_item_not_dict": {
+    "kind": "error",
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'get'"
+  },
+  "python_case_missing_keys_and_bad_args": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Python 空殼預檢失敗：\n- cases_add.json 第 1 題缺少 名字／參數／預期\n- cases_add.json 第 2 題「參數」必須是 JSON list\n- cases_add.json 第 3 題給了 3 個參數，但 add 需要 2 個\n- cases_add.json 第 4 題給了 1 個參數，但 add 需要 2 個"
+  },
+  "python_dict_keys_in_spec": {
+    "kind": "pass",
+    "message": "PASS precheck（Python，1 個函式，共 2 題）"
+  },
+  "python_dict_keys_not_in_spec": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Python 空殼預檢失敗：\n- cases_info.json 預期包含鍵 ['label', 'rows']，但 設計.md 的 info 段落未明寫（請補進規格避免 Code Builder 盲猜）"
+  },
+  "python_exception_formats": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Python 空殼預檢失敗：\n- cases_add.json 第 1 題把例外寫成字串，請改用 丟出/訊息 物件\n- cases_add.json 第 3 題的「丟出」例外格式不合法\n- cases_add.json 第 4 題的「丟出」例外格式不合法"
+  },
+  "python_fake_py_syntax_error": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Python 空殼預檢失敗：\n- 假的.py Python 語法錯誤：<SYNTAX_ERROR> (假的.py, line 1)"
+  },
+  "python_import_txt_syntax_error": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Python 空殼預檢失敗：\n- import.txt Python 語法錯誤：<SYNTAX_ERROR> (import.txt, line 1)"
+  },
+  "python_import_txt_unknown_module": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Python 空殼預檢失敗：\n- import.txt 引用了隔離測試環境載不到的模組 'zz_no_such_module_1'（請只放標準庫 import 與常數；上游單元依賴由結構圖自動注入，勿手寫進 import.txt）\n- import.txt 引用了隔離測試環境載不到的模組 'zz_no_such_module_2'（請只放標準庫 import 與常數；上游單元依賴由結構圖自動注入，勿手寫進 import.txt）"
+  },
+  "python_non_json_param_type": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Python 空殼預檢失敗：\n- 函式 age_on 參數宣告了非 JSON 型別（`born: date, users_dir: Path`）：Python 假例子參數由 JSON 直接傳入，請改用純 JSON 型別（如 `today_iso: str`、`users_dir: str`）"
+  },
+  "python_pass": {
+    "kind": "pass",
+    "message": "PASS precheck（Python，2 個函式，共 4 題）"
+  },
+  "python_pass_with_aux_files": {
+    "kind": "pass",
+    "message": "PASS precheck（Python，1 個函式，共 2 題）"
+  },
+  "python_varargs_any_count": {
+    "kind": "pass",
+    "message": "PASS precheck（Python，1 個函式，共 2 題）"
+  },
+  "rust_case_item_not_dict": {
+    "kind": "error",
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'get'"
+  },
+  "rust_compile_error_bad_expected": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Rust 空殼預檢失敗（rustc）：\n<COMPILER_OUTPUT>\n（提示：precheck 用 `let _ = got == (<預期>);` 驗證，Rust 參數與預期皆須為合法 Rust 運算式字串，例 `Ok(...)` 或 `Err(\"...\".to_string())`）"
+  },
+  "rust_harness_core_fail": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "Rust 空殼預檢失敗：\ncore says no\n（提示：precheck 用 `let _ = got == (<預期>);` 驗證，Rust 參數與預期皆須為合法 Rust 運算式字串，例 `Ok(...)` 或 `Err(\"...\".to_string())`）"
+  },
+  "rust_harness_core_pass": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust，1 個函式）：\ncore ok: precheck unit"
+  },
+  "rust_no_return_type": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust，1 個函式，共 2 題）"
+  },
+  "rust_no_rustc_structure_only": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust 結構檢查，2 個函式，共 5 題；未偵測到 rustc 略過編譯預檢）"
+  },
+  "rust_pass": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust，2 個函式，共 4 題）"
+  },
+  "rust_pass_with_types_rs": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust，1 個函式，共 2 題）"
+  },
+  "rust_result_ok_and_err": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust，1 個函式，共 2 題）"
+  },
+  "rust_result_only_ok": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust，1 個函式，共 2 題）"
+  },
+  "rust_result_only_ok_no_rustc": {
+    "kind": "pass",
+    "message": "PASS precheck（Rust 結構檢查，1 個函式，共 2 題；未偵測到 rustc 略過編譯預檢）"
+  },
+  "ts_case_problems": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "TypeScript 空殼預檢失敗：\n- cases_addPositive.json 第 1 題給了 3 個參數，但 addPositive 最多接受 2 個\n- cases_addPositive.json 第 2 題缺少 名字／參數／預期\n- cases_addPositive.json 第 3 題「參數」必須是 JSON list\n- cases_addPositive.json 第 4 題把例外寫成字串，請改用 丟出/訊息 物件\n- cases_addPositive.json 預期包含鍵 ['sum']，但 設計.md 的 addPositive 段落未明寫（請補進規格避免 Code Builder 盲猜）"
+  },
+  "ts_pass": {
+    "kind": "pass",
+    "message": "PASS precheck（TypeScript，2 個函式，共 4 題）"
+  },
+  "ts_types_file_error": {
+    "kind": "error",
+    "type": "ValueError",
+    "message": "TypeScript 空殼預檢失敗：\n- cases_addPositive.json 第 2 題缺少 名字／參數／預期\n- types.ts 語法或執行錯誤：\n<COMPILER_OUTPUT>"
+  },
+  "ts_types_file_error_no_node": {
+    "kind": "pass",
+    "message": "PASS precheck（TypeScript，1 個函式，共 2 題）"
+  },
+  "ts_types_file_ok": {
+    "kind": "pass",
+    "message": "PASS precheck（TypeScript，1 個函式，共 2 題）"
+  }
+}
