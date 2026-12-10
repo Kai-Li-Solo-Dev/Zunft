@@ -133,7 +133,7 @@ jobs:
       matrix:
         # macOS runners are scarce (5 at a time per account) and jobs were cancelled while queued.
         # macOS runs on pull requests only; the merge commit on main was already tested there.
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["macos-latest", "windows-latest"]') || fromJSON('["windows-latest"]') }}
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["macos-14", "windows-latest"]') || fromJSON('["windows-latest"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
