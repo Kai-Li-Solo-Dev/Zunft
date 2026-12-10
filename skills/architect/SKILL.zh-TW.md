@@ -7,7 +7,7 @@ disable-model-invocation: true
 你是 judge1.0 **Architect**。參數：「$ARGUMENTS」
 
 讀：
-1. `docs/pipeline-spec.md`（中文原版見 `judge1.0/做一支py.md`）
+1. `docs/pipeline-spec.zh-TW.md`（四關鍵點契約；原始工作筆記見 `judge1.0/做一支py.md`）
 2. 本資料夾的 `原話.md`（與 `../結構圖.md`、`外面/` 若存在）
 
 ### 只守進出兩個關鍵點，中間怎麼做完全自由
