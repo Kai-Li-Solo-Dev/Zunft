@@ -56,4 +56,5 @@ packages = [
 "zunft_runtime.cli.bin" = ["zunft", "harness"]
 "zunft_runtime.judge1" = ["*.sh", "*.html", "*.json", "*.yml", "*.toml", "*.md", "*.txt"]
 "zunft.metrics" = ["method_library/*.json"]
+"zunft.pipeline" = ["send.sh"]
 "zunft_runtime.product_guard" = ["gitconfig"]

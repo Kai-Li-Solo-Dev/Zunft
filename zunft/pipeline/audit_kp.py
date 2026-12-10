@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE / "core"))
 
 from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402
-import gemma12b_zone  # noqa: E402
+from zunft.pipeline import gemma12b_zone  # noqa: E402
 from zunft.pipeline import kp_audit_pack  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
@@ -154,7 +154,7 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
 
 def main() -> None:
     if len(sys.argv) != 2:
-        sys.exit("用法：python3 audit_kp.py <單元資料夾>")
+        sys.exit("用法：python3 -m zunft.pipeline.audit_kp <單元資料夾>")
     try:
         ok, summary = run_audit(sys.argv[1])
     except Exception as e:

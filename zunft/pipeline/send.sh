@@ -234,7 +234,7 @@ status=0
 direct_backend="$MODEL"
 [ "$RUNNER" = deepseek ] && direct_backend="deepseek"
 JUDGE1_DIRECT_BACKEND="$direct_backend" JUDGE1_WRITER="$LABEL" \
-    python3 "$(dirname "$0")/寫_code_direct.py" "$tag" "$send_prompt" "$cases" "${CHAIN_FRONT:-}" || status=$?
+    python3 -m zunft.pipeline.builder_direct "$tag" "$send_prompt" "$cases" "${CHAIN_FRONT:-}" || status=$?
 
 if [ "$started" = 1 ]; then
     kill "$server_pid" 2>/dev/null || true

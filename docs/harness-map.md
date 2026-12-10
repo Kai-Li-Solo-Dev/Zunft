@@ -6,7 +6,7 @@
 > "Used by" comes from a static scan of imports and script names. Product code is disposable; **this harness is not**, so this map is meant to be read.
 > 「被誰使用」是靜態掃描 import 和腳本檔名的結果。產品程式碼可以丟，**harness 不能丟**，所以這份地圖是要讓人讀懂的。
 
-**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/`; batch 3a — keypoint and helper modules into `zunft/pipeline/` (✅ below). Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
+**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/`; batch 3a — keypoint and helper modules; batch 3b — Architect, Builder, Auditor and `send.sh`; all into `zunft/pipeline/` (✅ below). Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
 
 **Status / 狀態**
 - **core**: on the main KP1→KP4 path / 主要產線上
@@ -17,7 +17,7 @@
 ## How a unit flows through the files / 一個單元怎麼流過這些檔案
 
 ```
-zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► kp_prep.py            (KP1)
+zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► kp_prep.py            (KP1)   [old names; see table for new paths]
                           ├─ architect    ─► 寫_architect_direct.py              (Architect)
                           ├─ check-design ─► 關鍵點.py ─► kp_design.py / kp_precheck.py  (KP2a)
                           ├─ audit        ─► audit_kp.py ─► kp_audit_pack.py     (KP2b)
@@ -45,21 +45,21 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 | `kp_precheck.py` → **`zunft/pipeline/kp_precheck.py`** ✅ | KP2b-side prompt checks, empty-shell precheck in 3 languages, design release | Prompt 檢查、三語言空殼預檢、設計放行 | `關鍵點.py`, `kp_build.py` | core | move |
 | `kp_build.py` → **`zunft/pipeline/kp_build.py`** ✅ | KP3/KP4: post-build complexity reconciliation, rebuild detection, failure attribution | KP3/KP4：建置後複雜度對帳、是否要重建、失敗歸因 | `關鍵點.py` | core | move |
 | `case_contract_check.py` → **`zunft/pipeline/case_contract_check.py`** ✅ | Checks test cases against the spec (dict keys, exception format) | 檢查測試案例和 spec 是否一致 | `kp_precheck.py` | core | move |
-| `寫_architect_direct.py` | Architect: packs context, 2 direct model calls, writes `design.md` + cases | Architect：打包上下文、直接呼叫模型兩次、寫出設計和測試案例 | `server.py` | core | → `pipeline/architect_direct.py` |
+| `寫_architect_direct.py` → **`zunft/pipeline/architect_direct.py`** ✅ | Architect: packs context, 2 direct model calls, writes `design.md` + cases | Architect：打包上下文、直接呼叫模型兩次、寫出設計和測試案例 | `server.py` | core | moved |
 | `arch_structured.py` → **`zunft/pipeline/arch_structured.py`** ✅ | Architect output schemas and `design.md` rendering | Architect 輸出格式與 `design.md` 產生 | `寫_architect_direct.py` | core | move |
 | `design_patcher.py` → **`zunft/pipeline/design_patcher.py`** ✅ | Merges partial design updates (`architect --only`) | 合併局部設計更新 | `寫_architect_direct.py` | core | move |
-| `audit_kp.py` | KP2b: cold, read-only cross-document audit | KP2b：冷審核、只讀的跨文件審查 | `server.py` | core | move |
+| `audit_kp.py` → **`zunft/pipeline/audit_kp.py`** ✅ | KP2b: cold, read-only cross-document audit | KP2b：冷審核、只讀的跨文件審查 | `server.py` | core | move |
 | `kp_audit_pack.py` → **`zunft/pipeline/kp_audit_pack.py`** ✅ | Builds audit prompts, parses PASS/FLAG verdicts | 組審核 prompt、解析 PASS/FLAG 結果 | `audit_kp.py` | core | move |
-| `gemma12b_zone.py` | Starts/stops the local Gemma 4 12B Auditor on demand | 按需啟動、閒置關閉本機 Gemma 4 12B Auditor | `audit_kp.py` | core | move |
-| `送.sh` | Sends one function card to the Builder, runs tests, records the run | 把一張函式卡送給 Builder、跑測試、記錄結果 | `server.py` | core | Phase 4: → `pipeline/send.py` |
-| `寫_code_direct.py` | Builder: one direct model call per function, then `考.py` | Builder：每個函式一次直接呼叫模型，再交給 `考.py` | `送.sh` | core | → `pipeline/builder_direct.py` |
+| `gemma12b_zone.py` → **`zunft/pipeline/gemma12b_zone.py`** ✅ | Starts/stops the local Gemma 4 12B Auditor on demand | 按需啟動、閒置關閉本機 Gemma 4 12B Auditor | `audit_kp.py` | core | move |
+| `送.sh` → **`zunft/pipeline/send.sh`** ✅ | Sends one function card to the Builder, runs tests, records the run | 把一張函式卡送給 Builder、跑測試、記錄結果 | `server.py` | core | Phase 4: → `send.py` |
+| `寫_code_direct.py` → **`zunft/pipeline/builder_direct.py`** ✅ | Builder: one direct model call per function, then `考.py` | Builder：每個函式一次直接呼叫模型，再交給 `考.py` | `送.sh` | core | moved |
 | `direct_code_pack.py` → **`zunft/pipeline/direct_code_pack.py`** ✅ | Builds Builder messages, strips code fences, picks upstream signatures | 組 Builder 訊息、去掉程式碼框、挑上游函式簽名 | `寫_code_direct.py`, `kp_design.py` | core | move |
 | `command_backend.py` → **`zunft/command_backend.py`** ✅ | Runs `mode = "command"` subscription CLIs in an empty temp dir | 在空暫存目錄執行訂閱制 CLI（`mode = "command"`） | `audit_kp.py`, `寫_*_direct.py`, `zunft_doctor.py` | core | move |
 | `考.py` → **`zunft/pipeline/exam.py`** ✅ | Runs a function against its test cases inside the sandbox | 在沙箱裡拿測試案例考一個函式 | `送.sh`, `寫_code_direct.py`, `kp_*`, `server.py` | core | moved |
 | `函式清單.py` → **`zunft/pipeline/function_list.py`** ✅ | Locks the function list of a unit; rejects silent renames | 鎖定單元的函式清單，擋下偷偷改名 | `送.sh`, `kp_*`, `server.py` | core | moved |
 | `已有的函式.py` → **`zunft/pipeline/passed_functions.py`** ✅ | Supplies already-passed functions so a new one can call them | 提供已通過的函式，讓新函式可以呼叫 | `送.sh`, `考.py`, `kp_*`, `server.py` | core | moved |
 | `看設計.py` → **`zunft/pipeline/design_mirror.py`** ✅ | "Mirror" printed to the Architect after `design.md` is written | Architect 寫完設計後印給它看的「鏡子」 | `server.py` | core | moved |
-| `assemble_py.py` | Assembles passed functions into the final module | 把通過的函式組成最終模組 | `server.py` | core | move |
+| `assemble_py.py` → **`zunft/pipeline/assemble_py.py`** ✅ | Assembles passed functions into the final module | 把通過的函式組成最終模組 | `server.py` | core | move |
 | `cost_log.py` → **`zunft/cost_log.py`** ✅ | Token/cost ledger (`usage.jsonl`) and `zunft cost` | Token 與成本帳本、`zunft cost` | `server.py`, `audit_kp.py`, `寫_*_direct.py` | support | move |
 | `harness_status.py` | Pure logic: unit stages, error ownership, focus unit | 純邏輯：單元階段、錯誤歸屬、焦點單元 | `status_io.py` | support | move |
 | `status_io.py` | Reads product/unit files and feeds `harness_status.py` | 讀產品與單元檔案，交給 `harness_status.py` | `server.py`, `board_server.py`, `zunft_doctor.py` | support | move |

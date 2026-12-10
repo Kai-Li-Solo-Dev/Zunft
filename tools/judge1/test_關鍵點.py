@@ -359,7 +359,7 @@ def test_product_handoff_routing(tmp_path):
         KP.check_prep(unit)
 
     # 走 Architect 本人的入口（direct），確認待決結果在呼叫任何模型前就返回。
-    import 寫_architect_direct
+    from zunft.pipeline import architect_direct as 寫_architect_direct
     with pytest.raises(ValueError, match="交 kai 決定"):
         寫_architect_direct.run_direct(str(unit))
 

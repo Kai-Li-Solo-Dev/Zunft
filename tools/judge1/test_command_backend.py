@@ -12,11 +12,11 @@ for _p in (str(HERE), str(HERE / "core")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import audit_kp  # noqa: E402
+from zunft.pipeline import audit_kp  # noqa: E402
 from zunft import command_backend  # noqa: E402
 import zunft_doctor  # noqa: E402
-import 寫_architect_direct  # noqa: E402
-import 寫_code_direct  # noqa: E402
+from zunft.pipeline import architect_direct as 寫_architect_direct  # noqa: E402
+from zunft.pipeline import builder_direct as 寫_code_direct  # noqa: E402
 
 
 def test_validate_command_slot_fail_closed():

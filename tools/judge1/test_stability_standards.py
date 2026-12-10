@@ -29,15 +29,15 @@ from zunft import config as zunft_config  # noqa: E402
 BIN = Path(zunft_config.find_cli_bin())
 
 from zunft.pipeline import keypoints as KP  # noqa: E402
-import audit_kp  # noqa: E402
+from zunft.pipeline import audit_kp  # noqa: E402
 from zunft.pipeline import case_contract_check  # noqa: E402
 from zunft.pipeline import design_patcher  # noqa: E402
 from zunft.pipeline import direct_code_pack  # noqa: E402
 from zunft.pipeline import kp_audit_pack  # noqa: E402
 from zunft.pipeline import kp_design  # noqa: E402
 from zunft.pipeline import kp_prep  # noqa: E402
-import 寫_architect_direct  # noqa: E402
-import 寫_code_direct  # noqa: E402
+from zunft.pipeline import architect_direct as 寫_architect_direct  # noqa: E402
+from zunft.pipeline import builder_direct as 寫_code_direct  # noqa: E402
 
 
 VALID_SMAP = (
@@ -117,7 +117,7 @@ def test_idempotent_scaffold_prompts(tmp_path):
 
 
 def test_reproducible_assemble_and_safe_import(tmp_path):
-    mod = importlib.import_module("assemble_py")
+    mod = importlib.import_module("zunft.pipeline.assemble_py")
     assert hasattr(mod, "main")
 
     py_dir = tmp_path / "u1"
@@ -134,8 +134,8 @@ def test_reproducible_assemble_and_safe_import(tmp_path):
 
     out1 = tmp_path / "out1.py"
     out2 = tmp_path / "out2.py"
-    r1 = subprocess.run([sys.executable, str(HERE / "assemble_py.py"), str(py_dir), str(stages_dir), str(out1)], capture_output=True, text=True)
-    r2 = subprocess.run([sys.executable, str(HERE / "assemble_py.py"), str(py_dir), str(stages_dir), str(out2)], capture_output=True, text=True)
+    r1 = subprocess.run([sys.executable, "-m", "zunft.pipeline.assemble_py", str(py_dir), str(stages_dir), str(out1)], capture_output=True, text=True)
+    r2 = subprocess.run([sys.executable, "-m", "zunft.pipeline.assemble_py", str(py_dir), str(stages_dir), str(out2)], capture_output=True, text=True)
     assert r1.returncode == 0 and r2.returncode == 0
     assert out1.read_bytes() == out2.read_bytes()
 
@@ -382,7 +382,7 @@ def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
 
     # 4b. 未改 structure_map.md 範本佔位字時，Architect 入口必 Fail-Closed 擋下（強制走 structure-map skill）
     import zunft_init
-    import 寫_architect_direct as arch_direct
+    from zunft.pipeline import architect_direct as arch_direct
     fresh_prod = tmp_path / "fresh_prod"
     fresh_unit = fresh_prod / "units" / "core_unit"
     zunft_init.init_product(str(fresh_prod))

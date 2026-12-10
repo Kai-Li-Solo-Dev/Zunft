@@ -1,6 +1,6 @@
 """寫_code_direct.py：單函式 Direct Code Builder 薄外殼（零工具迴圈、零 dsh、1 次 HTTP 直出 → 考.py）。
 
-用法：python3 寫_code_direct.py <標籤> <prompt 檔> <假例子檔> [已有的函式的檔]
+用法：python3 -m zunft.pipeline.builder_direct <標籤> <prompt 檔> <假例子檔> [已有的函式的檔]
 環境變數：
   JUDGE1_DIRECT_BACKEND：deepseek（預設）、gemma4、gemma4-e4b、gemma4-base
   JUDGE1_WRITER：顯示在報告與 寫_設定.json 的模型名稱
@@ -128,7 +128,7 @@ def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = 
 
 def main():
     if len(sys.argv) not in (4, 5):
-        sys.exit("用法：python3 寫_code_direct.py <標籤> <prompt 檔> <假例子檔> [已有的函式的檔]")
+        sys.exit("用法：python3 -m zunft.pipeline.builder_direct <標籤> <prompt 檔> <假例子檔> [已有的函式的檔]")
     tag, prompt_path, cases_path = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     front = Path(sys.argv[4]).read_text(encoding="utf-8") if len(sys.argv) == 5 and sys.argv[4] else ""
     cases_obj = json.loads(cases_path.read_text(encoding="utf-8"))
