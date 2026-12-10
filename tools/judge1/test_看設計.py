@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import 看設計 as D   # noqa: E402
+from zunft.pipeline import design_mirror as D   # noqa: E402
 
 WORDS = "# 第 1 步\n\n## 這支 py 做的範圍\n把 x 變成 z。\n\n## 要求\n1. 先變成 y\n2. 再變成 z\n"
 DESIGN = ("## 函式（2 個）\nmake_a\n- 拿到：x\n- 交出：y\n- 例子：(1) -> 2\n\n"

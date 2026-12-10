@@ -18,11 +18,11 @@ for _p in (str(HERE), str(HERE / "core")):
         sys.path.insert(0, _p)
 
 import harness_status as HS  # noqa: E402
-import kp_prep  # noqa: E402
+from zunft.pipeline import kp_prep  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
 import zunft_rules  # noqa: E402
-import 已有的函式  # noqa: E402
+from zunft.pipeline import passed_functions as 已有的函式  # noqa: E402
 
 
 def _read_json(path: Path) -> dict | None:

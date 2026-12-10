@@ -18,15 +18,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "core"))
 
-import arch_structured  # noqa: E402
+from zunft.pipeline import arch_structured  # noqa: E402
 from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402
-import design_patcher  # noqa: E402
+from zunft.pipeline import design_patcher  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
-import 函式清單  # noqa: E402
-import 已有的函式  # noqa: E402
-import 關鍵點 as KP  # noqa: E402
+from zunft.pipeline import function_list as 函式清單  # noqa: E402
+from zunft.pipeline import passed_functions as 已有的函式  # noqa: E402
+from zunft.pipeline import keypoints as KP  # noqa: E402
 
 BACKENDS = {
     "deepseek": ("http://127.0.0.1:8789/api/v1/chat/completions", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek 1017 (direct)"),

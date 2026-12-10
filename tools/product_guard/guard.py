@@ -461,7 +461,7 @@ def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths):
 
 def review(unit):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "judge1"))
-    import 關鍵點 as kp
+    from zunft.pipeline import keypoints as kp
     folder = Path(unit).resolve()
     print(kp.check_prep(folder))
     map_path = kp.find_structure_map(folder)

@@ -14,10 +14,10 @@ sys.path.insert(0, str(HERE / "core"))
 from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402
 import gemma12b_zone  # noqa: E402
-import kp_audit_pack  # noqa: E402
+from zunft.pipeline import kp_audit_pack  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
-import 關鍵點 as KP  # noqa: E402
+from zunft.pipeline import keypoints as KP  # noqa: E402
 
 
 def _summarize_cases(folder: Path) -> str:

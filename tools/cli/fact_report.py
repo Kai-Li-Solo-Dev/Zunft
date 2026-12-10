@@ -23,8 +23,8 @@ from zunft.metrics import plan_check   # noqa: E402
 from zunft import data_dir as 外面   # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-import 函式清單 as function_list   # noqa: E402
-import 考   # noqa: E402   （11/29：引擎的報告照每一支的語言選量法）
+from zunft.pipeline import function_list   # noqa: E402
+from zunft.pipeline import exam as 考   # noqa: E402   （11/29：引擎的報告照每一支的語言選量法）
 
 NONE = "沒有紀錄"
 SLOW = 100   # 超過這麼多秒就亮旗子（kai 11/19：一個 def 超過約 100 秒才把 prompt 拿給他）
@@ -279,7 +279,7 @@ def engine_report(folder):
     都是從檔裡讀的事實：每一支的 場.jsonl、每個函式最後一場的程式、簡單分數.py 量的那幾格、對照/ 裡有什麼。誰叫誰是在程式裡找函式的名字。"""
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     sys.path.insert(0, str(JUDGE / "實驗"))
-    import 已有的函式
+    from zunft.pipeline import passed_functions as 已有的函式
     from zunft.metrics import complexity as 簡單分數
     parts = sorted((已有的函式.first_time(d), d) for d in folder.iterdir() if d.is_dir() and 已有的函式.first_time(d) is not None)
     rows = []   # 每個函式：支、名字、程式、場、送了幾次、全過沒
@@ -367,7 +367,7 @@ def py_report(folder_text):
         lines.append(NONE + "（這個資料夾沒有 原話.md）")
     by_name = sent_runs(folder)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    import 關鍵點
+    from zunft.pipeline import keypoints as 關鍵點
     drift = 關鍵點.check_post_drift(folder) if by_name else {"lines": [], "over_limit": [], "drift_warnings": []}
     if drift["lines"] or drift["over_limit"]:
         lines.append("== 零、關鍵檢查點與 compare 事後對帳 ==")
