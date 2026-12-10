@@ -42,10 +42,11 @@ Zunft cannot notice it for you. What it does is make drift **show up**, so the p
 
 ### Who gets what out of it
 
-- **Senior engineers** already have the instinct to stop an agent the moment it goes off course, and they write sharper maps and specs. Zunft turns that judgment into rules every AI step must follow, every time.
-- **Newer developers** may not have that instinct yet. Zunft won't stop for you automatically, but it puts the warning signs where you can see them — if you learn to read them and press stop, you can still keep a codebase maintainable.
+Zunft is built for people who **already supervise AI agents** and want that supervision to be a mechanical process rather than a habit. Experienced engineers already stop an agent the moment it goes off course and write sharp maps and specs; Zunft turns that judgment into rules every AI step must pass, every time.
 
-> **About the author:** I only started learning programming in September 2026. Zunft and every example in this repo were built by someone in exactly the "newer developer" position above — not by reading the code line by line, but by arguing over the structure map, watching the signals, and stopping the AI when it drifted. If it works for me, a senior engineer should get far more out of it.
+Zunft does not supply judgment. The signals above still have to be read by someone who can tell what they mean.
+
+> **About the author:** I started learning programming in September 2026. The examples in this repo were built the way described above: by arguing over the structure map, watching the signals, and stopping the AI when it drifted, rather than by reading every line of generated code. That is one person's experience, not evidence that it works for every newcomer.
 
 In short: **a weak map produces a well-tested but weak product; a strong map — and a human who stops the agent at the right moment — produces a strong product that stays maintainable.**
 
@@ -63,9 +64,10 @@ Same app-sized request ([`local-vault`](benchmarks/local-vault-phase1/): a Markd
 | Lines of code | **290** | 2,416 | 1,510 |
 | Max cyclomatic complexity | **9** | 28 | 15 |
 | Functions over complexity 10 | **0** | 8 | 0 |
-| Pipeline cost | $0.08 (+ Maintainer session) | not logged | not logged |
+| Pipeline (Architect + Auditor + Builder) | 31 calls, ~110k tokens, $0.08 | — | — |
+| Maintainer / agent session | ~360k tokens, 29 min | not logged | not logged |
 
-**Honest summary:** with no human involved, Zunft ties plain agents on correctness. Where it differs is size and shape — far less code, with no tangled functions. Earlier benchmarks also show where Zunft lost (missed spec contradictions, weaker self-written tests) and what was changed in response. All four benchmarks, including the losses, are in **[`benchmarks/`](benchmarks/)**.
+**What this shows:** Zunft's gates cap complexity on purpose (a cyclomatic-complexity check runs at KP2a, KP3 and KP4), so the smaller, flatter code is enforced by the harness, not something the models did on their own. The interesting result is that **pushing the complexity ceiling down did not cost correctness**: with no human involved, Zunft still ties plain agents. Earlier benchmarks also show where Zunft lost (missed spec contradictions, weaker self-written tests) and what was changed in response. All four benchmarks, including the losses, are in **[`benchmarks/`](benchmarks/)**.
 
 ---
 
@@ -84,12 +86,23 @@ flowchart LR
 
 Four rules do most of the work:
 
-1. **The map is the source; code is disposable.** `structure_map.md` and specs are what you maintain. Generated code is a build artifact you can delete and rebuild.
+1. **The map is the source; unit code is disposable.** `structure_map.md` and specs are what you maintain. Generated unit code is a build artifact you can delete and rebuild. *Scope:* this holds while you are building units. Zunft builds units from a map; it is not a tool for operating a live system. Once a product has real users, data migrations, compatibility promises and production bugs are not pure functions of the map, and some changes will need to be made and reviewed by hand.
 2. **Separation of powers.** Each role (Architect, Auditor, Builder) is a separate model call with a narrow context. The Auditor has no chat history. The Builder never sees the test cases it is graded on.
 3. **Fail-closed gates.** A failed keypoint (KP) stops the pipeline and sends the problem back to the role that caused it — nobody downstream patches around it.
 4. **Git guard.** `product_guard` blocks unverified edits to paths you mark as strict.
 
 Your agent acts as the **Maintainer**: it drives the `zunft` CLI and never hand-writes product code. The full pipeline is specified in [`docs/pipeline-spec.md`](docs/pipeline-spec.md).
+
+### How Zunft differs from Spec Kit, Kiro and Tessl
+
+[GitHub Spec Kit](https://github.github.com/spec-kit/), [Kiro](https://kiro.dev/) and [Tessl](https://tessl.io/) also put a spec before the code, and also treat code as derived from it. Zunft shares that starting point. What it adds is separation and enforcement:
+
+- **Gates are code, not prompts.** Each keypoint is a deterministic check that stops the pipeline; the agent cannot talk its way past it.
+- **The Builder is blind.** It writes one function at a time and never sees the test cases it is graded on.
+- **The Auditor is cold.** A separate model call with no chat history checks the documents for contradictions before any code is written.
+- **Nobody downstream patches the gap.** A failure is sent back to the role that caused it instead of being fixed in place.
+
+These are the parts to judge Zunft on. If you already use one of the tools above, Zunft is the stricter, slower option.
 
 ---
 
@@ -154,7 +167,7 @@ Each pipeline role is a slot in `zunft.toml`. Any slot can use:
 - **a subscription CLI** (`mode = "command"`, e.g. `claude -p`) run in an empty temp dir, or
 - **a local `llama-server`**, e.g. the companion [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA) (Apache 2.0).
 
-Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. Your Maintainer agent session is extra. Model recommendations, the author's own setup and training notes are in [`docs/models.md`](docs/models.md) and [`docs/lora-data-concept.md`](docs/lora-data-concept.md).
+Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Model recommendations, the author's own setup and training notes are in [`docs/models.md`](docs/models.md) and [`docs/lora-data-concept.md`](docs/lora-data-concept.md).
 
 ---
 
@@ -172,7 +185,7 @@ Zunft is at **v0.1**. Being honest about where it stands:
 
 - Benchmarks so far are one run per group, with no human in the loop, and test one-shot builds. Zunft does not yet stop on its own when the Maintainer drifts; it relies on you to. The main claim — that rebuilding from the map keeps a product maintainable over many changes — needs phase-2 (change request) benchmarks, which are not done yet.
 - The `local-vault` "agent + structure map" group has not been run, so the map's effect is not yet separated from the pipeline's.
-- Some internal modules under `tools/judge1/` still use Chinese working names; renaming is planned for v0.2.
+- **The harness itself needs the same discipline as the code it guards.** Some internal modules and package paths under `tools/judge1/` still use Chinese working names, and the CLI entry point locates scripts at run time. A refactor to a plain ASCII package layout is planned so contributors, Windows users and a future PyPI release are not affected.
 
 Issues and benchmark reproductions are welcome.
 
@@ -183,6 +196,8 @@ ZUNFT_DATA_DIR=/tmp/zunft_test_data pytest -q tools/
 ```
 
 ## License
+
+**Can I just `pip install` it?** Yes, if you are an individual, a noncommercial organization, or a business with fewer than 100 people and under US$1M revenue. Larger companies need a commercial license first.
 
 - **Zunft**: free for individuals, small businesses (< 100 people and < US$1M revenue) and noncommercial use, including commercial products, under [PolyForm Small Business 1.0.0](LICENSE). Larger companies: see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 - **Your code is yours.** The license covers Zunft, not what you build with it.

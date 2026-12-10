@@ -42,10 +42,11 @@ Zunft 沒辦法替你發現。它做的是讓偏離**浮出檯面**，讓迴路�
 
 ### 不同的人能得到什麼
 
-- **資深工程師**本來就有「代理一走偏就喊停」的直覺，結構圖和 spec 也寫得更精準。Zunft 把這份判斷變成每一個 AI 步驟都必須遵守的規則，每次都不例外。
-- **新手開發者**可能還沒有這種直覺。Zunft 不會自動幫你停下，但會把警訊擺在你看得到的地方；只要學會讀懂它們、在對的時候按暫停，你一樣能讓程式碼保持好維護。
+Zunft 是為**已經在監督 AI 代理**、並且想把監督變成固定流程（而不是靠習慣）的人設計的。有經驗的工程師本來就會在代理走偏時立刻喊停，結構圖和 spec 也寫得精準；Zunft 把這份判斷變成每一個 AI 步驟都必須通過的規則，每次都不例外。
 
-> **關於作者：**我是 2026 年 9 月才開始學程式的。Zunft 和這個 repo 裡的每一個範例，都是由一個正處在上面「新手」位置的人做出來的。我靠的不是一行一行讀程式碼，而是和 AI 爭論結構圖、留意訊號，並在它走偏時喊停。如果這套方法對我有用，資深工程師能從中得到的一定更多。
+Zunft 不提供判斷力。上面那些訊號，仍然需要一個看得懂它們代表什麼的人來讀。
+
+> **關於作者：**我是 2026 年 9 月才開始學程式的。這個 repo 裡的範例都是照上面的方式做出來的：和 AI 爭論結構圖、留意訊號、在它走偏時喊停，而不是逐行讀完所有生成的程式碼。這是一個人的經驗，不代表對每個新手都有效。
 
 一句話：**結構圖弱，做出來的是測試完整但很弱的產品；結構圖強，再加上一個在對的時間點喊停的人，做出來的才是強大又好維護的產品。**
 
@@ -63,9 +64,10 @@ Zunft 沒辦法替你發現。它做的是讓偏離**浮出檯面**，讓迴路�
 | 程式碼行數 | **290** | 2,416 | 1,510 |
 | 最高循環複雜度 | **9** | 28 | 15 |
 | 複雜度超過 10 的函式數 | **0** | 8 | 0 |
-| 產線成本 | $0.08（另計 Maintainer 對話） | 未記錄 | 未記錄 |
+| 產線（Architect + Auditor + Builder） | 31 次呼叫，約 11 萬 token，$0.08 | — | — |
+| Maintainer / 代理對話 | 約 36 萬 token，29 分鐘 | 未記錄 | 未記錄 |
 
-**老實說：**在沒有人類參與的情況下，Zunft 在正確性上和單純代理打平。差別在程式碼的大小和形狀：程式碼少很多，也沒有糾成一團的函式。較早的 benchmark 也記錄了 Zunft 輸掉的地方（沒抓到 spec 裡的矛盾、自己寫的測試偏弱），以及後來做了哪些修正。四份 benchmark（包括輸的部分）都放在 **[`benchmarks/`](benchmarks/)**。
+**這代表什麼：**Zunft 的關卡刻意限制了複雜度（KP2a、KP3、KP4 都會檢查循環複雜度），所以程式碼更少、更扁平，是 harness 強制出來的，不是模型自己寫得比較少。真正有意思的是：**把複雜度天花板壓下去之後，正確性沒有崩**；在沒有人類參與的情況下，Zunft 仍然和單純代理打平。較早的 benchmark 也記錄了 Zunft 輸掉的地方（沒抓到 spec 裡的矛盾、自己寫的測試偏弱），以及後來做了哪些修正。四份 benchmark（包括輸的部分）都放在 **[`benchmarks/`](benchmarks/)**。
 
 ---
 
@@ -84,12 +86,23 @@ flowchart LR
 
 主要靠四條規則：
 
-1. **結構圖才是原始碼，程式碼可以丟掉。**你要維護的是 `structure_map.md` 和 spec；生成的程式碼只是建置產物，隨時可以刪掉重建。
+1. **結構圖才是原始碼，單元程式碼可以丟掉。**你要維護的是 `structure_map.md` 和 spec；生成的單元程式碼只是建置產物，隨時可以刪掉重建。*適用範圍：*這只在建置單元的階段成立。Zunft 是照著結構圖建出單元，不是用來營運一個上線中的系統。產品有了真實使用者之後，資料遷移、相容性承諾和線上 bug 都不是一張結構圖能決定的，有些修改得由人手動進行並審查。
 2. **角色分權。**每個角色（Architect、Auditor、Builder）都是獨立的模型呼叫，只拿到很窄的上下文。Auditor 沒有任何對話紀錄；Builder 永遠看不到評分用的測試案例。
 3. **失敗即停的關卡。**任何一個關鍵點（KP）沒過，產線就停下，並把問題退回給造成問題的角色，下游不會自己打補丁繞過去。
 4. **Git 防護。**`product_guard` 會擋下對你標記為嚴格路徑的未驗證修改。
 
 你的代理扮演 **Maintainer**：負責操作 `zunft` CLI，但從不親手寫產品程式碼。完整產線規格見 [`docs/pipeline-spec.md`](docs/pipeline-spec.md)。
+
+### Zunft 和 Spec Kit、Kiro、Tessl 有什麼不同
+
+[GitHub Spec Kit](https://github.github.com/spec-kit/)、[Kiro](https://kiro.dev/) 和 [Tessl](https://tessl.io/) 也都是先寫 spec 再寫程式，也都把程式碼視為從 spec 衍生的產物。Zunft 的出發點和它們一樣，多出來的是「分權」與「強制執行」：
+
+- **關卡是程式，不是 prompt。**每個關鍵點都是確定性的檢查，沒過就停；代理沒辦法用說的繞過去。
+- **Builder 是盲的。**它一次只寫一個函式，永遠看不到評分用的測試案例。
+- **Auditor 是冷的。**由另一個沒有任何對話紀錄的模型呼叫，在寫任何程式碼之前先檢查文件有沒有矛盾。
+- **下游不准補洞。**失敗會被退回給造成問題的角色，而不是在原地修掉。
+
+評價 Zunft 時請看這幾點。如果你已經在用上面其中一個工具，Zunft 是更嚴格、更慢的選項。
 
 ---
 
@@ -155,7 +168,7 @@ zunft cost ./my-app                     # 從 usage.jsonl 統計 token 與美元
 - **訂閱制 CLI**（`mode = "command"`，例如 `claude -p`），在空的暫存目錄中執行，或
 - **本機 `llama-server`**，例如配套的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)（Apache 2.0）。
 
-產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。Maintainer 代理的對話費用另計。模型推薦、作者自己的配置與訓練筆記，見 [`docs/models.zh-TW.md`](docs/models.zh-TW.md) 和 [`docs/lora-data-concept.zh-TW.md`](docs/lora-data-concept.zh-TW.md)。
+產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。模型推薦、作者自己的配置與訓練筆記，見 [`docs/models.zh-TW.md`](docs/models.zh-TW.md) 和 [`docs/lora-data-concept.zh-TW.md`](docs/lora-data-concept.zh-TW.md)。
 
 ---
 
@@ -173,7 +186,7 @@ Zunft 目前是 **v0.1**。老實說明現況：
 
 - 目前的 benchmark 每組只跑一次、沒有人類參與，而且只測一次性建置。Zunft 還不會在 Maintainer 走偏時自動停下，目前要靠你來喊停。最主要的主張，也就是「從結構圖重建能讓產品在多次修改後依然好維護」，需要 phase-2（修改需求）的 benchmark 來驗證，目前還沒做。
 - `local-vault` 的「代理 + 結構圖」組還沒跑，所以還無法把結構圖的效果和產線的效果分開。
-- `tools/judge1/` 底下部分內部模組仍使用中文命名，預計在 v0.2 改名。
+- **Harness 本身也需要和它把關的程式碼一樣的紀律。**`tools/judge1/` 底下部分內部模組和套件路徑仍使用中文命名，CLI 進入點也是在執行時才去尋找腳本。我們計畫重構成純 ASCII 的套件結構，避免影響貢獻者、Windows 使用者，以及未來上架 PyPI。
 
 歡迎開 issue，也歡迎重現 benchmark。
 
@@ -184,6 +197,8 @@ ZUNFT_DATA_DIR=/tmp/zunft_test_data pytest -q tools/
 ```
 
 ## 授權條款
+
+**可以直接 `pip install` 嗎？**可以，只要你是個人、非商業組織，或少於 100 人且年營收低於 100 萬美元的企業。較大的公司需要先取得商業授權。
 
 - **Zunft**：個人、小型企業（少於 100 人且年營收低於 100 萬美元）及非商業用途免費，包括用來做商業產品，採用 [PolyForm Small Business 1.0.0](LICENSE)。較大的公司請見 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)。
 - **你的程式碼屬於你。**授權只涵蓋 Zunft 本身，不涵蓋你用它做出來的東西。
