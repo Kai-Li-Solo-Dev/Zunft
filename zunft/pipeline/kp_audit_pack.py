@@ -146,8 +146,8 @@ def format_audit_summary(unit_name, verdict_obj, elapsed_s, unit_path=None, lang
         notes.append("Mechanical fix candidates (AUTO_FIX): " + ", ".join(f"REQ-{r}" for r in verdict_obj["auto_fix_reqs"]))
     header = first + ("\n" + "\n".join(notes) if notes else "")
     body = header + ("\n\n" + verdict_obj["report"] if verdict_obj.get("report") else "")
+    target = unit_path or f"units/{unit_name}"
     if verdict_obj.get("verdict") == "FLAG":
-        target = unit_path or f"units/{unit_name}"
         if use_en:
             body += (
                 "\n\n---\nNext steps (FLAG = stop; max 2 automatic retries before escalating to Human Owner):\n"
@@ -161,5 +161,16 @@ def format_audit_summary(unit_name, verdict_obj, elapsed_s, unit_path=None, lang
                 f"1. 若標示 `[HUMAN_DECISION]` 或涉及規格矛盾／範圍拍板：先向 Human Owner 確認，再改 spec.md / 原話.md。\n"
                 f"2. 局部重設計受影響函式：`zunft architect {target} --only <fn1,fn2> \"修正說明\"`\n"
                 f"3. 重跑冷血審查直到 PASS：`zunft audit {target}`"
+            )
+    elif verdict_obj.get("verdict") == "PASS":
+        if use_en:
+            body += (
+                f"\n\n---\nNext: `zunft build-unit {target}`\n"
+                "[MAINTAINER CHECK]: NEVER hand-write unit core code — run `build-unit` so the blind Code Builder + AST simplicity gate prove every function."
+            )
+        else:
+            body += (
+                f"\n\n---\n下一步：`zunft build-unit {target}`\n"
+                "[MAINTAINER 檢查]：禁止手寫單元核心程式——必須跑 `build-unit`，讓盲工人與 AST 複雜度門禁逐一驗證。"
             )
     return body
