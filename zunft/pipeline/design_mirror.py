@@ -39,7 +39,7 @@ def count_line(design):
     if int(said.group(1)) == len(names):
         return None
     return ("設計.md 寫「函式（{} 個）」，系統讀到 {} 個：{}。讀不到的那幾個：名字要自己一行，下一行以「- 拿到」開頭"
-            "（~/harness/judge1.0/例子_condition_label.md「函式」那一段的排法）。").format(said.group(1), len(names), "、".join(names) or "一個都沒有")
+            "（見 docs/pipeline-spec.md 設計格式）。").format(said.group(1), len(names), "、".join(names) or "一個都沒有")
 
 
 def same_line(design):
@@ -115,7 +115,7 @@ def look(folder_text):
         if count_line(design):
             out.append(count_line(design))
     else:
-        out.append("一個都讀不到。系統是這樣認函式的：名字自己一行，下一行以「- 拿到」開頭。照 ~/harness/judge1.0/例子_condition_label.md「函式」那一段的排法寫。")
+        out.append("一個都讀不到。系統是這樣認函式的：名字自己一行，下一行以「- 拿到」開頭（見 docs/pipeline-spec.md）。")
 
     out.append("")
     out.append("== 二、原話.md 的範圍和要求（每一條是哪個函式在負責？）==")

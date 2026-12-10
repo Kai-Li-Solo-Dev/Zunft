@@ -323,7 +323,7 @@ def compress_product(
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("product_dir", help="產品資料夾，例 ~/products/line-orders")
+    ap.add_argument("product_dir", help="產品資料夾，例 ~/products/my-app")
     ap.add_argument("--code-subdir", default="", help="可選：只掃指定子目錄；留空則掃全產品活躍目錄")
     ap.add_argument("--code-dir", action="append", default=[], help="可選：額外掃描的外部源碼目錄（可重複指定）")
     ap.add_argument("--out", default="", help="輸出路徑，預設 <product_dir>/現況卡.md")

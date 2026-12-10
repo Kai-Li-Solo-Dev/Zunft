@@ -17,6 +17,26 @@ When `zunft build-unit` sends a function, the unit's `mode.txt` `writer` picks t
 
 The run record (`場.jsonl`) names the model that was actually used.
 
+## Linking Your Own Subscription CLI (`mode = "command"`)
+
+Any AI CLI works in `mode = "command"` as long as its command satisfies **three rules**:
+1. **Non-interactive stdin → stdout**: reads the prompt from `stdin` and prints the plain reply to `stdout`.
+2. **All tools disabled**: file/shell tools MUST be turned off so the Builder stays blind to `cases_*.json` and the Auditor stays read-only.
+3. **No personal global rules/hooks**: disable user-level memory or `CLAUDE.md`-style overrides so the slot runs neutral.
+
+**Tested Claude Code config** (used in `examples/dogfood-precheck/` and `[models.gate]`):
+```toml
+[models.gate] # also works for architect, auditor, or builder (set `writer: config` in mode.txt)
+mode = "command"
+command = ["claude", "-p", "--tools", "", "--setting-sources", "project"]
+```
+
+**1-second smoke test before editing `zunft.toml`** (for Claude, Codex, Gemini, or any custom CLI):
+```bash
+printf "Reply with exactly: OK\n" | <your-cli-command>
+```
+If it prints `OK` cleanly with exit code 0 and does not touch disk, drop that exact argv list into `command = [...]` and run `zunft doctor`.
+
 ## Recommended Presets by Role
 
 | Role | Recommended | Why |

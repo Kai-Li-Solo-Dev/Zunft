@@ -153,7 +153,22 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
     if sys.platform.startswith("linux"):
         bwrap_bin = shutil.which("bwrap")
         if bwrap_bin:
-            checks.append(_check("bwrap_sandbox", "OK", bwrap_bin))
+            try:
+                probe = subprocess.run(
+                    [bwrap_bin, "--ro-bind", "/", "/", "--unshare-all", "--", "/bin/true"],
+                    capture_output=True, text=True, timeout=3,
+                )
+                if probe.returncode == 0:
+                    checks.append(_check("bwrap_sandbox", "OK", bwrap_bin))
+                else:
+                    err_line = (probe.stderr or probe.stdout or f"exit {probe.returncode}").strip().splitlines()[-1]
+                    checks.append(_check(
+                        "bwrap_sandbox", "WARN",
+                        _t(lang, f"{bwrap_bin} found, but user namespaces are blocked ({err_line})", f"找到 {bwrap_bin}，但 user namespace 被系統阻擋（{err_line}）"),
+                        _t(lang, "On Ubuntu 24.04+ allow unprivileged userns or add a bwrap AppArmor profile; inside containers run with --cap-add=SYS_ADMIN or on host Linux/WSL2", "Ubuntu 24.04+ 請允許 bwrap AppArmor profile；容器內請在主機 Linux/WSL2 執行"),
+                    ))
+            except Exception as exc:
+                checks.append(_check("bwrap_sandbox", "WARN", f"{bwrap_bin} probe failed: {exc}"))
         else:
             checks.append(_check(
                 "bwrap_sandbox", "WARN",
