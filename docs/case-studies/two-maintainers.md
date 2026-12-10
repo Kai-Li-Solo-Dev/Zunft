@@ -130,8 +130,11 @@ Practical details from these runs, not rules tested beyond them.
 
 - **Shell outside, core inside.** Both runs kept the thin I/O shell outside KP1–KP4 (guarded by `zunft scope`
   and `product_guard`) and ran KP1–KP4 on the pure core with cheap APIs or local GPUs (DeepSeek / local 12B /
-  E4B). A deep model for cross-file review (`[models.gate]` in `zunft gate diff`) was added the same evening and
-  has not been used in a run yet.
+  E4B). Later that night, the stateless read-only `[models.gate]` check was tested on `parse_structure_map`
+  (CC 30 → 1, PR #84): all 235 tests and the cold 12B audit were green, yet the diff gate caught a real
+  behavioral drift by comparing old vs. new regexes — `UNIT_ROW_RE` had made the leading list marker optional,
+  letting prose lines parse as units. It was fixed upstream (`architect --only parse_unit_line`), re-audited,
+  and shipped (formalized as `zunft gate map` + `zunft gate diff` in PR #85).
 - **Clear stale generated files before re-running the Architect.** Delete old `design.md` / `cases_*.json` /
   `prompt_*.txt` so stale cases cannot drift from the new design. The general rule is in the README: fix
   upstream, never patch generated code.
