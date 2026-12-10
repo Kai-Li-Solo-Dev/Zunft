@@ -60,9 +60,19 @@ for f in "$prompt" "$cases" "$unit_dir/$beside"; do
     fi
 done
 
-_read_builder() {
+_read_builder() {   # 12/10：也認 writer:（init-unit 和 kp_prep 用的就是 writer；之前這裡不認，writer 被默默忽略）
     [ -f "$1" ] || return 0
-    sed -nE 's/^(誰寫|builder)[：:][[:space:]]*//Ip' "$1" | head -1 | tr -d ' \r\n'
+    sed -nE 's/^(誰寫|builder|writer)[：:][[:space:]]*//Ip' "$1" | head -1 | tr -d ' \r\n'
+}
+_slot_label() {   # zunft.toml 的 [models.builder] 設的是什麼：command:<程式> 或 url 的 model；沒設就印空的
+    "$PY" -c 'import sys
+from pathlib import Path
+from zunft import config, command_backend
+slot = config.get_slot("builder", Path(sys.argv[1]))
+if command_backend.is_command_slot(slot) and slot.get("command"):
+    print("command:" + str(slot["command"][0]))
+elif slot.get("url") and slot.get("model"):
+    print(str(slot["model"]))' "$unit_dir" 2>/dev/null
 }
 if [ -z "$MODEL" ] && [ ! -f "$unit_dir/模式.txt" ] && [ ! -f "$unit_dir/mode.txt" ] && [ -f "$unit_dir/../型別.rs" ]; then
     MODEL=$(_read_builder "$unit_dir/../模式.txt")
@@ -98,7 +108,14 @@ case "$MODEL" in
                --host 127.0.0.1 --port "$PORT" -c 12288 -ngl 99 -fa on -np 1 --jinja) ;;
     deepseek)   # 不是本機模型：雲端 DeepSeek（或 zunft.toml builder slot 設定的端點），不用顯卡、不登記使用表
         PORT=0; LABEL="DeepSeek 1017"; CARDS=""; BORROW=""; RUNNER=deepseek; SERVER=() ;;
-    *) echo "不認得的 Builder：$MODEL（gemma4、gemma4-e4b、gemma4-base、deepseek；其他模型請在 zunft.toml 的 builder slot 設定）"; exit 2 ;;
+    config)   # 照 zunft.toml 的 [models.builder]（任何 command CLI 或 OpenAI 相容 url）；沒設就停，不默默改用別的模型
+        LABEL=$(_slot_label)
+        if [ -z "$LABEL" ]; then
+            echo "writer: config，但 zunft.toml 沒有設定 [models.builder]（mode = \"command\" + command，或 url + model）。不送。"
+            exit 2
+        fi
+        PORT=0; CARDS=""; BORROW=""; RUNNER=deepseek; SERVER=() ;;
+    *) echo "不認得的 Builder：$MODEL（gemma4、gemma4-e4b、gemma4-base、deepseek、config；其他模型請在 zunft.toml 的 [models.builder] 設定並寫 writer: config）"; exit 2 ;;
 esac
 
 exec 9>/tmp/judge1_送.lock
@@ -235,14 +252,7 @@ if [ "$RUNNER" = deepseek ]; then
     # 雲端這條路：不指定後端，讓 builder_direct 讀 zunft.toml 的 [models.builder]（command 或 url）；沒設定才是 DeepSeek 1017。
     # （12/10 之前這裡寫死 deepseek，[models.builder] 在 build-unit 永遠不會生效。）紀錄上的模型名也照設定寫。
     direct_backend=""
-    slot_label=$("$PY" -c 'import sys
-from pathlib import Path
-from zunft import config, command_backend
-slot = config.get_slot("builder", Path(sys.argv[1]))
-if command_backend.is_command_slot(slot) and slot.get("command"):
-    print("command:" + str(slot["command"][0]))
-elif slot.get("url") and slot.get("model"):
-    print(str(slot["model"]))' "$unit_dir" 2>/dev/null)
+    slot_label=$(_slot_label)
     [ -n "$slot_label" ] && LABEL="$slot_label"
 fi
 JUDGE1_DIRECT_BACKEND="$direct_backend" JUDGE1_WRITER="$LABEL" \

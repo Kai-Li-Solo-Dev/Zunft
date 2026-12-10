@@ -117,7 +117,8 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     cli_str = json.dumps(str(mock_cli))
     cfg = tmp_path / "zunft.toml"
     cfg.write_text(
-        f'[zunft]\nmode = "cloud"\nlang = "en"\ndata_dir = {json.dumps(str(data_dir))}\n\n'
+        # hybrid on purpose: if mode.txt's writer were ignored, send.sh would pick the local Gemma preset
+        f'[zunft]\nmode = "hybrid"\nlang = "en"\ndata_dir = {json.dumps(str(data_dir))}\n\n'
         f'[models.architect]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
         f'[models.auditor]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
         f'[models.builder]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
@@ -130,6 +131,10 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("JUDGE1_DIRECT_BACKEND", raising=False)
     monkeypatch.delenv("JUDGE1_ARCH_BACKEND", raising=False)
+    monkeypatch.delenv("JUDGE1_MODEL", raising=False)
+    # Never start a local model or write the author's GPU booking table from a test.
+    monkeypatch.setenv("ZUNFT_LLAMA_BIN", "/bin/false")
+    monkeypatch.setenv("ZUNFT_SCHEDULE_FILE", str(tmp_path / "no_schedule.md"))
 
     # 1. Doctor passes with zero API keys
     doc = zunft_doctor.run_doctor([str(tmp_path)])
@@ -155,7 +160,7 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
         json.dumps({"case": "smoke", "method": "dry_run", "expected": {"ok": True}, "actual": {"ok": True}}),
         encoding="utf-8",
     )
-    (unit / "mode.txt").write_text("language: python\nwriter: deepseek\n", encoding="utf-8")
+    (unit / "mode.txt").write_text("language: python\nwriter: config\n", encoding="utf-8")
     (unit / "spec.md").write_text(
         "# u1\n\n## Goal\n- Add one.\n\n## Requirements\n1. Provide `add_one(x)` returning x + 1.\n\n"
         "## Scope & Boundaries\n- Pure Python.\n",
@@ -173,11 +178,32 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     ok, summary = audit_kp.run_audit(str(unit))
     assert ok is True and "[PASS]" in summary
 
-    # 4. Builder command slot works through the real path: build-unit -> send.sh -> builder_direct.
-    #    (Step 2 above calls builder_direct directly with JUDGE1_DIRECT_BACKEND unset; send.sh always set it,
-    #    so the [models.builder] slot was silently ignored and DeepSeek was called instead.)
+    # 4. Builder command slot works through the real path: build-unit -> send.sh -> builder_direct,
+    #    chosen by `writer: config` in mode.txt (send.sh used to ignore the `writer:` key).
     from zunft.cli import server
     built = server.run_build_unit({"folder": str(unit)})
     assert "OK add_one" in built, built
     runs = [json.loads(line) for line in (unit / "場.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     assert runs and "command:" in json.dumps(runs[-1], ensure_ascii=False), runs[-1]
+
+
+def test_writer_config_without_builder_slot_stops(tmp_path, monkeypatch):
+    """`writer: config` with no [models.builder] must stop, not silently use another model."""
+    import subprocess
+    from zunft.cli import server
+
+    cfg = tmp_path / "zunft.toml"
+    cfg.write_text(f'[zunft]\nmode = "hybrid"\ndata_dir = {json.dumps(str(tmp_path / "data"))}\n', encoding="utf-8")
+    unit = tmp_path / "u1"
+    unit.mkdir()
+    (unit / "mode.txt").write_text("language: python\nwriter: config\n", encoding="utf-8")
+    (unit / "import.txt").write_text("", encoding="utf-8")
+    (unit / "prompt_f.txt").write_text("task = {}\n", encoding="utf-8")
+    (unit / "cases_f.json").write_text(json.dumps({"函式": "f", "題": []}), encoding="utf-8")
+    env = {**__import__("os").environ, "ZUNFT_CONFIG": str(cfg), "ZUNFT_PYTHON": sys.executable,
+           "ZUNFT_LLAMA_BIN": "/bin/false", "ZUNFT_SCHEDULE_FILE": str(tmp_path / "no_schedule.md")}
+    env.pop("JUDGE1_MODEL", None)
+    done = subprocess.run(["bash", str(server.SEND), str(unit / "prompt_f.txt"), str(unit / "cases_f.json")],
+                          capture_output=True, text=True, env=env, timeout=60)
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert "writer: config" in done.stdout and "[models.builder]" in done.stdout
