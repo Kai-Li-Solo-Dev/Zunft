@@ -1,5 +1,7 @@
 # Case study: rebuilding `precheck_all` with Zunft (dogfood, issue #30 / #16)
 
+> **English** | [繁體中文](CASE_STUDY.zh-TW.md)
+
 > Kept up to date during the run (2026-12-10, 15:49–20:10). Times are Taiwan time (UTC+8), 2026-12-10, taken from the session log (Kai's messages) and the start times the Maintainer's commands printed. Kai's words are quoted as typed or dictated (mixed English / Chinese,
 > voice typos kept), with his permission.
 
@@ -79,6 +81,19 @@
 | 6 | exam sandbox hid `~/.rustup`; every Rust exam failed for rustup users | precheck's Rust cases failed on CI after it started using the same path as the exam | PR #59 |
 | 7 | tests read the user's real `zunft.toml` (a real CLI got called) | a full test run with a command slot configured | noted in PR #50; not fixed |
 | 8 | `examples/bill-split` uses Python `None` in a TypeScript type | real `tsc` on the real examples | noted in PR #58; not fixed |
+
+## After the run (status on 2026-12-10, 21:15)
+
+The timeline and the table above are the record as it happened and are not edited. Where things stand since:
+
+- **Problem 3:** the work is done in PR #52 (the `compare-save` hint is gone from KP3, the Architect skill marks its
+  CLI steps as interactive-only). Issue #51 is still open and can be closed.
+- **Problem 7:** still open. `tests/conftest.py` (PR #46) gives every test session its own data directory, but not
+  its own `zunft.toml`, so a test can still pick up the user's real model slots.
+- **Problem 8:** still open. `examples/bill-split/units/split_core/split_core.ts` (and its copy in `core/`) still
+  uses `| None` in two TypeScript types.
+- **`precheck_all` on `main`:** CC 4 by ruff C901. The harness as a whole: 40 functions still over CC 10
+  (see [`docs/origin-story.md`](../../docs/origin-story.md)); the ratchet is tracked in issue #30.
 
 ## What the stops have in common
 - The Maintainer kept trying to **finish** (write all documents, prove equivalence) instead of **asking** what the

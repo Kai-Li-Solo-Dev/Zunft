@@ -1,10 +1,12 @@
 # dogfood-precheck — Zunft rebuilding its own most complex function
 
+> **English** | [繁體中文](README.zh-TW.md)
+
 Issue #30: `precheck_all` (KP2a empty-shell precheck) had cyclomatic complexity 59, five languages in one body, and
 its own copy of "turn a case into a program" that had drifted from the real exam. This folder is the full record of
 rebuilding it with Zunft's own pipeline, with a human (Kai) stopping the Maintainer (Claude Code) whenever it drifted.
 
-**Read [`CASE_STUDY.md`](CASE_STUDY.md) first** (issue #16): every stop, the signal behind it, Kai's words, and what
+**Read [`CASE_STUDY.md`](CASE_STUDY.md) first** ([繁體中文](CASE_STUDY.zh-TW.md)) (issue #16): every stop, the signal behind it, Kai's words, and what
 changed — including the eight harness problems the run found and the Maintainer's own mistakes.
 
 ## What is here
