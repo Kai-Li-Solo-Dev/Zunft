@@ -22,6 +22,26 @@
 - **訂閱制 CLI（`mode = "command"`）**：例如 `command = ["claude", "-p", "--tools", ""]`，或 Codex / Gemini CLI 的非互動參數（見 `zunft.toml.example`）。Zunft 透過 `stdin` 傳入 prompt，每次呼叫都在全新的空暫存目錄中以 `shell=False` 執行，確保 Builder 看不到 `cases_*.json`，再從 `stdout` 讀取結果。*自動化使用前，請先確認你的訂閱服務條款與速率限制。*
 - **混合本機模式**：把 `auditor` 和 `builder` 放到本機 `llama-server` 端點（例如 Gemma 4 12B / E4B CPT-LoRA），邊際成本 $0，也能離線使用。
 
+## 如何快速接上自己的訂閱制 AI CLI（`mode = "command"`）
+
+只要指令符合以下 **3 個條件**，任何 AI CLI（Claude Code、Codex、Gemini CLI 或自訂腳本）都能直接接進 `zunft.toml`：
+1. **非互動 stdin → stdout**：從標準輸入讀 prompt，直接把純文字回覆印到標準輸出。
+2. **關閉所有讀寫／終端機工具**：確保 Builder 看不到 `cases_*.json`、Auditor 保持唯讀。
+3. **隔離個人全域規則／hook**：不載入個人全域記憶檔，讓每個槽位保持中立。
+
+**已實機驗證的 Claude Code 設定**（`examples/dogfood-precheck/` 與 `[models.gate]` 實測通過）：
+```toml
+[models.gate] # 同樣可用於 architect、auditor、builder（builder 需在 mode.txt 設 writer: config）
+mode = "command"
+command = ["claude", "-p", "--tools", "", "--setting-sources", "project"]
+```
+
+**寫進 `zunft.toml` 前的 1 秒自測指令**：
+```bash
+printf "Reply with exactly: OK\n" | <你的 CLI 指令>
+```
+只要能乾淨印出 `OK`、結束碼 0、且不會去讀寫檔案，把該指令照抄進 `command = [...]` 再跑一次 `zunft doctor` 就能用。
+
 ## 各角色推薦配置
 
 | 角色 | 推薦 | 原因 |

@@ -573,7 +573,7 @@ def run_compress_tool(arguments):
     """呼叫本機 Gemma 4 12B Compressor 產出產品開工狀態交接卡（現況卡.md）。"""
     folder = arguments.get("folder")
     if not isinstance(folder, str) or not folder.strip():
-        raise ValueError("compress 要一個參數：產品資料夾（例 ~/products/line-orders）")
+        raise ValueError("compress 要一個參數：產品資料夾（例 ~/products/my-app）")
     pdir = Path(folder).expanduser().resolve()
     if not pdir.is_dir():
         raise ValueError(f"找不到產品資料夾：{pdir}")
@@ -1048,7 +1048,7 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
         "description": "本機 Gemma 4 12B QAT 狀態壓縮員：確定性 AST 抽取全產品符號與跨檔呼叫熱點，壓縮產出 <=3KB 現況卡.md 供下次新對話開工直接定位。",
         "inputSchema": {
             "type": "object",
-            "properties": {"folder": {"type": "string", "description": "產品資料夾：例 ~/products/line-orders"}},
+            "properties": {"folder": {"type": "string", "description": "產品資料夾：例 ~/products/my-app"}},
             "required": ["folder"],
         },
         "function": run_compress_tool,

@@ -24,7 +24,7 @@ def test_says_what_it_read_and_never_passes_or_fails(tmp_path):
 
 def test_no_function_read_points_to_the_example_layout(tmp_path):
     text = D.look(str(folder_with(tmp_path, "### 1\n- 函式名：`make_a`\n- 拿到：x\n")))
-    assert "我讀到的函式（0 個）" in text and "例子_condition_label.md" in text
+    assert "我讀到的函式（0 個）" in text and "docs/pipeline-spec.md" in text
 
 
 def test_requirement_without_a_function_is_named(tmp_path):
