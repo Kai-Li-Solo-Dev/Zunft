@@ -47,6 +47,28 @@ CHEAT_LINE_RE = re.compile(
 
 from zunft.pipeline.kp_prep import *  # noqa: F401,F403
 
+NO_PARAM_TOKENS = frozenset({
+    "", "無", "无", "沒有", "没有", "無參數", "无参数",
+    "none", "void", "no args", "no arguments", "empty",
+})
+
+DESIGN_ZERO_ARG_RULE = (
+    "For zero-parameter functions, write `- 拿到：無` (or `- 拿到：none`)."
+)
+
+
+def _is_no_param_marker(raw: str) -> bool:
+    """Return True when a `- 拿到：` or `- 交出：` string means zero parameters / void."""
+    s = (raw or "").strip()
+    while len(s) >= 2 and (
+        (s[0] == "(" and s[-1] == ")")
+        or (s[0] == "（" and s[-1] == "）")
+        or (s[0] == "`" and s[-1] == "`")
+    ):
+        s = s[1:-1].strip()
+    return s.lower() in NO_PARAM_TOKENS
+
+
 def parse_design_md(text, strict=False):
     """全系統唯一一套 設計.md 解析器。
     回 {"declared_count": int|None, "functions": [...], "covered": {req_id: [fn_names]}, "errors": [...]}。
@@ -122,7 +144,7 @@ def parse_design_md(text, strict=False):
 
         gets_sig_part = re.split(r"(?:，\s*(?:包含|含|其中|說明)|,\s*(?:containing|with\s+keys?|where)\b|；)", gets_raw, maxsplit=1, flags=re.IGNORECASE)[0]
         bt_params = _extract_backticks(_strip_outer_paren_notes(gets_sig_part))
-        if gets_raw in ("無", "沒有", "none", "None", "()"):
+        if _is_no_param_marker(gets_raw):
             params = ""
         elif bt_params:
             params = ", ".join(bt_params)
@@ -130,7 +152,7 @@ def parse_design_md(text, strict=False):
             params = gets_raw
 
         bt_ret = _extract_backticks(returns_raw)
-        if returns_raw in ("無", "沒有", "none", "None", "()", "void"):
+        if _is_no_param_marker(returns_raw):
             ret = ""
         elif bt_ret:
             ret = bt_ret[0]
