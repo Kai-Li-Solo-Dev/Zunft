@@ -349,11 +349,17 @@ def check_prep(folder):
         f"  {product}\n"
         f"  structure_map : {smap_path} ({len(smap_info['units'])} unit(s))\n"
         f"  requirements  : {len(words_info['requirements'])} | language: {mode['language']} | builder: {mode['writer']}\n"
+        f"[MAINTAINER CHECK]: check-prep validates format ONLY, not intent. Before running Architect, confirm:\n"
+        f"  1. spec.md states WHAT is needed + real language rules (NEVER copied legacy implementation steps).\n"
+        f"  2. Human Owner approved any rewritten behavior or ambiguous edge cases.\n"
         f"Next: zunft architect {folder}",
         f"PASS check-prep（{folder.name} 施工準備：文件格式、單元依賴、模式與已宣告的樣本檔）\n"
         f"  {product}\n"
         f"  結構圖：{smap_path}（共 {len(smap_info['units'])} 支單元）\n"
         f"  原話要求：{len(words_info['requirements'])} 條｜語言：{mode['language']}｜寫手：{mode['writer']}\n"
+        f"[MAINTAINER 檢查]：check-prep 只驗格式、不驗需求是否寫對。跑 Architect 前確認：\n"
+        f"  1. 原話.md 只寫「需要什麼＋語言本身規則」（禁抄舊程式實作做法）。\n"
+        f"  2. 改寫既有行為或模糊邊界已先給 Human Owner 確認。\n"
         f"下一步：zunft architect {folder}",
     )
 
