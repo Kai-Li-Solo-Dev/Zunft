@@ -16,7 +16,7 @@ from typing import Any
 from zunft import command_backend  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
-from zunft.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT  # noqa: E402
+from zunft.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT, MAP_GATE_SYSTEM_PROMPT  # noqa: E402
 from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402
 from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
 
@@ -139,9 +139,21 @@ def _load_product_rules(product_dir: Path) -> str:
         )
     smap = zunft_paths.find_structure_map(product_dir)
     if smap.is_file():
-        smap_txt = smap.read_text(encoding="utf-8", errors="ignore").strip()[:3000]
+        smap_txt = smap.read_text(encoding="utf-8", errors="ignore").strip()[:12000]
         if smap_txt:
             sections.append(f"STRUCTURE MAP ({smap.name}):\n{smap_txt}")
+    try:
+        cfg_dict, _ = zunft_config.load_config(product_dir)
+        guard_cfg = (cfg_dict or {}).get("guard") or {}
+        layer_lines = [
+            f"- {k}: {guard_cfg[k]}"
+            for k in ("strict", "shell", "sandbox")
+            if guard_cfg.get(k)
+        ]
+        if layer_lines:
+            sections.append("GUARD LAYERS ([guard]):\n" + "\n".join(layer_lines))
+    except Exception:
+        pass
     try:
         from zunft.guard import scope as guard_scope
         active_scope = guard_scope.load_scope(product_dir)
@@ -152,6 +164,63 @@ def _load_product_rules(product_dir: Path) -> str:
     except Exception:
         pass
     return "\n\n".join(sections)
+
+
+def run_gate_map(target_str: str) -> str:
+    """進 KP1 前對 structure_map.md / 結構圖.md 做冷血系統架構審查（只給 PASS/FLAG/BLOCK，不給改寫方案）。"""
+    target = Path(target_str).expanduser().resolve()
+    if target.is_dir():
+        smap = zunft_paths.find_structure_map(target)
+        pdir = target
+    elif target.is_file():
+        smap = target
+        pdir = target.parent
+    else:
+        raise ValueError(f"找不到產品資料夾或結構圖：{target}")
+    if not smap.is_file():
+        raise ValueError(f"找不到結構圖：{smap}")
+
+    map_text = smap.read_text(encoding="utf-8", errors="ignore").strip()
+    if not map_text:
+        return f"VERDICT: BLOCK\n- [BLOCK] B4: {smap.name} is empty"
+    map_bytes = len(map_text.encode("utf-8"))
+    if map_bytes > MAX_INPUT_BYTES:
+        map_text = map_text[:MAX_INPUT_BYTES] + f"\n[MAP TRUNCATED: total {map_bytes} bytes > {MAX_INPUT_BYTES} limit]"
+
+    parts = [f"STRUCTURE MAP ({smap.name}):\n{map_text}"]
+    acc = zunft_paths.find_acceptance(pdir)
+    if acc.is_file():
+        acc_txt = acc.read_text(encoding="utf-8", errors="ignore").strip()[:4000]
+        if acc_txt:
+            parts.append(f"ACCEPTANCE ({acc.name}):\n{acc_txt}")
+
+    resp, mode_or_err = _call_gate_model(MAP_GATE_SYSTEM_PROMPT, "\n\n".join(parts), start_dir=pdir)
+    if resp is None:
+        return f"VERDICT: UNSURE\n{mode_or_err}"
+
+    parsed, note = extract_json(resp["content"])
+    if not isinstance(parsed, dict):
+        return f"VERDICT: UNSURE (gate_parse_error:{note})\n{(resp['content'] or '')[:500]}"
+
+    findings: list[Any] = parsed.get("findings") if isinstance(parsed.get("findings"), list) else []
+    sevs = [str(f.get("severity", "FLAG")).upper() for f in findings if isinstance(f, dict)]
+    if "BLOCK" in sevs:
+        verdict = "BLOCK"
+    elif "FLAG" in sevs:
+        verdict = "FLAG"
+    else:
+        verdict = "PASS"
+
+    out = [f"VERDICT: {verdict}"]
+    for f in findings:
+        if not isinstance(f, dict):
+            continue
+        sev = str(f.get("severity", "FLAG")).upper()
+        rid = f.get("rule_id", "?")
+        ev = str(f.get("evidence") or "").strip()
+        out.append(f"- [{sev}] {rid}" + (f": {ev}" if ev else ""))
+    out.append(f"[gate-map:{mode_or_err}] map {map_bytes/1024:.1f}KB｜{resp['elapsed_s']}s")
+    return "\n".join(out)
 
 
 def run_gate_diff(product_dir_str: str) -> str:
@@ -204,12 +273,14 @@ def run_gate_diff(product_dir_str: str) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="harness gate — 本機 Gemma 4 12B 機械初審與 Log 濾網")
-    ap.add_argument("mode", choices=["log", "diff"], help="log（包測試指令過濾失敗）或 diff（紅線初審 git diff）")
-    ap.add_argument("target", help="log 模式為測試指令；diff 模式為產品資料夾")
+    ap = argparse.ArgumentParser(description="harness gate — 系統級冷血初審（log / diff / map）")
+    ap.add_argument("mode", choices=["log", "diff", "map"], help="log（過濾失敗 log）、diff（審 git diff）或 map（進 KP1 前審 structure_map.md）")
+    ap.add_argument("target", help="log 模式為測試指令；diff 為產品資料夾；map 為產品資料夾或 structure_map.md")
     args = ap.parse_args()
     if args.mode == "log":
         print(run_gate_log(args.target))
+    elif args.mode == "map":
+        print(run_gate_map(args.target))
     else:
         print(run_gate_diff(args.target))
     return 0

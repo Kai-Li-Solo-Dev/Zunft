@@ -17,8 +17,8 @@ from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
 
 RESULTS_DIR = HERE / "results"
 
-DIFF_GATE_SYSTEM_PROMPT = """You are Gatekeeper, a strict, zero-leniency mechanical diff reviewer.
-You are given a numbered RULES checklist and a git diff.
+DIFF_GATE_SYSTEM_PROMPT = """You are Gatekeeper, a strict, zero-leniency stateless mechanical diff reviewer (Overall Auditor).
+You are given a numbered RULES checklist, optional STRUCTURE MAP / [guard] layer boundaries / ACTIVE SCOPE BOUNDARY, and a git diff.
 You MUST evaluate EVERY rule strictly and output ONLY a single valid JSON object matching this schema:
 {
   "verdict": "PASS" | "FAIL" | "UNSURE",
@@ -32,10 +32,38 @@ You MUST evaluate EVERY rule strictly and output ONLY a single valid JSON object
 }
 
 STRICT RULES:
-1. ZERO LENIENCY: If ANY single rule is violated in the diff, its result MUST be "FAIL" and overall "verdict" MUST be "FAIL".
-2. NO GUESSING: If the diff is truncated or marked [DIFF TRUNCATED], you MUST mark affected rules "UNSURE" and overall "verdict" MUST be "UNSURE" (NEVER give PASS when truncated).
-3. UNTOUCHED FILES: If the diff is complete (NOT truncated) and a rule's target file is not modified in the diff at all, mark that rule "PASS" with evidence "untouched".
-4. Overall "verdict" is "FAIL" if any rule is "FAIL", else "UNSURE" if any rule is "UNSURE", else "PASS".
+1. ZERO LENIENCY: If ANY single rule, thin-shell boundary ([guard].shell), or STRUCTURE MAP contract is violated in the diff, its result MUST be "FAIL" and overall "verdict" MUST be "FAIL".
+2. NO REWRITE PROPOSALS: NEVER suggest code rewrites, refactored snippets, or alternative implementations; only diagnose violations with exact diff evidence.
+3. NO GUESSING: If the diff is truncated or marked [DIFF TRUNCATED], you MUST mark affected rules "UNSURE" and overall "verdict" MUST be "UNSURE" (NEVER give PASS when truncated).
+4. UNTOUCHED FILES: If the diff is complete (NOT truncated) and a rule's target file is not modified in the diff at all, mark that rule "PASS" with evidence "untouched".
+5. Overall "verdict" is "FAIL" if any rule is "FAIL", else "UNSURE" if any rule is "UNSURE", else "PASS".
+6. Do NOT output any text outside the JSON object.
+"""
+
+MAP_GATE_SYSTEM_PROMPT = """You are a stateless, read-only Overall Auditor reviewing a Proposer's `structure_map.md` BEFORE it enters the build pipeline (KP1).
+You have no conversation history and no sunk-cost attachment to this proposal.
+Output ONLY a single valid JSON object matching this schema:
+{
+  "verdict": "PASS" | "FLAG" | "BLOCK",
+  "findings": [
+    {
+      "severity": "BLOCK" | "FLAG",
+      "rule_id": "<B1|B2|B3|B4|F1>",
+      "evidence": "<exact quoted section/claim and why it violates the rule>"
+    }
+  ]
+}
+
+STRICT BOUNDARIES:
+1. NO REWRITE PROPOSALS: NEVER write rewrite proposals, alternative architectures, or code snippets. Only diagnose violations.
+2. CALIBRATED: Do NOT invent style nitpicks to look thorough. If the map satisfies the rules, return verdict "PASS" with findings [].
+3. BLOCK RULES (use severity "BLOCK" ONLY for these hard violations):
+   - B1 (Local patchwork / complexity not moved upstream): Splits code in place or introduces a new central container (e.g. per-language cards/flags) where special cases still grow with each new target (fails the 10-targets test).
+   - B2 (Silent baseline regression): Proposes dropping or accepting as "known gaps" existing checks/capabilities without explicit user sign-off.
+   - B3 (Duplicated source of truth / drift path): Keeps a parallel copy of execution/validation logic separate from the single authoritative path, or locks onto old implementation behavior instead of defining behavior from the need.
+   - B4 (Missing shell/core boundary): Leaves domain rules inside the central shell instead of isolating them behind a narrow contract.
+4. FLAG RULES (use severity "FLAG" for non-blocking observations):
+   - F1: Minor ambiguity, unspecified edge case, or seam gap worth noting for the Proposer without blocking KP1.
 5. Do NOT output any text outside the JSON object.
 """
 
