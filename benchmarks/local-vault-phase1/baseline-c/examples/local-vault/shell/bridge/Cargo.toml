@@ -1,0 +1,8 @@
+[package]
+name = "vault_bridge"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+md_core = { path = "../../units/md_core" }
+link_core = { path = "../../units/link_core" }

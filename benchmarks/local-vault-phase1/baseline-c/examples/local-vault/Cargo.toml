@@ -1,0 +1,3 @@
+[workspace]
+resolver = "2"
+members = ["units/md_core", "units/link_core", "shell/bridge"]
