@@ -150,7 +150,7 @@ def run_send(arguments):
     import subprocess
     prompt, cases = arguments.get("prompt"), arguments.get("cases")
     if not isinstance(prompt, str) or not isinstance(cases, str) or prompt == "" or cases == "":
-        raise ValueError("send 要兩樣：prompt 檔、假例子檔")
+        raise ValueError(msg("send needs two files: prompt, cases", "send 要兩樣：prompt 檔、假例子檔"))
     folder = Path(cases).resolve().parent
     _kp_mod().check_single_send(prompt, cases)
     try:

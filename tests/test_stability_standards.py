@@ -249,7 +249,7 @@ def test_mock_http_code_direct_and_architect_direct(monkeypatch):
         "urlopen",
         lambda req, timeout=300: _FakeHTTPResp({"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}),
     )
-    with pytest.raises(ValueError, match="空 content"):
+    with pytest.raises(ValueError, match="空 content|empty content"):
         architect_direct._chat_text("http://127.0.0.1:8789/v1/chat/completions", "m", "k", "s", "u")
 
 

@@ -154,3 +154,25 @@ def test_mcp_tool_list_in_english(monkeypatch):
     monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
     zh = server.listed()["tools"]
     assert [t["description"] for t in zh] == [t["description"] for t in server.TOOLS]
+
+
+def test_layer_d_messages_in_english(monkeypatch):
+    """Structure-map errors, case-contract errors, the function-list law and send's argument error in English."""
+    import re
+    from zunft.cli import server
+    from zunft.pipeline import case_contract_check, function_list, structure_map_parser as smp
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    han = re.compile("[一-鿿]")
+    text = "## Reference Structure\nx\n## Units\n1. a (lang: python | deps: b): x\n1. a (lang: python | deps: a): y\n"
+    result = smp.parse_structure_map(text)
+    errors = result["errors"] if isinstance(result, dict) else result
+    assert errors and not any(han.search(e) for e in errors), errors
+    unit_errors = smp.validate_unit_deps([{"name": "a", "deps": ["b"]}, {"name": "a", "deps": ["a"]}])
+    assert unit_errors and not any(han.search(e) for e in unit_errors), unit_errors
+    said = case_contract_check.check_exception_format("f", [{"預期": "ValueError: bad"}, {"預期": {"丟出": ""}}])
+    assert len(said) == 2 and not any(han.search(s.replace("丟出", "").replace("訊息", "")) for s in said), said
+    assert function_list.law().startswith("The Law:")
+    try:
+        server.run_send({})
+    except ValueError as e:
+        assert str(e) == "send needs two files: prompt, cases"

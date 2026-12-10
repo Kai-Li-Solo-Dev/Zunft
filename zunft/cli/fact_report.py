@@ -101,7 +101,7 @@ def question_part(run, folder):
         return lines + [printed]
     kept = []
     for line in printed.splitlines():
-        if line.startswith(run + "："):
+        if line.startswith((run + "：", run + ": ")):
             kept.append(line)
     if not kept:
         return lines + [none() + msg(" (question_trace.py printed: ", "（問句落點.py 印的是：") + printed[:200] + msg(")", "）")]
@@ -427,7 +427,7 @@ def py_report(folder_text):
             lines.append(pairs(row))
         for part in question_part(run, run_folder)[1:]:
             for line in part.splitlines():   # 只留這一場的那一行（自問幾句），合計和「被問最多的字」不貼
-                if line.startswith(run + "：") or line.startswith(none()):
+                if line.startswith((run + "：", run + ": ")) or line.startswith(none()):
                     lines.append(line)
         code_lines, code = code_part(run_folder)
         lines.extend(code_lines[1:])

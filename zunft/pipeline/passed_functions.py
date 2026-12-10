@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 from zunft import data_dir   # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 HEAD = "# not in your file; the system gives these when your code runs (do not write them; use them by these names):"
 JOB_LINE = "# job:"
@@ -116,7 +117,7 @@ def ready_functions(folder, sending, prompt_path):
             continue
         code_path = stages / run / "寫_code.py"
         if not passed(run) or not code_path.exists():
-            print("{} 最後一場（{}）沒有全過，不給。".format(name, run), file=sys.stderr)
+            print(msg("{}: its last run ({}) did not pass everything; not included.", "{} 最後一場（{}）沒有全過，不給。").format(name, run), file=sys.stderr)
             continue
         ready.append((name, code_path.read_text(encoding="utf-8").strip(), (stages / run / "寫_prompt.txt").read_text(encoding="utf-8")))
     return ready
@@ -317,7 +318,8 @@ def prepare(folder, sending, prompt_path):
 
 def main():
     if len(sys.argv) != 4:
-        sys.exit("用法：python3 -m zunft.pipeline.passed_functions <py 的資料夾> <要送的函式> <prompt 檔>")
+        sys.exit(msg("usage: python3 -m zunft.pipeline.passed_functions <py folder> <function to send> <prompt file>",
+                     "用法：python3 -m zunft.pipeline.passed_functions <py 的資料夾> <要送的函式> <prompt 檔>"))
     front, sent = prepare(sys.argv[1], sys.argv[2], sys.argv[3])
     if front:
         print(front)

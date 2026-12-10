@@ -19,6 +19,7 @@ from zunft import paths as zunft_paths  # noqa: E402
 from zunft.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT, MAP_GATE_SYSTEM_PROMPT  # noqa: E402
 from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402
 from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 LOG_FILTER_THRESHOLD = 3000   # 失敗輸出 > 3KB 才啟用本機 12B 過濾
 MAX_INPUT_BYTES = 55_000      # 保留安全餘裕在 32K 窗口內
@@ -29,7 +30,7 @@ def run_gate_log(cmd: str) -> str:
     """執行測試指令；成功或短輸出零 GPU 開銷，大坨失敗 log 自動壓成極簡失敗卡。"""
     argv = shlex.split(cmd)
     if not argv:
-        raise ValueError("gate log 缺少要執行的測試指令")
+        raise ValueError(msg("gate log needs the test command to run", "gate log 缺少要執行的測試指令"))
     proc = subprocess.run(argv, shell=False, capture_output=True, text=True)
     combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
     combined_bytes = len(combined.encode("utf-8"))
@@ -44,7 +45,7 @@ def run_gate_log(cmd: str) -> str:
 
     ok, mode_or_err = _ensure_server()
     if not ok:
-        return f"VERDICT: FAIL (exit={proc.returncode}, {mode_or_err})\n完整 log：{RAW_LOG_PATH}\n" + "\n".join(combined.splitlines()[-30:])
+        return f"VERDICT: FAIL (exit={proc.returncode}, {mode_or_err})\n" + msg("full log: ", "完整 log：") + f"{RAW_LOG_PATH}\n" + "\n".join(combined.splitlines()[-30:])
 
     truncated = False
     payload = combined
@@ -59,7 +60,7 @@ def run_gate_log(cmd: str) -> str:
 
     parsed, note = extract_json(resp["content"])
     if not isinstance(parsed, dict):
-        return f"VERDICT: FAIL (gate_parse_error:{note})\n完整 log：{RAW_LOG_PATH}\n" + "\n".join(combined.splitlines()[-30:])
+        return f"VERDICT: FAIL (gate_parse_error:{note})\n" + msg("full log: ", "完整 log：") + f"{RAW_LOG_PATH}\n" + "\n".join(combined.splitlines()[-30:])
 
     fails: list[Any] = parsed.get("failures") if isinstance(parsed.get("failures"), list) else []
     escalate = bool(parsed.get("escalate")) or truncated
@@ -76,7 +77,8 @@ def run_gate_log(cmd: str) -> str:
     card_bytes = len(card.encode("utf-8"))
     saved = max(0.0, (1.0 - card_bytes / max(1, combined_bytes)) * 100.0)
     lines.append(
-        f"[gate-log:{mode_or_err}] {combined_bytes/1024:.1f}KB → {card_bytes/1024:.1f}KB（省 ~{saved:.0f}%｜{resp['elapsed_s']}s｜原始 log: {RAW_LOG_PATH}）"
+        f"[gate-log:{mode_or_err}] {combined_bytes/1024:.1f}KB → {card_bytes/1024:.1f}KB"
+        + msg(" (saved ~{:.0f}% | {}s | raw log: {})", "（省 ~{:.0f}%｜{}s｜原始 log: {}）").format(saved, resp['elapsed_s'], RAW_LOG_PATH)
     )
     return "\n".join(lines)
 
@@ -176,9 +178,9 @@ def run_gate_map(target_str: str) -> str:
         smap = target
         pdir = target.parent
     else:
-        raise ValueError(f"找不到產品資料夾或結構圖：{target}")
+        raise ValueError(msg("Product folder or structure map not found: {}", "找不到產品資料夾或結構圖：{}").format(target))
     if not smap.is_file():
-        raise ValueError(f"找不到結構圖：{smap}")
+        raise ValueError(msg("Structure map not found: {}", "找不到結構圖：{}").format(smap))
 
     map_text = smap.read_text(encoding="utf-8", errors="ignore").strip()
     if not map_text:
@@ -219,7 +221,7 @@ def run_gate_map(target_str: str) -> str:
         rid = f.get("rule_id", "?")
         ev = str(f.get("evidence") or "").strip()
         out.append(f"- [{sev}] {rid}" + (f": {ev}" if ev else ""))
-    out.append(f"[gate-map:{mode_or_err}] map {map_bytes/1024:.1f}KB｜{resp['elapsed_s']}s")
+    out.append(f"[gate-map:{mode_or_err}] map {map_bytes/1024:.1f}KB" + msg(" | ", "｜") + f"{resp['elapsed_s']}s")
     return "\n".join(out)
 
 
@@ -227,14 +229,14 @@ def run_gate_diff(product_dir_str: str) -> str:
     """對產品 repo 的 git diff 依紅線、結構圖與 scope 邊界做冷血系統初審（支援 [models.gate]）。"""
     pdir = Path(product_dir_str).expanduser().resolve()
     if not pdir.is_dir():
-        raise ValueError(f"找不到產品資料夾：{pdir}")
+        raise ValueError(msg("Product folder not found: {}", "找不到產品資料夾：{}").format(pdir))
 
     proc = subprocess.run(["git", "-C", str(pdir), "diff", "HEAD"], capture_output=True, text=True)
     if proc.returncode != 0:
         proc = subprocess.run(["git", "-C", str(pdir), "diff"], capture_output=True, text=True)
     diff_text = (proc.stdout or "").strip()
     if not diff_text:
-        return f"VERDICT: PASS（{pdir.name} 無未提交變更，0s GPU）"
+        return msg("VERDICT: PASS ({}: no uncommitted changes, 0s GPU)", "VERDICT: PASS（{} 無未提交變更，0s GPU）").format(pdir.name)
 
     diff_bytes = len(diff_text.encode("utf-8"))
     if diff_bytes > MAX_INPUT_BYTES:
@@ -268,13 +270,14 @@ def run_gate_diff(product_dir_str: str) -> str:
         res = c.get("result", "?")
         ev = str(c.get("evidence") or "").strip()
         out.append(f"- [{res}] {rid}" + (f": {ev}" if ev else ""))
-    out.append(f"[gate-diff:{mode_or_err}] diff {diff_bytes/1024:.1f}KB｜{resp['elapsed_s']}s")
+    out.append(f"[gate-diff:{mode_or_err}] diff {diff_bytes/1024:.1f}KB" + msg(" | ", "｜") + f"{resp['elapsed_s']}s")
     return "\n".join(out)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="harness gate — 系統級冷血初審（log / diff / map）")
-    ap.add_argument("mode", choices=["log", "diff", "map"], help="log（過濾失敗 log）、diff（審 git diff）或 map（進 KP1 前審 structure_map.md）")
+    ap.add_argument("mode", choices=["log", "diff", "map"], help=msg("log (filter a failing log), diff (review git diff) or map (review structure_map.md before KP1)",
+                                                                  "log（過濾失敗 log）、diff（審 git diff）或 map（進 KP1 前審 structure_map.md）"))
     ap.add_argument("target", help="log 模式為測試指令；diff 為產品資料夾；map 為產品資料夾或 structure_map.md")
     args = ap.parse_args()
     if args.mode == "log":

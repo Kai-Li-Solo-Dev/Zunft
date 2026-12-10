@@ -16,6 +16,7 @@ from zunft.pipeline import kp_audit_pack  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
 from zunft.pipeline import keypoints as KP  # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 
 def _summarize_cases(folder: Path) -> str:
@@ -49,7 +50,7 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
     design_p = zunft_paths.find_design(folder)
     if not words_p.is_file() or not design_p.is_file():
         if zunft_config.get_lang() == "zh-TW":
-            raise ValueError(f"缺少 spec.md/原話.md 或 design.md/設計.md：{folder}")
+            raise ValueError(msg("Missing spec.md/原話.md or design.md/設計.md: {}", "缺少 spec.md/原話.md 或 design.md/設計.md：{}").format(folder))
         raise ValueError(f"Missing spec.md or design.md in {folder}")
     mode = KP.parse_mode(folder)
     smap_rel = mode.get("structure_map") or ""

@@ -9,6 +9,7 @@ from pathlib import Path
 
 
 from zunft import config as zunft_config  # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 _AUDITOR_SLOT = zunft_config.get_slot("auditor")
 PORT = int(_AUDITOR_SLOT.get("port", 8071))
@@ -74,7 +75,8 @@ def ensure_server(idle_s: int = 300) -> str:
         ))
     free_mib = _gpu0_free_mib()
     if free_mib is not None and free_mib < MIN_FREE_MIB:
-        raise RuntimeError(f"GPU_BUSY: RTX 3060 僅剩 {free_mib} MiB（需 >= {MIN_FREE_MIB} MiB），暫不啟動 12B CPT")
+        raise RuntimeError(msg("GPU_BUSY: the RTX 3060 has only {} MiB free (needs >= {} MiB); not starting the 12B CPT",
+                               "GPU_BUSY: RTX 3060 僅剩 {} MiB（需 >= {} MiB），暫不啟動 12B CPT").format(free_mib, MIN_FREE_MIB))
     inner = (
         f"CUDA_VISIBLE_DEVICES=0 {shlex.quote(LLAMA_BIN)} "
         f"-m {shlex.quote(MODEL_PATH)} --lora {shlex.quote(LORA_PATH)} "
@@ -90,4 +92,5 @@ def ensure_server(idle_s: int = 300) -> str:
         if _health_ok():
             touch()
             return CHAT_URL
-    raise RuntimeError("無法在 30 秒內啟動本機 Gemma 4 12B CPT（gemma12b-arch）")
+    raise RuntimeError(msg("Could not start the local Gemma 4 12B CPT (gemma12b-arch) within 30 seconds",
+                           "無法在 30 秒內啟動本機 Gemma 4 12B CPT（gemma12b-arch）"))
