@@ -151,7 +151,8 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
 
 def main() -> None:
     if len(sys.argv) != 2:
-        sys.exit("用法：python3 -m zunft.pipeline.audit_kp <單元資料夾>")
+        sys.exit(zunft_config.msg("Usage: python3 -m zunft.pipeline.audit_kp <unit folder>",
+                                  "用法：python3 -m zunft.pipeline.audit_kp <單元資料夾>"))
     try:
         ok, summary = run_audit(sys.argv[1])
     except Exception as e:
