@@ -60,3 +60,87 @@ def test_gate_diff_dispatches_to_command_slot_with_structure_map(tmp_path: Path,
     assert captured["cmd0"] == "claude"
     assert "STRUCTURE MAP (structure_map.md):" in captured["usr_p"]
     assert "GIT DIFF:" in captured["usr_p"]
+
+
+def test_gate_diff_includes_guard_layers(tmp_path: Path, monkeypatch):
+    repo = tmp_path / "layered_app"
+    repo.mkdir()
+    _git(repo, "init")
+    (repo / "app.py").write_text("x = 1\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "init")
+    (repo / "app.py").write_text("x = 2\n", encoding="utf-8")
+
+    cfg = tmp_path / "zunft.toml"
+    cfg.write_text(
+        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n\n'
+        '[guard]\nshell = ["app.py"]\nstrict = ["core/*.py"]\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+
+    captured: dict[str, str] = {}
+
+    def _fake_cmd(slot, sys_p, usr_p, label="gate"):
+        captured["usr_p"] = usr_p
+        return json.dumps({"checks": [{"rule_id": "R1", "result": "PASS", "evidence": "ok"}]}), 0.5
+
+    monkeypatch.setattr(gate.command_backend, "validate_command_slot", lambda slot, label="gate": None)
+    monkeypatch.setattr(gate.command_backend, "run_command_slot", _fake_cmd)
+
+    out = gate.run_gate_diff(str(repo))
+    assert out.startswith("VERDICT: PASS")
+    assert "GUARD LAYERS ([guard]):" in captured["usr_p"]
+    assert "shell: ['app.py']" in captured["usr_p"]
+
+
+def test_gate_map_dispatches_and_aggregates_block_flag_pass(tmp_path: Path, monkeypatch):
+    from zunft.cli import server
+
+    repo = tmp_path / "map_app"
+    repo.mkdir()
+    smap = repo / "structure_map.md"
+    smap.write_text("# map_app\n## 1. Reference Structure\nref\n## 4. Units\n1. core (lang: python | deps: none): pure\n", encoding="utf-8")
+    (repo / "acceptance.json").write_text('{"case": "demo"}\n', encoding="utf-8")
+
+    cfg = tmp_path / "zunft.toml"
+    cfg.write_text(
+        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    monkeypatch.setattr(gate.command_backend, "validate_command_slot", lambda slot, label="gate": None)
+    monkeypatch.setattr(gate, "_ensure_server", lambda: (_ for _ in ()).throw(AssertionError("should not touch local GPU")))
+
+    captured: dict[str, str] = {}
+
+    def _fake_block(slot, sys_p, usr_p, label="gate"):
+        captured["sys_p"] = sys_p
+        captured["usr_p"] = usr_p
+        return json.dumps({
+            "verdict": "PASS",  # intentionally wrong to verify deterministic BLOCK override
+            "findings": [
+                {"severity": "FLAG", "rule_id": "F1", "evidence": "minor note"},
+                {"severity": "BLOCK", "rule_id": "B1", "evidence": "local patchwork"},
+            ],
+        }), 1.1
+
+    monkeypatch.setattr(gate.command_backend, "run_command_slot", _fake_block)
+    out = server.run_gate_tool({"mode": "map", "target": str(repo)})
+    assert out.startswith("VERDICT: BLOCK")
+    assert "[BLOCK] B1: local patchwork" in out
+    assert "[gate-map:command:claude]" in out
+    assert "NO REWRITE PROPOSALS" in captured["sys_p"]
+    assert "STRUCTURE MAP (structure_map.md):" in captured["usr_p"]
+    assert "ACCEPTANCE (acceptance.json):" in captured["usr_p"]
+
+    # Direct file path target + clean PASS
+    monkeypatch.setattr(
+        gate.command_backend,
+        "run_command_slot",
+        lambda slot, sys_p, usr_p, label="gate": (json.dumps({"verdict": "PASS", "findings": []}), 0.8),
+    )
+    out_pass = gate.run_gate_map(str(smap))
+    assert out_pass.startswith("VERDICT: PASS")

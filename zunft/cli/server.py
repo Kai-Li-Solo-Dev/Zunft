@@ -613,14 +613,18 @@ def run_compress_tool(arguments):
 
 
 def run_gate_tool(arguments):
-    """呼叫本機 Gemma 4 12B Gatekeeper：log（測試失敗大 log 濾網）或 diff（git diff 紅線初審）。"""
+    """呼叫 Gatekeeper / Overall Auditor：log（失敗 log 濾網）、diff（git diff 紅線初審）或 map（進 KP1 前審 structure_map.md）。"""
     mode = arguments.get("mode")
     target = arguments.get("target")
-    if mode not in ("log", "diff") or not isinstance(target, str) or not target.strip():
-        raise ValueError(msg("gate needs two things: the mode (log or diff) and the target (a test command or a product folder)",
-                             "gate 要兩樣：模式（log 或 diff）、目標（測試指令或產品資料夾）"))
+    if mode not in ("log", "diff", "map") or not isinstance(target, str) or not target.strip():
+        raise ValueError(msg("gate needs two things: the mode (log, diff or map) and the target (a test command, a product folder or structure_map.md)",
+                             "gate 要兩樣：模式（log、diff 或 map）、目標（測試指令、產品資料夾或 structure_map.md）"))
     from zunft.scout import gate  # noqa: E402
-    return gate.run_gate_log(target) if mode == "log" else gate.run_gate_diff(target)
+    if mode == "log":
+        return gate.run_gate_log(target)
+    if mode == "map":
+        return gate.run_gate_map(target)
+    return gate.run_gate_diff(target)
 
 
 def run_status_tool(arguments):
@@ -1088,13 +1092,13 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
     {
         "name": "gate",
         "參數": ["mode", "target"],
-        "一句": "本機副手初審（Gemma 4 12B，單卡 3060 隨叫隨開）：log 濾大坨測試失敗輸出（成功 0 GPU）；diff 依現況卡紅線冷血審 git diff",
-        "description": "本機 Gemma 4 12B QAT 機械初審員：mode=log 包裝測試指令（通過或 <=3KB 零開銷，大坨失敗自動壓成失敗卡）；mode=diff 依現況卡紅線逐條冷血審 git diff。",
+        "一句": "系統級冷血初審（支援 [models.gate] 或本機 12B）：log 濾大失敗輸出；diff 審 git diff；map 進 KP1 前審 structure_map.md",
+        "description": "系統級 Overall Auditor / Gatekeeper：mode=log 過濾測試失敗大 log；mode=diff 依紅線、結構圖與 [guard] 邊界審 git diff；mode=map 在進 KP1 前唯讀冷審 structure_map.md（只給 PASS/FLAG/BLOCK，不給改寫方案）。",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "mode": {"type": "string", "description": "模式：log 或 diff"},
-                "target": {"type": "string", "description": "目標：log 模式給測試指令，diff 模式給產品資料夾"},
+                "mode": {"type": "string", "description": "模式：log、diff 或 map"},
+                "target": {"type": "string", "description": "目標：log 給測試指令，diff 給產品資料夾，map 給產品資料夾或 structure_map.md"},
             },
             "required": ["mode", "target"],
         },

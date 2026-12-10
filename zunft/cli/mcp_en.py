@@ -131,10 +131,11 @@ MCP_EN = {
         {"folder": "Product folder: e.g. ~/products/my-app"},
     ),
     "gate": (
-        "Local first-pass reviewer (Gemma 4 12B): mode=log wraps a test command (a pass or <=3KB output costs "
-        "nothing; a large failure is compressed into a failure card); mode=diff reviews git diff against the "
-        "status card's red lines.",
-        {"mode": "Mode: log or diff", "target": "Target: a test command for log, a product folder for diff"},
+        "System-level Overall Auditor / Gatekeeper: mode=log filters a large failing test log; mode=diff reviews "
+        "git diff against the red lines, the structure map and the [guard] boundaries; mode=map reviews "
+        "structure_map.md read-only before KP1 (PASS/FLAG/BLOCK only, no rewrite proposals).",
+        {"mode": "Mode: log, diff or map",
+         "target": "Target: a test command for log, a product folder for diff, a product folder or structure_map.md for map"},
     ),
     "status": (
         "Read product repos and unit files and produce the standard 3-level status JSON through harness_status "
