@@ -1,29 +1,29 @@
-# Origin Story: Why Zunft Exists
+# Origin Story: The 448-Line Function I Could No Longer Steer
 
-> **Note on scope:** The numbers below are static measurements of the author's own prior projects — different repositories with different scopes, **not** a controlled benchmark. Controlled, same-prompt benchmarks (including runs where Zunft lost) live in [`benchmarks/`](../benchmarks/).
+I started learning programming in September 2026 and built my first harness (`judge` v0) with commercial AI coding assistants and no structural gates.
 
-## What Actually Happened Without a Harness
+It worked at first. Then each feature request stacked one more branch, one more fallback, and one more special case onto the existing code. Nothing broke all at once — until basic functions stopped working reliably and I could no longer read, steer, or safely change what the AI had built.
 
-I started learning programming in September 2026 and built my first tools with commercial AI coding assistants and no structural harness.
+When I finally ran a cyclomatic-complexity scan on that predecessor harness, the scar was obvious:
 
-Things worked at first. Then each feature request stacked one more layer onto the existing code: an extra branch here, a fallback there, a helper pasted inside a loop. Nothing broke all at once — until basic functions stopped working reliably and I could no longer steer the codebase or even tell where the AI had drifted from what I asked for.
+- **One single function** (`stage_run.py::ask_bolt_tools`): **448 lines**, **cyclomatic complexity 274**.
+- **The whole predecessor harness**: 178 Python files, 22,371 non-empty lines, **267 functions over CC 10** (20% of all functions).
 
-Here is what those earlier codebases looked like when measured with Zunft's AST cyclomatic complexity checker (`tools/judge1/core/簡單分數.py`):
+By that point, neither I nor the AI could touch it without breaking something else. That is what "AI expansion" looks like in practice.
 
-| Project (Author's Own History) | Python Files | Non-Empty LOC | Functions | Avg CC | Max CC | Functions > CC 10 | Worst Single Function |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| **Control Plane Baseline** (Sep 2026, no harness) | 17 | 2,903 | 148 | 3.80 | **29** | 10 | `local_ai_key.py::handle_engine_intent` (**180 lines, CC 29**) |
-| **Original `judge` harness** (v0, no harness) | 178 | **22,371** | 1,331 | 7.64 | **274** | **267** | `stage_run.py::ask_bolt_tools` (**448 lines, CC 274**) |
-| **Zunft Board core** (`harness_status.py`, dogfooded with Zunft) | 1 | 85 | 7 | 6.86 | 12 | 2 | `build_unit_stages` (**22 lines, CC 12**) |
-| **`local-vault` example** (hardened Zunft, Rust + TS combined) | — | **290** | 11 | — | **9** | **0** | All functions ≤ 37 lines |
+## What Zunft Is
 
-One 448-line function with a cyclomatic complexity of **274** (`ask_bolt_tools`), sitting inside a 22,371-line repository with **267 functions above complexity 10**, is what "AI expansion" looks like in practice. By that point, neither I nor the AI could safely modify it without breaking something else.
+Zunft is the mechanical ban on that shape, applied to product units:
 
-## What Changed
+1. **The map is the source of truth; generated unit code is disposable.** When the structure drifts, fix `structure_map.md` / `spec.md`, throw the generated unit away, and rebuild instead of patching a 448-line function.
+2. **Complexity is enforced by code, not prompts.** Mechanical gates (`check-design`, `compare-save`, `build-unit`, `build`) reject oversized functions before they land.
+3. **Reading, auditing, and writing are separated.** A cold Auditor with zero chat history checks for spec contradictions; a blind Builder writes one function at a time without seeing the test cases.
+4. **The human stays the stop button.** Zunft surfaces drift signals early enough for a human to press stop before a CC-274 function forms.
 
-Zunft was written from scratch around four lessons from that failure:
+For controlled, same-task evidence (including runs where Zunft lost), see [`benchmarks/`](../benchmarks/).
 
-1. **Make the map the source of truth, not the generated code.** If the structure drifts, fix `structure_map.md` / `spec.md`, throw the generated unit away, and rebuild — don't keep patching a 448-line function.
-2. **Enforce complexity in code, not prompts.** Asking an LLM to "keep functions simple" fails over time. Mechanical gates (`check-design`, `compare-save`, `build-unit`, `build`) reject oversized functions before they land.
-3. **Separate reading, auditing, and writing.** A cold Auditor with zero chat history checks for spec contradictions; a blind Builder writes one function at a time without seeing the test cases.
-4. **Keep the human as the stop button.** Zunft does not replace judgment — it surfaces signals (repeated gate failures, audit `FLAG`s, complexity drift) early enough for a human to press stop before a 274-CC monster forms.
+## Honest Status: The Harness Itself Is Still on the Wrong Side of Its Own Rule
+
+Zunft's own `tools/` codebase has **not** passed through its own gate yet: it is currently ~12,169 non-empty lines across 56 Python files, with **110 functions over CC 10** (22%). The worst function in the harness today is `precheck_all` in `tools/judge1/kp_precheck.py` (225 lines, ~CC 112), followed by `parse_design_md` (~CC 67), `run_direct` (~CC 55), and `run_build` (~CC 51).
+
+Refactoring the harness itself into a clean package and bringing it under the same discipline it enforces on product units is tracked in [Issue #15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15).
