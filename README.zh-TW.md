@@ -133,7 +133,7 @@ zunft lang zh-TW                        # 切換為繁體中文
 Zunft 目前是 **v0.1**。老實說明現況：
 
 - 目前的 benchmark 沒有人類參與，而且只測一次性建置（A 組 1 輪、B／D 組各 2 輪、C 組 1 輪）。Zunft 還不會在 Maintainer 走偏時自動停下，目前要靠你來喊停。最主要的主張，也就是「從結構圖重建能讓產品在多次修改後依然好維護」，需要 phase-2（修改需求）的 benchmark 來驗證，目前還沒做。
-- **Harness 本身也需要和它把關的程式碼一樣的紀律。**套件重構已完成（[#15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)）：harness 現在是標準的 `zunft` Python 套件，程式識別字為英文，並有一般的 `zunft` 進入點（新產品使用英文檔名，例如 `structure_map.md`；舊產品的中文檔名，例如 `結構圖.md`，仍然可用；資料檔裡的 JSON 欄位不變）。`precheck_all` 已經用 Zunft 自己的產線重建（59 → 4，見[案例](docs/case-studies/two-maintainers.md)），但 harness 整體**還沒有**通過自己的複雜度關卡：仍有 40 個函式超過複雜度 10（ruff C901），也還沒有機制擋住新的超標函式（[#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)）。
+- **Harness 本身也需要和它把關的程式碼一樣的紀律。**套件重構已完成（[#15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)）：harness 現在是標準的 `zunft` Python 套件，程式識別字為英文，並有一般的 `zunft` 進入點（新產品使用英文檔名，例如 `structure_map.md`；舊產品的中文檔名，例如 `結構圖.md`，仍然可用；資料檔裡的 JSON 欄位不變）。`precheck_all` 已經用 Zunft 自己的產線重建（59 → 4，見[案例](docs/case-studies/two-maintainers.md)），但 harness 整體**還沒有**通過自己的複雜度關卡：仍有 41 個函式超過複雜度 10（ruff C901），也還沒有機制擋住新的超標函式（[#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)）。
 
 歡迎開 issue，也歡迎重現 benchmark。
 
