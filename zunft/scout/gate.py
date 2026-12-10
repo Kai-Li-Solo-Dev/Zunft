@@ -7,13 +7,9 @@ import argparse
 import re
 import shlex
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
-HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
 
 from zunft.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT  # noqa: E402
 from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402

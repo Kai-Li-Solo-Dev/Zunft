@@ -21,12 +21,8 @@ from hypothesis import given, settings, strategies as st
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent   # repo root
-for _p in (str(HERE), str(HERE / "core")):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
 from zunft import config as zunft_config  # noqa: E402
-BIN = Path(zunft_config.find_cli_bin())
+CLI = zunft_config.cli_command()
 
 from zunft.pipeline import keypoints as KP  # noqa: E402
 from zunft.pipeline import audit_kp  # noqa: E402
@@ -157,24 +153,24 @@ def test_invariants_only_patch_and_default_writer(tmp_path):
 
 
 def test_cli_exit_codes_and_e2e_seams(tmp_path):
-    r_unk = subprocess.run([str(BIN), "totally-unknown-cmd"], capture_output=True, text=True)
+    r_unk = subprocess.run([*CLI, "totally-unknown-cmd"], capture_output=True, text=True)
     assert r_unk.returncode != 0
 
     bad_dir = tmp_path / "missing_prep"
     bad_dir.mkdir()
-    r_bad = subprocess.run([str(BIN), "check-prep", str(bad_dir)], capture_output=True, text=True)
+    r_bad = subprocess.run([*CLI, "check-prep", str(bad_dir)], capture_output=True, text=True)
     assert r_bad.returncode != 0
 
     u = _make_valid_unit(tmp_path)
     for sub in ("check-prep", "scaffold-prompts", "precheck", "check-design"):
-        res = subprocess.run([str(BIN), sub, str(u)], capture_output=True, text=True)
+        res = subprocess.run([*CLI, sub, str(u)], capture_output=True, text=True)
         assert res.returncode == 0, f"harness {sub} failed: {res.stdout} {res.stderr}"
 
     (u / "cases_foo.json").write_text(
         json.dumps({"函式": "foo", "題": [{"名字": "only_one", "參數": [1], "預期": 1}]}),
         encoding="utf-8",
     )
-    r_bad_d = subprocess.run([str(BIN), "check-design", str(u)], capture_output=True, text=True)
+    r_bad_d = subprocess.run([*CLI, "check-design", str(u)], capture_output=True, text=True)
     assert r_bad_d.returncode != 0
 
 
@@ -394,13 +390,13 @@ def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
 
     # 5. CLI 英文模式下出錯不噴中文，且提供拼字建議與 --version
     import os
-    cli_bin = zunft_config.find_cli_bin()
+    cli = zunft_config.cli_command()
     env = {**os.environ, "ZUNFT_LANG": "en"}
-    ver = subprocess.run([cli_bin, "--version"], capture_output=True, text=True, env=env)
+    ver = subprocess.run([*cli, "--version"], capture_output=True, text=True, env=env)
     assert ver.returncode == 0 and "zunft 0.1.0" in ver.stdout
-    typo = subprocess.run([cli_bin, "doctr"], capture_output=True, text=True, env=env)
+    typo = subprocess.run([*cli, "doctr"], capture_output=True, text=True, env=env)
     assert typo.returncode != 0 and "Did you mean: doctor" in typo.stderr and "錯誤" not in typo.stderr
-    bad_args = subprocess.run([cli_bin, "init-product"], capture_output=True, text=True, env=env)
+    bad_args = subprocess.run([*cli, "init-product"], capture_output=True, text=True, env=env)
     assert bad_args.returncode != 0 and "Usage: zunft init-product <folder>" in bad_args.stderr and "錯誤" not in bad_args.stderr
 
 

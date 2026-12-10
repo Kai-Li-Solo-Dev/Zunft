@@ -13,16 +13,13 @@
 import ast
 import json
 import subprocess
-import os
 import sys
 from pathlib import Path
 
 JUDGE = Path(__file__).resolve().parent.parent / "judge1" / "core"
-sys.path.insert(0, str(JUDGE))
 from zunft.metrics import plan_check   # noqa: E402
 from zunft import data_dir   # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
 from zunft.pipeline import function_list   # noqa: E402
 from zunft.pipeline import exam   # noqa: E402   （11/29：引擎的報告照每一支的語言選量法）
 
@@ -51,9 +48,7 @@ def pairs(data):
 
 def printed_by(tool, arguments):
     """跑 judge 的一支工具（zunft 套件裡的模組，例 zunft.metrics.complexity），交回它自己印出來的字（原樣）。"""
-    root = str(Path(plan_check.__file__).resolve().parents[2])   # 讓子行程也找得到 zunft 套件（原始碼或安裝版都適用）
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in (root, os.environ.get("PYTHONPATH", "")) if p)}
-    done = subprocess.run([sys.executable, "-m", tool] + arguments, capture_output=True, text=True, env=env)
+    done = subprocess.run([sys.executable, "-m", tool] + arguments, capture_output=True, text=True)
     return (done.stdout + done.stderr).rstrip("\n")
 
 
@@ -277,8 +272,6 @@ def scope_line(folder):
 def engine_report(folder):
     """一個引擎的報告（kai 11/25：報告是為了出了 bug 好回來找）：有哪幾支｜每個函式一行（拿到交出、誰叫誰、多大）｜回來會比較難的｜怎麼回來。
     都是從檔裡讀的事實：每一支的 場.jsonl、每個函式最後一場的程式、簡單分數.py 量的那幾格、對照/ 裡有什麼。誰叫誰是在程式裡找函式的名字。"""
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    sys.path.insert(0, str(JUDGE / "實驗"))
     from zunft.pipeline import passed_functions
     from zunft.metrics import complexity
     parts = sorted((passed_functions.first_time(d), d) for d in folder.iterdir() if d.is_dir() and passed_functions.first_time(d) is not None)
@@ -366,7 +359,6 @@ def py_report(folder_text):
     else:
         lines.append(NONE + "（這個資料夾沒有 原話.md）")
     by_name = sent_runs(folder)
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     from zunft.pipeline import keypoints
     drift = keypoints.check_post_drift(folder) if by_name else {"lines": [], "over_limit": [], "drift_warnings": []}
     if drift["lines"] or drift["over_limit"]:

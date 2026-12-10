@@ -3,8 +3,6 @@ import sys
 from pathlib import Path
 
 THIS_DIR = Path(__file__).resolve().parent
-if str(THIS_DIR) not in sys.path:
-    sys.path.insert(0, str(THIS_DIR))
 
 from zunft.pipeline.kp_prep import *  # noqa: F401,F403
 from zunft.pipeline.kp_prep import data_dir, function_list, passed_functions, exam, complexity  # noqa: F401

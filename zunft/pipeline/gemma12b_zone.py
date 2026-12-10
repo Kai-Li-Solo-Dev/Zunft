@@ -3,14 +3,10 @@ from __future__ import annotations
 
 import shlex
 import subprocess
-import sys
 import time
 import urllib.request
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
 
 from zunft import config as zunft_config  # noqa: E402
 

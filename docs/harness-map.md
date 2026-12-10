@@ -6,7 +6,7 @@
 > "Used by" comes from a static scan of imports and script names. Product code is disposable; **this harness is not**, so this map is meant to be read.
 > 「被誰使用」是靜態掃描 import 和腳本檔名的結果。產品程式碼可以丟，**harness 不能丟**，所以這份地圖是要讓人讀懂的。
 
-**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/`; batch 3a — keypoint and helper modules; batch 3b — Architect, Builder, Auditor and `send.sh`; all into `zunft/pipeline/`; batch 4 — guard, board, status, doctor, init, rules; batch 5 — Scout; batch 6 — CLI / MCP server (`zunft/cli/`) (✅ below). Tests moved to `tests/`. Still in `tools/`: the `bin/zunft` launcher (Phase 3) and two forwarding shims. Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
+**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/`; batch 3a — keypoint and helper modules; batch 3b — Architect, Builder, Auditor and `send.sh`; all into `zunft/pipeline/`; batch 4 — guard, board, status, doctor, init, rules; batch 5 — Scout; batch 6 — CLI / MCP server (`zunft/cli/`) (✅ below). Tests moved to `tests/`. **Phase 3 done:** `tools/` and `zunft_entry.py` are gone; the `zunft` command is `zunft.cli.main:main` (also `python -m zunft`), all `sys.path` manipulation is removed, and identifiers are English. Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
 
 **Status / 狀態**
 - **core**: on the main KP1→KP4 path / 主要產線上
@@ -29,9 +29,8 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 
 | File | What it does | 做什麼 | Used by | Status | Refactor |
 |---|---|---|---|---|---|
-| `bin/zunft` | Command-line entry: lists commands, prints help, dispatches to `server.py` | 命令列入口：列出指令、印說明、轉給 `server.py` | `zunft_entry.py` | support | Phase 3: becomes `zunft.cli.main` |
-| `bin/harness` | Older name for the same CLI | 同一個 CLI 的舊名字 | — | support | Phase 3: decide keep/remove |
-| `server.py` → **`zunft/cli/server.py`** ✅ | Registry of every command (`TOOLS`) and their implementations; also an MCP server | 所有指令的登記表（`TOOLS`）與實作；也是 MCP server | `bin/zunft` | core | moved; `tools/cli/server.py` kept as a forwarding shim for MCP configs that run it by path |
+| `bin/zunft` → **`zunft/cli/main.py`** ✅ | Command-line entry (`zunft = zunft.cli.main:main`; `python -m zunft` via `zunft/__main__.py`) | 命令列入口 | console script | support | done |
+| `server.py` → **`zunft/cli/server.py`** ✅ | Registry of every command (`TOOLS`) and their implementations; also an MCP server | 所有指令的登記表（`TOOLS`）與實作；也是 MCP server | `bin/zunft` | core | moved; old-path shim removed in Phase 3 (run `python -m zunft.cli.server`) |
 | `fact_report.py` → **`zunft/cli/fact_report.py`** ✅ | Assembles the factual report for one Builder run (`zunft report`) | 把一場 Builder 執行的事實整理成報告 | `server.py` | support | moved |
 | `test_*.py` → **`tests/`** ✅ | All harness tests now live in `tests/` (Chinese-named ones renamed: `test_考` → `test_exam`, `test_關鍵點` → `test_keypoints`, `test_函式清單` → `test_function_list`, `test_已有的函式` → `test_passed_functions`, `test_看設計` → `test_design_mirror`) | 所有 harness 測試都在 `tests/` | CI | test | done |
 
@@ -85,7 +84,7 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 
 | File | What it does | 做什麼 | Used by | Status | Refactor |
 |---|---|---|---|---|---|
-| `guard.py` → **`zunft/guard/guard.py`** ✅ | Git guard: tracks accepted changes by commit and staged tree | Git 防護：依 commit 與暫存樹追蹤已接受的變更 | `server.py`, `status_io.py`, `zunft_init.py` | core | moved; `tools/product_guard/guard.py` kept as a forwarding shim for hooks installed earlier |
+| `guard.py` → **`zunft/guard/guard.py`** ✅ | Git guard: tracks accepted changes by commit and staged tree | Git 防護：依 commit 與暫存樹追蹤已接受的變更 | `server.py`, `status_io.py`, `zunft_init.py` | core | moved; old-path shim removed in Phase 3 (`zunft init-product` repoints old hooks) |
 | `gitconfig` → **`zunft/guard/gitconfig`** ✅ | Example config-based hook for Git 2.54+ | Git 2.54+ 的設定式 hook 範例 | — | support | move |
 
 ## `tools/scout_bench/` → `zunft/scout/` ✅

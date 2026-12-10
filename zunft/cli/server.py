@@ -15,15 +15,6 @@ import os
 import sys
 from pathlib import Path
 
-# Transitional (#15 phase 2): the harness is moving from tools/ into the `zunft` package.
-# Make the package importable here and in every subprocess, whether running from a source
-# checkout (tools/ -> repo root) or an installed wheel (zunft_runtime/ -> site-packages).
-_ZUNFT_ROOT = Path(__file__).resolve().parents[2]
-if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists():
-    if str(_ZUNFT_ROOT) not in sys.path:
-        sys.path.insert(0, str(_ZUNFT_ROOT))
-    if str(_ZUNFT_ROOT) not in os.environ.get("PYTHONPATH", "").split(os.pathsep):
-        os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(_ZUNFT_ROOT), os.environ.get("PYTHONPATH", "")) if p)
 from zunft.cli import fact_report   # noqa: E402
 
 
@@ -71,9 +62,6 @@ SENT_DESIGN = "設計_送出時.json"
 
 def design_section(folder, name):
     """設計.md / design.md 裡一個函式的那一段（委託給 judge1/關鍵點.py 唯一解析器）。沒有就是 ""。"""
-    j1_dir = str(Path(__file__).resolve().parent.parent / "judge1")
-    if j1_dir not in sys.path:
-        sys.path.insert(0, j1_dir)
     from zunft import paths as zunft_paths
     path = zunft_paths.find_design(Path(folder))
     if not path.exists():
@@ -91,9 +79,6 @@ def _score_file(path_str):
     if not p.is_file():
         raise ValueError("沒有這個檔：{}".format(path_str))
     code = p.read_text(encoding="utf-8")
-    exp_dir = str(Path(__file__).resolve().parent.parent / "judge1" / "core")
-    if exp_dir not in sys.path:
-        sys.path.insert(0, exp_dir)
     from zunft.metrics import complexity   # noqa: E402
 
     ext = p.suffix.lower()
@@ -162,7 +147,7 @@ def run_send(arguments):
     section = design_section(folder, name)
     runs = folder / "場.jsonl"
     before = runs.read_text(encoding="utf-8").count("\n") if runs.exists() else 0
-    done = subprocess.run([str(SEND), prompt, cases], capture_output=True, text=True)
+    done = subprocess.run([str(SEND), prompt, cases], capture_output=True, text=True, env={**os.environ, "ZUNFT_PYTHON": sys.executable})
     after = runs.read_text(encoding="utf-8").count("\n") if runs.exists() else 0
     if name and after > before:   # 真的送出、記了一場：記下送出時設計那一段
         record = folder / SENT_DESIGN
@@ -186,7 +171,6 @@ def run_try(arguments):
     for value in (code, prompt, cases):
         if not Path(value).exists():
             raise ValueError("找不到這個檔：{}".format(value))
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     from zunft.pipeline import passed_functions
     from zunft.pipeline import exam
     name = json.loads(Path(cases).read_text(encoding="utf-8"))["函式"]
@@ -308,9 +292,7 @@ def run_build(arguments):
     if not (folder_path / "場.jsonl").exists() and not is_engine:
         raise ValueError("這個資料夾沒有 場.jsonl（還沒有函式送過）：{}".format(folder_path))
     _kp_mod().check_ready_to_build(folder_path)
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1" / "core"))
     from zunft import data_dir
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     from zunft.pipeline import exam
     lang = exam.language_of(folder_path)
     if lang == "rust":
@@ -417,15 +399,11 @@ def run_design(arguments):
     folder = arguments.get("folder")
     if not isinstance(folder, str) or folder == "":
         raise ValueError("folder 要給這支 py 的資料夾（裡面有 原話.md 和 設計.md）")
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     from zunft.pipeline import design_mirror
     return design_mirror.look(folder)
 
 
 def _kp_mod():
-    j1_dir = str(Path(__file__).resolve().parent.parent / "judge1")
-    if j1_dir not in sys.path:
-        sys.path.insert(0, j1_dir)
     from zunft.pipeline import keypoints
     return keypoints
 
@@ -468,9 +446,6 @@ def run_scaffold_prompts(arguments):
 
 
 def run_cost(arguments):
-    jdir = str(Path(__file__).resolve().parent.parent / "judge1")
-    if jdir not in sys.path:
-        sys.path.insert(0, jdir)
     from zunft import cost_log
     folder = str(arguments.get("folder") or ".").strip() or "."
     summary = cost_log.summarize_cost(folder)
@@ -514,7 +489,7 @@ def run_build_unit(arguments):
     for fn_name in todo_fns:
         p_file = folder / f"prompt_{fn_name}.txt"
         c_file = folder / f"cases_{fn_name}.json"
-        done = subprocess.run(["bash", str(SEND), str(p_file), str(c_file)], capture_output=True, text=True)
+        done = subprocess.run(["bash", str(SEND), str(p_file), str(c_file)], capture_output=True, text=True, env={**os.environ, "ZUNFT_PYTHON": sys.executable})
         out_txt = (done.stdout + done.stderr).rstrip("\n")
         if done.returncode != 0:
             failed_rc = done.returncode
@@ -619,9 +594,6 @@ def run_gate_tool(arguments):
 def run_status_tool(arguments):
     """產出多產品標準 3 層狀態 JSON（Product → Units[] → Stages[6] ＋ Doctor ＋ Hardware）。"""
     import shlex
-    j1 = str(Path(__file__).resolve().parent.parent / "judge1")
-    if j1 not in sys.path:
-        sys.path.insert(0, j1)
     from zunft import status_io  # noqa: E402
     raw = str(arguments.get("repos") or "").strip()
     paths = shlex.split(raw) if raw else None
@@ -643,9 +615,6 @@ def run_board_tool(arguments):
 def run_doctor_tool(arguments):
     """環境一鍵健檢（Python / git / ruff / zunft.toml / data_dir / 4 模型槽 / product_guard）。"""
     import shlex
-    j1 = str(Path(__file__).resolve().parent.parent / "judge1")
-    if j1 not in sys.path:
-        sys.path.insert(0, j1)
     from zunft import doctor as zunft_doctor  # noqa: E402
     raw = str(arguments.get("options") or "").strip()
     parts = shlex.split(raw) if raw else []
@@ -660,9 +629,6 @@ def run_doctor_tool(arguments):
 
 def run_init_product_tool(arguments):
     """一鍵建立 Zunft 標準產品骨架（結構圖.md、產品驗收.json、py工作/、舊摘要/、AGENTS.md、product_guard hook）。"""
-    j1 = str(Path(__file__).resolve().parent.parent / "judge1")
-    if j1 not in sys.path:
-        sys.path.insert(0, j1)
     from zunft import init_product as zunft_init  # noqa: E402
     folder = str(arguments.get("folder") or "").strip()
     if not folder:
@@ -672,9 +638,6 @@ def run_init_product_tool(arguments):
 
 def run_init_unit_tool(arguments):
     """一鍵建立標準單元骨架（原話.md、模式.txt、import.txt、外面/），開箱即過 KP1 check-prep。"""
-    j1 = str(Path(__file__).resolve().parent.parent / "judge1")
-    if j1 not in sys.path:
-        sys.path.insert(0, j1)
     from zunft import init_product as zunft_init  # noqa: E402
     folder = str(arguments.get("folder") or "").strip()
     if not folder:
@@ -684,9 +647,6 @@ def run_init_unit_tool(arguments):
 
 def run_lang_tool(arguments):
     """檢視可選語言清單，或切換 CLI 與 Board 預設語系（en / zh-TW）。"""
-    j1 = str(Path(__file__).resolve().parent.parent / "judge1")
-    if j1 not in sys.path:
-        sys.path.insert(0, j1)
     from zunft import config as zunft_config  # noqa: E402
     wanted = str(arguments.get("lang") or "").strip()
     if not wanted:
@@ -709,9 +669,6 @@ def run_lang_tool(arguments):
 def run_rules_tool(arguments):
     """查看、調整或一鍵回復專案的紀律層級規則（strict / guarded_limit / shell / sandbox）。"""
     import shlex
-    j1 = str(Path(__file__).resolve().parent.parent / "judge1")
-    if j1 not in sys.path:
-        sys.path.insert(0, j1)
     from zunft import config as zunft_config  # noqa: E402
     from zunft import rules as zunft_rules  # noqa: E402
     raw = str(arguments.get("options") or "").strip()

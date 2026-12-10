@@ -463,17 +463,20 @@ def test_hook_pointing_at_a_missing_guard_is_reported_and_repaired(tmp_path):
     assert status_io._has_guard_hook(repo)
 
 
-def test_init_product_moves_old_shim_hooks_to_the_current_guard(tmp_path):
-    """Hooks still running the forwarding shim (tools/product_guard/guard.py) are repointed, so the shim can go."""
+def test_init_product_repoints_hooks_running_another_guard(tmp_path):
+    """A hook running some other, still-existing guard.py (e.g. an older checkout or the old
+    tools/product_guard/guard.py shim) is repointed at the current guard."""
     from zunft import init_product as zunft_init  # noqa: E402
     from zunft import status_io  # noqa: E402
 
     repo = tmp_path / "products" / "app"
     zunft_init.init_product(str(repo))
-    shim = Path(__file__).resolve().parents[1] / "tools" / "product_guard" / "guard.py"
+    other = tmp_path / "old_checkout" / "tools" / "product_guard" / "guard.py"
+    other.parent.mkdir(parents=True)
+    other.write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
     hook = repo / ".git" / "hooks" / "reference-transaction"
-    hook.write_text(f"#!/bin/sh\nexec {sys.executable} {shim} hook \"$@\"\n", encoding="utf-8")
-    assert status_io._has_guard_hook(repo)          # the shim still works today
+    hook.write_text(f"#!/bin/sh\nexec {sys.executable} {other} hook \"$@\"\n", encoding="utf-8")
+    assert status_io._has_guard_hook(repo)          # it exists, so it counts as installed
 
     res = zunft_init.init_product(str(repo))
     assert res["guard_hook"].startswith("updated"), res["guard_hook"]

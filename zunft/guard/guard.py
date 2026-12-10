@@ -11,12 +11,6 @@ import subprocess
 import sys
 import tomllib
 
-# Transitional (#15 phase 2): guard.py also runs on its own as a Git hook, so make the `zunft`
-# package importable (source checkout: repo root; installed wheel: site-packages).
-_ZUNFT_ROOT = Path(__file__).resolve().parents[2]
-if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists() and str(_ZUNFT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ZUNFT_ROOT))
-
 
 def git(*args):
     return subprocess.check_output(["git", *args])
@@ -460,7 +454,6 @@ def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths):
 
 
 def review(unit):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "judge1"))
     from zunft.pipeline import keypoints as kp
     folder = Path(unit).resolve()
     print(kp.check_prep(folder))

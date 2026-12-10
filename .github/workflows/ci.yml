@@ -61,6 +61,10 @@ jobs:
           python -m venv /tmp/zunft_wheel_venv
           /tmp/zunft_wheel_venv/bin/pip install --no-deps .
           /tmp/zunft_wheel_venv/bin/zunft --version
+          # every package and data file must be in the wheel, not only the entry point
+          /tmp/zunft_wheel_venv/bin/python -m zunft --version
+          /tmp/zunft_wheel_venv/bin/python -c "import zunft.cli.server, zunft.pipeline.keypoints, zunft.guard.guard, zunft.board.server, zunft.metrics.plan_check; import importlib.resources as r; assert r.files('zunft.pipeline').joinpath('send.sh').is_file() and r.files('zunft.board').joinpath('board.html').is_file()"
+          W=$(mktemp -d) && (cd "$W" && ZUNFT_DATA_DIR="$W" /tmp/zunft_wheel_venv/bin/zunft init-product ./app && ZUNFT_DATA_DIR="$W" /tmp/zunft_wheel_venv/bin/zunft init-unit ./app/units/core_unit && PATH="/tmp/zunft_wheel_venv/bin:$PATH" ZUNFT_DATA_DIR="$W" /tmp/zunft_wheel_venv/bin/zunft check-prep ./app/units/core_unit)
       - name: Run ruff static checks
         run: |
           ruff check --select F841,SIM115 \
@@ -71,19 +75,19 @@ jobs:
             zunft/rules.py \
             zunft/status_io.py \
             zunft/board/server.py \
-            tools/judge1/test_board_security.py \
+            tests/test_board_security.py \
             zunft/guard/guard.py \
             zunft/cli/server.py \
-            tools/cli/bin/zunft \
+            zunft/cli/main.py \
             tests/test_cli_functional.py
       - name: Check for undefined names across the whole harness
         run: |
           # The ruff step above only lints a fixed list of files; this catches load-time
-          # crashes such as a missing import anywhere in zunft/ or tools/.
-          ruff check --select F821,F822,F823 zunft tools tests tools/cli/bin/zunft
+          # crashes such as a missing import anywhere in zunft/ or tests/.
+          ruff check --select F821,F822,F823 zunft tests
       - name: Run bandit High severity security scan
         run: |
-          bandit -r -lll -q zunft tools/judge1 tools/cli tools/product_guard
+          bandit -r -lll -q zunft
 
   cross-platform:
     runs-on: ${{ matrix.os }}

@@ -24,6 +24,6 @@ For controlled, same-task evidence (including runs where Zunft lost), see [`benc
 
 ## Honest Status: The Harness Itself Is Still on the Wrong Side of Its Own Rule
 
-Zunft's own `tools/` codebase has **not** passed through its own gate yet: it is currently ~12,169 non-empty lines across 56 Python files, with **110 functions over CC 10** (22%). The worst function in the harness today is `precheck_all` in `tools/judge1/kp_precheck.py` (225 lines, ~CC 112), followed by `parse_design_md` (~CC 67), `run_direct` (~CC 55), and `run_build` (~CC 51).
+Zunft's own harness codebase (then under `tools/`, now the `zunft/` package) has **not** passed through its own gate yet: it is currently ~12,169 non-empty lines across 56 Python files, with **110 functions over CC 10** (22%). The worst function in the harness today is `precheck_all` in `zunft/pipeline/kp_precheck.py` (225 lines, ~CC 112), followed by `parse_design_md` (~CC 67), `run_direct` (~CC 55), and `run_build` (~CC 51).
 
 Refactoring the harness itself into a clean package and bringing it under the same discipline it enforces on product units is tracked in [Issue #15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15).
