@@ -1,0 +1,18 @@
+# 範例
+
+> [English](README.md) | **繁體中文**
+
+## 索引
+
+每個範例 `core/` 裡的所有函式都由盲建的 Builder 寫成，零手動修改；每個範例都附上結構圖、spec、測試案例和審核報告。
+
+| 範例 | 語言 | 參考對象 |
+|---|---|---|
+| [`mini-just`](../examples/mini-just/) — 任務執行規劃器 | Rust + Python + TS | casey/just |
+| [`local-vault`](../examples/local-vault/) — Markdown 筆記引擎 | Rust + TS | Obsidian 式筆記庫 |
+| [`focus-log`](../examples/focus-log/) — 專注計時與工作日誌（本機模型） | Python | Timewarrior |
+| [`bill-split`](../examples/bill-split/) — 分帳工具 | TS | Splitwise / Spliit |
+| [`env-lint`](../examples/env-lint/) — `.env` 檢查工具 | Go | dotenv-linter |
+| [`semver-check`](../examples/semver-check/) — caret 範圍比對 | Rust | dtolnay/semver |
+
+`sub-ledger`、`log-pulse` 和 `mini-tokei` 是 benchmark 的受測對象，見 [`benchmarks/`](../benchmarks/)。支援的單元語言：Python、TypeScript、Go、Rust、C。
