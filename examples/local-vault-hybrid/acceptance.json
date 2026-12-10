@@ -1,0 +1,23 @@
+{
+  "case": "local-vault-hybrid Phase 1 E2E (Rust md_core + link_core <-> TypeScript graph_core + search_core)",
+  "method": "real_run",
+  "command": "rustc --edition 2021 --test rust_cli.rs -o /tmp/local_vault_hybrid_rust_test && /tmp/local_vault_hybrid_rust_test && node test_local_vault.ts",
+  "expected": {
+    "rust_unit_tests": "1 passed; 0 failed",
+    "e2e_ts_runner": "PASS local-vault-hybrid E2E (Rust md_core + link_core <-> TypeScript graph_core + search_core)",
+    "note_count": 3,
+    "link_count": 2,
+    "broken_link_count": 1,
+    "orphan_count": 1,
+    "rename_preserves_code_blocks": true
+  },
+  "actual": {
+    "rust_unit_tests": "1 passed; 0 failed",
+    "e2e_ts_runner": "PASS local-vault-hybrid E2E (Rust md_core + link_core <-> TypeScript graph_core + search_core)",
+    "note_count": 3,
+    "link_count": 2,
+    "broken_link_count": 1,
+    "orphan_count": 1,
+    "rename_preserves_code_blocks": true
+  }
+}

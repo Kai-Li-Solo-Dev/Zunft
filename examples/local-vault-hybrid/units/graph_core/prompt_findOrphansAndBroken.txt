@@ -1,0 +1,26 @@
+task = {
+    "def": 'export function findOrphansAndBroken(notes: ParsedNote[], graph: VaultGraph): { orphans: string[]; broken: BrokenLink[] }',
+    "gets": 'notes: ParsedNote[], graph: VaultGraph',
+    "returns": '`{ orphans: string[]; broken: BrokenLink[] }`，其中 `BrokenLink = { source: string; target: string }`。',
+    "example": '輸入 `notes = [{ title: "Home", key: "home", links: [{ target: "Project Alpha", normalized: "project alpha", display: "Alpha" }], tags: ["index"] }, { title: "Project Alpha", key: "project alpha", links: [], tags: [] }]`，`graph = { outgoing: { "home": ["project alpha"], "project alpha": [] }, backlinks: { "home": [], "project alpha": ["home"] } }` -> 輸出 `{ orphans: [], broken: [] }`。；輸入 `notes = [{ title: "A", key: "a", links: [{ target: "Missing", normalized: "missing", display: "Missing" }], tags: [] }, { title: "B", key: "b", links: [], tags: [] }]`，`graph = { outgoing: { "a": [], "b": [] }, backlinks: { "a": [], "b": [] } }` -> 輸出 `{ orphans: ["a", "b"], broken: [{ source: "a", target: "missing" }] }`。；輸入 `notes = []`，`graph = { outgoing: {}, backlinks: {} }` -> 輸出 `{ orphans: [], broken: [] }`。',
+    "called_by": 'summarizeVault',
+}
+
+must_do = [
+    {"what": '1. `const keys = new Set(notes.map(n => n.key))`。'},
+    {"what": '2. `const orphans: string[] = []`'},
+    {"what": '遍歷 `notes`：若 `(graph.outgoing[note.key] ?? []).length === 0` 且 `(graph.backlinks[note.key] ?? []).length === 0`，則 `orphans.push(note.key)`。'},
+    {"what": '3. `orphans.sort()`（無 comparator）。'},
+    {"what": '4. `const seen = new Set<string>()`'},
+    {"what": '`const broken: BrokenLink[] = []`'},
+    {"what": r'遍歷 `notes`，對每個 `link of note.links`：若 `!keys.has(link.normalized)`，令 `id = note.key + "\u0000" + link.normalized`'},
+    {"what": '若 `!seen.has(id)`，則 `seen.add(id)` 且 `broken.push({ source: note.key, target: link.normalized })`（同一 source+target 只保留一次）。'},
+    {"what": '5. 排序 `broken`：比較器先比 `source`（用 `<` / `>`），相等再比 `target`（用 `<` / `>`），返回 -1 / 1 / 0。'},
+    {"what": '6. 返回 `{ orphans, broken }`。'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

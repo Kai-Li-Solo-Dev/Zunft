@@ -1,0 +1,75 @@
+{
+ "函式": "escape_html",
+ "題": [
+  {
+   "名字": "empty_string",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "String::new()"
+  },
+  {
+   "名字": "plain_text_unchanged",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"plain\""
+   ],
+   "預期": "\"plain\".to_string()"
+  },
+  {
+   "名字": "escape_all_special_chars",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"a & b < c > d \\\" e\""
+   ],
+   "預期": "\"a &amp; b &lt; c &gt; d &quot; e\".to_string()"
+  },
+  {
+   "名字": "single_quote_not_escaped",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"'\""
+   ],
+   "預期": "\"'\".to_string()"
+  },
+  {
+   "名字": "already_escaped_ampersand",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"&amp;\""
+   ],
+   "預期": "\"&amp;amp;\".to_string()"
+  },
+  {
+   "名字": "multibyte_utf8_preserved",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"héllo 世界\""
+   ],
+   "預期": "\"héllo 世界\".to_string()"
+  },
+  {
+   "名字": "mixed_special_with_single_quote",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\"'<&>\\\"\""
+   ],
+   "預期": "\"'&lt;&amp;&gt;&quot;\".to_string()"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+task = {
+    "def": 'export function searchNotes(notes: SearchableNote[], query: string): SearchHit[]',
+    "gets": '`notes: SearchableNote[]`, `query: string`',
+    "returns": '`SearchHit[]`',
+    "example": '`searchNotes([{ key: "home", title: "Home", body: "See [[Project Alpha|Alpha]] #index", tags: ["index"] }, { key: "project alpha", title: "Project Alpha", body: "Details & **bold**", tags: [] }], "alpha")` → `[{ key: "project alpha", title: "Project Alpha", score: 10 }, { key: "home", title: "Home", score: 1 }]`（title 命中 +10 排在 body 命中 +1 前）。；`searchNotes(notes, "  ")` → `[]`（无 token）。；`searchNotes(notes, "alpha bold")` → 只有 `project alpha` 同时命中两个 token：title 命中 `alpha` +10，body 命中 `bold` +1 → `[{ key: "project alpha", title: "Project Alpha", score: 11 }]`。；`searchNotes("not array", "x")` → 抛出 `Error("notes must be an array")`。；`searchNotes([], 123)` → 抛出 `Error("query must be a string")`。',
+    "called_by": 'filterByTag',
+}
+
+must_do = [
+    {"what": '若 `!Array.isArray(notes)` 则 `throw new Error("notes must be an array")`'},
+    {"what": '若 `typeof query !== "string"` 则 `throw new Error("query must be a string")`'},
+    {"what": r'`tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean)`，若 `tokens.length === 0` 则 `return []`'},
+    {"what": '對每個 `note`，令 `t = note.title.toLowerCase()`、`b = note.body.toLowerCase()`，計算 `scores = tokens.map(tok => Number(t.includes(tok)) * 10 + Number(b.includes(tok)))`，若 `scores.every(s => s > 0)` 則加入 `{ key: note.key, title: note.title, score: scores.reduce((a, c) => a + c, 0) }`'},
+    {"what": '依 `(b.score - a.score) || (Number(a.key > b.key) - Number(a.key < b.key))` 排序回傳。'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "structure": 'Keep structure flat and simple (compare winner B: 路數=7, 巢狀=2, 行數=15, 結構：判斷 3、迴圈 1；最長的一行 101 字): 路數 7、巢狀 2、行數 15（勝出：B）\nReference flat layout from compare winner (keep equivalent simplicity):\nexport function searchNotes(notes: SearchableNote[], query: string): SearchHit[] {\n  if (!Array.isArray(notes) || typeof query !== "string") throw new Error("invalid input");\n  const tokens = query.trim().toLowerCase().split(/\\s+/).filter(Boolean);\n  if (tokens.length === 0) return [];\n  const hits: SearchHit[] = [];\n  for (const n of notes) {\n    const t = n.title.toLowerCase();\n    const b = n.body.toLowerCase();\n    const scores = tokens.map((tok) => Number(t.includes(tok)) * 10 + Number(b.includes(tok)));\n    if (scores.every((s) => s > 0)) {\n      hits.push({ key: n.key, title: n.title, score: scores.reduce((a, c) => a + c, 0) });\n    }\n  }\n  return hits.sort((a, b) => (b.score - a.score) || (Number(a.key > b.key) - Number(a.key < b.key)));\n}',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   export function filterByTag(notes: SearchableNote[], tag: string): SearchableNote[]: gets `notes: SearchableNote[]`, `tag: string`; returns `SearchableNote[]`
+#     e.g. `filterByTag([{ key: "home", title: "Home", body: "", tags: ["index"] }, { key: "project alpha", title: "Project Alpha", body: "", tags: ["work"] }], "#Index")` → `[{ key: "home", title: "Home", body: "", tags: ["index"] }]`（trim + 去 `#` + 小写后为 `"index"`）。；`filterByTag(notes, "  #  ")` → `[]`（归一化后为空）。；`filterByTag(notes, "WORK")` → 返回 `project alpha` 那条（tag 小写比较）。；`filterByTag(null, "x")` → 抛出 `Error("notes must be an array")`。；`filterByTag([], 42)` → 抛出 `Error("tag must be a string")`。
+
+# job: write the TypeScript function in task. Do each item in must_do.

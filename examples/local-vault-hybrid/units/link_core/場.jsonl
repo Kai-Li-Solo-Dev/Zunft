@@ -1,0 +1,12 @@
+{"函式": "normalize_note_key", "場": "j1-normalize_note_key-1210-144415-1", "時間": "2026-12-10 14:44", "全過": true, "結束碼": 0, "模型": "Gemma 4 E4B IT (壬 LoRA)"}
+{"函式": "extract_links_and_tags", "場": "j1-extract_links_and_tags-1210-144434-1", "時間": "2026-12-10 14:45", "全過": true, "結束碼": 0, "模型": "Gemma 4 E4B IT (壬 LoRA)"}
+{"函式": "rewrite_renamed_links", "場": "j1-rewrite_renamed_links-1210-144521-1", "時間": "2026-12-10 14:47", "全過": false, "結束碼": 1, "模型": "Gemma 4 E4B IT (壬 LoRA)"}
+{"函式": "extract_links_and_tags", "場": "j1-extract_links_and_tags-1210-144941-1", "時間": "2026-12-10 14:50", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017（顯卡忙線備援）"}
+{"函式": "rewrite_renamed_links", "場": "j1-rewrite_renamed_links-1210-145002-1", "時間": "2026-12-10 14:51", "全過": false, "結束碼": 1, "模型": "Gemma 4 E4B IT (壬 LoRA)"}
+{"函式": "extract_links_and_tags", "場": "j1-extract_links_and_tags-1210-145242-1", "時間": "2026-12-10 14:53", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "rewrite_renamed_links", "場": "j1-rewrite_renamed_links-1210-145315-1", "時間": "2026-12-10 14:53", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "extract_links_and_tags", "場": "j1-extract_links_and_tags-1210-150005-1", "時間": "2026-12-10 15:00", "全過": false, "結束碼": 1, "模型": "DeepSeek 1017"}
+{"函式": "extract_links_and_tags", "場": "j1-extract_links_and_tags-1210-150142-1", "時間": "2026-12-10 15:01", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}
+{"函式": "rewrite_renamed_links", "場": "j1-rewrite_renamed_links-1210-150150-1", "時間": "2026-12-10 15:02", "全過": false, "結束碼": 1, "模型": "DeepSeek 1017"}
+{"函式": "rewrite_renamed_links", "場": "j1-rewrite_renamed_links-1210-150345-1", "時間": "2026-12-10 15:03", "全過": false, "結束碼": 1, "模型": "DeepSeek 1017"}
+{"函式": "rewrite_renamed_links", "場": "j1-rewrite_renamed_links-1210-150526-1", "時間": "2026-12-10 15:05", "全過": true, "結束碼": 0, "模型": "DeepSeek 1017"}

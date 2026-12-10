@@ -1,0 +1,22 @@
+task = {
+    "def": 'export function filterByTag(notes: SearchableNote[], tag: string): SearchableNote[]',
+    "gets": '`notes: SearchableNote[]`, `tag: string`',
+    "returns": '`SearchableNote[]`',
+    "example": '`filterByTag([{ key: "home", title: "Home", body: "", tags: ["index"] }, { key: "project alpha", title: "Project Alpha", body: "", tags: ["work"] }], "#Index")` → `[{ key: "home", title: "Home", body: "", tags: ["index"] }]`（trim + 去 `#` + 小写后为 `"index"`）。；`filterByTag(notes, "  #  ")` → `[]`（归一化后为空）。；`filterByTag(notes, "WORK")` → 返回 `project alpha` 那条（tag 小写比较）。；`filterByTag(null, "x")` → 抛出 `Error("notes must be an array")`。；`filterByTag([], 42)` → 抛出 `Error("tag must be a string")`。',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '若 `!Array.isArray(notes)` 则 `throw new Error("notes must be an array")`'},
+    {"what": '若 `typeof tag !== "string"` 则 `throw new Error("tag must be a string")`'},
+    {"what": '`normalized = tag.trim()`，若 `normalized` 以 `"#"` 开头则 `normalized = normalized.slice(1)`，`normalized = normalized.toLowerCase()`，若 `normalized.length === 0` 则 `return []`'},
+    {"what": '`result = notes.filter(note => note.tags.some(t => t.toLowerCase() === normalized))`'},
+    {"what": '对 `result` 排序：`a.key < b.key ? -1 : a.key > b.key ? 1 : 0`'},
+    {"what": '`return result`。'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

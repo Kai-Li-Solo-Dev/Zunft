@@ -1,0 +1,126 @@
+{
+ "函式": "extract_links_and_tags",
+ "題": [
+  {
+   "名字": "design_example_fence_and_inline_code",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"# Home\\nSee [[Project Alpha|Alpha]] #index\\n`[[Ignored]] #nope`\\n```\\n[[Ignored]] #nope\\n```\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"Project Alpha\".to_string(), normalized: \"project alpha\".to_string(), display: \"Alpha\".to_string() }], tags: vec![\"index\".to_string()] }"
+  },
+  {
+   "名字": "empty_target_skipped_and_empty_alias",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[ |Alias]] [[Foo|]] [[Bar]]\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"Foo\".to_string(), normalized: \"foo\".to_string(), display: \"\".to_string() }, WikiLink { target: \"Bar\".to_string(), normalized: \"bar\".to_string(), display: \"Bar\".to_string() }], tags: vec![] }"
+  },
+  {
+   "名字": "inline_code_and_tag_charset",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"`[[Ignored]] #nope` [[Beta]] #tag #Tag #tag/sub\\nfoo#no #yes! #a-b/c_1\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"Beta\".to_string(), normalized: \"beta\".to_string(), display: \"Beta\".to_string() }], tags: vec![\"a-b/c_1\".to_string(), \"tag\".to_string(), \"tag/sub\".to_string(), \"yes\".to_string()] }"
+  },
+  {
+   "名字": "fenced_code_with_leading_spaces",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"  ```\\n[[Ignored]] #nope\\n  ```\\n[[Kept]] #yes\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"Kept\".to_string(), normalized: \"kept\".to_string(), display: \"Kept\".to_string() }], tags: vec![\"yes\".to_string()] }"
+  },
+  {
+   "名字": "first_word_after_backtick_requires_whitespace",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"`code`#tag #yes `[[Ignored]]` #no\""
+   ],
+   "預期": "NoteMeta { links: vec![], tags: vec![\"no\".to_string(), \"yes\".to_string()] }"
+  },
+  {
+   "名字": "wiki_link_cannot_span_backtick",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[Foo`Bar]] [[Baz]]\""
+   ],
+   "預期": "NoteMeta { links: vec![], tags: vec![] }"
+  },
+  {
+   "名字": "multiple_links_and_empty_target",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[A]] [[ |Alias]] [[B|Bee]] [[C]]\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"A\".to_string(), normalized: \"a\".to_string(), display: \"A\".to_string() }, WikiLink { target: \"B\".to_string(), normalized: \"b\".to_string(), display: \"Bee\".to_string() }, WikiLink { target: \"C\".to_string(), normalized: \"c\".to_string(), display: \"C\".to_string() }], tags: vec![] }"
+  },
+  {
+   "名字": "tag_charset_dedup_sorted",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"#b #a #A #a-b/c_1 #a.b #\""
+   ],
+   "預期": "NoteMeta { links: vec![], tags: vec![\"a\".to_string(), \"a-b/c_1\".to_string(), \"b\".to_string()] }"
+  },
+  {
+   "名字": "hash_inside_wikilink_word_still_tag",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"[[Foo #tag]]\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"Foo #tag\".to_string(), normalized: \"foo #tag\".to_string(), display: \"Foo #tag\".to_string() }], tags: vec![\"tag\".to_string()] }"
+  },
+  {
+   "名字": "normalized_target_with_md_and_spaces",
+   "reqs": [
+    1,
+    2
+   ],
+   "參數": [
+    "\"[[ Project   Alpha.MD | Alias ]] #Tag\""
+   ],
+   "預期": "NoteMeta { links: vec![WikiLink { target: \"Project   Alpha.MD\".to_string(), normalized: \"project alpha\".to_string(), display: \"Alias\".to_string() }], tags: vec![\"tag\".to_string()] }"
+  },
+  {
+   "名字": "empty_source",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"\""
+   ],
+   "預期": "NoteMeta { links: vec![], tags: vec![] }"
+  },
+  {
+   "名字": "only_fenced_code",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"```\\n[[Ignored]] #nope\\n```\""
+   ],
+   "預期": "NoteMeta { links: vec![], tags: vec![] }"
+  }
+ ]
+}

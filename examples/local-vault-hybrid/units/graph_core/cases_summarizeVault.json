@@ -1,0 +1,291 @@
+{
+ "函式": "summarizeVault",
+ "題": [
+  {
+   "名字": "設計範例：基本統計",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "title": "Home",
+      "key": "home",
+      "links": [
+       {
+        "target": "Project Alpha",
+        "normalized": "project alpha",
+        "display": "Alpha"
+       }
+      ],
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "title": "Project Alpha",
+      "key": "project alpha",
+      "links": [],
+      "tags": []
+     }
+    ],
+    {
+     "outgoing": {
+      "home": [
+       "project alpha"
+      ],
+      "project alpha": []
+     },
+     "backlinks": {
+      "home": [],
+      "project alpha": [
+       "home"
+      ]
+     }
+    }
+   ],
+   "預期": {
+    "note_count": 2,
+    "link_count": 1,
+    "broken_link_count": 0,
+    "orphan_count": 0,
+    "tag_counts": {
+     "index": 1
+    }
+   }
+  },
+  {
+   "名字": "設計範例：同一筆記重複 tag 只計一次",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "title": "A",
+      "key": "a",
+      "links": [
+       {
+        "target": "Missing",
+        "normalized": "missing",
+        "display": "Missing"
+       }
+      ],
+      "tags": [
+       "x",
+       "x",
+       "y"
+      ]
+     },
+     {
+      "title": "B",
+      "key": "b",
+      "links": [],
+      "tags": [
+       "y"
+      ]
+     }
+    ],
+    {
+     "outgoing": {
+      "a": [],
+      "b": []
+     },
+     "backlinks": {
+      "a": [],
+      "b": []
+     }
+    }
+   ],
+   "預期": {
+    "note_count": 2,
+    "link_count": 0,
+    "broken_link_count": 1,
+    "orphan_count": 2,
+    "tag_counts": {
+     "x": 1,
+     "y": 2
+    }
+   }
+  },
+  {
+   "名字": "空筆記與空圖",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    {
+     "outgoing": {},
+     "backlinks": {}
+    }
+   ],
+   "預期": {
+    "note_count": 0,
+    "link_count": 0,
+    "broken_link_count": 0,
+    "orphan_count": 0,
+    "tag_counts": {}
+   }
+  },
+  {
+   "名字": "tag_counts 鍵依字母序排序",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "title": "N1",
+      "key": "n1",
+      "links": [],
+      "tags": [
+       "z",
+       "a"
+      ]
+     },
+     {
+      "title": "N2",
+      "key": "n2",
+      "links": [],
+      "tags": [
+       "m",
+       "a"
+      ]
+     }
+    ],
+    {
+     "outgoing": {
+      "n1": [],
+      "n2": []
+     },
+     "backlinks": {
+      "n1": [],
+      "n2": []
+     }
+    }
+   ],
+   "預期": {
+    "note_count": 2,
+    "link_count": 0,
+    "broken_link_count": 0,
+    "orphan_count": 2,
+    "tag_counts": {
+     "a": 2,
+     "m": 1,
+     "z": 1
+    }
+   }
+  },
+  {
+   "名字": "link_count 為所有 outgoing 邊總和",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "title": "A",
+      "key": "a",
+      "links": [
+       {
+        "target": "B",
+        "normalized": "b",
+        "display": "B"
+       },
+       {
+        "target": "C",
+        "normalized": "c",
+        "display": "C"
+       }
+      ],
+      "tags": []
+     },
+     {
+      "title": "B",
+      "key": "b",
+      "links": [],
+      "tags": []
+     },
+     {
+      "title": "C",
+      "key": "c",
+      "links": [],
+      "tags": []
+     }
+    ],
+    {
+     "outgoing": {
+      "a": [
+       "b",
+       "c"
+      ],
+      "b": [],
+      "c": []
+     },
+     "backlinks": {
+      "a": [],
+      "b": [
+       "a"
+      ],
+      "c": [
+       "a"
+      ]
+     }
+    }
+   ],
+   "預期": {
+    "note_count": 3,
+    "link_count": 2,
+    "broken_link_count": 0,
+    "orphan_count": 0,
+    "tag_counts": {}
+   }
+  },
+  {
+   "名字": "orphan_count 與 broken_link_count 委派 findOrphansAndBroken",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "title": "A",
+      "key": "a",
+      "links": [
+       {
+        "target": "Missing",
+        "normalized": "missing",
+        "display": "Missing"
+       }
+      ],
+      "tags": []
+     },
+     {
+      "title": "B",
+      "key": "b",
+      "links": [],
+      "tags": []
+     }
+    ],
+    {
+     "outgoing": {
+      "a": [],
+      "b": []
+     },
+     "backlinks": {
+      "a": [],
+      "b": []
+     }
+    }
+   ],
+   "預期": {
+    "note_count": 2,
+    "link_count": 0,
+    "broken_link_count": 1,
+    "orphan_count": 2,
+    "tag_counts": {}
+   }
+  }
+ ]
+}

@@ -1,0 +1,286 @@
+{
+ "函式": "buildVaultGraph",
+ "題": [
+  {
+   "名字": "設計範例：重複連結去重、不存在的目標被忽略、每個 key 都有條目",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": "Home",
+      "key": "home",
+      "links": [
+       {
+        "target": "Project Alpha",
+        "normalized": "project alpha",
+        "display": "Alpha"
+       },
+       {
+        "target": "Project Alpha",
+        "normalized": "project alpha",
+        "display": "Alpha"
+       },
+       {
+        "target": "Ghost",
+        "normalized": "ghost",
+        "display": "Ghost"
+       }
+      ],
+      "tags": [
+       "index"
+      ]
+     },
+     {
+      "title": "Project Alpha",
+      "key": "project alpha",
+      "links": [],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "outgoing": {
+     "home": [
+      "project alpha"
+     ],
+     "project alpha": []
+    },
+    "backlinks": {
+     "home": [],
+     "project alpha": [
+      "home"
+     ]
+    }
+   }
+  },
+  {
+   "名字": "空陣列丟出 Error",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "notes 為 null 丟出 Error",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    null
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "notes 非陣列（字串）丟出 Error",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "not an array"
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "元素為 null 丟出 invalid note",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     null
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "key 為空字串丟出 invalid note",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": "X",
+      "key": "",
+      "links": [],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "key 非字串丟出 invalid note",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": "X",
+      "key": 42,
+      "links": [],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "title 非字串丟出 invalid note",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": 7,
+      "key": "x",
+      "links": [],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "links 非陣列丟出 invalid note",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": "X",
+      "key": "x",
+      "links": {},
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "tags 非陣列丟出 invalid note",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": "X",
+      "key": "x",
+      "links": [],
+      "tags": "tag"
+     }
+    ]
+   ],
+   "預期": {
+    "丟出": "Error"
+   }
+  },
+  {
+   "名字": "多目標與多來源皆以無 comparator 的 sort 排序",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": "A",
+      "key": "a",
+      "links": [
+       {
+        "target": "C",
+        "normalized": "c",
+        "display": "C"
+       },
+       {
+        "target": "B",
+        "normalized": "b",
+        "display": "B"
+       }
+      ],
+      "tags": []
+     },
+     {
+      "title": "B",
+      "key": "b",
+      "links": [],
+      "tags": []
+     },
+     {
+      "title": "C",
+      "key": "c",
+      "links": [],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "outgoing": {
+     "a": [
+      "b",
+      "c"
+     ],
+     "b": [],
+     "c": []
+    },
+    "backlinks": {
+     "a": [],
+     "b": [
+      "a"
+     ],
+     "c": [
+      "a"
+     ]
+    }
+   }
+  },
+  {
+   "名字": "單一孤立筆記仍有 outgoing 與 backlinks 條目",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "title": "Solo",
+      "key": "solo",
+      "links": [],
+      "tags": []
+     }
+    ]
+   ],
+   "預期": {
+    "outgoing": {
+     "solo": []
+    },
+    "backlinks": {
+     "solo": []
+    }
+   }
+  }
+ ]
+}

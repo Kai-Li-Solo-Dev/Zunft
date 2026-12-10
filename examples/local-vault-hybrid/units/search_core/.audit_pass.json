@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-10 14:39:28",
+  "model": "gemma12b",
+  "hashes": {
+    "spec.md": "2b24b6e662a49238effc226829d658960ed027e50f4f798afb5ad114208b1d20",
+    "design.md": "ef7405d0cdd20e4b1e5d0fd4b0f44fc1e4747e8ad7f18c62445c94d519d93b87",
+    "cases_filterByTag.json": "04a9d34832a31f858708b48ca2e38c902a6f04886b8820446749ed7153b1f4ee",
+    "cases_searchNotes.json": "3ebe3d9dc0cf61df800de9f3d887801306bb76eb2177c9aa6cdef849dd031a3f"
+  }
+}
