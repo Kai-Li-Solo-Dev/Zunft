@@ -1,0 +1,15 @@
+[package]
+name = "notes-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency local-first Markdown and wiki-link engine"
+
+[lib]
+name = "notes_engine"
+path = "src/lib.rs"
+
+[[bin]]
+name = "notes-engine"
+path = "src/main.rs"
+
+[dependencies]

@@ -1,0 +1,12 @@
+{
+  "name": "notes-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first Markdown notes engine: Rust core + Node.js TypeScript graph/search/CLI",
+  "scripts": {
+    "build": "cargo build --offline --release --manifest-path engine/Cargo.toml",
+    "test": "sh ./test.sh",
+    "cli": "node --experimental-strip-types ts/src/cli.ts"
+  }
+}
