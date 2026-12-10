@@ -154,25 +154,23 @@ def _write_blocks(folder: Path, blocks: dict[str, str], allowed_shared: str, des
             (folder / base).write_text(body.rstrip() + "\n", encoding="utf-8")
 
 
-PLACEHOLDER_SMAP_MARKERS = (
-    "Describe a well-built peer product's layering",
-    "請填寫一個成熟同類產品的結構拆法",
-)
+from zunft.pipeline import structure_map_parser as _smap_parser
+
+PLACEHOLDER_SMAP_MARKERS = _smap_parser.PLACEHOLDER_SMAP_MARKERS
 
 
 def _require_real_structure_map(folder: Path) -> Path | None:
     smap = KP.find_structure_map(folder)
     if smap is None or not smap.is_file():
         return None
-    txt = smap.read_text(encoding="utf-8")
-    for marker in PLACEHOLDER_SMAP_MARKERS:
-        if marker in txt:
-            raise ValueError(
-                f"[MAINTAINER] {smap.name} still contains the unedited init-product placeholder ({marker!r}). "
-                "Follow skills/structure-map/SKILL.md first: study a real peer product's layering, "
-                "document the side-by-side target structure, and dry-run one real input to entry-function granularity "
-                "before running `zunft architect`."
-            )
+    marker = _smap_parser.find_placeholder_marker(smap.read_text(encoding="utf-8"))
+    if marker is not None:
+        raise ValueError(
+            f"[MAINTAINER] {smap.name} still contains the unedited init-product placeholder ({marker!r}). "
+            "Follow skills/structure-map/SKILL.md first: study a real peer product's layering, "
+            "document the side-by-side target structure, and dry-run one real input to entry-function granularity "
+            "before running `zunft architect`."
+        )
     return smap
 
 

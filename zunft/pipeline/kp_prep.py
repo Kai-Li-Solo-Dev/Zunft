@@ -101,105 +101,38 @@ def find_structure_map(folder):
     return None
 
 
+from zunft.pipeline import structure_map_parser as _smap_parser
+
+_SMAP_EN_RULES = (
+    (re.compile(r'^結構圖\.md / structure_map\.md 缺少或空白段落：「## (.+)」$'),
+     'structure_map.md / 結構圖.md is missing a section, or it is empty: "## \\1"'),
+    (re.compile(r'^結構圖\.md「(.+)」段落仍含「沒讀」，必須實際讀過才能開工$'),
+     'structure_map.md: the "\\1" section still says "沒讀" (TODO: unread); read it for real before work starts'),
+    (re.compile(r'^結構圖\.md / structure_map\.md「拆成的單元 / Units」沒有讀到任何標準單元列.*$'),
+     'structure_map.md / 結構圖.md: no standard unit line found under "Units / 拆成的單元" (format: `1. <unit> (lang: python | deps: none): responsibility`)'),
+    (re.compile(r'^結構圖\.md 單元名稱重複：「(.+)」$'),
+     'structure_map.md: duplicate unit name "\\1"'),
+    (re.compile(r'^結構圖\.md 單元「(.+)」依賴未知的單元「(.+)」$'),
+     'structure_map.md: unit "\\1" depends on an unknown unit "\\2"'),
+    (re.compile(r'^結構圖\.md 單元依賴出現循環（涉及「(.+)」）$'),
+     'structure_map.md: the unit dependencies form a cycle (involving "\\1")'),
+)
+
+
+def _localize_smap_error(msg: str) -> str:
+    if zunft_config.get_lang() == "zh-TW":
+        return msg
+    for pat, repl in _SMAP_EN_RULES:
+        if pat.match(msg):
+            return pat.sub(repl, msg)
+    return msg
+
+
 def parse_structure_map(text):
     """解析標準 structure_map.md / 結構圖.md 4 大段，回 {"sections": {...}, "units": [...], "errors": [...]}。"""
-    sections = {}
-    current = None
-    for line in text.splitlines():
-        if line.startswith("## "):
-            current = line[3:].strip()
-            sections[current] = []
-        elif current is not None:
-            sections[current].append(line)
-    sec_text = {k: "\n".join(v).strip() for k, v in sections.items()}
-
-    errors = []
-    required = [
-        ("參考", ("參考", "reference"), "1. Reference Structure / 參考的結構"),
-        ("現在", ("現在", "current"), "2. Current Structure / 現在的結構"),
-        ("合我們需要", ("合我們需要", "target", "desired"), "3. Target Structure / 合我們需要的結構"),
-        ("拆成的單元", ("拆成的單元", "units", "modules"), "4. Units / 拆成的單元"),
-    ]
-    matched = {}
-    for key, keywords, label in required:
-        found_body = None
-        for title, body in sec_text.items():
-            low = title.lower()
-            if any(kw in low for kw in keywords):
-                found_body = body
-                break
-        if not found_body:
-            errors.append(_t(f"structure_map.md / 結構圖.md is missing a section, or it is empty: \"## {label}\"",
-                              f"結構圖.md / structure_map.md 缺少或空白段落：「## {label}」"))
-        else:
-            matched[key] = found_body
-
-    for key in ("參考", "現在"):
-        if key in matched and ("沒讀" in matched[key] or "TODO: unread" in matched[key]):
-            errors.append(_t(f"structure_map.md: the \"{key}\" section still says \"沒讀\" (TODO: unread); "
-                              f"read it for real before work starts",
-                              f"結構圖.md「{key}」段落仍含「沒讀」，必須實際讀過才能開工"))
-
-    units = []
-    unit_pat = re.compile(
-        r"^\s*(?:\d+[.、]|[-*])\s*`?([A-Za-z0-9_\u4e00-\u9fff-]+)`?\s*[（(]([^）)]*)[）)]\s*[：:]\s*(.+)$"
-    )
-    if "拆成的單元" in matched:
-        for line in matched["拆成的單元"].splitlines():
-            s = line.strip()
-            if not s:
-                continue
-            m = unit_pat.match(s)
-            if not m:
-                continue
-            uname, meta, desc = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
-            deps = []
-            for part in re.split(r"[｜|；;]", meta):
-                low_part = part.lower()
-                if "依賴" in part or "dep" in low_part:
-                    if ":" not in part and "：" not in part:
-                        continue
-                    _, dep_str = re.split(r"[：:]", part, maxsplit=1)
-                    for tok in re.split(r"[、,，\s]+", dep_str.strip()):
-                        tok = tok.strip("` ")
-                        if tok and tok.lower() not in ("無", "沒有", "none", "-"):
-                            deps.append(tok)
-            units.append({"name": uname, "meta": meta, "deps": deps, "desc": desc})
-        if not units:
-            errors.append(_t("structure_map.md / 結構圖.md: no standard unit line found under \"Units / 拆成的單元\" "
-                              "(format: `1. <unit> (lang: python | deps: none): responsibility`)",
-                              "結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）"))
-
-    # 檢查依賴存在性與無循環（DAG）
-    by_name = {u["name"]: u["deps"] for u in units}
-    for u in units:
-        for d in u["deps"]:
-            if d not in by_name:
-                errors.append(_t(f"structure_map.md: unit \"{u['name']}\" depends on an unknown unit \"{d}\"",
-                                  f"結構圖.md 單元「{u['name']}」依賴未知的單元「{d}」"))
-
-    visiting, visited = set(), set()
-
-    def dfs(node):
-        if node in visiting:
-            return False
-        if node in visited or node not in by_name:
-            return True
-        visiting.add(node)
-        for nxt in by_name[node]:
-            if not dfs(nxt):
-                return False
-        visiting.remove(node)
-        visited.add(node)
-        return True
-
-    for u in units:
-        if not dfs(u["name"]):
-            errors.append(_t(f"structure_map.md: the unit dependencies form a cycle (involving \"{u['name']}\")",
-                              f"結構圖.md 單元依賴出現循環（涉及「{u['name']}」）"))
-            break
-
-    return {"sections": matched, "units": units, "errors": errors}
+    res = _smap_parser.parse_structure_map(text)
+    res["errors"] = [_localize_smap_error(e) for e in res["errors"]]
+    return res
 
 
 def parse_words_md(text):
