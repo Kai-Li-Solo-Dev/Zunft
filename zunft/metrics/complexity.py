@@ -27,6 +27,34 @@ def _default_ruff() -> str:
 
 
 RUFF = _default_ruff()
+
+
+def _msg(en, zh):
+    """User-facing text in the configured language (zunft.config.msg); this file also runs as a script."""
+    from zunft.config import msg
+    return msg(en, zh)
+
+
+# The simplicity scores in English output. The rows themselves keep their keys (路數 / 巢狀 / 行數 / 變數):
+# they are data, read by kp_design, kp_build, the reports and the stored compare records.
+METRIC_EN = {"路數": "paths", "巢狀": "nesting", "行數": "lines", "變數": "variables"}
+
+
+def row_text(row):
+    """One measured row as printed: the dict itself (zh-TW), or the same dict with English keys (en)."""
+    return _msg(str({METRIC_EN.get(k, k): v for k, v in row.items()}), str(row))
+
+
+def score_line(row, limit, label_en, label_zh, struct):
+    """The line the CLI prints for one def: row, standard, what is over (if anything), structure.
+    zh-TW is exactly what `print(r, standard, over, "｜" + struct)` printed before."""
+    over = [(k, row[k], v) for k, v in limit.items() if row[k] > v]
+    standard = _msg(
+        f"| standard{f' ({label_en})' if label_en else ''}: " + ", ".join(f"{METRIC_EN.get(k, k)} {v}" for k, v in limit.items()),
+        f"｜標準{f'（{label_zh}）' if label_zh else ''}：" + "、".join(f"{k} {v}" for k, v in limit.items()))
+    over_txt = _msg("| over: " + ", ".join(f"{METRIC_EN.get(k, k)} {n} > {v}" for k, n, v in over),
+                    "｜超過：" + "、".join(f"{k} {n} > {v}" for k, n, v in over)) if over else ""
+    return " ".join([row_text(row), standard, over_txt, _msg("| ", "｜") + struct])
 COMFORT = {"路數": 6, "巢狀": 3, "行數": 25}   # 超過就列出來（kai 舒服的那一級再寬一點）
 COMFORT_RUST = {"路數": 10, "巢狀": 3, "行數": 40}   # Rust 的那一組（kai 11/25：「standard for rust need different scale but still be manageable」）：
 # 巢狀跟 Python 一樣；路數、行數放寬——Rust 把失敗的路寫出來（Python 的錯誤自己往外飛，量不到）、會爆的算術要檢查、
@@ -108,7 +136,8 @@ def structure(code, name):
             inline_if = sum(isinstance(n, ast.IfExp) for n in nodes)
             inline_loop = sum(isinstance(n, (ast.ListComp, ast.GeneratorExp, ast.DictComp, ast.SetComp)) for n in nodes)
             longest = max(len(line) for line in ast.get_source_segment(code, d).splitlines())
-            return "結構：寫出來的判斷 {}、迴圈 {}；擠在一行裡的判斷 {}、迴圈 {}；最長的一行 {} 字".format(written_if, written_loop, inline_if, inline_loop, longest)
+            return _msg("structure: written ifs {}, loops {}; inline ifs {}, loops {}; longest line {} chars",
+                        "結構：寫出來的判斷 {}、迴圈 {}；擠在一行裡的判斷 {}、迴圈 {}；最長的一行 {} 字").format(written_if, written_loop, inline_if, inline_loop, longest)
     return ""
 
 
@@ -218,7 +247,9 @@ def structure_rust(code, name):
             continue
         body = text[text.find("{"):]
         chains = [len(re.findall(r"\.\s*\w+\s*(::<[^>]*>)?\(", piece)) for piece in re.split(r"[;{}]", body)]
-        return "結構：判斷 {}（if {}、match {}）、迴圈 {}；? {} 個；unsafe {} 個；一句裡串起來的呼叫最多 {} 個；最長的一行 {} 字".format(
+        return _msg("structure: branches {} (if {}, match {}), loops {}; ? {}; unsafe {}; "
+                    "longest call chain in one statement {}; longest line {} chars",
+                    "結構：判斷 {}（if {}、match {}）、迴圈 {}；? {} 個；unsafe {} 個；一句裡串起來的呼叫最多 {} 個；最長的一行 {} 字").format(
             len(re.findall(r"\bif\b", body)) + len(re.findall(r"\bmatch\b", body)),
             len(re.findall(r"\bif\b", body)), len(re.findall(r"\bmatch\b", body)),
             len(re.findall(r"\b(for|while|loop)\b", body)), body.count("?"), len(re.findall(r"\bunsafe\b", body)),
@@ -325,7 +356,8 @@ def structure_c(code, name):
         if fn_name != name:
             continue
         body = text[text.find("{"):]
-        return "結構：判斷 {}（if {}、switch {}）、迴圈 {}；寬指令（_mm 開頭的）{} 個；goto {} 個；最長的一行 {} 字".format(
+        return _msg("structure: branches {} (if {}, switch {}), loops {}; wide intrinsics (_mm...) {}; goto {}; longest line {} chars",
+                    "結構：判斷 {}（if {}、switch {}）、迴圈 {}；寬指令（_mm 開頭的）{} 個；goto {} 個；最長的一行 {} 字").format(
             len(re.findall(r"\bif\b", body)) + len(re.findall(r"\bswitch\b", body)),
             len(re.findall(r"\bif\b", body)), len(re.findall(r"\bswitch\b", body)),
             len(re.findall(r"\b(for|while|do)\b", body)), len(re.findall(r"\b_mm\w*\(", body)), len(re.findall(r"\bgoto\b", body)),
@@ -383,7 +415,8 @@ def structure_ts(code, name):
         if fn_name != name:
             continue
         body = text[text.find("{"):]
-        return "結構：判斷 {}、迴圈 {}；最長的一行 {} 字".format(
+        return _msg("structure: branches {}, loops {}; longest line {} chars",
+                    "結構：判斷 {}、迴圈 {}；最長的一行 {} 字").format(
             len(re.findall(r"\bif\b|\bswitch\b", body)),
             len(re.findall(r"\b(?:for|while)\b", body)),
             max((len(line) for line in text.splitlines()), default=0),
@@ -417,7 +450,8 @@ def structure_go(code, name):
         if fn_name != name:
             continue
         body = text[text.find("{"):]
-        return "結構：判斷 {}、迴圈 {}；最長的一行 {} 字".format(
+        return _msg("structure: branches {}, loops {}; longest line {} chars",
+                    "結構：判斷 {}、迴圈 {}；最長的一行 {} 字").format(
             len(re.findall(r"\bif\b|\bswitch\b", body)),
             len(re.findall(r"\bfor\b", body)),
             max((len(line) for line in text.splitlines()), default=0),
@@ -433,34 +467,16 @@ def over(row):
 if __name__ == "__main__":
     with open(sys.argv[1], encoding="utf-8") as f:
         text = f.read()
-    if "--c" in sys.argv:   # C 的程式（judge1.0 的場，寫_設定.json 記「語言：c」，11/29）：套 kai 給 Rust 的那一組標準
-        only = [a for a in sys.argv[2:] if a != "--c"]
-        for r in measure_c(text, only[0] if only else None):
-            standard = "｜標準（C，跟 Rust 同一組）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
-            beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
-            print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_c(text, r["def"]))
-        sys.exit()
-    if "--ts" in sys.argv:
-        only = [a for a in sys.argv[2:] if a != "--ts"]
-        for r in measure_ts(text, only[0] if only else None):
-            standard = "｜標準（TypeScript）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
-            beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
-            print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_ts(text, r["def"]))
-        sys.exit()
-    if "--go" in sys.argv:
-        only = [a for a in sys.argv[2:] if a != "--go"]
-        for r in measure_go(text, only[0] if only else None):
-            standard = "｜標準（Go）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
-            beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
-            print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_go(text, r["def"]))
-        sys.exit()
-    if "--rust" in sys.argv:   # Rust 的程式（judge1.0 的場，寫_設定.json 記「語言：rust」）：套 kai 給 Rust 的那一組標準
-        only = [a for a in sys.argv[2:] if a != "--rust"]
-        for r in measure_rust(text, only[0] if only else None):
-            standard = "｜標準（Rust）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
-            beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
-            print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_rust(text, r["def"]))
-        sys.exit()
+    # C (judge1.0 runs, 寫_設定.json 語言：c, 11/29), TypeScript and Go use kai's Rust set of limits
+    for flag, measure_fn, struct_fn, label_en, label_zh in (
+            ("--c", measure_c, structure_c, "C, same set as Rust", "C，跟 Rust 同一組"),
+            ("--ts", measure_ts, structure_ts, "TypeScript", "TypeScript"),
+            ("--go", measure_go, structure_go, "Go", "Go"),
+            ("--rust", measure_rust, structure_rust, "Rust", "Rust")):
+        if flag in sys.argv:
+            only = [a for a in sys.argv[2:] if a != flag]
+            for r in measure_fn(text, only[0] if only else None):
+                print(score_line(r, COMFORT_RUST, label_en, label_zh, struct_fn(text, r["def"])))
+            sys.exit()
     for r in measure(text, sys.argv[2] if len(sys.argv) > 2 else None):
-        standard = "｜標準：" + "、".join(f"{k} {v}" for k, v in COMFORT.items())
-        print(r, standard, "｜超過：" + "、".join(over(r)) if over(r) else "", "｜" + structure(text, r["def"]))
+        print(score_line(r, COMFORT, "", "", structure(text, r["def"])))

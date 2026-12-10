@@ -11,6 +11,12 @@ from zunft.cli import fact_report as R   # noqa: E402
 from zunft.metrics import question_trace   # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _zh_tw(monkeypatch):
+    """These checks read the zh-TW text word for word; the English output has its own tests below."""
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+
+
 def bad_lines(text):
     found = []
     for line in text.splitlines():
@@ -135,7 +141,7 @@ def test_missing_run_names_recent_runs(fake_stages):
 def test_py_report_empty_folder_says_no_record(tmp_path, fake_stages):
     """一支 py 的報告：資料夾裡什麼都沒有，原話、函式清單、送過的函式、整支都照實說沒有紀錄，不當掉。"""
     text = R.py_report(str(tmp_path))
-    assert text.count(R.NONE) == 4
+    assert text.count(R.none()) == 4
 
 
 def test_py_report_takes_last_run_of_each_function(tmp_path, fake_stages):
@@ -174,3 +180,31 @@ def test_compare_rust_and_python(tmp_path):
     assert "a.rs（Rust" in out and "b.rs（Rust" in out
     assert "比較摘要" in out
     assert "最大路數 4" in out and "最大路數 1" in out
+
+
+HAN = __import__("re").compile("[\u4e00-\u9fff]")
+
+
+def test_py_report_in_english_has_no_chinese(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setattr(R, "stages", lambda: tmp_path / "stages")
+    (tmp_path / "stages").mkdir()
+    py = tmp_path / "unit"
+    py.mkdir()
+    text = R.py_report(str(py))
+    for word in ("場.jsonl", "原話.md", "函式清單"):   # file names and the stored list's name are data
+        text = text.replace(word, "")
+    assert "no record" in text
+    assert not HAN.search(text), text
+
+
+def test_score_lines_in_english(tmp_path, monkeypatch):
+    from zunft.metrics import complexity
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    row = {"def": "f", "路數": 9, "巢狀": 1, "行數": 10, "變數": 1}
+    line = complexity.score_line(row, complexity.COMFORT, "", "", "structure: x")
+    assert line.startswith("{'def': 'f', 'paths': 9")
+    assert "| over: paths 9 > 6" in line and not HAN.search(line)
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    line = complexity.score_line(row, complexity.COMFORT, "", "", "結構：x")
+    assert line == "{} ｜標準：路數 6、巢狀 3、行數 25 ｜超過：路數 9 > 6 ｜結構：x".format(row)

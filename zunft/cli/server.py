@@ -22,14 +22,16 @@ from zunft.config import msg   # noqa: E402
 def run_report(arguments):
     run = arguments.get("run")
     if not isinstance(run, str) or run == "":
-        raise ValueError("run 要給場名（stages 底下的資料夾名），例：fo5q-fl-a-1")
+        raise ValueError(msg("run needs a run name (a folder under stages), e.g. fo5q-fl-a-1",
+                             "run 要給場名（stages 底下的資料夾名），例：fo5q-fl-a-1"))
     return fact_report.report(run)
 
 
 def run_py_report(arguments):
     folder = arguments.get("folder")
     if not isinstance(folder, str) or folder == "":
-        raise ValueError("folder 要給一支 py 的資料夾（裡面有 原話.md 和 場.jsonl）")
+        raise ValueError(msg("folder needs a py folder (with spec.md / 原話.md and 場.jsonl)",
+                             "folder 要給一支 py 的資料夾（裡面有 原話.md 和 場.jsonl）"))
     full = fact_report.py_report(folder)
     # 12/02 kai：agent 做 harness 的工作時，長的東西屬於 harness，放在我們的資料夾，不放 Claude Code 自己的暫存區。
     # 整份報告（四萬多字）印在畫面上會被 Claude Code 存進它的設定資料夾，工人去讀就停在權限詢問。
@@ -41,12 +43,16 @@ def run_py_report(arguments):
     keep = []
     for line in full.split("\n"):
         if line.startswith(("-- ", "第幾：", "{'def'", "函式清單", "[compare 對照]", "[compare vs actual]", "⚠ compare", "- ")):
-            keep.append(line.split("｜結構")[0])
-        if line.startswith("-- ") and "：" in line:
-            name = line[3:].split("：")[0]
+            keep.append(line.split("｜結構")[0].split(" | structure:")[0])
+        if line.startswith("-- ") and ("：" in line or ":" in line):
+            name = line[3:].split("：")[0].split(":")[0]
             if name in sent and sent[name] != design_section(folder, name):
-                keep.append("⚠ 設計改過：{} 最後一次送出以後，設計.md 裡它的那一段改了，現在的程式是照舊的設計寫的——要照現在的設計重做 prompt、重送".format(name))
-    return "整份報告寫在 {}（{} 字；原話和要求、每個函式的成績和程式、整支）。下面只是每個函式的成績：\n{}".format(
+                keep.append(msg("⚠ Design changed: {}'s section in the design file changed after it was last sent; the current code "
+                                "follows the old design. Redo its prompt from the current design and send again",
+                                "⚠ 設計改過：{} 最後一次送出以後，設計.md 裡它的那一段改了，現在的程式是照舊的設計寫的——要照現在的設計重做 prompt、重送").format(name))
+    return msg("The full report is in {} ({} chars: the owner's words and requirements, each function's results and code, the whole file). "
+               "Below are only each function's results:\n{}",
+               "整份報告寫在 {}（{} 字；原話和要求、每個函式的成績和程式、整支）。下面只是每個函式的成績：\n{}").format(
         path, len(full), "\n".join(keep))
 
 
