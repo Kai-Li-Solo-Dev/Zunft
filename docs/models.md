@@ -2,6 +2,18 @@
 
 > Moved out of the main README. All slots are model-agnostic; this page is guidance, not a requirement.
 
+## Models and Cost
+
+Each pipeline role is a slot in `zunft.toml`. Any slot can use:
+
+- **an OpenAI-compatible API** (DeepSeek, OpenRouter, OpenAI, …),
+- **a subscription CLI** (`mode = "command"`, e.g. `claude -p`) run in an empty temp dir, or
+- **a local `llama-server`**, e.g. the companion [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA) (Apache 2.0).
+
+> **Local results depend on the CPT-LoRA training.** Every local-model run in this repo (for example [`local-vault-hybrid`](../examples/local-vault-hybrid/) and [`focus-log`](../examples/focus-log/)) uses these continued-pretraining adapters, not stock Gemma 4. In the author's runs, the untrained base models behaved differently in Zunft's roles: they got caught in thinking loops and did not follow the role formats reliably. Expect different results if you plug in an untrained local model.
+
+Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Model recommendations, the author's own setup and training notes are in [`docs/models.md`](../docs/models.md) and [`docs/lora-data-concept.md`](../docs/lora-data-concept.md).
+
 ## Slot Modes
 
 Every model slot in `zunft.toml` supports one of three modes:

@@ -1,4 +1,23 @@
-# Real Examples Built End-to-End with Zunft
+# Examples
+
+> **English** | [繁體中文](README.zh-TW.md)
+
+## Index
+
+Every function in each `core/` was written by the blind Builder with zero hand edits, and each example ships its map, specs, test cases and audit reports.
+
+| Example | Languages | Modeled on |
+|---|---|---|
+| [`mini-just`](../examples/mini-just/) — task runner planner | Rust + Python + TS | casey/just |
+| [`local-vault`](../examples/local-vault/) — Markdown notes engine | Rust + TS | Obsidian-style vaults |
+| [`focus-log`](../examples/focus-log/) — focus timer & worklog (local models) | Python | Timewarrior |
+| [`bill-split`](../examples/bill-split/) — group expense splitter | TS | Splitwise / Spliit |
+| [`env-lint`](../examples/env-lint/) — `.env` linter | Go | dotenv-linter |
+| [`semver-check`](../examples/semver-check/) — caret range matcher | Rust | dtolnay/semver |
+
+`sub-ledger`, `log-pulse` and `mini-tokei` are benchmark subjects; see [`benchmarks/`](../benchmarks/). Supported unit languages: Python, TypeScript, Go, Rust and C.
+
+## Real Examples Built End-to-End with Zunft
 
 All examples below are everyday tools built from a clean clone of this repository following the **full Zunft workflow**:
 1. **Maintainer (`skills/structure-map/SKILL.md`)**: studied a mature open-source peer product first (**Wallos** / **Timewarrior** / **Splitwise** / **dotenv-linter** / **dtolnay/semver**), aligned target layering side-by-side, and dry-ran one real input down to entry-function granularity.

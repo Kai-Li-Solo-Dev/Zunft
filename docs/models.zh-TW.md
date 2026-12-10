@@ -2,6 +2,18 @@
 
 > 從主 README 移出。所有 slot 都與模型無關；本頁只是建議，不是必要條件。
 
+## 模型與成本
+
+每個產線角色都是 `zunft.toml` 裡的一個 slot，每個 slot 都可以使用：
+
+- **OpenAI 相容 API**（DeepSeek、OpenRouter、OpenAI 等），
+- **訂閱制 CLI**（`mode = "command"`，例如 `claude -p`），在空的暫存目錄中執行，或
+- **本機 `llama-server`**，例如配套的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)（Apache 2.0）。
+
+> **本機模型的結果取決於 CPT-LoRA 訓練。** 這個 repo 裡所有本機模型的執行（例如 [`local-vault-hybrid`](../examples/local-vault-hybrid/) 和 [`focus-log`](../examples/focus-log/)）用的都是這組持續預訓練 adapters，不是原版 Gemma 4。在作者的實測中，未訓練的原版模型在 Zunft 各角色裡表現不同：會陷入思考迴圈，也無法穩定遵守角色的輸出格式。如果你接上未訓練的本機模型，結果會不一樣。
+
+產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。模型推薦、作者自己的配置與訓練筆記，見 [`docs/models.zh-TW.md`](../docs/models.zh-TW.md) 和 [`docs/lora-data-concept.zh-TW.md`](../docs/lora-data-concept.zh-TW.md)。
+
 ## Slot 模式
 
 `zunft.toml` 裡的每個模型 slot 都支援以下三種模式之一：
