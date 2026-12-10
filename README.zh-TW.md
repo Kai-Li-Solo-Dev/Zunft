@@ -65,7 +65,7 @@ flowchart LR
 3. **失敗即停的關卡。**任何一個關鍵點（KP）沒過，產線就停下，並把問題退回給造成問題的角色，下游不會自己打補丁繞過去。
 4. **Git 防護與單次任務邊界鎖。**`product_guard` 會擋下對嚴格路徑的未驗證修改；`zunft scope` 則為既有大系統提供 worktree 隔離的單次任務白名單／禁碰清單（越界或拆鎖留 `FLAG` 稽核紀錄，越界 commit 直接 `BLOCK` 並彈出桌面通知）。
 
-你的代理扮演 **Maintainer**：負責操作 `zunft` CLI，但從不親手寫產品程式碼。完整產線規格見 [`docs/pipeline-spec.md`](docs/pipeline-spec.md)。
+你的代理扮演 **Maintainer**：負責操作 `zunft` CLI，但從不親手寫產品程式碼。完整產線規格見 [`docs/pipeline-spec.zh-TW.md`](docs/pipeline-spec.zh-TW.md)。
 
 和 Spec Kit、Kiro、Tessl 有什麼不同：[`docs/comparison.zh-TW.md`](docs/comparison.zh-TW.md)。
 
@@ -110,7 +110,7 @@ zunft lang zh-TW                        # 切換為繁體中文
 | **為什麼做 Zunft**（真實起源故事與誠實複雜度盤點） | [`docs/origin-story.md`](docs/origin-story.md) |
 | **人機協作實戰案例與操作手冊**（Claude Code vs. Antigravity 並排對照、真實喊停與成本） | [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md) · [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) |
 | **公開基準測試**（完整收錄 Zunft 輸掉的場次） | [`benchmarks/`](benchmarks/) |
-| **四關管線規格與各語言複雜度上限** | [`docs/pipeline-spec.md`](docs/pipeline-spec.md) |
+| **四關管線規格與各語言複雜度上限** | [`docs/pipeline-spec.zh-TW.md`](docs/pipeline-spec.zh-TW.md) |
 | **模型槽位設定**（雲端 API、訂閱 CLI `claude -p`、本機 LoRA、`[models.gate]`） | [`docs/models.zh-TW.md`](docs/models.zh-TW.md) |
 | **`zunft/` 完整原始碼地圖** | [`docs/harness-map.md`](docs/harness-map.md) |
 | **商業授權**（USD $299 單次全公司買斷） | [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) |
