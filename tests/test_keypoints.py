@@ -208,7 +208,7 @@ def test_scaffold_and_check_design_catches_cheat_and_precheck(tmp_path):
 
 
 def test_post_drift_and_failure_routing(tmp_path, monkeypatch):
-    monkeypatch.setattr(KP.外面, "where", lambda: tmp_path / "hist")
+    monkeypatch.setattr(KP.data_dir, "where", lambda: tmp_path / "hist")
     stages = tmp_path / "hist" / "stages" / "run-grade-1"
     stages.mkdir(parents=True)
 
@@ -247,7 +247,7 @@ def test_post_drift_and_failure_routing(tmp_path, monkeypatch):
 def test_wrong_entrypoints_all_blocked(tmp_path, monkeypatch):
     """驗證所有跳步／旁門入口（缺結構圖直接 scaffold/check-design/harness_core、send 繞過 compare、超線或改設計後硬 build）全數被擋死。"""
     import subprocess
-    monkeypatch.setattr(KP.外面, "where", lambda: tmp_path / "hist")
+    monkeypatch.setattr(KP.data_dir, "where", lambda: tmp_path / "hist")
 
     unit = tmp_path / "calc_u"
     unit.mkdir()
@@ -360,9 +360,9 @@ def test_product_handoff_routing(tmp_path):
         KP.check_prep(unit)
 
     # 走 Architect 本人的入口（direct），確認待決結果在呼叫任何模型前就返回。
-    from zunft.pipeline import architect_direct as 寫_architect_direct
+    from zunft.pipeline import architect_direct
     with pytest.raises(ValueError, match="交 kai 決定"):
-        寫_architect_direct.run_direct(str(unit))
+        architect_direct.run_direct(str(unit))
 
 
 def test_kp2_requirement_traceability_and_audit_enforcement(tmp_path):
@@ -457,7 +457,7 @@ def test_kp2_requirement_traceability_and_audit_enforcement(tmp_path):
 
 def test_true_ast_complexity_and_cost_ledger(tmp_path):
     from zunft import cost_log
-    from zunft.metrics import complexity as 簡單分數
+    from zunft.metrics import complexity
 
     # 1. True AST CC catches boolean chains + comprehensions that ruff C901 undercounts
     tricky = (
@@ -465,7 +465,7 @@ def test_true_ast_complexity_and_cost_ledger(tmp_path):
         "    ok = items and len(items) > 0 and all(x > 0 for x in items if x != 5)\n"
         "    return [x for x in items if x > 1 or x < -1] if ok else []\n"
     )
-    rows = 簡單分數.measure(tricky, "f")
+    rows = complexity.measure(tricky, "f")
     assert len(rows) == 1 and rows[0]["路數"] >= 8
 
     # 1b. Rust char/byte literals like b'"' must not poison string blanking in measure_rust
@@ -480,7 +480,7 @@ def test_true_ast_complexity_and_cost_ledger(tmp_path):
         "    false\n"
         "}\n"
     )
-    rs_rows = 簡單分數.measure_rust(rs_quote, "scan")
+    rs_rows = complexity.measure_rust(rs_quote, "scan")
     assert len(rs_rows) == 1 and rs_rows[0]["def"] == "scan" and rs_rows[0]["行數"] == 9 and rs_rows[0]["路數"] >= 3
 
     # 2. Verifiable usage.jsonl ledger + aggregation across units

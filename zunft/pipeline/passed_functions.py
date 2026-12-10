@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
-from zunft import data_dir as 外面   # noqa: E402
+from zunft import data_dir   # noqa: E402
 
 HEAD = "# not in your file; the system gives these when your code runs (do not write them; use them by these names):"
 JOB_LINE = "# job:"
@@ -42,7 +42,7 @@ def last_runs(folder, sending):
 
 def passed(run):
     """這一場在連做總表裡是不是「全過」。"""
-    board = 外面.where() / "stages" / run.rsplit("-", 1)[0] / "寫_chain.json"
+    board = data_dir.where() / "stages" / run.rsplit("-", 1)[0] / "寫_chain.json"
     if not board.exists():
         return False
     for row in json.loads(board.read_text(encoding="utf-8"))["def"]:
@@ -109,7 +109,7 @@ def ready_functions(folder, sending, prompt_path):
     """這支 py 其他已經寫好、過了、而且 prompt 有提到名字的函式：[(名字, 程式, 它送出去的 prompt)]，照第一次送的順序。只讀，不寫檔。
     沒過的函式印一行說沒給。送.sh（經過 prepare）和 harness try 都從這裡拿，放在前面的是同一批。"""
     folder = Path(folder)
-    stages = 外面.where() / "stages"
+    stages = data_dir.where() / "stages"
     ready = []
     asked = Path(prompt_path).read_text(encoding="utf-8")
     for name, run in last_runs(folder, sending).items():
@@ -142,11 +142,11 @@ def first_time(folder):
 def _unit_order_from_structure_map(folder):
     """若本層、上一層或 模式.txt 指過去有標準 結構圖.md，依第 4 段拆成的單元順序回傳 [單元名, ...]；沒有或讀不到回 []。"""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from zunft.pipeline import keypoints as 關鍵點
-    smap = 關鍵點.find_structure_map(folder)
+    from zunft.pipeline import keypoints
+    smap = keypoints.find_structure_map(folder)
     if smap is None or not smap.is_file():
         return []
-    parsed = 關鍵點.parse_structure_map(smap.read_text(encoding="utf-8"))
+    parsed = keypoints.parse_structure_map(smap.read_text(encoding="utf-8"))
     return [u["name"] for u in parsed["units"]]
 
 
@@ -185,10 +185,10 @@ def engine_c_parts(folder):
     if not (folder.parent / "型別.rs").exists():
         return []
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from zunft.pipeline import exam as 考
+    from zunft.pipeline import exam
     found = []
     for other in folder.parent.iterdir():
-        if not other.is_dir() or other == folder or 考.language_of(other) != "c":
+        if not other.is_dir() or other == folder or exam.language_of(other) != "c":
             continue
         theirs = first_time(other)
         if theirs is not None:
@@ -198,7 +198,7 @@ def engine_c_parts(folder):
 
 def part_functions(folder):
     """一支裡每個函式最後一場全過的：[(名字, 程式, 它送出去的 prompt)]，照第一次送的順序。"""
-    stages = 外面.where() / "stages"
+    stages = data_dir.where() / "stages"
     rows = []
     for name, run in last_runs(folder, None).items():
         code_path = stages / run / "寫_code.py"
@@ -218,8 +218,8 @@ def everything_in_front(folder, sending, prompt_path):
     ready = ready_functions(folder, sending, prompt_path)
     in_front = ready
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from zunft.pipeline import exam as 考
-    mine = 考.language_of(folder)
+    from zunft.pipeline import exam
+    mine = exam.language_of(folder)
     in_front = whole_and_no_callers(part_functions(folder), [name for name, _, _ in ready], sending)
     included_code = [code for _, code, _ in in_front]
     taken, shown = {}, []
@@ -227,7 +227,7 @@ def everything_in_front(folder, sending, prompt_path):
         for other in engine_c_parts(folder):
             shown = [row for row in part_functions(other) if calls(asked, row[0])] + shown
     for other in reversed(earlier_parts(folder)):   # 後面的支會叫前面的支，所以從最晚的往前找
-        if (考.language_of(other) == "c") != (mine == "c"):   # 考 Rust 時 C 的支上面處理過了；考 C 時只放 C 的支
+        if (exam.language_of(other) == "c") != (mine == "c"):   # 考 Rust 時 C 的支上面處理過了；考 C 時只放 C 的支
             continue
         rows = part_functions(other)
         const_names = []

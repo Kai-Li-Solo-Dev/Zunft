@@ -20,18 +20,18 @@ from pathlib import Path
 JUDGE = Path(__file__).resolve().parent.parent / "judge1" / "core"
 sys.path.insert(0, str(JUDGE))
 from zunft.metrics import plan_check   # noqa: E402
-from zunft import data_dir as 外面   # noqa: E402
+from zunft import data_dir   # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
 from zunft.pipeline import function_list   # noqa: E402
-from zunft.pipeline import exam as 考   # noqa: E402   （11/29：引擎的報告照每一支的語言選量法）
+from zunft.pipeline import exam   # noqa: E402   （11/29：引擎的報告照每一支的語言選量法）
 
 NONE = "沒有紀錄"
 SLOW = 100   # 超過這麼多秒就亮旗子（kai 11/19：一個 def 超過約 100 秒才把 prompt 拿給他）
 
 
 def stages():
-    return 外面.where() / "stages"
+    return data_dir.where() / "stages"
 
 
 def read_json(path):
@@ -279,21 +279,21 @@ def engine_report(folder):
     都是從檔裡讀的事實：每一支的 場.jsonl、每個函式最後一場的程式、簡單分數.py 量的那幾格、對照/ 裡有什麼。誰叫誰是在程式裡找函式的名字。"""
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     sys.path.insert(0, str(JUDGE / "實驗"))
-    from zunft.pipeline import passed_functions as 已有的函式
-    from zunft.metrics import complexity as 簡單分數
-    parts = sorted((已有的函式.first_time(d), d) for d in folder.iterdir() if d.is_dir() and 已有的函式.first_time(d) is not None)
+    from zunft.pipeline import passed_functions
+    from zunft.metrics import complexity
+    parts = sorted((passed_functions.first_time(d), d) for d in folder.iterdir() if d.is_dir() and passed_functions.first_time(d) is not None)
     rows = []   # 每個函式：支、名字、程式、場、送了幾次、全過沒
     for _, part in parts:
         for name, runs in sent_runs(part).items():
             code_path = stages() / runs[-1] / "寫_code.py"
             code = code_path.read_text(encoding="utf-8") if code_path.exists() else ""
-            rows.append({"支": part.name, "函式": name, "程式": code, "場": runs[-1], "送": len(runs), "過": 已有的函式.passed(runs[-1])})
+            rows.append({"支": part.name, "函式": name, "程式": code, "場": runs[-1], "送": len(runs), "過": passed_functions.passed(runs[-1])})
     names = [row["函式"] for row in rows]
     for row in rows:
-        row["叫"] = [n for n in names if n != row["函式"] and 已有的函式.calls(row["程式"], n)]
+        row["叫"] = [n for n in names if n != row["函式"] and passed_functions.calls(row["程式"], n)]
     for row in rows:
         row["被叫"] = [other["函式"] for other in rows if row["函式"] in other["叫"]]
-        measured = (簡單分數.measure_c if 考.language_of(folder / row["支"]) == "c" else 簡單分數.measure_rust)(row["程式"], row["函式"])
+        measured = (complexity.measure_c if exam.language_of(folder / row["支"]) == "c" else complexity.measure_rust)(row["程式"], row["函式"])
         row["量"] = measured[0] if measured else {"路數": 0, "巢狀": 0, "行數": 0}
     lines = ["引擎的報告（{}）".format(folder)]
     lines.append("== 一、有哪幾支（照開始做的先後；一支的整份報告：harness py <那一支的資料夾>）==")
@@ -303,20 +303,20 @@ def engine_report(folder):
     lines.append("")
     lines.append("== 二、每個函式（共 {} 個）：拿到和交出｜它叫誰｜誰叫它｜路數、巢狀、行數｜送了幾次 ==".format(len(rows)))
     for row in rows:
-        lines.append("[{}] {}".format(row["支"], 已有的函式.signature(row["程式"], row["函式"])))
+        lines.append("[{}] {}".format(row["支"], passed_functions.signature(row["程式"], row["函式"])))
         lines.append("    它叫：{}｜叫它的：{}｜路數 {}、巢狀 {}、行數 {}｜送了 {} 次，最後一場{}（{}）".format(
             "、".join(row["叫"]) or "沒有", "、".join(row["被叫"]) or "沒有（最上面的，或還沒有人用）",
             row["量"]["路數"], row["量"]["巢狀"], row["量"]["行數"], row["送"], "全過" if row["過"] else "沒過", row["場"]))
     lines.append("")
     over, excused = [], []
     for row in rows:
-        beyond = ["{} {} > {}".format(key, row["量"][key], line) for key, line in 簡單分數.COMFORT_RUST.items() if row["量"][key] > line]
+        beyond = ["{} {} > {}".format(key, row["量"][key], line) for key, line in complexity.COMFORT_RUST.items() if row["量"][key] > line]
         allowed = exceptions_of(folder / row["支"])
         if beyond and row["函式"] in allowed:
             excused.append("{}（{}）：{}｜{}".format(row["函式"], row["支"], "、".join(beyond), allowed[row["函式"]]))
         elif beyond:
             over.append("{}（{}）：{}".format(row["函式"], row["支"], "、".join(beyond)))
-    lines.append("== 三、沒過報告的（超過 kai 給 Rust 的標準：{}）==".format("、".join("{} {}".format(k, v) for k, v in 簡單分數.COMFORT_RUST.items())))
+    lines.append("== 三、沒過報告的（超過 kai 給 Rust 的標準：{}）==".format("、".join("{} {}".format(k, v) for k, v in complexity.COMFORT_RUST.items())))
     lines.extend(over or ["沒有"])
     if excused:
         lines.append("超過但 kai 看過、算例外的（例外.txt）：")
@@ -367,13 +367,13 @@ def py_report(folder_text):
         lines.append(NONE + "（這個資料夾沒有 原話.md）")
     by_name = sent_runs(folder)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    from zunft.pipeline import keypoints as 關鍵點
-    drift = 關鍵點.check_post_drift(folder) if by_name else {"lines": [], "over_limit": [], "drift_warnings": []}
+    from zunft.pipeline import keypoints
+    drift = keypoints.check_post_drift(folder) if by_name else {"lines": [], "over_limit": [], "drift_warnings": []}
     if drift["lines"] or drift["over_limit"]:
         lines.append("== 零、關鍵檢查點與 compare 事後對帳 ==")
         lines.extend(drift["lines"])
         if drift["over_limit"]:
-            lines.append(關鍵點.diagnose_failure(folder, [], drift))
+            lines.append(keypoints.diagnose_failure(folder, [], drift))
     lines.append("== 二、每個函式（送過本機 AI 的；{}）==".format(folder / "場.jsonl"))
     listed = function_list.record_of(folder)   # tools/judge1/函式清單.py 第一次送的時候記的（記在外面的 紀錄/judge1函式清單/）
     if listed is None:

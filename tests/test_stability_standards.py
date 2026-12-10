@@ -36,8 +36,8 @@ from zunft.pipeline import direct_code_pack  # noqa: E402
 from zunft.pipeline import kp_audit_pack  # noqa: E402
 from zunft.pipeline import kp_design  # noqa: E402
 from zunft.pipeline import kp_prep  # noqa: E402
-from zunft.pipeline import architect_direct as 寫_architect_direct  # noqa: E402
-from zunft.pipeline import builder_direct as 寫_code_direct  # noqa: E402
+from zunft.pipeline import architect_direct  # noqa: E402
+from zunft.pipeline import builder_direct  # noqa: E402
 
 
 VALID_SMAP = (
@@ -231,7 +231,7 @@ def test_mock_http_code_direct_and_architect_direct(monkeypatch):
             "usage": {"prompt_tokens": 100, "completion_tokens": 20},
         }),
     )
-    raw, dt, cost = 寫_code_direct._call_direct("gemma4", "sys", "usr")
+    raw, dt, cost = builder_direct._call_direct("gemma4", "sys", "usr")
     assert cost == 0.0 and direct_code_pack.strip_code_fence(raw) == "def foo(x):\n    return x"
 
     # strip_code_fence：程式碼內含字面 ```（例如 Markdown 解析器）不可提早截斷
@@ -244,22 +244,22 @@ def test_mock_http_code_direct_and_architect_direct(monkeypatch):
 
     monkeypatch.setattr(urllib.request, "urlopen", _boom)
     with pytest.raises(urllib.error.URLError):
-        寫_code_direct._call_direct("gemma4", "sys", "usr")
+        builder_direct._call_direct("gemma4", "sys", "usr")
 
     # 寫_architect_direct._chat_text：連續空 content 必丟 ValueError（不靜默回空字串洗壞 設計.md）
-    monkeypatch.setattr(寫_architect_direct.time, "sleep", lambda s: None)
+    monkeypatch.setattr(architect_direct.time, "sleep", lambda s: None)
     monkeypatch.setattr(
         urllib.request,
         "urlopen",
         lambda req, timeout=300: _FakeHTTPResp({"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}),
     )
     with pytest.raises(ValueError, match="空 content"):
-        寫_architect_direct._chat_text("http://127.0.0.1:8789/v1/chat/completions", "m", "k", "s", "u")
+        architect_direct._chat_text("http://127.0.0.1:8789/v1/chat/completions", "m", "k", "s", "u")
 
 
 def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
     from zunft import config as zunft_config
-    from zunft import data_dir as 外面
+    from zunft import data_dir
 
     # 1. ZUNFT_CONFIG 指到不存在的檔 → Fail-Closed
     monkeypatch.setenv("ZUNFT_CONFIG", str(tmp_path / "missing.toml"))
@@ -274,11 +274,11 @@ def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
         zunft_config.load_config()
 
     # 3. 合法全雲端 zunft.toml + ZUNFT_DATA_DIR + cloud auditor（不需啟動本地 12B）
-    data_dir = tmp_path / "zunft_data"
-    data_dir.mkdir()
+    data_path = tmp_path / "zunft_data"
+    data_path.mkdir()
     good_toml = tmp_path / "zunft.toml"
     good_toml.write_text(
-        f'[zunft]\nmode = "cloud"\ndata_dir = "{data_dir}"\n\n'
+        f'[zunft]\nmode = "cloud"\ndata_dir = "{data_path}"\n\n'
         '[models.architect]\nurl = "https://api.example.com/v1/chat/completions"\nmodel = "cloud-arch"\napi_key_env = "TEST_ZUNFT_KEY"\n\n'
         '[models.auditor]\nmode = "cloud"\nurl = "https://api.example.com/v1/chat/completions"\nmodel = "cloud-auditor"\napi_key_env = "TEST_ZUNFT_KEY"\n',
         encoding="utf-8",
@@ -288,8 +288,8 @@ def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
     monkeypatch.delenv("JUDGE1_ARCH_BACKEND", raising=False)
     monkeypatch.delenv("ZUNFT_DATA_DIR", raising=False)
 
-    assert 外面.where() == data_dir
-    url, model, key, _ = 寫_architect_direct._backend_cfg()
+    assert data_dir.where() == data_path
+    url, model, key, _ = architect_direct._backend_cfg()
     assert url == "https://api.example.com/v1/chat/completions" and model == "cloud-arch" and key == "sk-test-123"
 
     prod_dir = tmp_path / "prod"

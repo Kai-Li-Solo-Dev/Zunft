@@ -28,11 +28,11 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
 
 from zunft.pipeline import case_contract_check   # noqa: E402
 from zunft import paths as zunft_paths   # noqa: E402
-from zunft.pipeline import function_list as 函式清單   # noqa: E402
-from zunft.pipeline import passed_functions as 已有的函式   # noqa: E402
-from zunft import data_dir as 外面   # noqa: E402
-from zunft.pipeline import exam as 考   # noqa: E402
-from zunft.metrics import complexity as 簡單分數   # noqa: E402
+from zunft.pipeline import function_list   # noqa: E402
+from zunft.pipeline import passed_functions   # noqa: E402
+from zunft import data_dir   # noqa: E402
+from zunft.pipeline import exam   # noqa: E402
+from zunft.metrics import complexity   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
@@ -150,7 +150,7 @@ def precheck_all(folder):
         if not rustc_bin:
             total_q = sum(len(c["題"]) for _, c in case_map.values())
             return f"PASS precheck（Rust 結構檢查，{len(case_map)} 個函式，共 {total_q} 題；未偵測到 rustc 略過編譯預檢）"
-        types_rs = 考.types_text(folder)
+        types_rs = exam.types_text(folder)
         stubs = [types_rs]
         for fn in parsed["functions"]:
             sig = _canonical_def_sig(fn, "rust")
@@ -233,7 +233,7 @@ def precheck_all(folder):
     if lang == "c":
         header_path = folder / "型別.h"
         header_txt = header_path.read_text(encoding="utf-8") if header_path.is_file() else ""
-        stubs = [考.C_PRELUDE, header_txt]
+        stubs = [exam.C_PRELUDE, header_txt]
         for fn in parsed["functions"]:
             sig = _canonical_def_sig(fn, "c")
             ret = fn["ret"] or "void"
@@ -428,10 +428,10 @@ def check_design(folder):
     fn_names = [f["name"] for f in parsed["functions"]]
 
     # 1. 法（若已經鎖過函式清單，不能增減或改名）
-    rec = 函式清單.record_of(folder)
+    rec = function_list.record_of(folder)
     if rec is not None and rec["函式"] != fn_names:
         errors.append(
-            f"違反那條法：已鎖定的函式清單為 {rec['函式']}，但目前 設計.md 為 {fn_names}\n{函式清單.law()}"
+            f"違反那條法：已鎖定的函式清單為 {rec['函式']}，但目前 設計.md 為 {fn_names}\n{function_list.law()}"
         )
 
     # 2. 公開入口與需求可追溯性檢查（spec.md 編號需求 → design.md 函式對照 → cases_<fn>.json 覆蓋）
@@ -439,8 +439,8 @@ def check_design(folder):
     winfo = {"requirements": [], "required_entrypoints": []}
     upstream_names = {
         o_name
-        for other_u in 已有的函式.earlier_parts(folder)
-        for o_name, _, _ in 已有的函式.part_functions(other_u)
+        for other_u in passed_functions.earlier_parts(folder)
+        for o_name, _, _ in passed_functions.part_functions(other_u)
     }
     if not words_path.is_file():
         errors.append(f"缺少 {words_path}")

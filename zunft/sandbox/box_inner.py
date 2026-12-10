@@ -66,11 +66,11 @@ command = job.get("command")   # 指令列考法（11/13 kai Y，臨時）：考
 if command and "now" in command:
     import datetime as _datetime
     fixed = _datetime.datetime.fromisoformat(command["now"])
-    class 固定時間:
+    class FixedClock:
         @staticmethod
         def now():
             return fixed
-    ns["datetime"] = 固定時間
+    ns["datetime"] = FixedClock
 if command and "argv" in command:
     sys.argv = command["argv"]
 if command and "stdin" in command:   # 11/14 加（md_hook 的 main 讀 sys.stdin）：換成這題的字；argv、now、stdin 各自有才換

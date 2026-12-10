@@ -15,8 +15,8 @@ for _p in (str(HERE), str(HERE / "core")):
 from zunft.pipeline import audit_kp  # noqa: E402
 from zunft import command_backend  # noqa: E402
 from zunft import doctor as zunft_doctor  # noqa: E402
-from zunft.pipeline import architect_direct as 寫_architect_direct  # noqa: E402
-from zunft.pipeline import builder_direct as 寫_code_direct  # noqa: E402
+from zunft.pipeline import architect_direct  # noqa: E402
+from zunft.pipeline import builder_direct  # noqa: E402
 
 
 def test_validate_command_slot_fail_closed():
@@ -144,7 +144,7 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     assert slot_statuses == {"slot:architect": "OK", "slot:auditor": "OK", "slot:builder": "OK", "slot:scout": "OK"}
 
     # 2. Builder command slot works
-    raw, _, cost = 寫_code_direct._call_direct("deepseek", "sys", "write add_one")
+    raw, _, cost = builder_direct._call_direct("deepseek", "sys", "write add_one")
     assert "def add_one(x):" in raw and cost == 0.0
 
     # 3. Architect + Auditor command slots work end-to-end on a fresh unit
@@ -168,7 +168,7 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
         encoding="utf-8",
     )
 
-    arch_out = 寫_architect_direct.run_direct(str(unit))
+    arch_out = architect_direct.run_direct(str(unit))
     assert "PASS check-design" in arch_out and "command:" in arch_out
 
     monkeypatch.setattr(

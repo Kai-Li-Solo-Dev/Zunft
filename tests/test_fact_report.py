@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from zunft.cli import fact_report as R   # noqa: E402
 
 sys.path.insert(0, str(R.JUDGE))
-from zunft.metrics import question_trace as 問句落點   # noqa: E402
+from zunft.metrics import question_trace   # noqa: E402
 
 
 def bad_lines(text):
@@ -120,7 +120,7 @@ def test_reasoning_is_never_printed(fake_stages):
     """報告裡不能有任何一句推理：拿這一場每一句自問句去找，一句都不能在。"""
     folder = fake_stages / "demo-pass-1"
     text = R.report("demo-pass-1")
-    before, after = 問句落點.questions_of(folder)
+    before, after = question_trace.questions_of(folder)
     assert len(before) + len(after) > 0
     for sentence in before + after:
         assert sentence not in text

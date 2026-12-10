@@ -26,8 +26,8 @@ from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402
 from zunft.pipeline import direct_code_pack  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
-from zunft import data_dir as 外面  # noqa: E402
-from zunft.pipeline import exam as 考  # noqa: E402
+from zunft import data_dir  # noqa: E402
+from zunft.pipeline import exam  # noqa: E402
 
 BACKENDS = {
     "deepseek": ("http://127.0.0.1:8789/api/v1/chat/completions", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek 1017 (direct)"),
@@ -39,7 +39,7 @@ BACKENDS = {
 
 def _shared_text(cases_dir: Path, language: str) -> str:
     if language == "rust":
-        return 考.types_text(cases_dir).strip()
+        return exam.types_text(cases_dir).strip()
     if language == "c":
         for p in (cases_dir / "型別.h", cases_dir.parent / "型別.h"):
             if p.exists():
@@ -136,7 +136,7 @@ def main():
     cases_dir = cases_path.resolve().parent
     fakes_path = cases_dir / "假的.py"
     fakes = fakes_path.read_text(encoding="utf-8") if fakes_path.exists() else ""
-    language = 考.language_of(cases_dir)
+    language = exam.language_of(cases_dir)
 
     backend = os.environ.get("JUDGE1_DIRECT_BACKEND", "deepseek").strip().lower()
     if backend not in BACKENDS:
@@ -165,13 +165,13 @@ def main():
         print(f"direct 呼叫失敗：{exc}")
 
     if program.strip():
-        result = 考.check(program, cases_path, front, fakes)
+        result = exam.check(program, cases_path, front, fakes)
     else:
         result = {"過了": 0, "題數": len(cases_obj["題"]), "題": [], "載入": f"它沒有寫出 {name}"}
 
-    stage = 外面.where() / "stages" / (tag + "-1")
+    stage = data_dir.where() / "stages" / (tag + "-1")
     stage.mkdir(parents=True, exist_ok=True)
-    check_str = 考.check_text(cases_path, result)
+    check_str = exam.check_text(cases_path, result)
     (stage / "寫_prompt.txt").write_text(prompt_txt, encoding="utf-8")
     (stage / "寫_code.py").write_text(program, encoding="utf-8")
     (stage / "寫_check.txt").write_text(check_str, encoding="utf-8")
@@ -194,7 +194,7 @@ def main():
         "最好": f"{result['過了']}/{result['題數']}", "輪": 1, "秒": seconds, "花費美元": cost,
         "停": "" if code == 0 else f"direct 結束碼 {code}",
     }
-    board = 外面.where() / "stages" / tag
+    board = data_dir.where() / "stages" / tag
     board.mkdir(parents=True, exist_ok=True)
     (board / "寫_chain.json").write_text(
         json.dumps({"說明": "judge1.0：單函式 Direct Code Builder（tools/judge1/寫_code_direct.py）", "模型": writer_label, "上下文": None, "def": [row]}, ensure_ascii=False, indent=1),

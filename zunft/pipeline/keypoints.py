@@ -7,7 +7,7 @@ if str(THIS_DIR) not in sys.path:
     sys.path.insert(0, str(THIS_DIR))
 
 from zunft.pipeline.kp_prep import *  # noqa: F401,F403
-from zunft.pipeline.kp_prep import 外面, 函式清單, 已有的函式, 考, 簡單分數  # noqa: F401
+from zunft.pipeline.kp_prep import data_dir, function_list, passed_functions, exam, complexity  # noqa: F401
 from zunft.pipeline.kp_design import *  # noqa: F401,F403
 from zunft.pipeline.kp_precheck import *  # noqa: F401,F403
 from zunft.pipeline.kp_build import *  # noqa: F401,F403

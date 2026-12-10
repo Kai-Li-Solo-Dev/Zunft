@@ -25,7 +25,7 @@ for _p in (str(HERE), str(HERE / "core")):
 from zunft import command_backend  # noqa: E402
 from zunft import status_io  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
-from zunft import data_dir as 外面  # noqa: E402
+from zunft import data_dir  # noqa: E402
 
 
 def _check(name: str, status: str, detail: str, fix: str = "") -> dict[str, str]:
@@ -82,8 +82,8 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
 
     # 5. data_dir (外面)
     try:
-        data_dir = 外面.where()
-        checks.append(_check("data_dir", "OK", str(data_dir)))
+        data_path = data_dir.where()
+        checks.append(_check("data_dir", "OK", str(data_path)))
     except Exception as exc:
         checks.append(_check("data_dir", "FAIL", str(exc), _t(lang, "Create a directory and set ZUNFT_DATA_DIR or [zunft].data_dir", "請建立目錄並設定 ZUNFT_DATA_DIR 或 zunft.toml [zunft].data_dir")))
 

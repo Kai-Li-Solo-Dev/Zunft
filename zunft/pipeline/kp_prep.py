@@ -27,15 +27,15 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
 
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
-from zunft.pipeline import function_list as 函式清單   # noqa: E402
+from zunft.pipeline import function_list   # noqa: E402
 
 
 def _t(en: str, zh: str) -> str:
     return zh if zunft_config.get_lang() == "zh-TW" else en
-from zunft.pipeline import passed_functions as 已有的函式   # noqa: E402
-from zunft import data_dir as 外面   # noqa: E402
-from zunft.pipeline import exam as 考   # noqa: E402
-from zunft.metrics import complexity as 簡單分數   # noqa: E402
+from zunft.pipeline import passed_functions   # noqa: E402
+from zunft import data_dir   # noqa: E402
+from zunft.pipeline import exam   # noqa: E402
+from zunft.metrics import complexity   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 VALID_LANGS = {
