@@ -58,7 +58,7 @@ def box_args():
             + ["--chdir", str(JUDGE), "python3", "-c", INNER])
 
 
-def run_full(code, func, front, inputs, env="pack_format", env_change=None, timeout=10, imports=(), look=(), command=None):
+def run_full(code, func, front, inputs, env=None, env_change=None, timeout=10, imports=(), look=(), command=None):
     """每個輸入跑一次，回 (載入時印的字, 每個輸入一筆的 list)。每筆是箱子回的 dict；回傳值另外放 "value"（照 repr 還原，還原不了就沒有這格）。
     imports：檔案本來就有的 import，在 code 之前另外跑，code 的行號不會錯開。
     look：跑完要看的檔（從 judge 資料夾算的路徑），每筆多一格 "files"（11/13 kai Y，會寫檔的 def 用；同一個箱子裡的輸入會互相影響，要每題各跑一次就一題叫一次）。

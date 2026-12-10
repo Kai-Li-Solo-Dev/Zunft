@@ -84,17 +84,9 @@ def test_source_compiles(path: Path) -> None:
     compile(path.read_text(encoding="utf-8"), str(path), "exec")
 
 
-# Imports known to point outside this repo. Each entry is a legacy experiment environment
-# from the author's old `實驗/` folder, reachable only when a case file names that env.
-# They are scheduled for removal in refactor Phase 1 (issue #15); remove entries as they go.
-KNOWN_LEGACY_IMPORTS = {
-    ("tools/judge1/core/箱子_inner.py", "pack_format"),
-    ("tools/judge1/core/箱子_inner.py", "question_producer"),
-    ("tools/judge1/core/箱子_inner.py", "condition_label"),
-    ("tools/judge1/core/箱子_inner.py", "md_hook"),
-    ("tools/judge1/core/箱子_inner.py", "bolt_lines"),
-    ("tools/judge1/core/箱子_inner.py", "系統檢查"),
-}
+# Imports known to point outside this repo. Keep this empty: an entry means code that can
+# only run on one machine.
+KNOWN_LEGACY_IMPORTS: set[tuple[str, str]] = set()   # emptied in phase 1 (#15)
 
 # Declared in `pyproject.toml` [project.optional-dependencies] dev.
 DEV_DEPENDENCIES = {"pytest", "hypothesis", "bandit"}

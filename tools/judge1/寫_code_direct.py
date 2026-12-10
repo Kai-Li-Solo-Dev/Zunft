@@ -2,9 +2,9 @@
 
 用法：python3 寫_code_direct.py <標籤> <prompt 檔> <假例子檔> [已有的函式的檔]
 環境變數：
-  JUDGE1_DIRECT_BACKEND：deepseek（預設）、gemma4、gemma4-e4b、gemma4-base、inkling、inkling-unc、flint、flint-terse
+  JUDGE1_DIRECT_BACKEND：deepseek（預設）、gemma4、gemma4-e4b、gemma4-base
   JUDGE1_WRITER：顯示在報告與 寫_設定.json 的模型名稱
-  JUDGE1_CODE：若提供現成程式檔（如 haiku），跳過呼叫直接考
+其他 OpenAI 相容端點或訂閱制 CLI：在 zunft.toml 的 builder slot 設定。
 """
 from __future__ import annotations
 
@@ -34,10 +34,6 @@ BACKENDS = {
     "gemma4": ("http://127.0.0.1:8019/v1/chat/completions", "gemma4", "Gemma 4 E4B IT (direct)"),
     "gemma4-e4b": ("http://127.0.0.1:8019/v1/chat/completions", "gemma4", "Gemma 4 E4B IT (direct)"),
     "gemma4-base": ("http://127.0.0.1:8019/v1/chat/completions", "gemma4", "Gemma 4 E4B IT base (direct)"),
-    "inkling": ("http://127.0.0.1:8081/v1/chat/completions", "inkling", "Inkling 2 Mini (direct)"),
-    "inkling-unc": ("http://127.0.0.1:8081/v1/chat/completions", "inkling", "Inkling 2 Mini unc (direct)"),
-    "flint": ("http://127.0.0.1:8071/v1/chat/completions", "flint", "Flint 40B (direct)"),
-    "flint-terse": ("http://127.0.0.1:8071/v1/chat/completions", "flint", "Flint 40B terse (direct)"),
 }
 
 
@@ -158,20 +154,15 @@ def main():
     upstream_sigs = _extract_front_sigs(front, language)
     sys_p, usr_p = direct_code_pack.build_direct_messages(prompt_txt, shared_txt, language, name, upstream_sigs)
 
-    given = os.environ.get("JUDGE1_CODE", "").strip()
     print(f"{writer_label}｜{tag}｜direct 單次直出")
-    if given:
-        program = Path(given).read_text(encoding="utf-8")
-        code, seconds, cost = 0, 0, 0.0
-    else:
-        try:
-            raw, seconds, cost = _call_direct(backend, sys_p, usr_p, start_dir=cases_dir, fn_name=name)
-            program = direct_code_pack.strip_code_fence(raw)
-            code = 0
-        except Exception as exc:
-            program = ""
-            code, seconds, cost = 3, 0, 0.0
-            print(f"direct 呼叫失敗：{exc}")
+    try:
+        raw, seconds, cost = _call_direct(backend, sys_p, usr_p, start_dir=cases_dir, fn_name=name)
+        program = direct_code_pack.strip_code_fence(raw)
+        code = 0
+    except Exception as exc:
+        program = ""
+        code, seconds, cost = 3, 0, 0.0
+        print(f"direct 呼叫失敗：{exc}")
 
     if program.strip():
         result = 考.check(program, cases_path, front, fakes)

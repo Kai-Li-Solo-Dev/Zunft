@@ -10,7 +10,7 @@
 - **core**: on the main KP1→KP4 path / 主要產線上
 - **support**: CLI, config, board, reports / CLI、設定、看板、報告
 - **experimental**: research tools the code itself marks as 臨時 (temporary) / 程式自己標註為「臨時」的研究工具
-- **legacy**: to be removed in Phase 1 (owner confirmed) / 第 1 階段刪除（已確認）
+- **removed in Phase 1** / 第 1 階段已刪除: `寫_architect_dsh.py`, `寫_deepseek.py`, `重放.py`/`.json`, `dsh_*.patch.yml` (5), `工人設定.json`, `工人_mcp.json`; Inkling, Flint, Bolt and Haiku presets; dsh and `連做.sh` runners; six old `實驗/` sandbox environments.
 
 ## How a unit flows through the files / 一個單元怎麼流過這些檔案
 
@@ -43,14 +43,14 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 | `kp_precheck.py` | KP2b-side prompt checks, empty-shell precheck in 3 languages, design release | Prompt 檢查、三語言空殼預檢、設計放行 | `關鍵點.py`, `kp_build.py` | core | move |
 | `kp_build.py` | KP3/KP4: post-build complexity reconciliation, rebuild detection, failure attribution | KP3/KP4：建置後複雜度對帳、是否要重建、失敗歸因 | `關鍵點.py` | core | move |
 | `case_contract_check.py` | Checks test cases against the spec (dict keys, exception format) | 檢查測試案例和 spec 是否一致 | `kp_precheck.py` | core | move |
-| `寫_architect_direct.py` | Architect: packs context, 2 direct model calls, writes `design.md` + cases | Architect：打包上下文、直接呼叫模型兩次、寫出設計和測試案例 | `server.py` | core | → `pipeline/architect_direct.py`; drop Inkling/Flint backends |
+| `寫_architect_direct.py` | Architect: packs context, 2 direct model calls, writes `design.md` + cases | Architect：打包上下文、直接呼叫模型兩次、寫出設計和測試案例 | `server.py` | core | → `pipeline/architect_direct.py` |
 | `arch_structured.py` | Architect output schemas and `design.md` rendering | Architect 輸出格式與 `design.md` 產生 | `寫_architect_direct.py` | core | move |
 | `design_patcher.py` | Merges partial design updates (`architect --only`) | 合併局部設計更新 | `寫_architect_direct.py` | core | move |
 | `audit_kp.py` | KP2b: cold, read-only cross-document audit | KP2b：冷審核、只讀的跨文件審查 | `server.py` | core | move |
 | `kp_audit_pack.py` | Builds audit prompts, parses PASS/FLAG verdicts | 組審核 prompt、解析 PASS/FLAG 結果 | `audit_kp.py` | core | move |
 | `gemma12b_zone.py` | Starts/stops the local Gemma 4 12B Auditor on demand | 按需啟動、閒置關閉本機 Gemma 4 12B Auditor | `audit_kp.py` | core | move |
-| `送.sh` | Sends one function card to the Builder, runs tests, records the run | 把一張函式卡送給 Builder、跑測試、記錄結果 | `server.py` | core | Phase 1: drop legacy runners; Phase 4: → `pipeline/send.py` |
-| `寫_code_direct.py` | Builder: one direct model call per function, then `考.py` | Builder：每個函式一次直接呼叫模型，再交給 `考.py` | `送.sh` | core | → `pipeline/builder_direct.py`; drop Inkling/Flint |
+| `送.sh` | Sends one function card to the Builder, runs tests, records the run | 把一張函式卡送給 Builder、跑測試、記錄結果 | `server.py` | core | Phase 4: → `pipeline/send.py` |
+| `寫_code_direct.py` | Builder: one direct model call per function, then `考.py` | Builder：每個函式一次直接呼叫模型，再交給 `考.py` | `送.sh` | core | → `pipeline/builder_direct.py` |
 | `direct_code_pack.py` | Builds Builder messages, strips code fences, picks upstream signatures | 組 Builder 訊息、去掉程式碼框、挑上游函式簽名 | `寫_code_direct.py`, `kp_design.py` | core | move |
 | `command_backend.py` | Runs `mode = "command"` subscription CLIs in an empty temp dir | 在空暫存目錄執行訂閱制 CLI（`mode = "command"`） | `audit_kp.py`, `寫_*_direct.py`, `zunft_doctor.py` | core | move |
 | `考.py` | Runs a function against its test cases inside the sandbox | 在沙箱裡拿測試案例考一個函式 | `送.sh`, `寫_code_direct.py`, `kp_*`, `server.py` | core | → `pipeline/exam.py` |
@@ -65,11 +65,6 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 | `zunft_config.py` | Loads `zunft.toml` + `ZUNFT_*` env vars | 讀 `zunft.toml` 和環境變數 | many / 很多 | support | move |
 | `zunft_paths.py` | Resolves English/Chinese project file names | 解析中英文專案檔名 | many / 很多 | support | move |
 | `zunft_doctor.py`, `zunft_init.py`, `zunft_rules.py` | `doctor`, `init-product/unit`, `rules` commands | `doctor`、`init-*`、`rules` 指令 | `server.py` | support | move |
-| `工人設定.json`, `工人_mcp.json` | Worker hook/MCP config for the old dsh flow | 舊 dsh 流程的工人設定 | — | legacy | Phase 1: verify, then remove |
-| `寫_deepseek.py` | Builder through dsh (DeepSeek in dsh headless) | 透過 dsh 的 Builder | `送.sh` | legacy | Phase 1: remove (dsh dropped) |
-| `寫_architect_dsh.py` | Architect through dsh | 透過 dsh 的 Architect | — | legacy | Phase 1: remove |
-| `dsh_*.patch.yml` (5) | dsh adapters for DeepSeek / Gemma / Inkling / worker | dsh 的各模型設定 | `寫_deepseek.py`, `寫_architect_dsh.py` | legacy | Phase 1: remove |
-| `重放.py`, `重放.json` | Replays old dsh runs against today's environment | 用今天的環境重播舊的 dsh 執行 | — | legacy | Phase 1: remove |
 
 ## `tools/judge1/core/` — sandbox and measurement / 沙箱與測量
 
@@ -77,7 +72,7 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 |---|---|---|---|---|---|
 | `入口.py` | Sandboxed `execute_bash` for running code (no network, no home dir) | 沙箱化的 `execute_bash`（無網路、看不到家目錄） | `考.py` | core *(marked 臨時)* | → `sandbox/agent_entry.py` |
 | `箱子.py` | Builds the working "box" where code actually runs | 建立程式實際執行的「工作箱」 | `入口.py` | core *(marked 臨時)* | → `sandbox/box.py` |
-| `箱子_inner.py` | The half that runs inside the box: loads code, runs inputs | 在工作箱裡執行的那一半 | `箱子.py` | core *(marked 臨時)* | → `sandbox/box_inner.py`; Phase 1: drop legacy `實驗/` envs |
+| `箱子_inner.py` | The half that runs inside the box: loads code, runs inputs | 在工作箱裡執行的那一半 | `箱子.py` | core *(marked 臨時)* | → `sandbox/box_inner.py` |
 | `簡單分數.py` | Measures complexity (ruff C901), nesting, length | 量複雜度（ruff C901）、巢狀、行數 | `kp_*`, `server.py`, `fact_report.py` | core | → `sandbox/complexity.py` |
 | `拿掉註解.py` | Strips `#` comments without touching anything else | 只拿掉 `#` 註解，其他不動 | `簡單分數.py`, `plan_check.py` | core | → `sandbox/strip_comments.py` |
 | `外面.py` | Returns the data directory outside the harness | 回答 harness 外面的資料夾在哪 | many / 很多 | core | → `sandbox/data_dir.py` |
@@ -102,7 +97,9 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 
 ## Known loose ends / 已知的待處理項目
 
-- `箱子_inner.py` imports six modules that are not in this repo (`pack_format`, `question_producer`, `condition_label`, `md_hook`, `bolt_lines`, `系統檢查`). They belong to old experiments in the author's `實驗/` folder and are only reached if a case file names that environment. Listed in `tools/cli/test_harness_smoke.py` as known legacy; removed in Phase 1.
-- `箱子_inner.py` 引用了六個不在 repo 裡的模組，來自作者舊的 `實驗/` 資料夾，只有測試案例指定那個環境時才會用到。已在冒煙測試中列為已知舊程式，第 1 階段刪除。
-- `送.sh` still contains paths specific to the author's machine (`~/harness/judge/實驗/連做.sh`, `~/Projects/SCHEDULE-li-dev.md`, llama/inkling builds). The default `direct` runner does not use them.
-- `送.sh` 仍有作者電腦專用的路徑；預設的 `direct` 模式用不到它們。
+- `箱子.run_full()` / `箱子_inner.py` are not called by the current pipeline (`入口.py` only borrows `SECRET` and `hide_args` from `箱子.py`). Candidate for removal once confirmed.
+- `箱子.run_full()` 和 `箱子_inner.py` 目前產線沒有呼叫（`入口.py` 只借用 `箱子.py` 的 `SECRET`、`hide_args`）。確認後可刪。
+- Default llama-server path still uses the author's build folder name (`~/llama-build/inkling-2card/...`) in `送.sh`, `gemma12b_zone.py` and `scout.py`; override with `ZUNFT_LLAMA_BIN` or `zunft.toml`. To become a plain config value.
+- `送.sh`、`gemma12b_zone.py`、`scout.py` 的 llama-server 預設路徑仍是作者的編譯資料夾名稱，可用 `ZUNFT_LLAMA_BIN` 或 `zunft.toml` 覆寫；之後改成單純的設定值。
+- `送.sh` keeps the optional GPU booking table (`ZUNFT_SCHEDULE_FILE`, author's own); skipped when the file does not exist.
+- `送.sh` 保留作者自用的 GPU 使用表（`ZUNFT_SCHEDULE_FILE`），檔案不存在就略過。

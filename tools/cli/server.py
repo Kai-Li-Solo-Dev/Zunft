@@ -755,7 +755,7 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
         "參數": ["run"],
         "一句": "一場本機模型跑完的事實報告：自問句數、結果、沒過的每一題、程式、簡單分數、檢查、用量",
         "description": (
-            "一場本機模型（Flint／Bolt／Dory）跑完的事實報告。要知道一場跑得怎樣，叫這個，不用自己去開 stages 底下的 json。"
+            "一場 Builder（本機或雲端模型）跑完的事實報告。要知道一場跑得怎樣，叫這個，不用自己去開 stages 底下的 json。"
             "交回固定的格子：自問句數、哪個 def 和模型、結果（全過了沒、假例子幾題、幾輪、幾秒、為什麼停）、"
             "沒過的每一題（題名、預期、實際）、程式整份、簡單分數、規則和計畫的檢查、系統推了什麼、用量、旗子。"
             "只有事實，沒有原因；沒有紀錄的格子寫「沒有紀錄」。不含推理原文。"
@@ -897,7 +897,7 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
         "name": "scaffold-prompts",
         "參數": ["folder"],
         "一句": "System 幫手：從標準 設計.md 自動生出每個函式的 4 段式 prompt_<fn>.txt 骨架",
-        "description": "judge1.0 Architect 幫手：讀取 設計.md 自動建立標準 task / must_do / terms / # job 骨架，讓 dsh 或本機 AI 只需填 must_do 與 cases。",
+        "description": "judge1.0 Architect 幫手：讀取 設計.md 自動建立標準 task / must_do / terms / # job 骨架，讓 Architect 只需填 must_do 與 cases。",
         "inputSchema": {
             "type": "object",
             "properties": {"folder": {"type": "string", "description": "單元資料夾：裡面有 設計.md 的那個資料夾"}},

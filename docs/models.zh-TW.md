@@ -45,6 +45,10 @@
 
 選一個你最看得懂其失誤模式的模型就好。
 
+## 作者試過的其他本機 Builder
+
+**Flint 40B（terse，推理較少的版本）**和 **Inkling 2 Mini** 都能當 Code Builder，但**每個函式要跑好幾分鐘**；Gemma 4 E4B 和 DeepSeek 只要 **20–70 秒**。它們的內建預設已在重構中移除（#15）；想用它們或任何其他本機模型，在 `zunft.toml` 把 `builder` slot 指向該模型的 OpenAI 相容端點即可（例如 `http://127.0.0.1:8081/v1` 上的 `llama-server`）。
+
 ## 配套 LoRA Adapters
 
 GGUF LoRA adapters：[`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，包括 `gemma4-e4b-cpt-lora-level1.gguf`（Builder）和 `gemma4-12b-cpt-lora-level12.gguf`（Auditor），採用 Apache 2.0。訓練或 fork 自己的 adapter 之前，請先閱讀 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。
