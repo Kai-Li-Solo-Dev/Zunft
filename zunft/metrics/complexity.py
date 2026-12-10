@@ -13,7 +13,6 @@ import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 
 def _default_ruff() -> str:
@@ -21,9 +20,6 @@ def _default_ruff() -> str:
     if env_ruff:
         return env_ruff
     try:
-        jdir = str(Path(__file__).resolve().parent.parent)
-        if jdir not in sys.path:
-            sys.path.insert(0, jdir)
         from zunft import config as zunft_config  # noqa: E402
         return zunft_config.find_ruff()
     except Exception:
@@ -87,8 +83,7 @@ def ast_cyclomatic_complexity(func_node):
 
 def measure(code, name=None):
     """回 [{def, 路數, 巢狀, 行數, 變數}]；name 有給就只回那一個。"""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "工具箱"))
-    import 拿掉註解
+    from zunft.metrics import strip_comments as 拿掉註解
     tree = ast.parse(code)
     p = paths(code)
     rows = []

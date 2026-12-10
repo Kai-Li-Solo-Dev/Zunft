@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 SAMPLES = HERE / "入口樣板"
 ROOT = Path("/tmp/入口")
 HOME = Path.home()
-from 箱子 import SECRET, hide_args   # 跟 箱子.py 同一份（11/19：原本抄一份 SECRET；HIDE 也照那份；11/20 搬家前路徑的捷徑也是）
+from zunft.sandbox.box import SECRET, hide_args   # 跟 箱子.py 同一份（11/19：原本抄一份 SECRET；HIDE 也照那份；11/20 搬家前路徑的捷徑也是）
 MEMORY = 2 * 1024 ** 3      # 一次指令最多用 2GB 記憶體（li-dev 的 32GB 跟 Bolt 共用）
 TMP_SIZE = 256 * 1024 ** 2  # /tmp 放在記憶體裡，最多 256MB
 FILE_SIZE = 50 * 1024 ** 2  # 單一檔案最多 50MB

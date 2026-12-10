@@ -25,7 +25,7 @@ for _p in (str(HERE), str(HERE / "core")):
 from zunft import command_backend  # noqa: E402
 import status_io  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
-import 外面  # noqa: E402
+from zunft import data_dir as 外面  # noqa: E402
 
 
 def _check(name: str, status: str, detail: str, fix: str = "") -> dict[str, str]:

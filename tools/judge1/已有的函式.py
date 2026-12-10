@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
-import 外面   # noqa: E402
+from zunft import data_dir as 外面   # noqa: E402
 
 HEAD = "# not in your file; the system gives these when your code runs (do not write them; use them by these names):"
 JOB_LINE = "# job:"

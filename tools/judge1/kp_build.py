@@ -27,9 +27,9 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
 
 import 函式清單   # noqa: E402
 import 已有的函式   # noqa: E402
-import 外面   # noqa: E402
+from zunft import data_dir as 外面   # noqa: E402
 import 考   # noqa: E402
-import 簡單分數   # noqa: E402
+from zunft.metrics import complexity as 簡單分數   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}

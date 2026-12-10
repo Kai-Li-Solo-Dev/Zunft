@@ -92,7 +92,7 @@ def _score_file(path_str):
     exp_dir = str(Path(__file__).resolve().parent.parent / "judge1" / "core")
     if exp_dir not in sys.path:
         sys.path.insert(0, exp_dir)
-    import 簡單分數   # noqa: E402
+    from zunft.metrics import complexity as 簡單分數   # noqa: E402
 
     ext = p.suffix.lower()
     if ext == ".rs":
@@ -230,7 +230,7 @@ def build_rust(folder_path, start):
     再用 rustc -O 編成 <名字>（一個執行檔）。最後一場沒過的函式不放。交回一行事實，樣子跟 Python 那一支一樣，多一格編譯器說的話。"""
     import subprocess
     import 已有的函式
-    import 外面
+    from zunft import data_dir as 外面
     stages = 外面.where() / "stages"
     import 考
     if (folder_path / "場.jsonl").exists():   # 一支
@@ -308,7 +308,7 @@ def run_build(arguments):
         raise ValueError("這個資料夾沒有 場.jsonl（還沒有函式送過）：{}".format(folder_path))
     _kp_mod().check_ready_to_build(folder_path)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1" / "core"))
-    import 外面
+    from zunft import data_dir as 外面
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
     import 考
     lang = 考.language_of(folder_path)

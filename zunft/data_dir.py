@@ -11,7 +11,11 @@ import json
 import os
 from pathlib import Path
 
-SETTING = Path(__file__).resolve().parent / "外面.json"   # 使用者自己的設定，跟模型卡一樣在 harness 裡改
+_HERE = Path(__file__).resolve().parent
+# 使用者自己的設定，跟模型卡一樣在 harness 裡改。#15 搬家後新位置是 zunft/外面.json；
+# 舊位置 tools/judge1/core/外面.json 仍然讀得到，既有的本機設定不會失效。
+_SETTING_CANDIDATES = (_HERE / "外面.json", _HERE.parent / "tools" / "judge1" / "core" / "外面.json")
+SETTING = next((p for p in _SETTING_CANDIDATES if p.exists()), _SETTING_CANDIDATES[0])
 
 
 def where():

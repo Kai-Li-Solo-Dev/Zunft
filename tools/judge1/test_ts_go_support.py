@@ -15,7 +15,7 @@ for _p in (str(HERE), str(HERE / "core")):
 
 import 關鍵點 as KP  # noqa: E402
 import 考  # noqa: E402
-import 簡單分數  # noqa: E402
+from zunft.metrics import complexity as 簡單分數  # noqa: E402
 import zunft_init  # noqa: E402
 
 

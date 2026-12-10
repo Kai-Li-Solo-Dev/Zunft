@@ -259,7 +259,7 @@ def test_mock_http_code_direct_and_architect_direct(monkeypatch):
 
 def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
     from zunft import config as zunft_config
-    import 外面
+    from zunft import data_dir as 外面
 
     # 1. ZUNFT_CONFIG 指到不存在的檔 → Fail-Closed
     monkeypatch.setenv("ZUNFT_CONFIG", str(tmp_path / "missing.toml"))
