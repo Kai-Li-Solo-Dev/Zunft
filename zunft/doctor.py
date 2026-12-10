@@ -34,6 +34,18 @@ def _t(lang: str, en: str, zh: str) -> str:
     return zh if lang == "zh-TW" else en
 
 
+def _language_tools_check(lang: str) -> dict[str, str]:
+    from zunft.pipeline import kp_precheck
+    missing = [f"{entry['label']} ({tool})" for entry in kp_precheck.LANGUAGES.values() for tool in entry["tools"] if shutil.which(tool) is None]
+    if not missing:
+        return _check("language_tools", "OK", _t(lang, "rustc, gcc, node, tsc, go found", "rustc、gcc、node、tsc、go 都找得到"))
+    return _check(
+        "language_tools", "WARN",
+        _t(lang, f"Missing for units in these languages: {', '.join(missing)}", f"這些語言的單元會無法預檢與考試：{', '.join(missing)}"),
+        _t(lang, "Install only what your units use (TypeScript type checker: `npm install -g typescript`)", "只需安裝你的單元用到的（TypeScript 型別檢查器：`npm install -g typescript`）"),
+    )
+
+
 def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
     lang = zunft_config.get_lang()
     checks: list[dict[str, str]] = []
@@ -132,6 +144,10 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
         checks.append(_check("product_guard", "WARN", _t(lang, f"Missing or broken product_guard hook (not installed, or its guard.py no longer exists): {', '.join(missing_guards)}. Fix: zunft init-product <repo>", f"缺少 product_guard hook：{', '.join(missing_guards)}"), _t(lang, "Run `zunft init-product <repo>` to install product_guard", "請在產品 repo 執行 zunft init-product 或安裝 product_guard")))
     else:
         checks.append(_check("product_guard", "OK", _t(lang, f"Checked {len(repos)} product repo(s), all guarded", f"已檢查 {len(repos)} 個產品庫，無缺漏")))
+
+    # 7b. Language tools: KP2a precheck and KP3 exams compile every case with the language's own tool
+    #     (one source: kp_precheck.LANGUAGES). A missing tool only matters for units in that language.
+    checks.append(_language_tools_check(lang))
 
     # 8. Sandbox (bwrap, Linux only)
     if sys.platform.startswith("linux"):
