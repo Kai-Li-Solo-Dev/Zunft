@@ -175,8 +175,15 @@ def diagnose_failure(folder, failed_fns, drift_info=None):
             )
         else:
             out.append(
-                f"- {fn_name}（簡單分數超線：{beyond_txt}）→ 退回 **Architect**：換更基本的資料表示法並重跑 `compare-save`（法：不准拆函式）"
+                f"- {fn_name}（簡單分數超線：{beyond_txt}）→ 退回 **Architect**：換更基本的資料表示法簡化控制流（法：不准拆函式）"
             )
+
+    if drift_info["over_limit"]:
+        fns_csv = ",".join(fn for fn, _ in drift_info["over_limit"])
+        facts = "; ".join(f"{fn} ({beyond})" for fn, beyond in drift_info["over_limit"])
+        out.append(
+            f'Next: zunft architect {folder} --only {fns_csv} "Complexity over limit: {facts}. Simplify data representation and control flow without changing the function list."'
+        )
 
     return "\n".join(out)
 
