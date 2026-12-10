@@ -110,6 +110,8 @@ A1 fixes both of A's hard misses. Its three policy misses are the same as A's: i
 
 **Not a same-start comparison.** A1's structure map adds "ATX headings `h1`–`h6` only", which A's map did not have, and A1 was built after A's `<h7>` miss was published here. So A1 shows a second rebuild with a corrected map, which is how Zunft is meant to be used (the map is the source; code is rebuilt). It does not show that local models beat the cloud setup from the same starting point.
 
+**The local models are fine-tuned, not stock.** Both local slots use the author's [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA) (continued pretraining for Zunft's roles). In the author's runs, untrained Gemma 4 got caught in thinking loops and did not follow the role formats reliably, so these results should not be read as what stock local models achieve.
+
 ## Takeaways
 
 - **Correctness is essentially tied.** Every group passes nearly every hard check; C (Opus + A's structure map) is the only group with a perfect score on everything, including policy items.

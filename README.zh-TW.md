@@ -8,7 +8,7 @@
 
 你和你的 AI 代理（*Maintainer*）先講定產品「是什麼」：一份 `structure_map.md` 和幾份簡短的 spec。接著 Zunft 讓每個單元依序通過四道失敗即停（Fail-Closed）的關卡：設計、冷審核、盲建、驗證組裝。如果發現結構錯了，就修改結構圖，把生成的程式碼丟掉，重新建一次。
 
-Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配小型本機模型。
+Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配為它微調過的小型本機模型：作者自己訓練的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，不是原版 Gemma。
 
 <!-- TODO: 放一段 20–30 秒的 GIF，展示 `zunft board` 帶一個單元從 KP1 走到 KP4 -->
 
@@ -58,21 +58,23 @@ Zunft 不提供判斷力。上面那些訊號，仍然需要一個看得懂它�
 
 同一份 app 等級的需求（[`local-vault`](benchmarks/local-vault-phase1/)：用 Rust + TypeScript 寫的 Markdown 筆記引擎），用同一套與語言無關的測試資料評分（B／D 顯示有記錄用量的第 2 輪；第 1 輪同樣收錄在 [`benchmarks/local-vault-phase1/`](benchmarks/local-vault-phase1/)）：
 
-| | A — Zunft | C — Opus + 結構圖 | B — 單純 Opus | D — 單純 Haiku |
-|---|---|---|---|---|
-| 硬性檢查通過數 | 152 / 154 | **154 / 154** | 153 / 154 | **154 / 154** |
-| Policy 項目 | 48 / 51 | **51 / 51** | 51 / 51 | 49 / 51 |
-| 程式碼行數（nloc） | **396** | 1,290 | 1,581 *（第 1 輪：2,416）* | 1,509 *（第 1 輪：1,510）* |
-| 最高循環複雜度 | **9** | 24 | 22 *（第 1 輪：28）* | 21 *（第 1 輪：15）* |
-| 複雜度超過 10 的函式數 | **0** | 7 | 8 *（第 1 輪：16）* | 12 *（第 1 輪：8）* |
-| 複雜度超過 15 的函式數 | **0** | 2 | 3 *（第 1 輪：8）* | 4 *（第 1 輪：0）* |
-| 產線（Architect + Auditor + Builder） | 31 次呼叫，約 11 萬 token，$0.08 | — | — | — |
-| Maintainer / 代理對話 | 約 36 萬新 token，29 分鐘 | **8.8 萬 token，5.2 分鐘** | 10.8 萬 token，8.0 分鐘 | 14.0 萬 token，6.0 分鐘 |
+| | A — Zunft | A1 — Zunft，本機 LoRA 重建 | C — Opus + 結構圖 | B — 單純 Opus | D — 單純 Haiku |
+|---|---|---|---|---|---|
+| 硬性檢查通過數 | 152 / 154 | **154 / 154** | **154 / 154** | 153 / 154 | **154 / 154** |
+| Policy 項目 | 48 / 51 | 48 / 51 | **51 / 51** | 51 / 51 | 49 / 51 |
+| 程式碼行數（nloc） | **396** | 455 | 1,290 | 1,581 *（第 1 輪：2,416）* | 1,509 *（第 1 輪：1,510）* |
+| 最高循環複雜度 | **9** | 10 | 24 | 22 *（第 1 輪：28）* | 21 *（第 1 輪：15）* |
+| 複雜度超過 10 的函式數 | **0** | **0** | 7 | 8 *（第 1 輪：16）* | 12 *（第 1 輪：8）* |
+| 複雜度超過 15 的函式數 | **0** | **0** | 2 | 3 *（第 1 輪：8）* | 4 *（第 1 輪：0）* |
+| 產線（Architect + Auditor + Builder） | 31 次呼叫，約 11 萬 token，$0.08 | 46 次呼叫，$0.20（Auditor 和大部分 Builder 在本機 GPU 上跑，$0） | — | — | — |
+| Maintainer / 代理對話 | 約 36 萬新 token，29 分鐘 | 約 28.9 萬新 token，47 分鐘 | **8.8 萬 token，5.2 分鐘** | 10.8 萬 token，8.0 分鐘 | 14.0 萬 token，6.0 分鐘 |
+
+*A1*（[`examples/local-vault-hybrid/`](examples/local-vault-hybrid/)）是之後的一次 Zunft 重建：Auditor 和 Builder 用作者自己訓練的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)（不是原版 Gemma），Architect 和最難的 3 個 Rust 函式用 DeepSeek。它的結構圖是在 A 組的 `<h7>` 錯誤之後修正過的（補上「只有 `h1`–`h6`」），所以這是「用更好的結構圖重建」，不是同一個起點的比較。
 
 **這代表什麼：**
 - **結構圖本身的價值可以遷移：**只把 A 組的 `structure_map.md` 交給單純的 Opus 代理（C 組），它用的 token 比其他單純代理組都少（8.8 萬 vs. 10.8 萬–14.0 萬）、寫得更精簡（1,290 行），而且拿到全滿分（硬性 154/154、policy 51/51）。
-- **產線關卡負責鎖住複雜度天花板：**A 組行數約只有 C 組的三分之一（含 Rust CLI 共 396 行），而且是**唯一沒有任何函式超過 CCN 10 的組**（C 組照著結構圖寫，但沒有機械上限，它的 `render_markdown` 依然長到 CCN 24）。
-- **誠實的取捨：**壓低複雜度沒有讓正確性崩掉，但 A 組漏掉的兩處來自單元 spec 邊界沒寫死（`<h7>` 沒在單元規格裡限制上限），且 Maintainer 對話仍是主要 token 開銷。四份 benchmark（包括較早 Zunft 輸掉的場次）都完整放在 **[`benchmarks/`](benchmarks/)**。
+- **產線關卡負責鎖住複雜度天花板：**A 組行數約只有 C 組的三分之一（含 Rust CLI 共 396 行），而且和 A1 是**僅有的兩組沒有任何函式超過 CCN 10**（C 組照著結構圖寫，但沒有機械上限，它的 `render_markdown` 依然長到 CCN 24）。
+- **誠實的取捨：**壓低複雜度沒有讓正確性崩掉，但 A 組漏掉的兩處來自單元 spec 邊界沒寫死（`<h7>` 沒在單元規格裡限制上限），且 Maintainer 對話仍是主要 token 開銷。用修正後的結構圖重建（A1）就補上了這兩處，程式依然小而扁平。四份 benchmark（包括較早 Zunft 輸掉的場次）都完整放在 **[`benchmarks/`](benchmarks/)**。
 
 ---
 
@@ -178,6 +180,8 @@ zunft cost ./my-app                     # 從 usage.jsonl 統計 token 與美元
 - **OpenAI 相容 API**（DeepSeek、OpenRouter、OpenAI 等），
 - **訂閱制 CLI**（`mode = "command"`，例如 `claude -p`），在空的暫存目錄中執行，或
 - **本機 `llama-server`**，例如配套的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)（Apache 2.0）。
+
+> **本機模型的結果取決於 CPT-LoRA 訓練。** 這個 repo 裡所有本機模型的執行（例如 [`local-vault-hybrid`](examples/local-vault-hybrid/) 和 [`focus-log`](examples/focus-log/)）用的都是這組持續預訓練 adapters，不是原版 Gemma 4。在作者的實測中，未訓練的原版模型在 Zunft 各角色裡表現不同：會陷入思考迴圈，也無法穩定遵守角色的輸出格式。如果你接上未訓練的本機模型，結果會不一樣。
 
 產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。模型推薦、作者自己的配置與訓練筆記，見 [`docs/models.zh-TW.md`](docs/models.zh-TW.md) 和 [`docs/lora-data-concept.zh-TW.md`](docs/lora-data-concept.zh-TW.md)。
 
