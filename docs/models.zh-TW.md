@@ -74,7 +74,7 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 
 ### 也實測過：用 Claude Code 當 Maintainer（2026-12-10）
 
-`precheck_all` 重建（[案例紀錄](../examples/dogfood-precheck/CASE_STUDY.md)）所有雲端角色都用 Claude，用來展示這套配置用 Claude 也能跑：
+`precheck_all` 重建（[案例紀錄](../examples/dogfood-precheck/CASE_STUDY.zh-TW.md)）所有雲端角色都用 Claude，用來展示這套配置用 Claude 也能跑：
 
 | 角色 | 模型 | 執行位置 | 邊際成本 |
 |---|---|---|---|
@@ -85,7 +85,7 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 
 實際用起來：
 - **能跑**：5 個單元、40 個函式，`precheck_all` CC 59 → 4。Architect 每次 69–264 秒。
-- **讓 CLI 保持中立。** 裸的 `claude -p` 仍會載入你個人的 `CLAUDE.md` 和 hooks。加 `--setting-sources project` 就會拿掉；`--bare` 則會把計費改成 API key。
+- **讓 CLI 保持中立。** 裸的 `claude -p` 仍會載入你個人的 `CLAUDE.md` 和 hooks。加 `--setting-sources project` 就會拿掉；`--bare` 則會把計費改成 API key。設定方式見上面的〈如何快速接上自己的訂閱制 AI CLI〉。
 - **看不到花費。** 產線 64 次呼叫裡有 51 次走訂閱，所以 `zunft cost` 顯示 `sub (n/a)`，不是價格。API slot 可以算到美分。
 - **Maintainer 仍然需要人喊停。** Claude Code 一開始沒討論就一口氣寫完結構圖、spec 和 golden 案例，接著想把舊行為鎖起來當證明。在呼叫任何模型之前，人喊停了大約十次。同一個下午，Antigravity（Gemini）走的是另一種捷徑：自己手寫功能、跳過 KP1–KP4。並排比較：[兩個 Maintainer](case-studies/two-maintainers.md)。
 - **新路徑會找到 harness 的 bug。** 用訂閱制 CLI 當 Builder，碰到以前沒人碰過的 bug：`writer:` 被忽略（現在有 `writer: config`，PR #50），`build-unit` 忽略 `[models.builder]`（PR #49）。

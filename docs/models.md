@@ -87,7 +87,7 @@ cloud role, to show the setup works with Claude too:
 What it was like:
 - **It works**: 5 units, 40 functions, `precheck_all` CC 59 → 4. Architect calls took 69–264 s.
 - **Keep the CLI neutral.** A bare `claude -p` still loads your personal `CLAUDE.md` and hooks.
-  `--setting-sources project` removes them; `--bare` would switch billing to an API key.
+  `--setting-sources project` removes them; `--bare` would switch billing to an API key. Setup: see *Linking Your Own Subscription CLI* above.
 - **Cost is not visible.** 51 of 64 pipeline calls ran on the subscription, so `zunft cost` shows `sub (n/a)`, not
   a price. API slots are measurable to the cent.
 - **The Maintainer still needed stopping.** Claude Code first wrote the map, spec and golden cases in one go without
