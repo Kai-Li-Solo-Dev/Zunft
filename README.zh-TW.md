@@ -54,16 +54,9 @@ Zunft 不提供判斷力，它的關卡也只檢查量得到的東西：綠燈�
 
 ## 運作方式
 
-```mermaid
-flowchart LR
-  M["你 + 你的代理<br/>structure_map.md · spec.md"] --> KP1{{"KP1<br/>準備檢查"}}
-  KP1 --> A["Architect<br/>設計 + 測試案例"] --> KP2{{"KP2<br/>設計檢查 +<br/>冷審核"}}
-  KP2 --> B["Builder<br/>一次寫一個函式，<br/>看不到測試"] --> KP3{{"KP3<br/>在沙箱中<br/>跑測試"}}
-  KP3 --> KP4{{"KP4<br/>組裝 +<br/>Git 防護"}} --> P["✅ 驗證完成的單元"]
-  KP1 -.->|失敗| M
-  KP2 -.->|失敗| M
-  KP3 -.->|失敗：往上游修| A
-```
+<p align="center"><img src="docs/images/pipeline.zh-TW.png" width="360" alt="Zunft 產線：你和你的代理寫 structure_map.md 和 spec.md；KP1 準備檢查；Architect 寫設計和測試案例；KP2 設計檢查與冷審核；Builder 一次寫一個函式，看不到測試；KP3 在沙箱中跑測試；KP4 組裝並經過 Git 防護；產出驗證完成的單元。KP1、KP2 失敗回到你；KP3 失敗回到 Architect。"></p>
+
+<!-- Source: docs/images/pipeline.zh-TW.mmd. Regenerate: npx @mermaid-js/mermaid-cli -i docs/images/pipeline.zh-TW.mmd -o docs/images/pipeline.zh-TW.png -s 2 -b white -->
 
 主要靠四條規則：
 

@@ -59,16 +59,9 @@ In short: **a weak map produces a well-tested but weak product; a strong map —
 
 ## How It Works
 
-```mermaid
-flowchart LR
-  M["You + your agent<br/>structure_map.md · spec.md"] --> KP1{{"KP1<br/>prep check"}}
-  KP1 --> A["Architect<br/>design + test cases"] --> KP2{{"KP2<br/>design check +<br/>cold audit"}}
-  KP2 --> B["Builder<br/>one function at a time,<br/>never sees the tests"] --> KP3{{"KP3<br/>run tests<br/>in sandbox"}}
-  KP3 --> KP4{{"KP4<br/>assemble +<br/>Git guard"}} --> P["✅ Verified unit"]
-  KP1 -.->|fail| M
-  KP2 -.->|fail| M
-  KP3 -.->|fail: fix upstream| A
-```
+<p align="center"><img src="docs/images/pipeline.en.png" width="360" alt="Zunft pipeline: you and your agent write structure_map.md and spec.md; KP1 prep check; Architect writes design and test cases; KP2 design check and cold audit; Builder writes one function at a time without seeing the tests; KP3 runs tests in a sandbox; KP4 assembles with a Git guard; result is a verified unit. KP1 and KP2 failures go back to you; KP3 failures go back to the Architect."></p>
+
+<!-- Source: docs/images/pipeline.en.mmd. Regenerate: npx @mermaid-js/mermaid-cli -i docs/images/pipeline.en.mmd -o docs/images/pipeline.en.png -s 2 -b white -->
 
 Four rules do most of the work:
 
