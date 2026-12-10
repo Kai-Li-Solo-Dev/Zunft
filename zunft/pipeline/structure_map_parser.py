@@ -1,6 +1,10 @@
 import re
 import graphlib
 
+from zunft.config import msg
+
+_KEY_EN = {"參考": "Reference", "現在": "Current", "合我們需要": "Target", "拆成的單元": "Units"}
+
 PLACEHOLDER_SMAP_MARKERS = (
     "Describe a well-built peer product's layering",
     "請填寫一個成熟同類產品的結構拆法",
@@ -28,6 +32,8 @@ NONE_DEP_TOKENS = ("無", "沒有", "none", "-")
 DEP_SKIP_TOKENS = ("", "無", "沒有", "none", "-")
 
 EMPTY_UNITS_ERROR = "結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）"
+EMPTY_UNITS_ERROR_EN = ("structure_map.md: no standard unit line found under \"Units\" "
+                        "(format: `1. <unit> (lang: python | deps: none): responsibility`)")
 
 
 def find_placeholder_marker(text):
@@ -54,7 +60,8 @@ def match_required_sections(sections):
         title = next((t for t in sections if re.search(pat, t.lower())), None)
         body = sections.get(title, "").strip()
         if not body:
-            errors.append(f"結構圖.md / structure_map.md 缺少或空白段落：「## {label}」")
+            errors.append(msg("structure_map.md: the section \"## {}\" is missing or empty", "結構圖.md / structure_map.md 缺少或空白段落：「## {}」").format(
+                msg(label.split(" / ")[0], label), label))
         else:
             matched[key] = body
     return {"matched": matched, "errors": errors}
@@ -62,7 +69,8 @@ def match_required_sections(sections):
 
 def unread_errors(matched):
     return [
-        f"結構圖.md「{key}」段落仍含「沒讀」，必須實際讀過才能開工"
+        msg("structure_map.md: the \"{}\" section is still marked unread; read it before starting",
+            "結構圖.md「{}」段落仍含「沒讀」，必須實際讀過才能開工").format(msg(_KEY_EN.get(key, key), key))
         for key in UNREAD_CHECK_KEYS
         if key in matched and any(m in matched[key] for m in UNREAD_MARKERS)
     ]
@@ -103,12 +111,14 @@ def parse_units_section(body):
 
 def duplicate_name_errors(units):
     names = [u["name"] for u in units]
-    return [f"結構圖.md 單元名稱重複：「{name}」" for name in dict.fromkeys(names) if names.count(name) > 1]
+    return [msg("structure_map.md: duplicate unit name \"{}\"", "結構圖.md 單元名稱重複：「{}」").format(name)
+            for name in dict.fromkeys(names) if names.count(name) > 1]
 
 
 def unknown_dep_errors(units):
     declared = {u["name"] for u in units}
-    return [f"結構圖.md 單元「{u['name']}」依賴未知的單元「{d}」" for u in units for d in u["deps"] if d not in declared]
+    return [msg("structure_map.md: unit \"{}\" depends on an unknown unit \"{}\"", "結構圖.md 單元「{}」依賴未知的單元「{}」").format(u["name"], d)
+            for u in units for d in u["deps"] if d not in declared]
 
 
 def cycle_errors(units):
@@ -117,7 +127,7 @@ def cycle_errors(units):
     try:
         graphlib.TopologicalSorter(graph).prepare()
     except graphlib.CycleError as exc:
-        return [f"結構圖.md 單元依賴出現循環（涉及「{exc.args[1][0]}」）"]
+        return [msg("structure_map.md: the unit dependencies form a cycle (involving \"{}\")", "結構圖.md 單元依賴出現循環（涉及「{}」）").format(exc.args[1][0])]
     return []
 
 
@@ -132,6 +142,6 @@ def parse_structure_map(text):
     errors += unread_errors(matched)
     units = parse_units_section(matched["拆成的單元"]) if "拆成的單元" in matched else []
     if "拆成的單元" in matched and not units:
-        errors.append(EMPTY_UNITS_ERROR)
+        errors.append(msg(EMPTY_UNITS_ERROR_EN, EMPTY_UNITS_ERROR))
     errors += validate_unit_deps(units)
     return {"sections": matched, "units": units, "errors": errors}

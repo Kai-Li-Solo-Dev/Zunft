@@ -14,6 +14,7 @@ from typing import Any
 
 from zunft.scout.run_bench import call_chat  # noqa: E402
 from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 COMPRESSOR_SYSTEM_PROMPT = """You are Compressor, a lossless technical State Card writer for a senior Maintainer.
 Given deterministic AST symbol inventories, cross-file call sites, config keys, recent summary, and pending steps, produce a concise Traditional Chinese Markdown State Card (開工狀態交接卡) that lets a brand-new Maintainer start work immediately WITHOUT reading 15 files.
@@ -315,8 +316,9 @@ def compress_product(
     in_kb = len(facts.encode("utf-8")) / 1024
     out_kb = len(card.encode("utf-8")) / 1024
     return (
-        f"[compressor:{mode_or_err}] 寫入 {out_file}\n"
-        f"骨架 {in_kb:.1f}KB → 交接卡 {out_kb:.1f}KB｜{resp['elapsed_s']}s｜"
+        f"[compressor:{mode_or_err}] " + msg("wrote {}\nskeleton {:.1f}KB → status card {:.1f}KB | {}s | ",
+                                             "寫入 {}\n骨架 {:.1f}KB → 交接卡 {:.1f}KB｜{}s｜").format(out_file, in_kb, out_kb, resp['elapsed_s'])
+        + 
         f"in={resp['usage'].get('prompt_tokens')} out={resp['usage'].get('completion_tokens')}"
     )
 

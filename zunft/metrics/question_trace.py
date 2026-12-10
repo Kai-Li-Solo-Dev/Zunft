@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 from zunft import data_dir
+from zunft.config import msg   # noqa: E402
 
 QUESTION = re.compile(r"[^.?!\n]{15,220}\?")   # 跟 N版本/記問題.py 同一個數法
 WORD = re.compile(r"[A-Za-z_]{3,}|[一-鿿]+")
@@ -99,7 +100,8 @@ def count(words, sentences):
 
 def main():
     if len(sys.argv) != 3:
-        sys.exit(__doc__.split("用法：")[1])
+        sys.exit(msg("usage: python3 -m zunft.metrics.question_trace <prompt file> <start of the run folder names>\n"
+                     "  e.g.: python3 -m zunft.metrics.question_trace prompt_fo5.txt fo5p-fl-", __doc__.split("用法：")[1]))
     words = prompt_words(Path(sys.argv[1]).read_text(encoding="utf-8"))
     arg2 = Path(sys.argv[2])
     if arg2.is_file():
@@ -108,21 +110,24 @@ def main():
         stages = data_dir.where() / "stages"
         folders = [d for d in sorted(stages.iterdir()) if d.name.startswith(sys.argv[2]) and has_log(d)]
         if not folders:
-            sys.exit(f"{stages} 裡沒有 {sys.argv[2]} 開頭、有回應檔或 dsh_events.jsonl 的跑次")
+            sys.exit(msg("{} has no run starting with {} that has a response file or dsh_events.jsonl",
+                         "{} 裡沒有 {} 開頭、有回應檔或 dsh_events.jsonl 的跑次").format(stages, sys.argv[2]))
     all_before, all_after = [], []
     for d in folders:
         before, after = questions_of(d)
         all_before.extend(before)
         all_after.extend(after)
-        print(f"{d.name}：自問 {len(before) + len(after)} 句（寫之前 {len(before)}、寫了以後 {len(after)}）")
-    print(f"\n{len(folders)} 場合計：自問 {len(all_before) + len(all_after)} 句（寫之前 {len(all_before)}、寫了以後 {len(all_after)}）")
+        print(msg("{}: {} self-questions ({} before writing, {} after)", "{}：自問 {} 句（寫之前 {}、寫了以後 {}）").format(
+            d.name, len(before) + len(after), len(before), len(after)))
+    print(msg("\n{} runs in all: {} self-questions ({} before writing, {} after)", "\n{} 場合計：自問 {} 句（寫之前 {}、寫了以後 {}）").format(
+        len(folders), len(all_before) + len(all_after), len(all_before), len(all_after)))
     b, a = count(words, all_before), count(words, all_after)
     ranked = sorted(words, key=lambda w: -(b[w] + a[w]))
-    print(f"\n題目裡被問最多的字（前 {MOST} 個）：")
+    print(msg("\nMost-asked words in the prompt (top {}):", "\n題目裡被問最多的字（前 {} 個）：").format(MOST))
     for w in ranked[:MOST]:
         if b[w] + a[w] == 0:
             break
-        print(f"  {w:<14} 寫之前 {b[w]:>3}   寫了以後 {a[w]:>3}")
+        print(msg("  {:<14} before {:>3}   after {:>3}", "  {:<14} 寫之前 {:>3}   寫了以後 {:>3}").format(w, b[w], a[w]))
 
 
 if __name__ == "__main__":

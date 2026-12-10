@@ -25,6 +25,7 @@ from zunft.pipeline import direct_code_pack  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import data_dir  # noqa: E402
 from zunft.pipeline import exam  # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 BACKENDS = {
     "deepseek": ("http://127.0.0.1:8789/api/v1/chat/completions", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek 1017 (direct)"),
@@ -125,7 +126,8 @@ def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = 
 
 def main():
     if len(sys.argv) not in (4, 5):
-        sys.exit("用法：python3 -m zunft.pipeline.builder_direct <標籤> <prompt 檔> <假例子檔> [已有的函式的檔]")
+        sys.exit(msg("usage: python3 -m zunft.pipeline.builder_direct <tag> <prompt file> <cases file> [existing functions file]",
+                     "用法：python3 -m zunft.pipeline.builder_direct <標籤> <prompt 檔> <假例子檔> [已有的函式的檔]"))
     tag, prompt_path, cases_path = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     front = Path(sys.argv[4]).read_text(encoding="utf-8") if len(sys.argv) == 5 and sys.argv[4] else ""
     cases_obj = json.loads(cases_path.read_text(encoding="utf-8"))
@@ -137,7 +139,7 @@ def main():
 
     backend = os.environ.get("JUDGE1_DIRECT_BACKEND", "").strip().lower() or "deepseek"   # 空的＝沒指定（send.sh 的雲端路）
     if backend not in BACKENDS:
-        sys.exit(f"寫_code_direct 不認得的後端：{backend}（支援：{', '.join(BACKENDS)}）")
+        sys.exit(msg("builder_direct: unknown backend {} (supported: {})", "寫_code_direct 不認得的後端：{}（支援：{}）").format(backend, ", ".join(BACKENDS)))
     slot_cfg = zunft_config.get_slot("builder", cases_dir) if not os.environ.get("JUDGE1_DIRECT_BACKEND", "").strip() else {}
     default_label = (
         f"command:{slot_cfg['command'][0]}"
@@ -151,7 +153,7 @@ def main():
     upstream_sigs = _extract_front_sigs(front, language)
     sys_p, usr_p = direct_code_pack.build_direct_messages(prompt_txt, shared_txt, language, name, upstream_sigs)
 
-    print(f"{writer_label}｜{tag}｜direct 單次直出")
+    print(msg("{} | {} | direct, single shot", "{}｜{}｜direct 單次直出").format(writer_label, tag))
     raw = ""
     try:
         raw, seconds, cost = _call_direct(backend, sys_p, usr_p, start_dir=cases_dir, fn_name=name)
@@ -160,7 +162,7 @@ def main():
     except Exception as exc:
         program = ""
         code, seconds, cost = 3, 0, 0.0
-        print(f"direct 呼叫失敗：{exc}")
+        print(msg("direct call failed: {}", "direct 呼叫失敗：{}").format(exc))
 
     if program.strip():
         result = exam.check(program, cases_path, front, fakes)
@@ -200,7 +202,8 @@ def main():
         json.dumps({"說明": "judge1.0：單函式 Direct Code Builder（tools/judge1/寫_code_direct.py）", "模型": writer_label, "上下文": None, "def": [row]}, ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
-    print(f"第 1｜def {name}｜{row['狀態']}｜假例子 {row['假例子']}｜輪 1｜秒 {seconds}｜{cost} 美元")
+    print(msg("#1 | def {} | {} | cases {} | round 1 | {} s | {} USD", "第 1｜def {}｜{}｜假例子 {}｜輪 1｜秒 {}｜{} 美元").format(
+        name, msg("all passed" if passed else "not passed", row["狀態"]), row["假例子"] if program.strip() else msg("nothing handed in", row["假例子"]), seconds, cost))
     done = subprocess.run([*zunft_config.cli_command(), "report", tag + "-1"], capture_output=True, text=True)
     print((done.stdout or done.stderr).rstrip("\n"))
     sys.exit(0 if code == 0 else 3)

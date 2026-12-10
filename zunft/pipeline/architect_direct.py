@@ -22,6 +22,7 @@ from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402
 from zunft.pipeline import design_patcher  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
+from zunft.config import msg   # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
 from zunft.pipeline import function_list  # noqa: E402
 from zunft.pipeline import passed_functions  # noqa: E402
@@ -46,7 +47,7 @@ def _backend_cfg() -> tuple[str, str, str, str]:
             return url, model, key, label
     name = explicit or "deepseek"
     if name not in BACKENDS:
-        raise ValueError(f"不支援的後端：{name}（可選：{', '.join(BACKENDS)}）")
+        raise ValueError(msg("Unsupported backend: {} (choose from: {})", "不支援的後端：{}（可選：{}）").format(name, ", ".join(BACKENDS)))
     url, model, label = BACKENDS[name]
     url = zunft_config.validate_http_url(url, f"architect backend {name}")
     key = "none"
@@ -96,21 +97,22 @@ def _chat_text(url: str, model: str, api_key: str, system: str, user: str, max_t
                 data = json.loads(resp.read().decode("utf-8"))
         except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
             raise ValueError(zunft_config.model_call_failed("architect", url, exc)) from exc
-        msg = data["choices"][0]["message"]
-        content = (msg.get("content") or "").strip()
+        message = data["choices"][0]["message"]
+        content = (message.get("content") or "").strip()
         if content:
             return content, (data.get("usage") or {})
         finish = data["choices"][0].get("finish_reason")
         if finish == "length":
             cur_effort = _step_down_effort(cur_effort)
         time.sleep(1)
-    raise ValueError(f"模型回傳空 content（finish_reason={data.get('choices', [{}])[0].get('finish_reason')}）")
+    raise ValueError(msg("The model returned empty content (finish_reason={})", "模型回傳空 content（finish_reason={}）").format(
+        data.get('choices', [{}])[0].get('finish_reason')))
 
 
 def _parse_files(text: str) -> dict[str, str]:
     matches = list(FILE_HDR_RE.finditer(text))
     if not matches:
-        raise ValueError("模型輸出未包含 `===FILE: <name>===` 區塊")
+        raise ValueError(msg("The model output has no `===FILE: <name>===` block", "模型輸出未包含 `===FILE: <name>===` 區塊"))
     out = {}
     for i, m in enumerate(matches):
         fname = m.group(1).strip()
@@ -148,7 +150,7 @@ def _write_blocks(folder: Path, blocks: dict[str, str], allowed_shared: str, des
                         raise e
                     obj = cand
                 except Exception:
-                    raise ValueError(f"[ARCHITECT] {base} JSON 格式錯誤：{e}") from e
+                    raise ValueError(msg("[ARCHITECT] {} is not valid JSON: {}", "[ARCHITECT] {} JSON 格式錯誤：{}").format(base, e)) from e
             (folder / base).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         else:
             (folder / base).write_text(body.rstrip() + "\n", encoding="utf-8")
@@ -309,7 +311,8 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         spec_obj = _call_json(sys1_e4b, f"{ctx}{law_note}\n\n{feedback}\n\nOutput the unit spec JSON now.", arch_structured.spec_schema(True))
         design_md, missing_reqs = arch_structured.render_design_md(folder.name, spec_obj, total_reqs)
         if missing_reqs:
-            print(f"[gemma4 Architect] 需求缺漏 {missing_reqs}，補齊重產規格...", flush=True)
+            print(msg("[gemma4 Architect] requirements not covered: {}; regenerating the spec...",
+                      "[gemma4 Architect] 需求缺漏 {}，補齊重產規格...").format(missing_reqs), flush=True)
             spec_obj = _call_json(sys1_e4b, f"{ctx}{law_note}\n\nPrevious spec missed requirement IDs: {missing_reqs}. Cover ALL requirements 1..{total_reqs}.", arch_structured.spec_schema(True))
             design_md, _ = arch_structured.render_design_md(folder.name, spec_obj, total_reqs)
         (folder / shared_file).write_text((spec_obj.get("imports") or "").rstrip() + "\n", encoding="utf-8")
@@ -444,7 +447,8 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
 def main():
     args = sys.argv[1:]
     if not args:
-        sys.exit("用法：python3 -m zunft.pipeline.architect_direct <單元資料夾> [--only fn1,fn2] [說明]")
+        sys.exit(msg("usage: python3 -m zunft.pipeline.architect_direct <unit folder> [--only fn1,fn2] [notes]",
+                     "用法：python3 -m zunft.pipeline.architect_direct <單元資料夾> [--only fn1,fn2] [說明]"))
     folder_arg = args[0]
     only_fns = None
     rest = []

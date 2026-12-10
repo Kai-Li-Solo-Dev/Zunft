@@ -26,6 +26,7 @@ PY="${ZUNFT_PYTHON:-python3}"
 # Messages in the configured language (zunft.config.get_lang): say "<English>" "<中文>"
 ZLANG=$("$PY" -c 'from zunft.config import get_lang; print(get_lang())' 2>/dev/null)
 say() { if [ "$ZLANG" = zh-TW ]; then echo "$2"; else echo "$1"; fi; }
+t() { if [ "$ZLANG" = zh-TW ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }   # the same, without a newline (inside a message)
 # exit 2 = setup or usage problem found before any model was called (build-unit reports it as setup, not as a design failure)
 
 SCHEDULE="${ZUNFT_SCHEDULE_FILE:-$HOME/Projects/SCHEDULE-li-dev.md}"   # GPU 使用表（作者自用）；檔案不存在就略過
@@ -167,7 +168,8 @@ mapfile -t ready < <("$PY" -m zunft.pipeline.passed_functions "$(dirname "$promp
 if [ "${#ready[@]}" = 2 ]; then
     export CHAIN_FRONT="${ready[0]}"
     send_prompt="${ready[1]}"
-    echo "已有的函式放在前面：$CHAIN_FRONT；送出去的 prompt：$send_prompt"
+    say "Existing functions placed in front: $CHAIN_FRONT; prompt sent: $send_prompt" \
+        "已有的函式放在前面：$CHAIN_FRONT；送出去的 prompt：$send_prompt"
 fi
 
 ALLOW_FALLBACK=${ALLOW_FALLBACK:-1}
@@ -175,7 +177,7 @@ ALLOW_FALLBACK=${ALLOW_FALLBACK:-1}
 can_fallback() { [ "$RUNNER" = gemma4 ] && [ "$ALLOW_FALLBACK" = 1 ]; }
 
 fallback_cloud() {
-    echo "顯卡忙線／過載（$1），自動改用 DeepSeek 1017。"
+    say "GPU busy / overloaded ($1); falling back to DeepSeek 1017." "顯卡忙線／過載（$1），自動改用 DeepSeek 1017。"
     RUNNER=deepseek
     LABEL="DeepSeek 1017（顯卡忙線備援）"
 }
@@ -189,9 +191,10 @@ if model_up; then
     have=$(curl -sf -m 5 "http://127.0.0.1:$PORT/props" | "$PY" -c 'import json,sys,os; print(os.path.basename(json.load(sys.stdin).get("model_path","")))' 2>/dev/null)
     if [ "$have" != "$want" ]; then
         if can_fallback; then
-            fallback_cloud "$PORT 上開的是 ${have:-認不出}，非 $want"
+            fallback_cloud "$(t "port $PORT is serving ${have:-an unknown model}, not $want" "$PORT 上開的是 ${have:-認不出}，非 $want")"
         else
-            echo "不送：$PORT 上開的是 ${have:-（認不出）}，這次要的是 $want（$LABEL）。等它關了再送。"
+            say "Not sent: port $PORT is serving ${have:-(unknown)}, this run needs $want ($LABEL). Send again once it is closed." \
+                "不送：$PORT 上開的是 ${have:-（認不出）}，這次要的是 $want（$LABEL）。等它關了再送。"
             exit 1
         fi
     fi
@@ -201,9 +204,10 @@ if [ "$RUNNER" != deepseek ] && ! model_up; then
     want_gguf=$(printf '%s\n' "${SERVER[@]}" | grep -m1 '\.gguf$' || true)
     if [ -n "$want_gguf" ] && [ ! -f "$want_gguf" ]; then
         if can_fallback; then
-            fallback_cloud "找不到本機模型檔（$want_gguf）"
+            fallback_cloud "$(t "local model file not found ($want_gguf)" "找不到本機模型檔（$want_gguf）")"
         else
-            echo "不送：找不到本機模型檔（$want_gguf），請設定 zunft.toml 或改用 builder: deepseek"
+            say "Not sent: local model file not found ($want_gguf). Set it in zunft.toml or use builder: deepseek" \
+                "不送：找不到本機模型檔（$want_gguf），請設定 zunft.toml 或改用 builder: deepseek"
             exit 1
         fi
     fi
@@ -216,7 +220,8 @@ if [ "$RUNNER" != deepseek ] && ! model_up; then
             free_2060=$(nvidia-smi -i 1 --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ')
             util_2060=$(nvidia-smi -i 1 --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ')
             if [ "${free_2060:-0}" -lt 3600 ] || [ "${util_2060:-0}" -ge 30 ]; then
-                busy_reason="RTX 2060 使用中（剩餘 VRAM ${free_2060:-0} MiB，負載 ${util_2060:-0}%）"
+                busy_reason=$(t "RTX 2060 in use (free VRAM ${free_2060:-0} MiB, load ${util_2060:-0}%)" \
+                                "RTX 2060 使用中（剩餘 VRAM ${free_2060:-0} MiB，負載 ${util_2060:-0}%）")
             fi
         fi
     fi
@@ -224,7 +229,7 @@ if [ "$RUNNER" != deepseek ] && ! model_up; then
         if can_fallback; then
             fallback_cloud "$busy_reason"
         else
-            echo "不送：$busy_reason"
+            say "Not sent: $busy_reason" "不送：$busy_reason"
             exit 1
         fi
     fi
@@ -243,9 +248,10 @@ if [ "$RUNNER" != deepseek ] && ! model_up; then
         started=0
         note 歸還 " **沒開起來，已關**。"
         if can_fallback; then
-            fallback_cloud "$LABEL 開不起來（詳見 /tmp/judge1_${MODEL}_$tag.log）"
+            fallback_cloud "$(t "$LABEL did not start (see /tmp/judge1_${MODEL}_$tag.log)" "$LABEL 開不起來（詳見 /tmp/judge1_${MODEL}_$tag.log）")"
         else
-            echo "$LABEL 開不起來（等了 5 分鐘）：看 /tmp/judge1_${MODEL}_$tag.log"
+            say "$LABEL did not start (waited 5 minutes): see /tmp/judge1_${MODEL}_$tag.log" \
+                "$LABEL 開不起來（等了 5 分鐘）：看 /tmp/judge1_${MODEL}_$tag.log"
             exit 1
         fi
     fi
@@ -287,9 +293,11 @@ row = {"函式": name, "場": run, "時間": time.strftime("%Y-%m-%d %H:%M"), "�
 open(path, "a", encoding="utf-8").write(json.dumps(row, ensure_ascii=False) + "\n")
 EOF
 if [ "$passed" = true ]; then
-    echo "這一場全過。名字：$tag-1（再看一次報告：zunft report $tag-1）"
+    say "This run passed everything. Name: $tag-1 (see the report again: zunft report $tag-1)" \
+        "這一場全過。名字：$tag-1（再看一次報告：zunft report $tag-1）"
 else
-    echo "這一場沒有全過（結果在上面的報告）。名字：$tag-1（再看一次報告：zunft report $tag-1）"
+    say "This run did not pass everything (results in the report above). Name: $tag-1 (see the report again: zunft report $tag-1)" \
+        "這一場沒有全過（結果在上面的報告）。名字：$tag-1（再看一次報告：zunft report $tag-1）"
 fi
 exit "$status"
 }

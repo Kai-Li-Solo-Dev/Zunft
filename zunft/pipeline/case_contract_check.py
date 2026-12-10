@@ -1,4 +1,5 @@
 import re
+from zunft.config import msg   # noqa: E402
 
 
 def _dict_keys(d):
@@ -23,17 +24,20 @@ def check_exception_format(fn_name, cases):
         want = case.get("預期")
         if isinstance(want, str) and re.match(pattern, want.strip()):
             errors.append(
-                f"cases_{fn_name}.json 第 {idx} 題把例外寫成字串，請改用 丟出/訊息 物件"
+                msg("cases_{}.json case {} writes the exception as a string; use a 丟出/訊息 object instead",
+                    "cases_{}.json 第 {} 題把例外寫成字串，請改用 丟出/訊息 物件").format(fn_name, idx)
             )
         elif isinstance(want, dict) and "丟出" in want:
             thrown = want["丟出"]
             if not isinstance(thrown, str) or not thrown:
                 errors.append(
-                    f"cases_{fn_name}.json 第 {idx} 題的「丟出」例外格式不合法"
+                    msg("cases_{}.json case {}: the \"丟出\" exception is not well formed",
+                        "cases_{}.json 第 {} 題的「丟出」例外格式不合法").format(fn_name, idx)
                 )
             elif "訊息" in want and not isinstance(want["訊息"], str):
                 errors.append(
-                    f"cases_{fn_name}.json 第 {idx} 題的「丟出」例外格式不合法"
+                    msg("cases_{}.json case {}: the \"丟出\" exception is not well formed",
+                        "cases_{}.json 第 {} 題的「丟出」例外格式不合法").format(fn_name, idx)
                 )
     return errors
 
@@ -42,7 +46,9 @@ def check_spec_key_coverage(fn_name, fn_spec_text, cases):
     keys = collect_expected_dict_keys(cases)
     missing = [k for k in keys if k not in fn_spec_text]
     if missing:
-        return [f"cases_{fn_name}.json 預期包含鍵 {missing}，但 設計.md 的 {fn_name} 段落未明寫（請補進規格避免 Code Builder 盲猜）"]
+        return [msg("cases_{0}.json expects the keys {1}, but {0}'s section in the design file does not name them "
+                    "(add them to the spec so the Code Builder does not guess)",
+                    "cases_{0}.json 預期包含鍵 {1}，但 設計.md 的 {0} 段落未明寫（請補進規格避免 Code Builder 盲猜）").format(fn_name, missing)]
     return []
 
 

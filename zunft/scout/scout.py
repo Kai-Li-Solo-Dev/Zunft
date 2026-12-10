@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 from zunft.scout.cases import _verify_verbatim  # noqa: E402
 from zunft.scout.prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt  # noqa: E402
 from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 PORT = 8015
 BASE_URL = f"http://127.0.0.1:{PORT}"
@@ -83,7 +84,7 @@ def _ensure_server(idle_s: int = IDLE_TIMEOUT_S) -> tuple[bool, str]:
         )
 
     if not Path(MODEL_PATH).is_file():
-        return False, f"STATUS: ERROR\n找不到模型檔：{MODEL_PATH}"
+        return False, "STATUS: ERROR\n" + msg("Model file not found: {}", "找不到模型檔：{}").format(MODEL_PATH)
 
     # 在 harness-zone 內啟動 llama-server＋內建閒置自動關閉看門狗
     inner_cmd = (
@@ -118,7 +119,8 @@ def _ensure_server(idle_s: int = IDLE_TIMEOUT_S) -> tuple[bool, str]:
             return True, "cold"
         time.sleep(0.5)
 
-    return False, "STATUS: ERROR\nscout-gemma4 啟動逾時（20s），請檢查 `bash ~/.local/bin/harness-zone logs scout-gemma4`。"
+    return False, "STATUS: ERROR\n" + msg("scout-gemma4 did not start in time (20s); check `bash ~/.local/bin/harness-zone logs scout-gemma4`.",
+                                          "scout-gemma4 啟動逾時（20s），請檢查 `bash ~/.local/bin/harness-zone logs scout-gemma4`。")
 
 
 def resolve_files(files_spec: str | list[str]) -> list[str]:
@@ -141,9 +143,9 @@ def resolve_files(files_spec: str | list[str]) -> list[str]:
                     seen.add(s)
                     resolved.append(s)
             elif not matches or m == expanded:
-                raise ValueError(f"找不到檔案：{tok}")
+                raise ValueError(msg("File not found: {}", "找不到檔案：{}").format(tok))
     if not resolved:
-        raise ValueError("至少需要指定一個有效檔案。")
+        raise ValueError(msg("Give at least one existing file.", "至少需要指定一個有效檔案。"))
     return resolved
 
 
@@ -189,7 +191,7 @@ def run_scout(
             json_mode=True,
         )
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        return f"STATUS: ERROR\n呼叫 scout-gemma4 失敗：{exc}"
+        return "STATUS: ERROR\n" + msg("Calling scout-gemma4 failed: {}", "呼叫 scout-gemma4 失敗：{}").format(exc)
     finally:
         _touch()
 
@@ -235,8 +237,9 @@ def run_scout(
     card_bytes = len(card_text.encode("utf-8"))
     saved_pct = max(0.0, (1.0 - card_bytes / max(1, total_bytes)) * 100.0)
     footer = (
-        f"[scout:{mode_or_err}] 輸入 {total_bytes/1024:.1f}KB → 證據卡 {card_bytes/1024:.1f}KB"
-        f"（省 ~{saved_pct:.0f}%｜{resp['elapsed_s']}s｜{verified}/{len(evidence)} 逐字驗過）"
+        f"[scout:{mode_or_err}] " + msg("input {:.1f}KB → evidence card {:.1f}KB (saved ~{:.0f}% | {}s | {}/{} verified word for word)",
+                                        "輸入 {:.1f}KB → 證據卡 {:.1f}KB（省 ~{:.0f}%｜{}s｜{}/{} 逐字驗過）").format(
+            total_bytes / 1024, card_bytes / 1024, saved_pct, resp['elapsed_s'], verified, len(evidence))
     )
     final_output = f"{card_text}\n{footer}"
 

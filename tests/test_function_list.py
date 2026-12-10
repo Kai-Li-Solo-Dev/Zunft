@@ -7,8 +7,9 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def records_in_tmp(tmp_path, monkeypatch):
-    """記清單的地方換到暫存的資料夾，不碰真的紀錄。"""
+    """記清單的地方換到暫存的資料夾，不碰真的紀錄。這些檢查逐字讀 zh-TW 的字；英文的在最後。"""
     monkeypatch.setattr(L, "records", lambda: tmp_path / "紀錄")
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
 
 
 DESIGN = "## 函式（2 個）\nmake_a\n- 拿到：x\n- 交出：y\n\nmake_b\n- 拿到：y\n- 交出：z\n"
@@ -86,3 +87,16 @@ def test_law_matches_the_page():
     """套件裡的法跟 judge1.0/做一支py.md 寫的那一行一字不差。"""
     lines = [x for x in L.PAGE.read_text(encoding="utf-8").splitlines() if x.startswith("法：")]
     assert lines == [L.law()]
+
+
+def test_refusals_and_law_in_english(tmp_path, monkeypatch):
+    import re
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    han = re.compile("[\u4e00-\u9fff]")
+    ok, said = L.check(tmp_path)
+    assert not ok and said.startswith("Refused:") and not han.search(said.replace("設計.md", "")), said
+    (tmp_path / "設計.md").write_text(DESIGN, encoding="utf-8")
+    ok, said = L.check(tmp_path)
+    assert ok and said == "Function list recorded (2): make_a, make_b"
+    ok, said = L.check(tmp_path, "make_c")
+    assert not ok and "The Law:" in said and not han.search(said), said
