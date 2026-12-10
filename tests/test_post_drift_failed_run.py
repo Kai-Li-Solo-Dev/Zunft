@@ -55,5 +55,10 @@ def test_unparseable_passed_run_records_fact_instead_of_crashing(tmp_path: Path,
     broken_code = "def file_problems(text):\n    return [\n"
     unit = _setup_unit_with_run(tmp_path, monkeypatch, passed=True, code_text=broken_code)
 
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
     drift = kp_build.check_post_drift(unit)
     assert any("無法量測 file_problems" in line for line in drift["lines"])
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    drift = kp_build.check_post_drift(unit)
+    assert any(line.startswith("⚠ Cannot measure file_problems") and "Syntax error in the draft" in line
+               for line in drift["lines"]), drift["lines"]

@@ -245,6 +245,15 @@ def test_post_drift_and_failure_routing(tmp_path, monkeypatch):
     diag = KP.diagnose_failure(unit, [], drift)
     assert "Maintainer" in diag and "Architect" in diag
 
+    # The same drift in English (en): same counts, English lines that server.py's report filter keeps
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    drift = KP.check_post_drift(unit)
+    assert len(drift["over_limit"]) == 1 and len(drift["drift_warnings"]) == 1
+    joined_lines = "\n".join(drift["lines"])
+    assert "[compare vs actual] grade: estimate(" in joined_lines
+    assert "⚠ compare estimate drift: grade" in joined_lines and "nesting 4 > 3" in joined_lines
+    assert not re.search(r"[一-鿿]", joined_lines + KP.diagnose_failure(unit, [], drift)), joined_lines
+
 
 def test_wrong_entrypoints_all_blocked(tmp_path, monkeypatch):
     """驗證所有跳步／旁門入口（缺結構圖直接 scaffold/check-design/harness_core、send 繞過 compare、超線或改設計後硬 build）全數被擋死。"""
