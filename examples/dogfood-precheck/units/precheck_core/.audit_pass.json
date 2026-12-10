@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-10 17:56:47",
+  "model": "gemma12b",
+  "hashes": {
+    "spec.md": "5f090afa7375f301d5fa8eb05c7e381a3e39f3dc77919b95deb5ce02cd7aa998",
+    "design.md": "8917190289dce3b5e06677a7bf31be390a6c65757d9850266f7d8a6745068f50",
+    "cases_case_file_problems.json": "68fd7d7c2d0d1a5200f702a34802b183479efa06dfebe05e47dd32224dde44ec",
+    "cases_case_problem.json": "a9547917543c0cf773ed3ed8a871f721caa1e08348de8c9b44c13d5656034545",
+    "cases_data_problems.json": "2c723d8dc30384cdaab97087768b043a515700b5ed9c81bb24fc1063eb578e71",
+    "cases_file_problems.json": "7929a885f366ea45ac888a4e7d979b0edef5f0e2c3a73d89f105c928e37c2de9",
+    "cases_list_problems.json": "f83502982bd5903511c990b3251353d50dbfec0695fbf431e7bfa92c4f8077f7",
+    "cases_make_problem.json": "fa547dd4a5500fc7a36d32a2c92feb8d5848149564b8fafa221a7e3276d9b0fa",
+    "cases_missing_keys.json": "5131293237f1f81d9c39c4be6c2fa26f9b17275e9552cf46372c3092f5d2b5d9",
+    "cases_runner_problems.json": "c90c90e73c27e2cb7057bc43263ce2b7a706242b5ad80815464397a8638ac501"
+  }
+}

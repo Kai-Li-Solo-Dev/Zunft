@@ -1,0 +1,210 @@
+{
+ "函式": "all_case_lines",
+ "題": [
+  {
+   "名字": "throw case skipped and its number not reused",
+   "reqs": [
+    1,
+    2
+   ],
+   "參數": [
+    "add",
+    "number",
+    [
+     {
+      "參數": [
+       1,
+       2
+      ],
+      "預期": 3
+     },
+     {
+      "參數": [
+       null
+      ],
+      "預期": {
+       "丟出": "e"
+      }
+     },
+     {
+      "參數": [
+       0,
+       0
+      ],
+      "預期": 0
+     }
+    ]
+   ],
+   "預期": [
+    "const __zunft_got_1 = add(1, 2);",
+    "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;",
+    "const __zunft_got_3 = add(0, 0);",
+    "const __zunft_want_3: Awaited<ReturnType<typeof add>> = 0;"
+   ]
+  },
+  {
+   "名字": "void return gives no want line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "f",
+    "void",
+    [
+     {
+      "參數": [
+       1
+      ],
+      "預期": null
+     }
+    ]
+   ],
+   "預期": [
+    "const __zunft_got_1 = f(1);"
+   ]
+  },
+  {
+   "名字": "cases None gives empty list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "f",
+    "",
+    null
+   ],
+   "預期": []
+  },
+  {
+   "名字": "empty cases gives empty list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "f",
+    "number",
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "padded void is untyped even with non-null expected",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "f",
+    "  void ",
+    [
+     {
+      "參數": [
+       1
+      ],
+      "預期": 2
+     }
+    ]
+   ],
+   "預期": [
+    "const __zunft_got_1 = f(1);"
+   ]
+  },
+  {
+   "名字": "ret None is untyped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "f",
+    null,
+    [
+     {
+      "參數": [
+       1
+      ],
+      "預期": 2
+     }
+    ]
+   ],
+   "預期": [
+    "const __zunft_got_1 = f(1);"
+   ]
+  },
+  {
+   "名字": "Promise<void> counts as typed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "p",
+    "Promise<void>",
+    [
+     {
+      "參數": [],
+      "預期": 1
+     }
+    ]
+   ],
+   "預期": [
+    "const __zunft_got_1 = p();",
+    "const __zunft_want_1: Awaited<ReturnType<typeof p>> = 1;"
+   ]
+  },
+  {
+   "名字": "first case throws, second numbered 2",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "g",
+    "string",
+    [
+     {
+      "參數": [
+       null
+      ],
+      "預期": {
+       "丟出": "TypeError"
+      }
+     },
+     {
+      "參數": [
+       "a"
+      ],
+      "預期": "A"
+     }
+    ]
+   ],
+   "預期": [
+    "const __zunft_got_2 = g(\"a\");",
+    "const __zunft_want_2: Awaited<ReturnType<typeof g>> = \"A\";"
+   ]
+  },
+  {
+   "名字": "all throw cases give empty list",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "g",
+    "number",
+    [
+     {
+      "參數": [
+       null
+      ],
+      "預期": {
+       "丟出": "e"
+      }
+     },
+     {
+      "參數": [],
+      "預期": {
+       "丟出": "e"
+      }
+     }
+    ]
+   ],
+   "預期": []
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{"time": "2026-12-10 18:28:34", "role": "architect", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 212.5, "detail": "calls=6"}
+{"time": "2026-12-10 18:30:08", "role": "auditor", "model": "gemma12b", "prompt_tokens": 13465, "completion_tokens": 2814, "total_tokens": 16279, "cost_usd": 0.0, "elapsed_s": 88.82, "detail": "FLAG"}
+{"time": "2026-12-10 18:43:36", "role": "architect", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 264.2, "detail": "calls=6"}
+{"time": "2026-12-10 18:45:18", "role": "auditor", "model": "gemma12b", "prompt_tokens": 14114, "completion_tokens": 3141, "total_tokens": 17255, "cost_usd": 0.0, "elapsed_s": 98.43, "detail": "PASS"}
+{"time": "2026-12-10 18:45:24", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 3.41, "detail": "clean_spec"}
+{"time": "2026-12-10 18:45:28", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 3.56, "detail": "top_kind"}
+{"time": "2026-12-10 18:45:34", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 5.25, "detail": "split_types"}
+{"time": "2026-12-10 18:45:37", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 2.91, "detail": "spec_name"}
+{"time": "2026-12-10 18:45:40", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 2.48, "detail": "spec_path"}
+{"time": "2026-12-10 18:45:44", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 2.94, "detail": "keep_spec"}
+{"time": "2026-12-10 18:45:48", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 3.63, "detail": "missing_std"}
+{"time": "2026-12-10 18:45:51", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 2.69, "detail": "import_block"}
+{"time": "2026-12-10 18:45:56", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 4.27, "detail": "case_block"}
+{"time": "2026-12-10 18:46:01", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 4.34, "detail": "go_program"}
+{"time": "2026-12-10 18:46:43", "role": "architect", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 35.0, "detail": "calls=2,only=split_types"}
+{"time": "2026-12-10 18:48:09", "role": "auditor", "model": "gemma12b", "prompt_tokens": 14355, "completion_tokens": 2651, "total_tokens": 17006, "cost_usd": 0.0, "elapsed_s": 85.29, "detail": "PASS"}
+{"time": "2026-12-10 18:48:17", "role": "builder", "model": "command:claude-kai2", "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "elapsed_s": 4.09, "detail": "split_types"}

@@ -1,0 +1,17 @@
+task = {
+    "def": 'def arg_text(params)',
+    "gets": 'params: list | None',
+    "returns": 'str, the argument text',
+    "example": r'`arg_text([1, 2]) == "1, 2"`; `arg_text(["p", "\"x\""]) == "p, \"x\""`; `arg_text([]) == ""`; `arg_text(None) == ""`; `arg_text([True, 1.5]) == "True, 1.5"`.',
+    "called_by": 'is_watch',
+}
+
+must_do = [
+    {"what": 'treat None as `[]`, using `params or []`. Return `", ".join(str(a) for a in params)`. Use a generator expression with no branches.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

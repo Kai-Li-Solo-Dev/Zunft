@@ -1,0 +1,145 @@
+{
+ "函式": "top_kind",
+ "題": [
+  {
+   "名字": "package line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "package lib"
+   ],
+   "預期": "package"
+  },
+  {
+   "名字": "package main line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "package main"
+   ],
+   "預期": "package"
+  },
+  {
+   "名字": "import block open with space",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import ("
+   ],
+   "預期": "open"
+  },
+  {
+   "名字": "import block open without space",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import("
+   ],
+   "預期": "open"
+  },
+  {
+   "名字": "import block open with several spaces",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import  ("
+   ],
+   "預期": "open"
+  },
+  {
+   "名字": "single import plain",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import \"fmt\""
+   ],
+   "預期": "import"
+  },
+  {
+   "名字": "single import named",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import m \"math\""
+   ],
+   "預期": "import"
+  },
+  {
+   "名字": "single import separated by tab",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import\t\"fmt\""
+   ],
+   "預期": "import"
+  },
+  {
+   "名字": "type declaration line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "type A struct {"
+   ],
+   "預期": "type"
+  },
+  {
+   "名字": "identifier starting with import is a type line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "importer := 1"
+   ],
+   "預期": "type"
+  },
+  {
+   "名字": "word packages is not a package line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "packages x"
+   ],
+   "預期": "type"
+  },
+  {
+   "名字": "bare word import without whitespace is a type line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import"
+   ],
+   "預期": "type"
+  },
+  {
+   "名字": "empty line is a type line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": "type"
+  },
+  {
+   "名字": "func line is a type line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "func F() {}"
+   ],
+   "預期": "type"
+  }
+ ]
+}

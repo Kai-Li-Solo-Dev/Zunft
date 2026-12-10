@@ -1,0 +1,18 @@
+task = {
+    "def": 'def split_types(types_txt)',
+    "gets": 'types_txt: str',
+    "returns": 'tuple[list[str], list[str]] = (type lines kept as written in order, import specs in order of appearance without comments)',
+    "example": r'''split_types('package lib\nimport (\n\tm "math"\n\n\t"strings" // text\n)\nimport "sort"\ntype Pair struct{ A int }') == (['type Pair struct{ A int }'], ['m "math"', '"strings"', '"sort"']); split_types('') == ([''], []); split_types('type A int\n\ntype B int') == (['type A int', '', 'type B int'], []); split_types('import (\n\t_ "embed"\n\t. "fmt"\n)') == ([], ['_ "embed"', '. "fmt"'])''',
+    "called_by": 'spec_name',
+}
+
+must_do = [
+    {"what": r'`types_txt` may be "". Use a lookup dict of target lists instead of one `if` per kind. Start with `types = []`, `specs = []`, `in_block = False`, and `buckets = {"import": specs, "type": types}`, created once before the loop. Loop over `types_txt.split("\n")` as `line`, with `s = line.strip()`. If `in_block`: set `in_block = not s.startswith(")")`; append `clean_spec(s)` to `specs` (a `)` line or blank line gives `""`); then `continue`. Otherwise: set `kind = top_kind(s)`; set `in_block = kind == "open"`; set `values = {"import": clean_spec(s[6:]), "type": line}`, where `s[6:]` is the text after the word `import` and `line` is the original unstripped line. If `kind in buckets`, run `buckets[kind].append(values[kind])`. Kinds "package" and "open" are not in `buckets`, so those lines are dropped; the program is `package main`. After the loop, return `(types, list(filter(None, specs)))`. Use `filter(None, ...)` rather than a comprehension with `if`; it removes empty specs from blank lines and `)` lines. The function has no other branches.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def clean_spec(raw); def top_kind(s)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

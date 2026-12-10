@@ -1,0 +1,171 @@
+{
+ "函式": "arg_text",
+ "題": [
+  {
+   "名字": "two numbers joined with comma space",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     1,
+     2
+    ]
+   ],
+   "預期": "1, 2"
+  },
+  {
+   "名字": "non-ascii string, list, dict with null kept unescaped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "é",
+     [
+      1,
+      2
+     ],
+     {
+      "a": null
+     }
+    ]
+   ],
+   "預期": "\"é\", [1, 2], {\"a\": null}"
+  },
+  {
+   "名字": "empty list gives empty string",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    []
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "None params treated as empty list",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "null and true become JSON literals",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     null,
+     true
+    ]
+   ],
+   "預期": "null, true"
+  },
+  {
+   "名字": "false becomes JSON false",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     false
+    ]
+   ],
+   "預期": "false"
+  },
+  {
+   "名字": "single string item has no separator",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "x"
+    ]
+   ],
+   "預期": "\"x\""
+  },
+  {
+   "名字": "empty string item dumps as two quotes",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     ""
+    ]
+   ],
+   "預期": "\"\""
+  },
+  {
+   "名字": "CJK string not ascii-escaped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "中文"
+    ]
+   ],
+   "預期": "\"中文\""
+  },
+  {
+   "名字": "float item",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     1.5,
+     -2
+    ]
+   ],
+   "預期": "1.5, -2"
+  },
+  {
+   "名字": "dict with two keys uses default json separators",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "a": 1,
+      "b": 2
+     }
+    ]
+   ],
+   "預期": "{\"a\": 1, \"b\": 2}"
+  },
+  {
+   "名字": "string with embedded quote is escaped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a\"b"
+    ]
+   ],
+   "預期": "\"a\\\"b\""
+  },
+  {
+   "名字": "empty nested list and dict",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     [],
+     {}
+    ]
+   ],
+   "預期": "[], {}"
+  }
+ ]
+}

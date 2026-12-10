@@ -1,0 +1,11 @@
+{"函式": "clean_spec", "場": "j1-clean_spec-1210-184521-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "top_kind", "場": "j1-top_kind-1210-184524-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "split_types", "場": "j1-split_types-1210-184529-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "spec_name", "場": "j1-spec_name-1210-184534-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "spec_path", "場": "j1-spec_path-1210-184538-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "keep_spec", "場": "j1-keep_spec-1210-184541-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "missing_std", "場": "j1-missing_std-1210-184544-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "import_block", "場": "j1-import_block-1210-184548-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "case_block", "場": "j1-case_block-1210-184552-1", "時間": "2026-12-10 18:45", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "go_program", "場": "j1-go_program-1210-184556-1", "時間": "2026-12-10 18:46", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "split_types", "場": "j1-split_types-1210-184812-1", "時間": "2026-12-10 18:48", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}

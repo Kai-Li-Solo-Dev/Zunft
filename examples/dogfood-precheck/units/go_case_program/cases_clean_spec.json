@@ -1,0 +1,125 @@
+{
+ "函式": "clean_spec",
+ "題": [
+  {
+   "名字": "plain quoted path",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"math\""
+   ],
+   "預期": "\"math\""
+  },
+  {
+   "名字": "named spec with trailing comment drops comment",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "m \"math\" // fast"
+   ],
+   "預期": "m \"math\""
+  },
+  {
+   "名字": "leading spaces before underscore spec are stripped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "  _ \"embed\""
+   ],
+   "預期": "_ \"embed\""
+  },
+  {
+   "名字": "dot import spec",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ". \"fmt\""
+   ],
+   "預期": ". \"fmt\""
+  },
+  {
+   "名字": "empty string gives empty",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "closing paren only gives empty",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ")"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "multi element path kept whole",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"math/rand\""
+   ],
+   "預期": "\"math/rand\""
+  },
+  {
+   "名字": "leading tab before path",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\t\"os\""
+   ],
+   "預期": "\"os\""
+  },
+  {
+   "名字": "inner spacing between name and path preserved",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "m   \"math\""
+   ],
+   "預期": "m   \"math\""
+  },
+  {
+   "名字": "comment only line has no quoted path",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "// just a note"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "quoted text inside comment after spec is not included",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\"strings\" // see \"x\""
+   ],
+   "預期": "\"strings\""
+  },
+  {
+   "名字": "closing paren with comment gives empty",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ") // end"
+   ],
+   "預期": ""
+  }
+ ]
+}

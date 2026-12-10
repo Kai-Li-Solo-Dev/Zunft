@@ -1,0 +1,18 @@
+task = {
+    "def": 'def keep_spec(spec, body)',
+    "gets": 'spec: str, body: str',
+    "returns": 'bool (True when the import must stay in the program)',
+    "example": 'keep_spec(\'m "math"\', \'x := m.Sqrt(2)\') is True; keep_spec(\'"math/rand"\', \'n := rand.Intn(3)\') is True; keep_spec(\'"strings"\', \'x := 1\') is False; keep_spec(\'"sort"\', \'mysort.X()\') is False; keep_spec(\'_ "embed"\', \'\') is True; keep_spec(\'. "fmt"\', \'\') is True; keep_spec(\'"os"\', \'\') is False',
+    "called_by": 'missing_std',
+}
+
+must_do = [
+    {"what": r'`spec` is a cleaned spec. `name = spec_name(spec)`; return `name in ("_", ".") or re.search(r"\b" + re.escape(name) + r"\.", body) is not None`; `_` (side-effect import) and `.` (dot import) are always kept; any other spec is kept only if `<name>.` appears as a whole word in body.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def spec_name(spec)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,197 @@
+{
+ "函式": "is_throw_case",
+ "題": [
+  {
+   "名字": "dict with 丟出 is a throw case",
+   "reqs": [
+    1,
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      null
+     ],
+     "預期": {
+      "丟出": "bad"
+     }
+    }
+   ],
+   "預期": true
+  },
+  {
+   "名字": "dict with 丟出 plus other keys is still a throw case",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": {
+      "丟出": "x",
+      "other": 1
+     }
+    }
+   ],
+   "預期": true
+  },
+  {
+   "名字": "丟出 key with null value still counts",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [],
+     "預期": {
+      "丟出": null
+     }
+    }
+   ],
+   "預期": true
+  },
+  {
+   "名字": "dict without 丟出 is not a throw case",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": {
+      "a": 1
+     }
+    }
+   ],
+   "預期": false
+  },
+  {
+   "名字": "empty dict expected is not a throw case",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": {}
+    }
+   ],
+   "預期": false
+  },
+  {
+   "名字": "null expected is not a throw case",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": null
+    }
+   ],
+   "預期": false
+  },
+  {
+   "名字": "number expected is not a throw case",
+   "reqs": [
+    1,
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": 3
+    }
+   ],
+   "預期": false
+  },
+  {
+   "名字": "missing 預期 key is not a throw case",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": []
+    }
+   ],
+   "預期": false
+  },
+  {
+   "名字": "list containing 丟出 is not a dict so not a throw case",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": [
+      "丟出"
+     ]
+    }
+   ],
+   "預期": false
+  },
+  {
+   "名字": "string 丟出 is not a dict so not a throw case",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": "丟出"
+    }
+   ],
+   "預期": false
+  },
+  {
+   "名字": "boolean expected is not a throw case",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": true
+    }
+   ],
+   "預期": false
+  },
+  {
+   "名字": "nested 丟出 deeper in dict does not count",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "參數": [
+      1
+     ],
+     "預期": {
+      "a": {
+       "丟出": "x"
+      }
+     }
+    }
+   ],
+   "預期": false
+  }
+ ]
+}

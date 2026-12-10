@@ -1,0 +1,211 @@
+{
+ "函式": "ts_typecheck_program",
+ "題": [
+  {
+   "名字": "code plus case block",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    "add",
+    "number",
+    "",
+    "",
+    "export function add(a: number, b: number): number { return a + b; }",
+    [
+     {
+      "參數": [
+       1,
+       2
+      ],
+      "預期": 3
+     }
+    ]
+   ],
+   "預期": "export function add(a: number, b: number): number { return a + b; }\n\nconst __zunft_got_1 = add(1, 2);\nconst __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;\n"
+  },
+  {
+   "名字": "types stripped, front None skipped, untyped return",
+   "reqs": [
+    3,
+    4
+   ],
+   "參數": [
+    "f",
+    "",
+    "  type T = number;\n",
+    null,
+    "function f(x: T) {}",
+    [
+     {
+      "參數": [
+       1
+      ],
+      "預期": null
+     }
+    ]
+   ],
+   "預期": "type T = number;\n\nfunction f(x: T) {}\n\nconst __zunft_got_1 = f(1);\n"
+  },
+  {
+   "名字": "only throw cases and empty parts gives newline",
+   "reqs": [
+    2,
+    4
+   ],
+   "參數": [
+    "f",
+    "number",
+    "",
+    "",
+    "",
+    [
+     {
+      "參數": [
+       null
+      ],
+      "預期": {
+       "丟出": "e"
+      }
+     }
+    ]
+   ],
+   "預期": "\n"
+  },
+  {
+   "名字": "all None gives newline",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    "f",
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "預期": "\n"
+  },
+  {
+   "名字": "all four parts in order",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    "A",
+    "type A = number;",
+    "const x = 1;",
+    "function f(a: A): A { return a; }",
+    [
+     {
+      "參數": [
+       2
+      ],
+      "預期": 2
+     }
+    ]
+   ],
+   "預期": "type A = number;\n\nconst x = 1;\n\nfunction f(a: A): A { return a; }\n\nconst __zunft_got_1 = f(2);\nconst __zunft_want_1: Awaited<ReturnType<typeof f>> = 2;\n"
+  },
+  {
+   "名字": "whitespace-only parts skipped, no cases",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "g",
+    "void",
+    "   \n",
+    "\t",
+    "function g() {}",
+    []
+   ],
+   "預期": "function g() {}\n"
+  },
+  {
+   "名字": "only case block present",
+   "reqs": [
+    2,
+    3,
+    4
+   ],
+   "參數": [
+    "h",
+    "string",
+    "",
+    "",
+    "",
+    [
+     {
+      "參數": [
+       "é"
+      ],
+      "預期": "ok"
+     }
+    ]
+   ],
+   "預期": "const __zunft_got_1 = h(\"é\");\nconst __zunft_want_1: Awaited<ReturnType<typeof h>> = \"ok\";\n"
+  },
+  {
+   "名字": "void return no want line",
+   "reqs": [
+    3,
+    4
+   ],
+   "參數": [
+    "f",
+    "void",
+    "",
+    "",
+    "function f(n: number): void {}",
+    [
+     {
+      "參數": [
+       1
+      ],
+      "預期": 5
+     }
+    ]
+   ],
+   "預期": "function f(n: number): void {}\n\nconst __zunft_got_1 = f(1);\n"
+  },
+  {
+   "名字": "throw case numbering skipped in program",
+   "reqs": [
+    1,
+    2,
+    4
+   ],
+   "參數": [
+    "add",
+    "number",
+    "",
+    "",
+    "export function add(a: number, b: number): number { return a + b; }",
+    [
+     {
+      "參數": [
+       null,
+       1
+      ],
+      "預期": {
+       "丟出": "x"
+      }
+     },
+     {
+      "參數": [
+       3,
+       4
+      ],
+      "預期": 7
+     }
+    ]
+   ],
+   "預期": "export function add(a: number, b: number): number { return a + b; }\n\nconst __zunft_got_2 = add(3, 4);\nconst __zunft_want_2: Awaited<ReturnType<typeof add>> = 7;\n"
+  }
+ ]
+}

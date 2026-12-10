@@ -1,0 +1,17 @@
+task = {
+    "def": 'def top_kind(s)',
+    "gets": 's: str',
+    "returns": 'str, one of "package", "open", "import", "type"',
+    "example": 'top_kind(\'package lib\') == \'package\'; top_kind(\'import (\') == \'open\'; top_kind(\'import(\') == \'open\'; top_kind(\'import "fmt"\') == \'import\'; top_kind(\'import m "math"\') == \'import\'; top_kind(\'type A struct {\') == \'type\'; top_kind(\'importer := 1\') == \'type\'; top_kind(\'\') == \'type\'',
+    "called_by": 'split_types',
+}
+
+must_do = [
+    {"what": r'''`s` is one line of types_txt that is already stripped. Use a fixed ordered list of (pattern, kind) pairs instead of an if/elif chain: `[(r'package\s', "package"), (r'import\s*\(', "open"), (r'import\s', "import")]`; loop over the list in that order and return `kind` for the first pair where `re.match(pattern, s)` is not None; if none matches, return "type".'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

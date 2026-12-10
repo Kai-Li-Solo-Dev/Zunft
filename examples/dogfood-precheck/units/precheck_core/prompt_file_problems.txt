@@ -1,0 +1,18 @@
+task = {
+    "def": 'def file_problems(name, entry)',
+    "gets": 'name: str, entry: dict | None',
+    "returns": 'list[dict]',
+    "example": 'file_problems("add", {"status": "missing"}) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "missing_file", "detail": ""}]; file_problems("add", None) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "missing_file", "detail": ""}]; file_problems("add", {"status": "bad_json", "error": "Expecting value: line 1 column 1 (char 0)"}) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "bad_json", "detail": "Expecting value: line 1 column 1 (char 0)"}]; file_problems("add", {"status": "ok", "data": "hi"}) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "not_object", "detail": ""}]',
+    "called_by": 'case_file_problems',
+}
+
+must_do = [
+    {"what": 'set file = "cases_" + name + ".json"; treat entry None as {} (entry = entry or {}); set status = entry.get("status"); if status == "bad_json", return [make_problem(file, None, None, "bad_json", str(entry.get("error", "")))]; if status == "ok", return data_problems(name, file, entry.get("data")); otherwise (status "missing", an absent status, or any other value) return [make_problem(file, None, None, "missing_file", "")]; use two plain ifs plus a final return, not a lookup table.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def make_problem(file, case, name, reason, detail); def data_problems(name, file, data)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

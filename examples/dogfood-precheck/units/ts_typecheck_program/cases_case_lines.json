@@ -1,0 +1,230 @@
+{
+ "函式": "case_lines",
+ "題": [
+  {
+   "名字": "typed number case gives got and want lines",
+   "reqs": [
+    2,
+    3
+   ],
+   "參數": [
+    "add",
+    1,
+    {
+     "參數": [
+      1,
+      2
+     ],
+     "預期": 3
+    },
+    true
+   ],
+   "預期": [
+    "const __zunft_got_1 = add(1, 2);",
+    "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;"
+   ]
+  },
+  {
+   "名字": "throw case gives no lines",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "f",
+    2,
+    {
+     "參數": [
+      null
+     ],
+     "預期": {
+      "丟出": "x"
+     }
+    },
+    true
+   ],
+   "預期": []
+  },
+  {
+   "名字": "expected null gives only got line, unicode kept",
+   "reqs": [
+    2,
+    3
+   ],
+   "參數": [
+    "f",
+    3,
+    {
+     "參數": [
+      "é"
+     ],
+     "預期": null
+    },
+    true
+   ],
+   "預期": [
+    "const __zunft_got_3 = f(\"é\");"
+   ]
+  },
+  {
+   "名字": "untyped return gives no want line, empty args",
+   "reqs": [
+    2,
+    3
+   ],
+   "參數": [
+    "log",
+    4,
+    {
+     "參數": [],
+     "預期": 5
+    },
+    false
+   ],
+   "預期": [
+    "const __zunft_got_4 = log();"
+   ]
+  },
+  {
+   "名字": "dict expected without 丟出 is not a throw case",
+   "reqs": [
+    2,
+    3
+   ],
+   "參數": [
+    "g",
+    5,
+    {
+     "參數": [
+      1
+     ],
+     "預期": {
+      "a": [
+       1,
+       "b"
+      ]
+     }
+    },
+    true
+   ],
+   "預期": [
+    "const __zunft_got_5 = g(1);",
+    "const __zunft_want_5: Awaited<ReturnType<typeof g>> = {\"a\": [1, \"b\"]};"
+   ]
+  },
+  {
+   "名字": "mixed args dumped as JSON and joined",
+   "reqs": [
+    2,
+    3
+   ],
+   "參數": [
+    "h",
+    7,
+    {
+     "參數": [
+      "é",
+      [
+       1,
+       2
+      ],
+      {
+       "a": null
+      }
+     ],
+     "預期": "ok"
+    },
+    true
+   ],
+   "預期": [
+    "const __zunft_got_7 = h(\"é\", [1, 2], {\"a\": null});",
+    "const __zunft_want_7: Awaited<ReturnType<typeof h>> = \"ok\";"
+   ]
+  },
+  {
+   "名字": "missing 參數 gives empty call",
+   "reqs": [
+    2,
+    3
+   ],
+   "參數": [
+    "f",
+    1,
+    {
+     "預期": 1
+    },
+    true
+   ],
+   "預期": [
+    "const __zunft_got_1 = f();",
+    "const __zunft_want_1: Awaited<ReturnType<typeof f>> = 1;"
+   ]
+  },
+  {
+   "名字": "expected false still gets want line",
+   "reqs": [
+    2,
+    3
+   ],
+   "參數": [
+    "b",
+    1,
+    {
+     "參數": [
+      true
+     ],
+     "預期": false
+    },
+    true
+   ],
+   "預期": [
+    "const __zunft_got_1 = b(true);",
+    "const __zunft_want_1: Awaited<ReturnType<typeof b>> = false;"
+   ]
+  },
+  {
+   "名字": "expected zero still gets want line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "z",
+    2,
+    {
+     "參數": [
+      0
+     ],
+     "預期": 0
+    },
+    true
+   ],
+   "預期": [
+    "const __zunft_got_2 = z(0);",
+    "const __zunft_want_2: Awaited<ReturnType<typeof z>> = 0;"
+   ]
+  },
+  {
+   "名字": "expected list gets want line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "l",
+    6,
+    {
+     "參數": [
+      []
+     ],
+     "預期": [
+      1,
+      null
+     ]
+    },
+    true
+   ],
+   "預期": [
+    "const __zunft_got_6 = l([]);",
+    "const __zunft_want_6: Awaited<ReturnType<typeof l>> = [1, null];"
+   ]
+  }
+ ]
+}

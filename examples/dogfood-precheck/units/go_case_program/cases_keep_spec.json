@@ -1,0 +1,131 @@
+{
+ "函式": "keep_spec",
+ "題": [
+  {
+   "名字": "alias used in body is kept",
+   "reqs": [
+    2,
+    4
+   ],
+   "參數": [
+    "m \"math\"",
+    "x := m.Sqrt(2)"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "last path element used is kept",
+   "reqs": [
+    2,
+    4
+   ],
+   "參數": [
+    "\"math/rand\"",
+    "n := rand.Intn(3)"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "unused import is dropped",
+   "reqs": [
+    2,
+    4
+   ],
+   "參數": [
+    "\"strings\"",
+    "x := 1"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "name only as suffix of another word is not whole word",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"sort\"",
+    "mysort.X()"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "underscore always kept even with empty body",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "_ \"embed\"",
+    ""
+   ],
+   "預期": true
+  },
+  {
+   "名字": "dot import always kept even with empty body",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ". \"fmt\"",
+    ""
+   ],
+   "預期": true
+  },
+  {
+   "名字": "plain spec with empty body dropped",
+   "reqs": [
+    2,
+    4
+   ],
+   "參數": [
+    "\"os\"",
+    ""
+   ],
+   "預期": false
+  },
+  {
+   "名字": "aliased import not kept when only path name is used",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "m \"math\"",
+    "x := math.Sqrt(2)"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "name without following dot is not a use",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"math/rand\"",
+    "rand := 3"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "use on a later line of body is found",
+   "reqs": [
+    2,
+    4
+   ],
+   "參數": [
+    "\"strings\"",
+    "x := 1\ny := strings.ToUpper(s)"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "name with space before dot is not a use",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"strings\"",
+    "strings .ToUpper(s)"
+   ],
+   "預期": false
+  }
+ ]
+}

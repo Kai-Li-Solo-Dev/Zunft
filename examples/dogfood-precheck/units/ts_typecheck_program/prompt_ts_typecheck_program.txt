@@ -1,0 +1,24 @@
+task = {
+    "def": 'def ts_typecheck_program(name, ret, types_txt, front, code, cases)',
+    "gets": 'name: str, ret: str | None, types_txt: str | None, front: str | None, code: str | None, cases: list[dict] | None',
+    "returns": 'str',
+    "example": r'`("add", "number", "", "", "export function add(a: number, b: number): number { return a + b; }", [{"參數":[1,2],"預期":3}])` → `"export function add(a: number, b: number): number { return a + b; }\n\nconst __zunft_got_1 = add(1, 2);\nconst __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;\n"`；`("f", "", "  type T = number;\n", None, "function f(x: T) {}", [{"參數":[1],"預期":None}])` → `"type T = number;\n\nfunction f(x: T) {}\n\nconst __zunft_got_1 = f(1);\n"`；`("f", "number", "", "", "", [{"參數":[None],"預期":{"丟出":"e"}}])` → `"\n"`；`("f", None, None, None, None, None)` → `"\n"`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'Steps:'},
+    {"what": r'Build `block = "\n".join(all_case_lines(name, ret, cases))`, calling `all_case_lines` instead of re-implementing the loop.'},
+    {"what": 'Build the fixed list `parts = [types_txt, front, code, block]`. Keep this order: types_txt, front, code, case lines.'},
+    {"what": 'Treat each None as `""` and strip each part.'},
+    {"what": 'Keep only non-empty parts, using one comprehension: `[p for p in stripped if p]`.'},
+    {"what": r'Return `"\n\n".join(kept) + "\n"`. When everything is empty, the result is exactly `"\n"`.'},
+    {"what": 'Leave `code` as written apart from the strip; `export` is kept.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def all_case_lines(name, ret, cases)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

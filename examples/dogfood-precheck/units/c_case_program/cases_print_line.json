@@ -1,0 +1,45 @@
+{
+ "函式": "print_line",
+ "題": [
+  {
+   "名字": "case 1 printf line with literal C escapes",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    1
+   ],
+   "預期": "        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);"
+  },
+  {
+   "名字": "two-digit case number",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    12
+   ],
+   "預期": "        printf(\"JUDGE1\\t12\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);"
+  },
+  {
+   "名字": "zero case number boundary",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    0
+   ],
+   "預期": "        printf(\"JUDGE1\\t0\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);"
+  },
+  {
+   "名字": "three-digit case number",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    100
+   ],
+   "預期": "        printf(\"JUDGE1\\t100\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);"
+  }
+ ]
+}

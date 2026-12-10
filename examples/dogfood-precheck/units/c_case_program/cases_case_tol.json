@@ -1,0 +1,118 @@
+{
+ "函式": "case_tol",
+ "題": [
+  {
+   "名字": "missing tolerance gives -1",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": -1
+  },
+  {
+   "名字": "null tolerance gives -1",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    {
+     "差多少以內": null
+    }
+   ],
+   "預期": -1
+  },
+  {
+   "名字": "missing tolerance with other keys gives -1",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參數": [
+      1,
+      2
+     ],
+     "預期": "3"
+    }
+   ],
+   "預期": -1
+  },
+  {
+   "名字": "float tolerance returned unchanged",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    {
+     "差多少以內": 0.01
+    }
+   ],
+   "預期": 0.01
+  },
+  {
+   "名字": "zero tolerance kept as zero",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "差多少以內": 0
+    }
+   ],
+   "預期": 0
+  },
+  {
+   "名字": "zero float tolerance kept",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "差多少以內": 0.0
+    }
+   ],
+   "預期": 0.0
+  },
+  {
+   "名字": "integer tolerance returned unchanged",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "差多少以內": 5
+    }
+   ],
+   "預期": 5
+  },
+  {
+   "名字": "negative tolerance returned unchanged",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "差多少以內": -2
+    }
+   ],
+   "預期": -2
+  },
+  {
+   "名字": "large tolerance returned unchanged",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "差多少以內": 1000000.5
+    }
+   ],
+   "預期": 1000000.5
+  }
+ ]
+}

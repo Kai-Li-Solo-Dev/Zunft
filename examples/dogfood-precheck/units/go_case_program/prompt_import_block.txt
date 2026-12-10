@@ -1,0 +1,17 @@
+task = {
+    "def": 'def import_block(specs)',
+    "gets": 'specs: list[str]',
+    "returns": 'str (the import block text)',
+    "example": 'import_block([\'"fmt"\', \'"reflect"\']) == \'import (\\n\\t"fmt"\\n\\t"reflect"\\n)\'; import_block([\'"fmt"\', \'"reflect"\', \'"fmt"\', \'m "math"\']) == \'import (\\n\\t"fmt"\\n\\t"reflect"\\n\\tm "math"\\n)\'',
+    "called_by": 'case_block',
+}
+
+must_do = [
+    {"what": r'`specs` holds all specs in final order — `"fmt"`, `"reflect"`, kept specs, added std specs — and may contain duplicates. Dedupe with `uniq = list(dict.fromkeys(specs))` instead of a manual seen-set loop, so the first place wins on exact-text duplicates; return `"import (\n" + "\n".join("\t" + s for s in uniq) + "\n)"`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,18 @@
+task = {
+    "def": 'def watch_lines(name, args, looks, wants, tol)',
+    "gets": 'name: str, args: str, looks: list, wants: list, tol: int | float',
+    "returns": 'list[str], the indented lines of the watch-shape body',
+    "example": '`watch_lines("add", "p", ["p.x"], ["1"], -1) == ["        add(p);", "        int ok = 1;", "        { __typeof__(p.x) got = p.x; ok = ok && ((got == (1)) || (got != got && (1) != (1))); JUDGE1_SHOW(got); }"]`; `watch_lines("f", "", [], [], -1) == ["        f();", "        int ok = 1;"]`; `watch_lines("f", "", ["a", "b"], ["1", "2"], -1)[3]` contains `judge1_put(", "); `.',
+    "called_by": 'case_block',
+}
+
+must_do = [
+    {"what": 'start with the fixed list `["        " + name + "(" + args + ");", "        int ok = 1;"]`. Then extend it with a list comprehension: `[watch_line(look, str(want), tol, j) for j, (look, want) in enumerate(zip(looks, wants))]`. This calls the sibling `watch_line` for each pair `(look, want)` at position j, and `want` is passed through `str()`. Return the combined list. Empty `looks` gives only the 2 fixed lines.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def watch_line(look, want, tol, j)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,264 @@
+{
+ "函式": "case_shape",
+ "題": [
+  {
+   "名字": "no 看 with string 預期 is value",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    {
+     "預期": "3"
+    }
+   ],
+   "預期": "value"
+  },
+  {
+   "名字": "null 看 with string 預期 is value",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    {
+     "看": null,
+     "預期": "3"
+    }
+   ],
+   "預期": "value"
+  },
+  {
+   "名字": "value shape with params and extras",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    {
+     "參數": [
+      1,
+      2
+     ],
+     "預期": "3",
+     "準備": "int q = 0;",
+     "差多少以內": 0.01
+    }
+   ],
+   "預期": "value"
+  },
+  {
+   "名字": "empty string 預期 is still value",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "預期": ""
+    }
+   ],
+   "預期": "value"
+  },
+  {
+   "名字": "no 看 with number 預期 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "預期": 3
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "no 看 with bool 預期 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "預期": true
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "no 看 with list 預期 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "預期": [
+      "1"
+     ]
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "no 看 with null 預期 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "預期": null
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "empty case is bad",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "null 看 with number 預期 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "看": null,
+     "預期": 3
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "list 看 and list 預期 same length is watch",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    {
+     "看": [
+      "a"
+     ],
+     "預期": [
+      "1"
+     ]
+    }
+   ],
+   "預期": "watch"
+  },
+  {
+   "名字": "two-item watch shape",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參數": [
+      "p"
+     ],
+     "看": [
+      "p.x",
+      "p.y"
+     ],
+     "預期": [
+      "1",
+      "2"
+     ],
+     "準備": "struct P p = {0};",
+     "差多少以內": 0.01
+    }
+   ],
+   "預期": "watch"
+  },
+  {
+   "名字": "empty 看 and empty 預期 lists is watch",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "看": [],
+     "預期": []
+    }
+   ],
+   "預期": "watch"
+  },
+  {
+   "名字": "unequal list lengths is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "看": [
+      "a"
+     ],
+     "預期": [
+      "1",
+      "2"
+     ]
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "single string 看 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "看": "a",
+     "預期": "1"
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "list 看 with string 預期 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "看": [
+      "a"
+     ],
+     "預期": "1"
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "list 看 with missing 預期 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "看": [
+      "a"
+     ]
+    }
+   ],
+   "預期": "bad"
+  },
+  {
+   "名字": "empty list 看 with missing 預期 is bad",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "看": []
+    }
+   ],
+   "預期": "bad"
+  }
+ ]
+}

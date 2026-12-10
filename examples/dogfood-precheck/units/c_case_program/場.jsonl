@@ -1,0 +1,14 @@
+{"函式": "stub_text", "場": "j1-stub_text-1210-192521-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "join_parts", "場": "j1-join_parts-1210-192524-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "arg_text", "場": "j1-arg_text-1210-192528-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "is_watch", "場": "j1-is_watch-1210-192531-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "case_shape", "場": "j1-case_shape-1210-192534-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "case_tol", "場": "j1-case_tol-1210-192537-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "compare_expr", "場": "j1-compare_expr-1210-192540-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "print_line", "場": "j1-print_line-1210-192544-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "error_block", "場": "j1-error_block-1210-192549-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "value_lines", "場": "j1-value_lines-1210-192552-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "watch_line", "場": "j1-watch_line-1210-192555-1", "時間": "2026-12-10 19:25", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "watch_lines", "場": "j1-watch_lines-1210-192558-1", "時間": "2026-12-10 19:26", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "case_block", "場": "j1-case_block-1210-192602-1", "時間": "2026-12-10 19:26", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "c_program", "場": "j1-c_program-1210-192606-1", "時間": "2026-12-10 19:26", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}

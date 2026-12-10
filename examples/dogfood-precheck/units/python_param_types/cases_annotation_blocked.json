@@ -1,0 +1,225 @@
+{
+ "函式": "annotation_blocked",
+ "題": [
+  {
+   "名字": "bare_date_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "date"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "bare_datetime_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "datetime"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "bare_Path_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Path"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "dotted_datetime_datetime_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "datetime.datetime"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "dotted_datetime_date_attr_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "datetime.date"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "dotted_pathlib_Path_attr_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "pathlib.Path"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "dotted_re_Pattern_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "re.Pattern"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "re_Pattern_subscripted_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "re.Pattern[str]"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "nested_in_list_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "list[date]"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "union_with_none_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Path | None"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "deeply_nested_datetime_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "dict[str, list[datetime]]"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "optional_re_Pattern_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Optional[re.Pattern]"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "plain_int_not_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "int"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "bare_Pattern_not_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Pattern"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "re_Match_not_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "re.Match"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "typeddict_name_not_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "UserRecord"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "similar_name_Date_not_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "Date"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "similar_name_dates_not_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "list[dates]"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "string_constant_date_not_blocked",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "'date'"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "empty_string_syntax_error_false",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": false
+  },
+  {
+   "名字": "unclosed_subscript_syntax_error_false",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "list["
+   ],
+   "預期": false
+  },
+  {
+   "名字": "trailing_paren_syntax_error_false",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "date)"
+   ],
+   "預期": false
+  }
+ ]
+}

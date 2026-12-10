@@ -1,0 +1,18 @@
+task = {
+    "def": 'def runner_problems(file, result, marker)',
+    "gets": 'file: str, result: dict, marker: str',
+    "returns": 'list[dict]',
+    "example": 'runner_problems("cases_add.json", {"載入": "error: expected \';\'"}, "ZUNFT_STUB") -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "load_failed", "detail": "error: expected \';\'"}]; runner_problems("cases_add.json", {"題": [{"名字": "a", "給了": "panic: ZUNFT_STUB"}, {"名字": "b", "給了": "TypeError: bad arg"}]}, "ZUNFT_STUB") -> [{"file": "cases_add.json", "case": 2, "name": "b", "reason": "did_not_reach_stub", "detail": "TypeError: bad arg"}]; runner_problems("cases_add.json", {"題": []}, "ZUNFT_STUB") -> []; runner_problems("cases_add.json", {}, "ZUNFT_STUB") -> []',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'if "載入" in result, return [make_problem(file, None, None, "load_failed", str(result["載入"]))] (exactly one problem, no row checks); otherwise loop `for number, row in enumerate(result.get("題", []), start=1)`, set given = str(row.get("給了", "")), and if marker not in given append make_problem(file, number, row.get("名字"), "did_not_reach_stub", given); a row whose 給了 contains marker adds nothing; return the problems list in row order, which is [] when every row reached the stub.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def make_problem(file, case, name, reason, detail)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

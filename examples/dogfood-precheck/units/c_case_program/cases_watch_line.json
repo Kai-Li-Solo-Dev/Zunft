@@ -1,0 +1,70 @@
+{
+ "函式": "watch_line",
+ "題": [
+  {
+   "名字": "exact compare first position no put",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "p.x",
+    "1",
+    -1,
+    0
+   ],
+   "預期": "        { __typeof__(p.x) got = p.x; ok = ok && ((got == (1)) || (got != got && (1) != (1))); JUDGE1_SHOW(got); }"
+  },
+  {
+   "名字": "tolerance compare second position with put",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "p.y",
+    "2",
+    0.01,
+    1
+   ],
+   "預期": "        { __typeof__(p.y) got = p.y; ok = ok && judge1_same((double)got, (double)(2), 0.01); judge1_put(\", \"); JUDGE1_SHOW(got); }"
+  },
+  {
+   "名字": "exact compare with j 1 adds put",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "a",
+    "1",
+    -1,
+    1
+   ],
+   "預期": "        { __typeof__(a) got = a; ok = ok && ((got == (1)) || (got != got && (1) != (1))); judge1_put(\", \"); JUDGE1_SHOW(got); }"
+  },
+  {
+   "名字": "tol zero boundary at j 0 unwrapped judge1_same",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "a",
+    "1",
+    0,
+    0
+   ],
+   "預期": "        { __typeof__(a) got = a; ok = ok && judge1_same((double)got, (double)(1), 0); JUDGE1_SHOW(got); }"
+  },
+  {
+   "名字": "j 2 also adds put",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "s.z",
+    "3",
+    -1,
+    2
+   ],
+   "預期": "        { __typeof__(s.z) got = s.z; ok = ok && ((got == (3)) || (got != got && (3) != (3))); judge1_put(\", \"); JUDGE1_SHOW(got); }"
+  }
+ ]
+}

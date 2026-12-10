@@ -1,0 +1,384 @@
+{
+ "函式": "runner_problems",
+ "題": [
+  {
+   "名字": "load failure gives one load_failed",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "載入": "error: expected ';'"
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "load_failed",
+     "detail": "error: expected ';'"
+    }
+   ]
+  },
+  {
+   "名字": "load failure ignores rows",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "載入": "cannot compile",
+     "題": [
+      {
+       "名字": "a",
+       "給了": "bad"
+      },
+      {
+       "名字": "b",
+       "給了": "worse"
+      }
+     ]
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "load_failed",
+     "detail": "cannot compile"
+    }
+   ]
+  },
+  {
+   "名字": "empty load text still load_failed",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "載入": ""
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "load_failed",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "non string load text is stringified",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "載入": 42
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "load_failed",
+     "detail": "42"
+    }
+   ]
+  },
+  {
+   "名字": "file argument used unchanged",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "whatever.txt",
+    {
+     "載入": "x"
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "whatever.txt",
+     "case": null,
+     "name": null,
+     "reason": "load_failed",
+     "detail": "x"
+    }
+   ]
+  },
+  {
+   "名字": "second row did not reach stub",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "題": [
+      {
+       "名字": "a",
+       "給了": "panic: ZUNFT_STUB"
+      },
+      {
+       "名字": "b",
+       "給了": "TypeError: bad arg"
+      }
+     ]
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 2,
+     "name": "b",
+     "reason": "did_not_reach_stub",
+     "detail": "TypeError: bad arg"
+    }
+   ]
+  },
+  {
+   "名字": "empty rows gives empty list",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "題": []
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "no rows key gives empty list",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {},
+    "ZUNFT_STUB"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "all rows reached stub",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "題": [
+      {
+       "名字": "a",
+       "給了": "ZUNFT_STUB"
+      },
+      {
+       "名字": "b",
+       "給了": "Exception: ZUNFT_STUB at line 3"
+      }
+     ]
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "multiple failing rows in row order",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "題": [
+      {
+       "名字": "a",
+       "給了": "x"
+      },
+      {
+       "名字": "b",
+       "給了": "ZUNFT_STUB"
+      },
+      {
+       "名字": "c",
+       "給了": "y"
+      }
+     ]
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "a",
+     "reason": "did_not_reach_stub",
+     "detail": "x"
+    },
+    {
+     "file": "cases_add.json",
+     "case": 3,
+     "name": "c",
+     "reason": "did_not_reach_stub",
+     "detail": "y"
+    }
+   ]
+  },
+  {
+   "名字": "marker match is case sensitive",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "題": [
+      {
+       "名字": "a",
+       "給了": "zunft_stub"
+      }
+     ]
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "a",
+     "reason": "did_not_reach_stub",
+     "detail": "zunft_stub"
+    }
+   ]
+  },
+  {
+   "名字": "row without 名字 gives null name",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "題": [
+      {
+       "給了": "oops"
+      }
+     ]
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": null,
+     "reason": "did_not_reach_stub",
+     "detail": "oops"
+    }
+   ]
+  },
+  {
+   "名字": "row without 給了 has empty detail",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "題": [
+      {
+       "名字": "a"
+      }
+     ]
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "a",
+     "reason": "did_not_reach_stub",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "non string 給了 is stringified",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    {
+     "題": [
+      {
+       "名字": "a",
+       "給了": 5
+      }
+     ]
+    },
+    "ZUNFT_STUB"
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "a",
+     "reason": "did_not_reach_stub",
+     "detail": "5"
+    }
+   ]
+  },
+  {
+   "名字": "custom marker respected",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_x.json",
+    {
+     "題": [
+      {
+       "名字": "a",
+       "給了": "hit MARK here"
+      },
+      {
+       "名字": "b",
+       "給了": "ZUNFT_STUB"
+      }
+     ]
+    },
+    "MARK"
+   ],
+   "預期": [
+    {
+     "file": "cases_x.json",
+     "case": 2,
+     "name": "b",
+     "reason": "did_not_reach_stub",
+     "detail": "ZUNFT_STUB"
+    }
+   ]
+  }
+ ]
+}

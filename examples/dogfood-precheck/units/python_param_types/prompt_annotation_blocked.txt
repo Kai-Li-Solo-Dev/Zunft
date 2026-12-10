@@ -1,0 +1,17 @@
+task = {
+    "def": 'def annotation_blocked(annotation)',
+    "gets": 'annotation: str',
+    "returns": 'bool',
+    "example": '`annotation_blocked("date")` -> `True`; `annotation_blocked("datetime.datetime")` -> `True`; `annotation_blocked("datetime.date")` -> `True`; `annotation_blocked("pathlib.Path")` -> `True`; `annotation_blocked("re.Pattern")` -> `True`; `annotation_blocked("list[date]")` -> `True`; `annotation_blocked("Path | None")` -> `True`; `annotation_blocked("dict[str, list[datetime]]")` -> `True`; `annotation_blocked("int")` -> `False`; `annotation_blocked("Pattern")` -> `False`; `annotation_blocked("re.Match")` -> `False`; `annotation_blocked("UserRecord")` -> `False`; `annotation_blocked("\'date\'")` -> `False`; `annotation_blocked("")` -> `False`; `annotation_blocked("list[")` -> `False`',
+    "called_by": 'python_param_types',
+}
+
+must_do = [
+    {"what": '`annotation` is one annotation written as Python source (for example `"list[date]"`). It is never None. It may be `""` or not valid syntax. Use a set intersection instead of per-node `isinstance` checks joined by `and`/`or`. Steps: in a `try` block, set `tree = ast.parse(annotation, mode="eval")`; on `SyntaxError` return `False` (this also covers `""`); set `nodes = list(ast.walk(tree.body))`; build one set `found = {ast.unparse(n) for n in nodes} | {getattr(n, "attr", "") for n in nodes}`. Here `ast.unparse` of an `ast.Name` is its `id`, `ast.unparse` of an `ast.Attribute` is its dotted text such as `re.Pattern`, and `getattr(..., "attr", "")` gives the last word of every `ast.Attribute` (for example `date` from `datetime.date`); context and operator nodes give `""`. Return `not found.isdisjoint({"date", "datetime", "Path", "re.Pattern"})`. Do not write any `if`, `and` or `or` in this function; the only branches are the `try/except` and the two comprehension `for`s, which is 4 paths. A string constant `"\'date\'"` unparses to `\'date\'` with quotes, so it is not blocked. Bare `Pattern` and other dotted names such as `re.Match` are not in the set, so they are not blocked.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

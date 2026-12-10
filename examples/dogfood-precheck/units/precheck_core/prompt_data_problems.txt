@@ -1,0 +1,18 @@
+task = {
+    "def": 'def data_problems(name, file, data)',
+    "gets": 'name: str, file: str, data: Any',
+    "returns": 'list[dict]',
+    "example": 'data_problems("add", "cases_add.json", [1, 2]) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "not_object", "detail": ""}]; data_problems("add", "cases_add.json", {"函式": "sub", "題": "x"}) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "wrong_function_name", "detail": "\'sub\'"}, {"file": "cases_add.json", "case": None, "name": None, "reason": "cases_not_list", "detail": ""}]; data_problems("add", "cases_add.json", {"題": [{"名字": "a", "參數": [], "預期": 1}, {"名字": "b", "參數": [], "預期": 2}]}) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "wrong_function_name", "detail": "None"}]; data_problems("add", "cases_add.json", {"函式": "add", "題": [{"名字": "a", "參數": [], "預期": 1}, {"名字": "b", "參數": [], "預期": 2}]}) -> []',
+    "called_by": 'file_problems',
+}
+
+must_do = [
+    {"what": 'if data is not a dict, return [make_problem(file, None, None, "not_object", "")]; start problems = []; if data.get("函式") != name, append make_problem(file, None, None, "wrong_function_name", repr(data.get("函式"))) and keep checking this file; set cases = data.get("題"); if cases is not a list, append make_problem(file, None, None, "cases_not_list", "") and return problems; otherwise return problems + list_problems(file, cases), calling list_problems rather than re-checking items here.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def make_problem(file, case, name, reason, detail); def list_problems(file, cases)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,18 @@
+task = {
+    "def": 'def missing_std(body, kept)',
+    "gets": 'body: str, kept: list[str]',
+    "returns": 'list[str] (quoted standard package specs to add, e.g. `[\'"strings"\']`, in fixed order)',
+    "example": 'missing_std(\'strings.ToUpper(s) + strconv.Itoa(n)\', []) == [\'"strings"\', \'"strconv"\']; missing_std(\'strings.ToUpper(s) + strconv.Itoa(n)\', [\'s "strings"\']) == [\'"strconv"\']; missing_std(\'math.Sqrt(2)\', [\'m "math"\']) == []; missing_std(\'maps.Keys(x); sort.Ints(a)\', []) == [\'"sort"\', \'"maps"\']; missing_std(\'\', []) == []',
+    "called_by": 'import_block',
+}
+
+must_do = [
+    {"what": r'''`kept` is the list of kept specs from types_txt and may be empty. Use a set of paths and one comprehension instead of nested loops: `paths = {spec_path(s) for s in kept}`; loop over the fixed tuple `("sort", "strings", "strconv", "math", "regexp", "slices", "maps")` in this order and return `['"' + p + '"' for p in that tuple if p not in paths and re.search(r"\b" + p + r"\.", body)]`.'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def spec_path(spec)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,25 @@
+task = {
+    "def": 'def case_block(name, n, case)',
+    "gets": 'name: str, n: int, case: dict',
+    "returns": 'str, the case block lines joined by "\\n", with no trailing newline',
+    "example": r'`case_block("add", 1, {"參數": [1, 2], "預期": "3"}) == "    if (k == 1) {\n        __typeof__(add(1, 2)) got = add(1, 2);\n        int ok = (got == (3)) || (got != got && (3) != (3));\n        JUDGE1_SHOW(got);\n" + print_line(1) + "\n    }"`；`case_block("f", 2, {"參數": [], "看": ["a"], "預期": ["1", "2"]}) == error_block(2)`；`case_block("f", 4, {"參數": None, "預期": "1", "準備": None, "看": None})` has no 準備 line and its 2nd line is `"        __typeof__(f()) got = f();"`；`case_block("f", 5, {"參數": ["p"], "看": ["p.x"], "預期": ["1"], "準備": "int q = 0;"}).split("\n")[1] == "        int q = 0;"`',
+    "called_by": 'c_program',
+}
+
+must_do = [
+    {"what": '1. Set `shape = case_shape(case)`. If `shape == "bad"`, return `error_block(n)`.'},
+    {"what": '2. Set `args = arg_text(case.get("參數"))` and `tol = case_tol(case)`.'},
+    {"what": '3. Set `lines = ["    if (k == " + str(n) + ") {"]`.'},
+    {"what": '4. If `case.get("準備")` is truthy, append `"        " + str(case.get("準備"))`.'},
+    {"what": '5. If `shape == "value"`, extend with `value_lines(name, args, case.get("預期"), tol)`. Otherwise extend with `watch_lines(name, args, case.get("看"), case.get("預期"), tol)`.'},
+    {"what": '6. Append `print_line(n)` and then `"    }"`.'},
+    {"what": r'7. Return `"\n".join(lines)`.'},
+    {"what": 'Call the sibling helpers and do not re-implement them.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def arg_text(params); def case_shape(case); def case_tol(case); def print_line(n); def error_block(n); def value_lines(name, args, want, tol); def watch_lines(name, args, looks, wants, tol)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

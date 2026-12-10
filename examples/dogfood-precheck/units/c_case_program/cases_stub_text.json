@@ -1,0 +1,21 @@
+{
+ "函式": "stub_text",
+ "題": [
+  {
+   "名字": "full stub text: three fixed lines joined by newline, C escapes kept literal",
+   "reqs": [
+    2
+   ],
+   "參數": [],
+   "預期": "static int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }"
+  },
+  {
+   "名字": "stub text is deterministic on repeated call (no leading/trailing newline)",
+   "reqs": [
+    2
+   ],
+   "參數": [],
+   "預期": "static int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{"函式": "is_throw_case", "場": "j1-is_throw_case-1210-193830-1", "時間": "2026-12-10 19:38", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "arg_text", "場": "j1-arg_text-1210-193833-1", "時間": "2026-12-10 19:38", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "has_typed_return", "場": "j1-has_typed_return-1210-193837-1", "時間": "2026-12-10 19:38", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "case_lines", "場": "j1-case_lines-1210-193840-1", "時間": "2026-12-10 19:38", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "all_case_lines", "場": "j1-all_case_lines-1210-193843-1", "時間": "2026-12-10 19:38", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}
+{"函式": "ts_typecheck_program", "場": "j1-ts_typecheck_program-1210-193847-1", "時間": "2026-12-10 19:38", "全過": true, "結束碼": 0, "模型": "command:claude-kai2"}

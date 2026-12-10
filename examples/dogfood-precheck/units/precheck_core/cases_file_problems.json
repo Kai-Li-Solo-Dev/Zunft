@@ -1,0 +1,335 @@
+{
+ "函式": "file_problems",
+ "題": [
+  {
+   "名字": "status_missing",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "missing"
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "entry_none_is_missing",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    null
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "entry_empty_dict_is_missing",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {}
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "unknown_status_is_missing",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "weird"
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "bad_json_with_error_text",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "bad_json",
+     "error": "Expecting value: line 1 column 1 (char 0)"
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "bad_json",
+     "detail": "Expecting value: line 1 column 1 (char 0)"
+    }
+   ]
+  },
+  {
+   "名字": "bad_json_without_error_empty_detail",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "bad_json"
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "bad_json",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "bad_json_ignores_data",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "sub",
+    {
+     "status": "bad_json",
+     "error": "oops",
+     "data": {
+      "函式": "sub",
+      "題": []
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_sub.json",
+     "case": null,
+     "name": null,
+     "reason": "bad_json",
+     "detail": "oops"
+    }
+   ]
+  },
+  {
+   "名字": "ok_string_data_not_object",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "ok",
+     "data": "hi"
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "ok_without_data_not_object",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "ok"
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "ok_valid_data_no_problems",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "ok",
+     "data": {
+      "函式": "add",
+      "題": [
+       {
+        "名字": "a",
+        "參數": [
+         1
+        ],
+        "預期": 2
+       },
+       {
+        "名字": "b",
+        "參數": [
+         2
+        ],
+        "預期": 3
+       }
+      ]
+     }
+    }
+   ],
+   "預期": []
+  },
+  {
+   "名字": "ok_delegates_wrong_name_uses_built_file",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "mul",
+    {
+     "status": "ok",
+     "data": {
+      "函式": "sub",
+      "題": "x"
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_mul.json",
+     "case": null,
+     "name": null,
+     "reason": "wrong_function_name",
+     "detail": "'sub'"
+    },
+    {
+     "file": "cases_mul.json",
+     "case": null,
+     "name": null,
+     "reason": "cases_not_list",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "ok_dry_run_too_few_cases",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "ok",
+     "data": {
+      "函式": "add",
+      "題": [
+       {
+        "名字": "a",
+        "參數": [
+         1
+        ],
+        "預期": 2
+       }
+      ]
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "1"
+    }
+   ]
+  },
+  {
+   "名字": "ok_item_problems_reach_case_level",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "add",
+    {
+     "status": "ok",
+     "data": {
+      "函式": "add",
+      "題": [
+       {
+        "名字": "a"
+       },
+       {
+        "名字": "b",
+        "參數": "x",
+        "預期": 1
+       }
+      ]
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "a",
+     "reason": "case_missing_keys",
+     "detail": "參數, 預期"
+    },
+    {
+     "file": "cases_add.json",
+     "case": 2,
+     "name": "b",
+     "reason": "args_not_list",
+     "detail": ""
+    }
+   ]
+  }
+ ]
+}

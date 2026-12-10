@@ -1,0 +1,17 @@
+task = {
+    "def": 'def arg_text(params)',
+    "gets": 'params: list | None',
+    "returns": 'str',
+    "example": '`[1, 2]` → `"1, 2"`; `["é", [1, 2], {"a": None}]` → `\'"é", [1, 2], {"a": null}\'`; `[]` → `""`; `None` → `""`; `[None, True]` → `"null, true"`',
+    "called_by": 'has_typed_return',
+}
+
+must_do = [
+    {"what": 'If `params` is None, use `[]`; dump each item with `json.dumps(item, ensure_ascii=False)` in a generator; join the results with `", "`; return the joined string (`""` for an empty list).'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

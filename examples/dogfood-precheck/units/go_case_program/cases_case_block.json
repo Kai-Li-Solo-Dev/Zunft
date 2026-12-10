@@ -1,0 +1,107 @@
+{
+ "函式": "case_block",
+ "題": [
+  {
+   "名字": "mixed string and int args",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "Add",
+    1,
+    {
+     "參數": [
+      "1",
+      2
+     ],
+     "預期": "3"
+    }
+   ],
+   "預期": "\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t1\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Add(1, 2)\n\t\twant := 3\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t1\\t%v\\t%#v\\n\", ok, got)\n\t}()"
+  },
+  {
+   "名字": "empty args, quoted string want",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "Now",
+    2,
+    {
+     "參數": [],
+     "預期": "\"x\""
+    }
+   ],
+   "預期": "\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t2\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Now()\n\t\twant := \"x\"\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t2\\t%v\\t%#v\\n\", ok, got)\n\t}()"
+  },
+  {
+   "名字": "multi-digit idx and int want value",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "Len",
+    12,
+    {
+     "參數": [
+      "\"abc\""
+     ],
+     "預期": 3
+    }
+   ],
+   "預期": "\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t12\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Len(\"abc\")\n\t\twant := 3\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t12\\t%v\\t%#v\\n\", ok, got)\n\t}()"
+  },
+  {
+   "名字": "composite Go expressions joined by comma-space",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "Sum",
+    3,
+    {
+     "參數": [
+      "[]int{1, 2}",
+      "\"a\""
+     ],
+     "預期": "[]int{3}"
+    }
+   ],
+   "預期": "\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t3\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Sum([]int{1, 2}, \"a\")\n\t\twant := []int{3}\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t3\\t%v\\t%#v\\n\", ok, got)\n\t}()"
+  },
+  {
+   "名字": "percent and braces in args/want are copied verbatim",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "Fmt",
+    4,
+    {
+     "參數": [
+      "\"%d\""
+     ],
+     "預期": "\"{%v}\""
+    }
+   ],
+   "預期": "\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t4\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Fmt(\"%d\")\n\t\twant := \"{%v}\"\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t4\\t%v\\t%#v\\n\", ok, got)\n\t}()"
+  },
+  {
+   "名字": "JSON number arg and float want go through str()",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    "Half",
+    5,
+    {
+     "參數": [
+      5
+     ],
+     "預期": 2.5
+    }
+   ],
+   "預期": "\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t5\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Half(5)\n\t\twant := 2.5\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t5\\t%v\\t%#v\\n\", ok, got)\n\t}()"
+  }
+ ]
+}

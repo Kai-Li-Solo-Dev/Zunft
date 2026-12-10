@@ -1,0 +1,18 @@
+task = {
+    "def": 'def case_shape(case)',
+    "gets": 'case: dict',
+    "returns": 'str, one of "value", "watch", "bad"',
+    "example": '`case_shape({"預期": "3"}) == "value"`; `case_shape({"看": None, "預期": "3"}) == "value"`; `case_shape({"預期": 3}) == "bad"`; `case_shape({}) == "bad"`; `case_shape({"看": ["a"], "預期": ["1"]}) == "watch"`; `case_shape({"看": ["a"], "預期": ["1", "2"]}) == "bad"`; `case_shape({"看": "a", "預期": "1"}) == "bad"`; `case_shape({"看": ["a"], "預期": "1"}) == "bad"`.',
+    "called_by": 'case_tol',
+}
+
+must_do = [
+    {"what": 'set `looks = case.get("看")` and `wants = case.get("預期")`. If `looks is None`, return `"value"` when `isinstance(wants, str)`, otherwise `"bad"`. Otherwise, call the sibling `is_watch(looks, wants)` and return `"watch"` when it is True, otherwise `"bad"`. Use two conditional expressions and do not re-implement the list checks.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def is_watch(looks, wants)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

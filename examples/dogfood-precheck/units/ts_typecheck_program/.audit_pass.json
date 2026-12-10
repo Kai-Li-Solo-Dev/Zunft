@@ -1,0 +1,15 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-10 19:38:27",
+  "model": "gemma12b",
+  "hashes": {
+    "spec.md": "8a1a324321c4e47828843d52fd51c7459f875b2ffc66c5d8532699e84c75e63a",
+    "design.md": "44abd673419dd4a26f4270589968177859c6558e70897330ed2fb84a72d15a8a",
+    "cases_all_case_lines.json": "1d781f0ac2b49fbb382814017cbad0ecf31156e1ef89e4b1ebd08e7e77499378",
+    "cases_arg_text.json": "f3bf239d5eaa78caf0d194a84bdf3ba0bfe3248f20a20d27dd69ed01128cb55a",
+    "cases_case_lines.json": "15cdcbdaf5571cb2ccd849e760913b06381d07b5a3ccdb63be6d8307939cb4e2",
+    "cases_has_typed_return.json": "cca29cebe40ab51d9bae0980f66d5e4ce18650889ee7b58d73a1e4880cbe5b32",
+    "cases_is_throw_case.json": "94839ecd89035db2ba25c02ea6f5547f2d2837ed2162d326b0dddb8d68b5edce",
+    "cases_ts_typecheck_program.json": "73f2216add505a8dd1d5da8f261cd6066ae2c29762722961614c88e49bc087ee"
+  }
+}

@@ -1,0 +1,22 @@
+task = {
+    "def": 'def value_lines(name, args, want, tol)',
+    "gets": 'name: str, args: str, want: str, tol: int | float',
+    "returns": 'list[str], 3 indented lines',
+    "example": '`value_lines("add", "1, 2", "3", -1) == ["        __typeof__(add(1, 2)) got = add(1, 2);", "        int ok = (got == (3)) || (got != got && (3) != (3));", "        JUDGE1_SHOW(got);"]`; `value_lines("f", "", "0.5", 0.01)[1] == "        int ok = judge1_same((double)got, (double)(0.5), 0.01);"`; `value_lines("f", "", "1", -1)[0] == "        __typeof__(f()) got = f();"`.',
+    "called_by": 'watch_line',
+}
+
+must_do = [
+    {"what": 'set `call = name + "(" + args + ")"`. Return a fixed 3-item list:'},
+    {"what": '1. `"        __typeof__(" + call + ") got = " + call + ";"`'},
+    {"what": '2. `"        int ok = " + compare_expr(want, tol) + ";"`, calling the sibling `compare_expr` and not re-implementing it'},
+    {"what": '3. `"        JUDGE1_SHOW(got);"`'},
+    {"what": 'There are no branches. All lines have 8 leading spaces.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def compare_expr(want, tol)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

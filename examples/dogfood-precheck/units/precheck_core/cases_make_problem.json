@@ -1,0 +1,206 @@
+{
+ "函式": "make_problem",
+ "題": [
+  {
+   "名字": "whole_file_missing_file",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    null,
+    null,
+    "missing_file",
+    ""
+   ],
+   "預期": {
+    "file": "cases_add.json",
+    "case": null,
+    "name": null,
+    "reason": "missing_file",
+    "detail": ""
+   }
+  },
+  {
+   "名字": "case_level_args_not_list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    2,
+    "neg",
+    "args_not_list",
+    ""
+   ],
+   "預期": {
+    "file": "cases_add.json",
+    "case": 2,
+    "name": "neg",
+    "reason": "args_not_list",
+    "detail": ""
+   }
+  },
+  {
+   "名字": "too_few_cases_detail_count",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    null,
+    null,
+    "too_few_cases",
+    "1"
+   ],
+   "預期": {
+    "file": "cases_add.json",
+    "case": null,
+    "name": null,
+    "reason": "too_few_cases",
+    "detail": "1"
+   }
+  },
+  {
+   "名字": "wrong_function_name_repr_detail",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    null,
+    null,
+    "wrong_function_name",
+    "'sub'"
+   ],
+   "預期": {
+    "file": "cases_add.json",
+    "case": null,
+    "name": null,
+    "reason": "wrong_function_name",
+    "detail": "'sub'"
+   }
+  },
+  {
+   "名字": "bad_json_error_detail",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    null,
+    null,
+    "bad_json",
+    "Expecting value: line 1 column 1 (char 0)"
+   ],
+   "預期": {
+    "file": "cases_add.json",
+    "case": null,
+    "name": null,
+    "reason": "bad_json",
+    "detail": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "名字": "case_missing_keys_joined_detail",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    3,
+    null,
+    "case_missing_keys",
+    "名字, 參數"
+   ],
+   "預期": {
+    "file": "cases_add.json",
+    "case": 3,
+    "name": null,
+    "reason": "case_missing_keys",
+    "detail": "名字, 參數"
+   }
+  },
+  {
+   "名字": "load_failed_record",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    null,
+    null,
+    "load_failed",
+    "error: expected ';'"
+   ],
+   "預期": {
+    "file": "cases_add.json",
+    "case": null,
+    "name": null,
+    "reason": "load_failed",
+    "detail": "error: expected ';'"
+   }
+  },
+  {
+   "名字": "did_not_reach_stub_record",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "cases_add.json",
+    2,
+    "b",
+    "did_not_reach_stub",
+    "TypeError: bad arg"
+   ],
+   "預期": {
+    "file": "cases_add.json",
+    "case": 2,
+    "name": "b",
+    "reason": "did_not_reach_stub",
+    "detail": "TypeError: bad arg"
+   }
+  },
+  {
+   "名字": "file_used_unchanged_any_string",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "weird name.txt",
+    1,
+    "x",
+    "did_not_reach_stub",
+    ""
+   ],
+   "預期": {
+    "file": "weird name.txt",
+    "case": 1,
+    "name": "x",
+    "reason": "did_not_reach_stub",
+    "detail": ""
+   }
+  },
+  {
+   "名字": "no_validation_empty_strings",
+   "reqs": [
+    1,
+    2
+   ],
+   "參數": [
+    "",
+    null,
+    "",
+    "",
+    ""
+   ],
+   "預期": {
+    "file": "",
+    "case": null,
+    "name": "",
+    "reason": "",
+    "detail": ""
+   }
+  }
+ ]
+}
