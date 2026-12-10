@@ -57,11 +57,16 @@ def _unit(tmp_path, lang, cases):
     return unit
 
 
+from zunft.sandbox.agent_entry import BWRAP_MISSING   # noqa: E402
+
+
 def _outcome(unit):
     try:
         kp_precheck.precheck_all(str(unit))
         return "pass"
-    except ValueError:
+    except ValueError as e:
+        if BWRAP_MISSING in str(e):
+            pytest.skip("needs bwrap: without it every sandboxed case stops with the same ValueError")
         return "error"
 
 
