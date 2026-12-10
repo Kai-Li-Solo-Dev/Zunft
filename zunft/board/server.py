@@ -18,7 +18,7 @@ BOARD_HTML = HERE / "board.html"
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import status_io  # noqa: E402
+from zunft import status_io  # noqa: E402
 
 _SENSITIVE_NAMES = frozenset({".env", "id_rsa", "id_ed25519", ".npmrc", ".pypirc", ".netrc"})
 _SENSITIVE_SUFFIXES = (".pem", ".key", ".p12", ".pfx", ".kdbx")

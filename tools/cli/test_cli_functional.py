@@ -290,8 +290,7 @@ def test_functional_rules_customize_guard_enforcement_and_factory_reset(tmp_path
     assert _run_cli(["rules", "set", "sandbox", "zunft.toml", str(prod)], env).returncode != 0
 
     # 4. 驗證 guard.py 真的吃到 zunft.toml 的 guarded_limit=1（直接呼叫 guard.py 檢查）
-    sys.path.insert(0, str(REPO_ROOT / "tools" / "product_guard"))
-    import guard as PG  # noqa: E402
+    from zunft.guard import guard as PG  # noqa: E402
     assert PG.guarded_limit(prod) == 1
     assert "core/*.py" in PG.core_patterns(prod)
     assert "scratch/*" in PG.ignore_patterns(prod)

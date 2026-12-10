@@ -434,7 +434,8 @@ def _kp_mod():
 def product_guard(arguments, action):
     import subprocess
     repo = Path(arguments["repo"]).expanduser().resolve()
-    guard = Path(__file__).resolve().parents[1] / "product_guard" / "guard.py"
+    from zunft.guard import guard as _guard_module
+    guard = Path(_guard_module.__file__).resolve()   # 原 tools/product_guard/guard.py（#15）
     cmd = [sys.executable, str(guard), action]
     if "unit" in arguments:
         cmd.append(str(Path(arguments["unit"]).expanduser().resolve()))
@@ -625,7 +626,7 @@ def run_status_tool(arguments):
     j1 = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1 not in sys.path:
         sys.path.insert(0, j1)
-    import status_io  # noqa: E402
+    from zunft import status_io  # noqa: E402
     raw = str(arguments.get("repos") or "").strip()
     paths = shlex.split(raw) if raw else None
     return json.dumps(status_io.collect_status(paths), ensure_ascii=False, indent=2)
@@ -635,10 +636,9 @@ def run_board_tool(arguments):
     """啟動本機跨平台 Harness Board 網頁伺服器（預設 127.0.0.1:8765，加 --lan 開放區網／Tailscale）。"""
     import shlex
     import subprocess
-    script = Path(__file__).resolve().parent.parent / "judge1" / "board_server.py"
     raw = str(arguments.get("options") or "").strip()
     extra = shlex.split(raw) if raw else []
-    done = subprocess.run([sys.executable, str(script), *extra])
+    done = subprocess.run([sys.executable, "-m", "zunft.board.server", *extra])
     if done.returncode != 0:
         raise ValueError(f"harness board 結束碼 {done.returncode}")
     return ""
@@ -650,7 +650,7 @@ def run_doctor_tool(arguments):
     j1 = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1 not in sys.path:
         sys.path.insert(0, j1)
-    import zunft_doctor  # noqa: E402
+    from zunft import doctor as zunft_doctor  # noqa: E402
     raw = str(arguments.get("options") or "").strip()
     parts = shlex.split(raw) if raw else []
     as_json = "--json" in parts
@@ -667,7 +667,7 @@ def run_init_product_tool(arguments):
     j1 = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1 not in sys.path:
         sys.path.insert(0, j1)
-    import zunft_init  # noqa: E402
+    from zunft import init_product as zunft_init  # noqa: E402
     folder = str(arguments.get("folder") or "").strip()
     if not folder:
         raise ValueError("init-product 需要指定產品資料夾路徑")
@@ -679,7 +679,7 @@ def run_init_unit_tool(arguments):
     j1 = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1 not in sys.path:
         sys.path.insert(0, j1)
-    import zunft_init  # noqa: E402
+    from zunft import init_product as zunft_init  # noqa: E402
     folder = str(arguments.get("folder") or "").strip()
     if not folder:
         raise ValueError("init-unit 需要指定單元資料夾路徑")
@@ -717,7 +717,7 @@ def run_rules_tool(arguments):
     if j1 not in sys.path:
         sys.path.insert(0, j1)
     from zunft import config as zunft_config  # noqa: E402
-    import zunft_rules  # noqa: E402
+    from zunft import rules as zunft_rules  # noqa: E402
     raw = str(arguments.get("options") or "").strip()
     parts = shlex.split(raw) if raw else []
     as_json = "--json" in parts

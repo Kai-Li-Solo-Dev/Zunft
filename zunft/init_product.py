@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-GUARD_PY = HERE.parent / "product_guard" / "guard.py"
+GUARD_PY = HERE / "guard" / "guard.py"
 
 
 def _write_if_missing(path: Path, content: str, created: list[str], skipped: list[str]) -> None:

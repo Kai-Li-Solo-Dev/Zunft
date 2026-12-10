@@ -3,4 +3,4 @@
 # which installs an executable `.git/hooks/reference-transaction` script.
 [hook "harness-product-structure"]
     event = reference-transaction
-    command = python3 /path/to/zunft/tools/product_guard/guard.py hook
+    command = python3 /path/to/zunft/zunft/guard/guard.py hook

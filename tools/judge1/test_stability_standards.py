@@ -306,8 +306,8 @@ def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
 
 
 def test_init_product_and_unit_idempotent_and_pass_kp1(tmp_path, monkeypatch):
-    import zunft_doctor
-    import zunft_init
+    from zunft import doctor as zunft_doctor
+    from zunft import init_product as zunft_init
 
     data_dir = tmp_path / "data"
     data_dir.mkdir()
@@ -340,7 +340,7 @@ def test_init_product_and_unit_idempotent_and_pass_kp1(tmp_path, monkeypatch):
 
 def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
     from zunft import config as zunft_config
-    import zunft_doctor
+    from zunft import doctor as zunft_doctor
 
     # 1. 未設 zunft.toml 且系統語系不在支援清單（如 ja_JP / 未設）→ 預設英文
     monkeypatch.delenv("ZUNFT_LANG", raising=False)
@@ -381,7 +381,7 @@ def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
     assert rep_default["lang"] == "en" and "checks" in rep_default
 
     # 4b. 未改 structure_map.md 範本佔位字時，Architect 入口必 Fail-Closed 擋下（強制走 structure-map skill）
-    import zunft_init
+    from zunft import init_product as zunft_init
     from zunft.pipeline import architect_direct as arch_direct
     fresh_prod = tmp_path / "fresh_prod"
     fresh_unit = fresh_prod / "units" / "core_unit"

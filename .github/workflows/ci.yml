@@ -65,20 +65,20 @@ jobs:
         run: |
           ruff check --select F841,SIM115 \
             zunft/config.py \
-            tools/judge1/zunft_doctor.py \
-            tools/judge1/zunft_init.py \
+            zunft/doctor.py \
+            zunft/init_product.py \
             zunft/paths.py \
-            tools/judge1/zunft_rules.py \
-            tools/judge1/status_io.py \
-            tools/judge1/board_server.py \
+            zunft/rules.py \
+            zunft/status_io.py \
+            zunft/board/server.py \
             tools/judge1/test_board_security.py \
-            tools/product_guard/guard.py \
+            zunft/guard/guard.py \
             tools/cli/server.py \
             tools/cli/bin/zunft \
             tools/cli/test_cli_functional.py
       - name: Run bandit High severity security scan
         run: |
-          bandit -r -lll -q tools/judge1 tools/cli tools/product_guard tools/scout_bench
+          bandit -r -lll -q zunft tools/judge1 tools/cli tools/product_guard tools/scout_bench
 
   cross-platform:
     runs-on: ${{ matrix.os }}
