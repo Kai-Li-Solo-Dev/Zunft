@@ -200,7 +200,7 @@ ZUNFT_DATA_DIR=/tmp/zunft_test_data pytest -q tools/
 
 **可以直接 `pip install` 嗎？**可以，只要你是個人、非商業組織，或少於 100 人且年營收低於 100 萬美元的企業。較大的公司需要先取得商業授權。
 
-- **Zunft**：個人、小型企業（少於 100 人且年營收低於 100 萬美元）及非商業用途免費，包括用來做商業產品，採用 [PolyForm Small Business 1.0.0](LICENSE)。較大的公司請見 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)。
+- **Zunft**：個人、小型企業（少於 100 人且年營收低於 100 萬美元）及非商業用途免費，包括用來做商業產品，採用 [PolyForm Small Business 1.0.0](LICENSE)。較大的公司採 **USD $299 單次全公司買斷授權**（涵蓋所有 `v0.x` 與 `v1.x` 版本），詳見 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)。
 - **你的程式碼屬於你。**授權只涵蓋 Zunft 本身，不涵蓋你用它做出來的東西。
 - **LoRA adapters（v1）**：Apache 2.0。
 

@@ -199,7 +199,7 @@ ZUNFT_DATA_DIR=/tmp/zunft_test_data pytest -q tools/
 
 **Can I just `pip install` it?** Yes, if you are an individual, a noncommercial organization, or a business with fewer than 100 people and under US$1M revenue. Larger companies need a commercial license first.
 
-- **Zunft**: free for individuals, small businesses (< 100 people and < US$1M revenue) and noncommercial use, including commercial products, under [PolyForm Small Business 1.0.0](LICENSE). Larger companies: see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+- **Zunft**: free for individuals, small businesses (< 100 people and < US$1M revenue) and noncommercial use, including commercial products, under [PolyForm Small Business 1.0.0](LICENSE). Larger companies: **USD $299 one-time company-wide buyout** (covers all `v0.x` and `v1.x` releases) — see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 - **Your code is yours.** The license covers Zunft, not what you build with it.
 - **LoRA adapters (v1)**: Apache 2.0.
 

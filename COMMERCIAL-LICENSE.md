@@ -19,11 +19,12 @@ covers Zunft itself, not the software you build with it.
 
 ## Obtaining a Commercial License
 
-Commercial licenses are intentionally affordable:
+Commercial licenses are a simple **one-time company-wide buyout** (no per-seat tracking, no recurring subscription):
 
-- **Contact**: `jopu9908@gmail.com`
-- **What you get**: The right to run, modify, and integrate Zunft across your
-  engineering team without the small-business limits.
+- **Price**: **USD $299** one-time per company (covers all `v0.x` and `v1.x` releases).
+- **What you get**: The right to run, modify, and integrate Zunft across your entire engineering organization without the small-business limits.
+- **Support & Warranty**: Provided **AS-IS**, without warranty, SLA, or dedicated support. You receive full source code to modify internally, and continue receiving public updates.
+- **Contact**: `jopu9908@gmail.com` (include your company name for the invoice/receipt).
 
 ## Companion LoRA Weights & Base Model Notice
 
