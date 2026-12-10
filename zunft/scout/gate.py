@@ -4,13 +4,18 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shlex
 import subprocess
+import time
+import urllib.request
 from pathlib import Path
 from typing import Any
 
-
+from zunft import command_backend  # noqa: E402
+from zunft import config as zunft_config  # noqa: E402
+from zunft import paths as zunft_paths  # noqa: E402
 from zunft.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT  # noqa: E402
 from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402
 from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
@@ -76,7 +81,47 @@ def run_gate_log(cmd: str) -> str:
     return "\n".join(lines)
 
 
+def _call_gate_model(sys_prompt: str, user_prompt: str, start_dir: Path | None = None) -> tuple[dict[str, Any] | None, str]:
+    """Dispatch gate diff/audit to `[models.gate]` (command / HTTP API) or default local 12B."""
+    slot = zunft_config.get_slot("gate", start_dir)
+    if command_backend.is_command_slot(slot):
+        command_backend.validate_command_slot(slot, label="gate")
+        content, elapsed = command_backend.run_command_slot(slot, sys_prompt, user_prompt, label="gate")
+        return {"content": content, "elapsed_s": round(elapsed, 1)}, f"command:{slot['command'][0]}"
+
+    gate_mode = str(slot.get("mode") or "").strip().lower()
+    if slot.get("url") and gate_mode != "local_zone":
+        chat_url = zunft_config.validate_http_url(str(slot["url"]), "models.gate.url")
+        model_name = str(slot.get("model") or "deepseek-chat").strip()
+        headers = {"Content-Type": "application/json"}
+        api_key = zunft_config.resolve_api_key(slot, "gate")
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        payload = {
+            "model": model_name,
+            "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
+            "temperature": 0.0,
+            "max_tokens": 1024,
+        }
+        t0 = time.time()
+        req = urllib.request.Request(chat_url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=120) as resp:  # nosec B310
+            data = json.loads(resp.read().decode("utf-8"))
+        content = (data["choices"][0]["message"].get("content") or "").strip()
+        return {"content": content, "elapsed_s": round(time.time() - t0, 1)}, f"api:{model_name}"
+
+    ok, mode_or_err = _ensure_server()
+    if not ok:
+        return None, mode_or_err
+    try:
+        resp = call_chat(CHAT_URL, sys_prompt, user_prompt, 0.0, 1024, 120, json_mode=True)
+    finally:
+        _touch()
+    return resp, mode_or_err
+
+
 def _load_product_rules(product_dir: Path) -> str:
+    sections: list[str] = []
     card = product_dir / "現況卡.md"
     if card.is_file():
         text = card.read_text(encoding="utf-8")
@@ -85,16 +130,32 @@ def _load_product_rules(product_dir: Path) -> str:
             bullets = [ln.strip() for ln in m.group(0).splitlines()[1:] if ln.strip().startswith("-")]
             if bullets:
                 numbered = [f"- R{i}: {b.lstrip('- ').strip()}" for i, b in enumerate(bullets, start=1)]
-                return "RULES:\n" + "\n".join(numbered)
-    return (
-        "RULES:\n"
-        "- R1 (零破壞契約): 不得移除既有防呆、熔斷、或錯誤處理邏輯。\n"
-        "- R2 (零硬寫敏感/特定環境資料): 不得在核心程式碼硬寫金鑰、個人帳號或單一店家專屬字樣。"
-    )
+                sections.append("RULES:\n" + "\n".join(numbered))
+    if not sections:
+        sections.append(
+            "RULES:\n"
+            "- R1 (零破壞契約): 不得移除既有防呆、熔斷、或錯誤處理邏輯。\n"
+            "- R2 (零硬寫敏感/特定環境資料): 不得在核心程式碼硬寫金鑰、個人帳號或單一店家專屬字樣。"
+        )
+    smap = zunft_paths.find_structure_map(product_dir)
+    if smap.is_file():
+        smap_txt = smap.read_text(encoding="utf-8", errors="ignore").strip()[:3000]
+        if smap_txt:
+            sections.append(f"STRUCTURE MAP ({smap.name}):\n{smap_txt}")
+    try:
+        from zunft.guard import scope as guard_scope
+        active_scope = guard_scope.load_scope(product_dir)
+        if active_scope:
+            sections.append(
+                f"ACTIVE SCOPE BOUNDARY:\n- allow: {active_scope['allow']}\n- forbid: {active_scope['forbid']}"
+            )
+    except Exception:
+        pass
+    return "\n\n".join(sections)
 
 
 def run_gate_diff(product_dir_str: str) -> str:
-    """對產品 repo 的 git diff 依現況卡紅線做冷血機械初審（確定性彙總 verdict）。"""
+    """對產品 repo 的 git diff 依紅線、結構圖與 scope 邊界做冷血系統初審（支援 [models.gate]）。"""
     pdir = Path(product_dir_str).expanduser().resolve()
     if not pdir.is_dir():
         raise ValueError(f"找不到產品資料夾：{pdir}")
@@ -110,16 +171,11 @@ def run_gate_diff(product_dir_str: str) -> str:
     if diff_bytes > MAX_INPUT_BYTES:
         diff_text = diff_text[:MAX_INPUT_BYTES] + f"\n[DIFF TRUNCATED: total {diff_bytes} bytes > {MAX_INPUT_BYTES} limit]"
 
-    ok, mode_or_err = _ensure_server()
-    if not ok:
-        return f"VERDICT: UNSURE\n{mode_or_err}"
-
     rules_block = _load_product_rules(pdir)
     user_prompt = f"{rules_block}\n\nGIT DIFF:\n{diff_text}"
-    try:
-        resp = call_chat(CHAT_URL, DIFF_GATE_SYSTEM_PROMPT, user_prompt, 0.0, 1024, 120, json_mode=True)
-    finally:
-        _touch()
+    resp, mode_or_err = _call_gate_model(DIFF_GATE_SYSTEM_PROMPT, user_prompt, start_dir=pdir)
+    if resp is None:
+        return f"VERDICT: UNSURE\n{mode_or_err}"
 
     parsed, note = extract_json(resp["content"])
     if not isinstance(parsed, dict):

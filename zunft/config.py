@@ -19,7 +19,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]   # zunft/config.py -> repo root (or site-packages when installed)
 DEFAULT_USER_CONFIG = Path.home() / ".config" / "zunft" / "zunft.toml"
 
-VALID_SLOTS = ("architect", "auditor", "builder", "builder_fallback", "scout")
+VALID_SLOTS = ("architect", "auditor", "builder", "builder_fallback", "scout", "gate")
 SUPPORTED_LANGS = {
     "en": "English",
     "zh-TW": "繁體中文",
