@@ -83,13 +83,13 @@ def ast_cyclomatic_complexity(func_node):
 
 def measure(code, name=None):
     """回 [{def, 路數, 巢狀, 行數, 變數}]；name 有給就只回那一個。"""
-    from zunft.metrics import strip_comments as 拿掉註解
+    from zunft.metrics import strip_comments
     tree = ast.parse(code)
     p = paths(code)
     rows = []
     for d in tree.body:
         if isinstance(d, ast.FunctionDef) and (name is None or d.name == name):
-            seg = 拿掉註解.strip_comments(ast.get_source_segment(code, d))   # 行數不算註解（11/18 kai：註解拿掉也讀得懂結構；jm5-a 32 行裡 10 行是註解）
+            seg = strip_comments.strip_comments(ast.get_source_segment(code, d))   # 行數不算註解（11/18 kai：註解拿掉也讀得懂結構；jm5-a 32 行裡 10 行是註解）
             true_cc = max(p.get(d.name, 1), ast_cyclomatic_complexity(d))
             rows.append({"def": d.name, "路數": true_cc, "巢狀": depth(d),
                          "行數": sum(1 for line in seg.splitlines() if line.strip()),

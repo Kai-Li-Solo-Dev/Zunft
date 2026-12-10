@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
-from zunft.sandbox import agent_entry as 入口   # noqa: E402
+from zunft.sandbox import agent_entry   # noqa: E402
 
 INNER = r'''
 import json, sys
@@ -224,12 +224,12 @@ def rust_program(name, types, front, code, cases):
 def types_text(folder):
     """放在最前面的型別：引擎共用的那一份（上一層資料夾的 型別.rs，有的話）→ 引擎裡前面幾支自己的 型別.rs → 這一支自己的 型別.rs（有的話）。"""
     folder = Path(folder).resolve()
-    from zunft.pipeline import passed_functions as 已有的函式
+    from zunft.pipeline import passed_functions
     paths = [folder.parent / "型別.rs"]
-    for other in 已有的函式.engine_c_parts(folder):   # 11/29：C 的支的 型別.rs（extern "C" 的宣告），不管早晚都放
+    for other in passed_functions.engine_c_parts(folder):   # 11/29：C 的支的 型別.rs（extern "C" 的宣告），不管早晚都放
         if language_of(folder) == "rust":
             paths.append(other / "型別.rs")
-    for other in 已有的函式.earlier_parts(folder):   # 引擎裡前面幾支自己的型別：它們的函式被放在前面的時候要用
+    for other in passed_functions.earlier_parts(folder):   # 引擎裡前面幾支自己的型別：它們的函式被放在前面的時候要用
         if language_of(other) == "c":
             continue
         paths.append(other / "型別.rs")              # （11/25：tokenize 叫 split_text，split_text 自己的 Class 沒放進來，整個檔編不過）
@@ -265,10 +265,10 @@ def crate_flags(place, names, where):
 def c_parts_source(folder_of_py):
     """引擎裡前面幾支是 C 的（11/29）：[(那一支的名字, 一個 .c 的字)]——那一支的 型別.h ＋ 它每個函式最後一場全過的程式。
     考 Rust 的函式、接成執行檔的時候，把它們各編成一個小的程式庫連進來（C 的程式不能貼進 Rust 檔）。"""
-    from zunft.pipeline import passed_functions as 已有的函式
+    from zunft.pipeline import passed_functions
     found = []
-    for other in 已有的函式.engine_c_parts(folder_of_py):   # 11/29：C 的支不管早晚都連（cpu_c 比 matvec 晚開始）
-        rows = 已有的函式.part_functions(other)
+    for other in passed_functions.engine_c_parts(folder_of_py):   # 11/29：C 的支不管早晚都連（cpu_c 比 matvec 晚開始）
+        rows = passed_functions.part_functions(other)
         if not rows:
             continue
         header = other / "型別.h"
@@ -295,7 +295,7 @@ def c_libraries(parts, where):
 def check_rust(code, data, cases, folder_of_py, front):
     """Rust 的考法：回的樣子跟 check 一樣，多一格「警告」（編得過但編譯器有話說的時候）。"""
     types = types_text(folder_of_py)
-    folder = 入口.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
+    folder = agent_entry.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
     try:
         (folder / "main.rs").write_text(rust_program(data["函式"], types, front, code, cases), encoding="utf-8")
         # 結果都寫在檔裡再讀回來，不從印出來的字拿（印超過 8000 字會被切）
@@ -309,7 +309,7 @@ def check_rust(code, data, cases, folder_of_py, front):
         if c_flags:
             extra += " " + " ".join(c_flags)
         command = "".join(c + "; " for c in c_commands) + "rustc --edition 2021 -A dead_code" + extra + " main.rs -o main 2> compile.txt; if [ -x main ]; then ./main > result.txt 2> run.txt; echo $? > code.txt; fi"
-        入口.execute_bash(command, folder)
+        agent_entry.execute_bash(command, folder)
         compiled = (folder / "main").exists()
         said = (folder / "compile.txt").read_text(encoding="utf-8") if (folder / "compile.txt").exists() else ""
         if (folder / "compile_c.txt").exists() and (folder / "compile_c.txt").read_text(encoding="utf-8").strip():
@@ -424,13 +424,13 @@ def check_c(code, data, cases, folder_of_py, front):
     """C 的考法：回的樣子跟 check_rust 一樣。"""
     header = Path(folder_of_py) / "型別.h"
     types = header.read_text(encoding="utf-8") if header.exists() else ""
-    folder = 入口.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
+    folder = agent_entry.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
     try:
         (folder / "main.c").write_text(c_program(data["函式"], types, front, code, cases), encoding="utf-8")
         runs = "; ".join("./main {k} >> result.txt 2>> run.txt || echo \"JUDGE1\t{k}\tfalse\t（這一題當場停了，結束碼 $?）\" >> result.txt".format(k=k)
                          for k in range(1, len(cases) + 1))
         command = "gcc " + C_FLAGS + " main.c -o main -lm 2> compile.txt; if [ -x main ]; then touch result.txt run.txt; " + runs + "; fi"
-        入口.execute_bash(command, folder)
+        agent_entry.execute_bash(command, folder)
         compiled = (folder / "main").exists()
         said = (folder / "compile.txt").read_text(encoding="utf-8") if (folder / "compile.txt").exists() else ""
         printed = (folder / "result.txt").read_text(encoding="utf-8") if (folder / "result.txt").exists() else ""
@@ -514,12 +514,12 @@ def check_typescript(code, data, cases, folder_of_unit, front):
         _strip_ts_exports(code).strip(),
         TS_RUNNER_TAIL.replace("__JUDGE1_TARGET__", data["函式"]).strip(),
     ) if p) + "\n"
-    folder = 入口.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
+    folder = agent_entry.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
     try:
         (folder / "job.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
         (folder / "run.ts").write_text(ts_src, encoding="utf-8")
         node_bin = shutil.which("node") or "node"
-        printed, _ = 入口.execute_bash(f'"{node_bin}" run.ts 2> err.txt', folder)
+        printed, _ = agent_entry.execute_bash(f'"{node_bin}" run.ts 2> err.txt', folder)
         err_txt = (folder / "err.txt").read_text(encoding="utf-8") if (folder / "err.txt").exists() else ""
         result_path = folder / "result.json"
         try:
@@ -596,12 +596,12 @@ def check_go(code, data, cases, folder_of_unit, front):
     import shutil
     types_path = Path(folder_of_unit) / "types.go"
     types_txt = types_path.read_text(encoding="utf-8") if types_path.is_file() else ""
-    folder = 入口.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
+    folder = agent_entry.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
     try:
         (folder / "go.mod").write_text("module zunftcase\n\ngo 1.22\n", encoding="utf-8")
         (folder / "main.go").write_text(_go_program(data["函式"], types_txt, front, code, cases), encoding="utf-8")
         go_bin = shutil.which("go") or "go"
-        入口.execute_bash(f'GOCACHE=$PWD/.gocache GOPATH=$PWD/.gopath "{go_bin}" run main.go > result.txt 2> compile.txt', folder)
+        agent_entry.execute_bash(f'GOCACHE=$PWD/.gocache GOPATH=$PWD/.gopath "{go_bin}" run main.go > result.txt 2> compile.txt', folder)
         said = (folder / "compile.txt").read_text(encoding="utf-8") if (folder / "compile.txt").exists() else ""
         printed = (folder / "result.txt").read_text(encoding="utf-8") if (folder / "result.txt").exists() else ""
     finally:
@@ -641,11 +641,11 @@ def check(code, cases_path, front="", fakes=""):
     job = {"func": data["函式"], "fakes": fakes, "front": imports + "\n" + front, "code": code,
            "cases": [{"名字": c["名字"], "參數": arguments_of(data, c), "預期": c.get("預期"),
                       "先有的檔": c.get("先有的檔"), "跑完的檔": c.get("跑完的檔")} for c in data["題"]]}
-    folder = 入口.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
+    folder = agent_entry.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
     try:
         (folder / "job.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
         (folder / "inner.py").write_text(INNER, encoding="utf-8")
-        printed, _ = 入口.execute_bash("python3 inner.py", folder)
+        printed, _ = agent_entry.execute_bash("python3 inner.py", folder)
         # 結果寫在工作箱資料夾的 result.json，不從印出來的字拿：execute_bash 印超過 8000 字會切掉，
         # 11/24 每一題多帶參數和預期以後，假例子大的函式（match_rules、run_tool、run_function）結果被切、整份算 0 分。
         result_path = folder / "result.json"

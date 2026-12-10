@@ -26,11 +26,11 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
         sys.path.insert(0, _p)
 
 from zunft.pipeline import direct_code_pack   # noqa: E402
-from zunft.pipeline import function_list as 函式清單   # noqa: E402
-from zunft.pipeline import passed_functions as 已有的函式   # noqa: E402
-from zunft import data_dir as 外面   # noqa: E402
-from zunft.pipeline import exam as 考   # noqa: E402
-from zunft.metrics import complexity as 簡單分數   # noqa: E402
+from zunft.pipeline import function_list   # noqa: E402
+from zunft.pipeline import passed_functions   # noqa: E402
+from zunft import data_dir   # noqa: E402
+from zunft.pipeline import exam   # noqa: E402
+from zunft.metrics import complexity   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 VALID_LANGS = {
@@ -214,28 +214,28 @@ def parse_design_md(text, strict=False):
 
 
 def _comfort_for_lang(lang):
-    return 簡單分數.COMFORT_RUST if lang in ("rust", "c", "go", "typescript") else 簡單分數.COMFORT
+    return complexity.COMFORT_RUST if lang in ("rust", "c", "go", "typescript") else complexity.COMFORT
 
 
 def _measure_code_for_lang(code, lang, fn_name=None):
     try:
         if lang == "rust":
-            rows = 簡單分數.measure_rust(code, fn_name) if fn_name else 簡單分數.measure_rust(code)
-            sfn = 簡單分數.structure_rust
+            rows = complexity.measure_rust(code, fn_name) if fn_name else complexity.measure_rust(code)
+            sfn = complexity.structure_rust
         elif lang == "c":
-            rows = 簡單分數.measure_c(code, fn_name) if fn_name else 簡單分數.measure_c(code)
-            sfn = 簡單分數.structure_c
+            rows = complexity.measure_c(code, fn_name) if fn_name else complexity.measure_c(code)
+            sfn = complexity.structure_c
         elif lang == "typescript":
-            rows = 簡單分數.measure_ts(code, fn_name) if fn_name else 簡單分數.measure_ts(code)
-            sfn = 簡單分數.structure_ts
+            rows = complexity.measure_ts(code, fn_name) if fn_name else complexity.measure_ts(code)
+            sfn = complexity.structure_ts
         elif lang == "go":
-            rows = 簡單分數.measure_go(code, fn_name) if fn_name else 簡單分數.measure_go(code)
-            sfn = 簡單分數.structure_go
+            rows = complexity.measure_go(code, fn_name) if fn_name else complexity.measure_go(code)
+            sfn = complexity.structure_go
         else:
-            rows = 簡單分數.measure(code)
+            rows = complexity.measure(code)
             if fn_name:
                 rows = [r for r in rows if r["def"] == fn_name]
-            sfn = 簡單分數.structure
+            sfn = complexity.structure
     except SyntaxError as e:
         raise ValueError(f"草稿語法錯誤（第 {e.lineno} 行）：{e.msg}") from None
     if not rows:
@@ -464,7 +464,7 @@ def _split_todo_steps(todo_text):
 def auto_sort_design_functions(folder):
     """System 事前自動協調呼叫順序：若 設計.md 尚未鎖定函式清單，自動將被呼叫的同支函式排到呼叫者前面；若有互叫循環則丟 ValueError。"""
     folder = Path(folder).expanduser().resolve()
-    if 函式清單.record_of(folder) is not None:
+    if function_list.record_of(folder) is not None:
         return False
     from zunft import paths as zunft_paths
     design_path = zunft_paths.find_design(folder)

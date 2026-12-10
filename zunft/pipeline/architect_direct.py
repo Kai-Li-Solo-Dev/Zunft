@@ -24,8 +24,8 @@ from zunft import cost_log  # noqa: E402
 from zunft.pipeline import design_patcher  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
-from zunft.pipeline import function_list as 函式清單  # noqa: E402
-from zunft.pipeline import passed_functions as 已有的函式  # noqa: E402
+from zunft.pipeline import function_list  # noqa: E402
+from zunft.pipeline import passed_functions  # noqa: E402
 from zunft.pipeline import keypoints as KP  # noqa: E402
 
 BACKENDS = {
@@ -205,13 +205,13 @@ def _pack_context(folder: Path) -> str:
             if len(txt) > 4000:
                 txt = txt[:4000] + "\n... (truncated)"
             parts.append(f"## {ext.name}/{p.relative_to(ext)}\n{txt.strip()}")
-    earlier = 已有的函式.earlier_parts(folder)
+    earlier = passed_functions.earlier_parts(folder)
     if earlier:
         lines = []
         for ep in earlier:
-            for fn_name, code, prm in 已有的函式.part_functions(ep):
-                t = 已有的函式.task_of(prm)
-                lines.append(f"- [{ep.name}] {已有的函式.signature(code, fn_name)} | gets: {t.get('gets', '')} -> returns: {t.get('returns', '')}")
+            for fn_name, code, prm in passed_functions.part_functions(ep):
+                t = passed_functions.task_of(prm)
+                lines.append(f"- [{ep.name}] {passed_functions.signature(code, fn_name)} | gets: {t.get('gets', '')} -> returns: {t.get('returns', '')}")
         if lines:
             parts.append("## 上游單元已有函式\n" + "\n".join(lines))
     return "\n\n".join(parts)
@@ -229,7 +229,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         "typescript": "types.ts",
         "go": "types.go",
     }[lang]
-    locked = 函式清單.record_of(folder)
+    locked = function_list.record_of(folder)
     law_note = f"\nLocked function list (do NOT add/remove/rename): {locked['函式']}" if locked else ""
     only_list = [x.strip() for x in (only_fns or []) if x.strip()]
     spec_path = zunft_paths.find_spec(folder)

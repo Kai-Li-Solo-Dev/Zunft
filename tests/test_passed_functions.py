@@ -22,7 +22,7 @@ def stage(out, run, name, code, state="全過"):
 
 def py_folder(tmp_path, monkeypatch, rows):
     out = tmp_path / "外面"
-    monkeypatch.setattr(H.外面, "where", lambda: out)
+    monkeypatch.setattr(H.data_dir, "where", lambda: out)
     folder = tmp_path / "judge1.0" / "一支py"
     folder.mkdir(parents=True)
     (folder / "場.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")

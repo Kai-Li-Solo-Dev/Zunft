@@ -25,11 +25,11 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from zunft.pipeline import function_list as 函式清單   # noqa: E402
-from zunft.pipeline import passed_functions as 已有的函式   # noqa: E402
-from zunft import data_dir as 外面   # noqa: E402
-from zunft.pipeline import exam as 考   # noqa: E402
-from zunft.metrics import complexity as 簡單分數   # noqa: E402
+from zunft.pipeline import function_list   # noqa: E402
+from zunft.pipeline import passed_functions   # noqa: E402
+from zunft import data_dir   # noqa: E402
+from zunft.pipeline import exam   # noqa: E402
+from zunft.metrics import complexity   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
@@ -63,8 +63,8 @@ def check_post_drift(folder):
                     k, v = line.split("：", 1)
                     excused[k.strip()] = v.strip()
 
-    stages = 外面.where() / "stages"
-    runs_map = 已有的函式.last_runs(folder, None)
+    stages = data_dir.where() / "stages"
+    runs_map = passed_functions.last_runs(folder, None)
     over_limit = []
     drift_warnings = []
     lines = []
@@ -125,10 +125,10 @@ def list_needs_rebuild(folder, only_fns=None):
     all_fns = [f["name"] for f in parsed["functions"]]
     only_set = set(only_fns) if only_fns else None
 
-    runs_map = 已有的函式.last_runs(folder, None)
+    runs_map = passed_functions.last_runs(folder, None)
     drift = check_post_drift(folder)
     over_set = {n for n, _ in drift["over_limit"]}
-    stages = 外面.where() / "stages"
+    stages = data_dir.where() / "stages"
 
     todo = []
     for name in all_fns:
@@ -137,7 +137,7 @@ def list_needs_rebuild(folder, only_fns=None):
         pfile = folder / f"prompt_{name}.txt"
         cur_prompt = pfile.read_text(encoding="utf-8") if pfile.is_file() else ""
         run_tag = runs_map.get(name)
-        if not run_tag or not 已有的函式.passed(run_tag) or name in over_set:
+        if not run_tag or not passed_functions.passed(run_tag) or name in over_set:
             todo.append(name)
             continue
         stage_prompt_file = stages / run_tag / "寫_prompt.txt"
@@ -247,13 +247,13 @@ def check_ready_to_build(folder):
     )
     errors = []
     for one in targets:
-        rec = 函式清單.record_of(one)
-        runs_map = 已有的函式.last_runs(one, None)
+        rec = function_list.record_of(one)
+        runs_map = passed_functions.last_runs(one, None)
         if rec is not None:
             for fn_name in rec["函式"]:
                 if fn_name not in runs_map:
                     errors.append(f"[{one.name}] 函式 {fn_name} 尚未送寫碼通過")
-                elif not 已有的函式.passed(runs_map[fn_name]):
+                elif not passed_functions.passed(runs_map[fn_name]):
                     errors.append(f"[{one.name}] 函式 {fn_name} 最後一場（{runs_map[fn_name]}）假例子未全過")
         drift = check_post_drift(one)
         for fn_name, beyond_txt in drift["over_limit"]:

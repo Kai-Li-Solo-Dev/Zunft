@@ -23,7 +23,7 @@ from zunft.pipeline import kp_prep  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
 from zunft import rules as zunft_rules  # noqa: E402
-from zunft.pipeline import passed_functions as 已有的函式  # noqa: E402
+from zunft.pipeline import passed_functions  # noqa: E402
 
 
 def _read_json(path: Path) -> dict | None:
@@ -110,9 +110,9 @@ def _scan_unit(repo: Path, unit_name: str, report: dict | None) -> dict:
 
     # KP3
     if (udir / "場.jsonl").is_file():
-        runs = 已有的函式.last_runs(udir, None)
-        passed = [fn for fn, tag in runs.items() if 已有的函式.passed(tag)]
-        failed = [fn for fn, tag in runs.items() if not 已有的函式.passed(tag)]
+        runs = passed_functions.last_runs(udir, None)
+        passed = [fn for fn, tag in runs.items() if passed_functions.passed(tag)]
+        failed = [fn for fn, tag in runs.items() if not passed_functions.passed(tag)]
         if failed:
             stages["kp3"] = {"status": "fail", "summary": f"{len(passed)}/{len(runs)} 過｜失敗：{', '.join(failed)}", "model_slot": writer, "raw_error": f"失敗即停：{', '.join(failed)}", "source_ref": f"py工作/{unit_name}/報告.txt"}
         elif runs:

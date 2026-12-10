@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
-from zunft import data_dir as 外面   # noqa: E402
+from zunft import data_dir   # noqa: E402
 
 PAGE = Path(__file__).resolve().parents[2] / "judge1.0" / "做一支py.md"   # agent 讀的那一頁；系統的程式在 tools/judge1，不跟它放一起（11/23：DeepSeek 把同一個資料夾裡的系統程式全讀了，還對著這支檢查改設計）
 NAME_LINE = re.compile(r"(?:#+\s*)?(?:\d+[.、]\s*)?`?([^\W\d]\w*)`?(?:\(.*\))?")
@@ -50,7 +50,7 @@ def law():
 def records():
     """記下來的函式清單放在哪：外面的 紀錄/judge1函式清單/，不放在 agent 工作的那個 py 資料夾裡。
     11/23：DeepSeek 做設計時把自己資料夾裡的 函式清單.json 刪掉重記（rm -f … && python3 -m zunft.pipeline.function_list …）。清單放在它手邊，法就擋不住。"""
-    return 外面.where() / "紀錄" / "judge1函式清單"
+    return data_dir.where() / "紀錄" / "judge1函式清單"
 
 
 def record_path(folder):

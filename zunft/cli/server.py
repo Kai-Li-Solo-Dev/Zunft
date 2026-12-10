@@ -24,21 +24,21 @@ if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists():
         sys.path.insert(0, str(_ZUNFT_ROOT))
     if str(_ZUNFT_ROOT) not in os.environ.get("PYTHONPATH", "").split(os.pathsep):
         os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(_ZUNFT_ROOT), os.environ.get("PYTHONPATH", "")) if p)
-from zunft.cli import fact_report as 事實報告   # noqa: E402
+from zunft.cli import fact_report   # noqa: E402
 
 
 def run_report(arguments):
     run = arguments.get("run")
     if not isinstance(run, str) or run == "":
         raise ValueError("run 要給場名（stages 底下的資料夾名），例：fo5q-fl-a-1")
-    return 事實報告.report(run)
+    return fact_report.report(run)
 
 
 def run_py_report(arguments):
     folder = arguments.get("folder")
     if not isinstance(folder, str) or folder == "":
         raise ValueError("folder 要給一支 py 的資料夾（裡面有 原話.md 和 場.jsonl）")
-    full = 事實報告.py_report(folder)
+    full = fact_report.py_report(folder)
     # 12/02 kai：agent 做 harness 的工作時，長的東西屬於 harness，放在我們的資料夾，不放 Claude Code 自己的暫存區。
     # 整份報告（四萬多字）印在畫面上會被 Claude Code 存進它的設定資料夾，工人去讀就停在權限詢問。
     # 所以整份寫進這支 py 的資料夾的 報告.txt，畫面上只印分數那幾行和路徑。
@@ -78,8 +78,8 @@ def design_section(folder, name):
     path = zunft_paths.find_design(Path(folder))
     if not path.exists():
         return ""
-    from zunft.pipeline import keypoints as 關鍵點
-    parsed = 關鍵點.parse_design_md(path.read_text(encoding="utf-8"), strict=False)
+    from zunft.pipeline import keypoints
+    parsed = keypoints.parse_design_md(path.read_text(encoding="utf-8"), strict=False)
     for fn in parsed["functions"]:
         if fn["name"] == name:
             return fn["raw_section"]
@@ -94,18 +94,18 @@ def _score_file(path_str):
     exp_dir = str(Path(__file__).resolve().parent.parent / "judge1" / "core")
     if exp_dir not in sys.path:
         sys.path.insert(0, exp_dir)
-    from zunft.metrics import complexity as 簡單分數   # noqa: E402
+    from zunft.metrics import complexity   # noqa: E402
 
     ext = p.suffix.lower()
     if ext == ".rs":
-        rows = 簡單分數.measure_rust(code)
-        struct_fn, limit, label = 簡單分數.structure_rust, 簡單分數.COMFORT_RUST, "Rust"
+        rows = complexity.measure_rust(code)
+        struct_fn, limit, label = complexity.structure_rust, complexity.COMFORT_RUST, "Rust"
     elif ext in (".c", ".h"):
-        rows = 簡單分數.measure_c(code)
-        struct_fn, limit, label = 簡單分數.structure_c, 簡單分數.COMFORT_RUST, "C"
+        rows = complexity.measure_c(code)
+        struct_fn, limit, label = complexity.structure_c, complexity.COMFORT_RUST, "C"
     else:
-        rows = 簡單分數.measure(code)
-        struct_fn, limit, label = 簡單分數.structure, 簡單分數.COMFORT, "Python"
+        rows = complexity.measure(code)
+        struct_fn, limit, label = complexity.structure, complexity.COMFORT, "Python"
 
     if not rows:
         return "{}（{}）：沒有讀到任何函式".format(p.name, label), {"count": 0, "over": 0, "max_p": 0, "max_d": 0, "max_l": 0}
@@ -187,15 +187,15 @@ def run_try(arguments):
         if not Path(value).exists():
             raise ValueError("找不到這個檔：{}".format(value))
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    from zunft.pipeline import passed_functions as 已有的函式
-    from zunft.pipeline import exam as 考
+    from zunft.pipeline import passed_functions
+    from zunft.pipeline import exam
     name = json.loads(Path(cases).read_text(encoding="utf-8"))["函式"]
-    front, ready = 已有的函式.everything_in_front(Path(cases).resolve().parent, name, prompt)   # 只讀；不寫 送出的/；跟 send 同一批
+    front, ready = passed_functions.everything_in_front(Path(cases).resolve().parent, name, prompt)   # 只讀；不寫 送出的/；跟 send 同一批
     fakes_path = Path(cases).resolve().parent / "假的.py"
     fakes = ""
     if fakes_path.exists():
         fakes = fakes_path.read_text(encoding="utf-8")
-    result = 考.check(Path(code).read_text(encoding="utf-8"), cases, front, fakes)
+    result = exam.check(Path(code).read_text(encoding="utf-8"), cases, front, fakes)
 
     lines = ["試跑（沒有送本機 AI，沒有記進 場.jsonl）｜程式 {}".format(Path(code).name)]
     if ready:
@@ -203,7 +203,7 @@ def run_try(arguments):
         lines.append("放在前面的已有的函式：{}（跟 send 的時候一樣：prompt 有提到名字、而且過了的）".format(names))
     else:
         lines.append("放在前面的已有的函式：沒有")
-    lines.append(考.check_text(cases, result).rstrip("\n"))
+    lines.append(exam.check_text(cases, result).rstrip("\n"))
     for row in result["題"]:
         if not row["對"]:
             lines.append("  {}｜給的參數：{}｜預期：{}".format(row["名字"], json.dumps(row["參數"], ensure_ascii=False), json.dumps(row["預期"], ensure_ascii=False)))
@@ -230,16 +230,16 @@ def build_rust(folder_path, start):
     """Rust 的那一支：型別.rs → 每個函式最後一場全過的程式（照第一次送的順序）→ 開始跑的那一段（例 fn main() {...}）接成 <名字>.rs，
     再用 rustc -O 編成 <名字>（一個執行檔）。最後一場沒過的函式不放。交回一行事實，樣子跟 Python 那一支一樣，多一格編譯器說的話。"""
     import subprocess
-    from zunft.pipeline import passed_functions as 已有的函式
-    from zunft import data_dir as 外面
-    stages = 外面.where() / "stages"
-    from zunft.pipeline import exam as 考
+    from zunft.pipeline import passed_functions
+    from zunft import data_dir
+    stages = data_dir.where() / "stages"
+    from zunft.pipeline import exam
     if (folder_path / "場.jsonl").exists():   # 一支
-        parts = [考.types_text(folder_path)]
+        parts = [exam.types_text(folder_path)]
         folders = [folder_path]
     else:   # 一個引擎：共用的 型別.rs，加裡面每一支（照第一次送的先後），每一支自己有 型別.rs 的也放
         parts = [(folder_path / "型別.rs").read_text(encoding="utf-8").strip("\n")]
-        inside = [(已有的函式.first_time(d), d) for d in folder_path.iterdir() if d.is_dir() and 已有的函式.first_time(d) is not None]
+        inside = [(passed_functions.first_time(d), d) for d in folder_path.iterdir() if d.is_dir() and passed_functions.first_time(d) is not None]
         folders = [d for _, d in sorted(inside)]
         for d in folders:
             if (d / "型別.rs").exists():
@@ -247,10 +247,10 @@ def build_rust(folder_path, start):
     placed, skipped = [], {}
     c_texts = {}   # 11/29：C 的支——不接進 .rs，各接成一個 .c（型別.h ＋ 函式），編成小的程式庫連進執行檔
     for one in folders:
-        is_c = 考.language_of(one) == "c"
-        for name, run in 已有的函式.last_runs(one, None).items():
+        is_c = exam.language_of(one) == "c"
+        for name, run in passed_functions.last_runs(one, None).items():
             code_path = stages / run / "寫_code.py"
-            if not 已有的函式.passed(run):
+            if not passed_functions.passed(run):
                 skipped[name] = "not passed"
                 continue
             if not code_path.exists() or code_path.read_text(encoding="utf-8").strip() == "":
@@ -258,7 +258,7 @@ def build_rust(folder_path, start):
                 continue
             if is_c:
                 header = one / "型別.h"
-                c_texts.setdefault(one.name, [考.C_PRELUDE.strip("\n"), header.read_text(encoding="utf-8").strip("\n") if header.exists() else ""])
+                c_texts.setdefault(one.name, [exam.C_PRELUDE.strip("\n"), header.read_text(encoding="utf-8").strip("\n") if header.exists() else ""])
                 c_texts[one.name].append(code_path.read_text(encoding="utf-8").strip("\n"))
             else:
                 parts.append(code_path.read_text(encoding="utf-8").strip("\n"))
@@ -276,15 +276,15 @@ def build_rust(folder_path, start):
         if start != "":
             obj = folder_path / ".c_build"
             obj.mkdir(exist_ok=True)
-            done_c = subprocess.run(["gcc"] + 考.C_BUILD.split() + ["-c", str(c_path), "-o", str(obj / "judge1c_{}.o".format(k))], capture_output=True, text=True)
+            done_c = subprocess.run(["gcc"] + exam.C_BUILD.split() + ["-c", str(c_path), "-o", str(obj / "judge1c_{}.o".format(k))], capture_output=True, text=True)
             c_said += done_c.stderr
             subprocess.run(["ar", "rcs", str(obj / "libjudge1c_{}.a".format(k)), str(obj / "judge1c_{}.o".format(k))], capture_output=True, text=True)
             c_flags += ["-l", "static=judge1c_{}".format(k)]
     if c_flags:
         c_flags = ["-L", "native={}".format(folder_path / ".c_build")] + c_flags
     if start != "":   # 有開始跑的那一段才編得成執行檔
-        place, names = 考.crates_of(folder_path)
-        extra = (考.crate_flags(place, names, str(place)) if place is not None else []) + c_flags + link_flags(folder_path)
+        place, names = exam.crates_of(folder_path)
+        extra = (exam.crate_flags(place, names, str(place)) if place is not None else []) + c_flags + link_flags(folder_path)
         done = subprocess.run(["rustc", "--edition", "2021", "-O"] + extra + [str(out_path), "-o", str(folder_path / folder_path.name)],
                               capture_output=True, text=True, cwd=str(folder_path))
         facts["binary"] = str(folder_path / folder_path.name) if done.returncode == 0 else None
@@ -309,24 +309,24 @@ def run_build(arguments):
         raise ValueError("這個資料夾沒有 場.jsonl（還沒有函式送過）：{}".format(folder_path))
     _kp_mod().check_ready_to_build(folder_path)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1" / "core"))
-    from zunft import data_dir as 外面
+    from zunft import data_dir
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    from zunft.pipeline import exam as 考
-    lang = 考.language_of(folder_path)
+    from zunft.pipeline import exam
+    lang = exam.language_of(folder_path)
     if lang == "rust":
         return build_rust(folder_path, start)
     if lang in ("typescript", "go"):
         import hashlib
         import time
-        from zunft.pipeline import passed_functions as 已有的函式
+        from zunft.pipeline import passed_functions
         ext, shared_name = (".ts", "types.ts") if lang == "typescript" else (".go", "types.go")
         shared_path = folder_path / shared_name
         parts = [shared_path.read_text(encoding="utf-8").rstrip()] if shared_path.is_file() else []
         placed, skipped = [], []
-        stages_dir = 外面.where() / "stages"
-        for fn_name, run_tag in 已有的函式.last_runs(folder_path, None).items():
+        stages_dir = data_dir.where() / "stages"
+        for fn_name, run_tag in passed_functions.last_runs(folder_path, None).items():
             cpath = stages_dir / run_tag / "寫_code.py"
-            if 已有的函式.passed(run_tag) and cpath.is_file():
+            if passed_functions.passed(run_tag) and cpath.is_file():
                 parts.append(cpath.read_text(encoding="utf-8").strip())
                 placed.append(fn_name)
             else:
@@ -357,7 +357,7 @@ def run_build(arguments):
         )
         return json.dumps({"written": str(out_path), "placed": placed, "skipped": skipped}, ensure_ascii=False)
     out_path = folder_path / (folder_path.name + ".py")
-    command = [sys.executable, "-m", "zunft.pipeline.assemble_py", str(folder_path), str(外面.where() / "stages"), str(out_path)]
+    command = [sys.executable, "-m", "zunft.pipeline.assemble_py", str(folder_path), str(data_dir.where() / "stages"), str(out_path)]
     if start != "":
         command.append(start)
     done = subprocess.run(command, capture_output=True, text=True)
@@ -366,15 +366,15 @@ def run_build(arguments):
     # 自動補齊跨單元 Python import（支援 import <unit> 與 from <unit> import <fn/const>）
     import ast
     import re
-    from zunft.pipeline import passed_functions as 已有的函式
+    from zunft.pipeline import passed_functions
     body_txt = out_path.read_text(encoding="utf-8")
     auto_imports = []
-    for up_dir in 已有的函式.earlier_parts(folder_path):
-        if 考.language_of(up_dir) != "python" or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", up_dir.name):
+    for up_dir in passed_functions.earlier_parts(folder_path):
+        if exam.language_of(up_dir) != "python" or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", up_dir.name):
             continue
         if re.search(rf"\b{re.escape(up_dir.name)}\s*\.", body_txt):
             auto_imports.append(f"import {up_dir.name}")
-        up_syms = [fn_n for fn_n, _, _ in 已有的函式.part_functions(up_dir)]
+        up_syms = [fn_n for fn_n, _, _ in passed_functions.part_functions(up_dir)]
         if (up_dir / "import.txt").is_file():
             try:
                 for node in ast.parse((up_dir / "import.txt").read_text(encoding="utf-8")).body:
@@ -418,16 +418,16 @@ def run_design(arguments):
     if not isinstance(folder, str) or folder == "":
         raise ValueError("folder 要給這支 py 的資料夾（裡面有 原話.md 和 設計.md）")
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    from zunft.pipeline import design_mirror as 看設計
-    return 看設計.look(folder)
+    from zunft.pipeline import design_mirror
+    return design_mirror.look(folder)
 
 
 def _kp_mod():
     j1_dir = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1_dir not in sys.path:
         sys.path.insert(0, j1_dir)
-    from zunft.pipeline import keypoints as 關鍵點
-    return 關鍵點
+    from zunft.pipeline import keypoints
+    return keypoints
 
 
 def product_guard(arguments, action):
@@ -495,7 +495,7 @@ def run_build_unit(arguments):
         raise ValueError("folder 要給這支單元的資料夾")
     folder = Path(folder_str).expanduser().resolve()
     kp = _kp_mod()
-    from zunft.pipeline import function_list as 函式清單
+    from zunft.pipeline import function_list
 
     # 1. 第 2 站放行門檻（KP2a 靜態預檢 + KP2b 審查指紋鎖）
     gate_msg = kp.check_design(folder)
@@ -503,7 +503,7 @@ def run_build_unit(arguments):
     gate_msg = f"{gate_msg}\n{audit_msg}"
 
     # 2. 鎖定「法」（函式清單）——消滅雙軌繞過法的漏洞
-    ok_law, law_said = 函式清單.check(folder)
+    ok_law, law_said = function_list.check(folder)
     if not ok_law:
         raise ValueError(law_said)
 

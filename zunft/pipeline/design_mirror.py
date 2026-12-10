@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from zunft.pipeline import function_list as 函式清單   # noqa: E402
+from zunft.pipeline import function_list   # noqa: E402
 
 COVER = "要求對到哪個函式"
 QUESTIONS = [
@@ -36,7 +36,7 @@ def count_line(design):
     said = re.search(r"函式（\s*(\d+)\s*個", design)
     if not said:
         return None
-    names = 函式清單.names_in(design)
+    names = function_list.names_in(design)
     if int(said.group(1)) == len(names):
         return None
     return ("設計.md 寫「函式（{} 個）」，系統讀到 {} 個：{}。讀不到的那幾個：名字要自己一行，下一行以「- 拿到」開頭"
@@ -49,7 +49,7 @@ def same_line(design):
     said = re.search(r"函式（\s*(\d+)\s*個", design)
     if not said:
         return None
-    names = 函式清單.names_in(design)
+    names = function_list.names_in(design)
     if int(said.group(1)) != len(names):
         return None
     return "設計.md 寫「函式（{} 個）」，系統現在讀到 {} 個：{}。".format(said.group(1), len(names), "、".join(names))
@@ -106,7 +106,7 @@ def look(folder_text):
     if not design_path.exists():
         return "{} 還沒有 設計.md。".format(folder)
     design = design_path.read_text(encoding="utf-8")
-    names = 函式清單.names_in(design)
+    names = function_list.names_in(design)
     out = ["看設計（{}）：下面是系統讀到的事實和幾個問題。沒有過或不過；照你的判斷改 設計.md，改了可以再打一次。".format(design_path)]
 
     out.append("")

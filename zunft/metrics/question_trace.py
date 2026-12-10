@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-from zunft import data_dir as 外面
+from zunft import data_dir
 
 QUESTION = re.compile(r"[^.?!\n]{15,220}\?")   # 跟 N版本/記問題.py 同一個數法
 WORD = re.compile(r"[A-Za-z_]{3,}|[一-鿿]+")
@@ -105,7 +105,7 @@ def main():
     if arg2.is_file():
         folders = [arg2]
     else:
-        stages = 外面.where() / "stages"
+        stages = data_dir.where() / "stages"
         folders = [d for d in sorted(stages.iterdir()) if d.name.startswith(sys.argv[2]) and has_log(d)]
         if not folders:
             sys.exit(f"{stages} 裡沒有 {sys.argv[2]} 開頭、有回應檔或 dsh_events.jsonl 的跑次")

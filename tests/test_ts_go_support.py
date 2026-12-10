@@ -14,8 +14,8 @@ for _p in (str(HERE), str(HERE / "core")):
         sys.path.insert(0, _p)
 
 from zunft.pipeline import keypoints as KP  # noqa: E402
-from zunft.pipeline import exam as 考  # noqa: E402
-from zunft.metrics import complexity as 簡單分數  # noqa: E402
+from zunft.pipeline import exam  # noqa: E402
+from zunft.metrics import complexity  # noqa: E402
 from zunft import init_product as zunft_init  # noqa: E402
 
 
@@ -28,7 +28,7 @@ export function addPositive(a: number, b: number): number {
   return a + b;
 }
 """
-    ts_rows = 簡單分數.measure_ts(ts_code, "addPositive")
+    ts_rows = complexity.measure_ts(ts_code, "addPositive")
     assert len(ts_rows) == 1
     assert ts_rows[0]["def"] == "addPositive"
     assert ts_rows[0]["路數"] == 3
@@ -43,7 +43,7 @@ func AddPositive(a int, b int) int {
 	return a + b
 }
 """
-    go_rows = 簡單分數.measure_go(go_code, "AddPositive")
+    go_rows = complexity.measure_go(go_code, "AddPositive")
     assert len(go_rows) == 1
     assert go_rows[0]["def"] == "AddPositive"
     assert go_rows[0]["路數"] == 3
@@ -59,7 +59,7 @@ def test_ts_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
     zunft_init.init_unit(str(unit), language="typescript")
 
     assert (unit / "types.ts").is_file()
-    assert 考.language_of(unit) == "typescript"
+    assert exam.language_of(unit) == "typescript"
 
     (prod / "structure_map.md").write_text(
         "# ts_app Structure Map\n\n"
@@ -102,7 +102,7 @@ def test_ts_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
             "  return a + b;\n"
             "}\n"
         )
-        res = 考.check(code, str(cases_path))
+        res = exam.check(code, str(cases_path))
         if "Creating new namespace failed" in res.get("載入", ""):
             pytest.skip("bwrap nested namespace unavailable in current sandbox")
         assert res["過了"] == 2 and res["題數"] == 2, res
@@ -116,7 +116,7 @@ def test_go_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
     zunft_init.init_unit(str(unit), language="go")
 
     assert (unit / "types.go").is_file()
-    assert 考.language_of(unit) == "go"
+    assert exam.language_of(unit) == "go"
 
     (prod / "structure_map.md").write_text(
         "# go_app Structure Map\n\n"
@@ -160,7 +160,7 @@ def test_go_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
             "\treturn v\n"
             "}\n"
         )
-        res = 考.check(code, str(cases_path))
+        res = exam.check(code, str(cases_path))
         if "Creating new namespace failed" in res.get("載入", "") or res.get("載入", "").strip() == "go run 編不過／跑不起來：":
             pytest.skip("bwrap nested namespace unavailable in current sandbox")
         assert res["過了"] == 2 and res["題數"] == 2, res
