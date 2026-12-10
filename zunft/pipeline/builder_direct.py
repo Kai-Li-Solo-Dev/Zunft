@@ -135,7 +135,7 @@ def main():
     fakes = fakes_path.read_text(encoding="utf-8") if fakes_path.exists() else ""
     language = exam.language_of(cases_dir)
 
-    backend = os.environ.get("JUDGE1_DIRECT_BACKEND", "deepseek").strip().lower()
+    backend = os.environ.get("JUDGE1_DIRECT_BACKEND", "").strip().lower() or "deepseek"   # 空的＝沒指定（send.sh 的雲端路）
     if backend not in BACKENDS:
         sys.exit(f"寫_code_direct 不認得的後端：{backend}（支援：{', '.join(BACKENDS)}）")
     slot_cfg = zunft_config.get_slot("builder", cases_dir) if not os.environ.get("JUDGE1_DIRECT_BACKEND", "").strip() else {}
