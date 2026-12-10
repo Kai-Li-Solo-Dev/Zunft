@@ -286,7 +286,7 @@ def scope_line(folder):
         return ""
     lines = path.read_text(encoding="utf-8").splitlines()
     for k, line in enumerate(lines):
-        if line.startswith("#") and "範圍" in line:
+        if line.startswith("#") and any(k in line.lower() for k in ("範圍", "scope")):
             for after in lines[k + 1:]:
                 if after.strip() != "":
                     return after.strip()

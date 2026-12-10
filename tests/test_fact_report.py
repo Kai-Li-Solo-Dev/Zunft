@@ -208,3 +208,8 @@ def test_score_lines_in_english(tmp_path, monkeypatch):
     monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
     line = complexity.score_line(row, complexity.COMFORT, "", "", "結構：x")
     assert line == "{} ｜標準：路數 6、巢狀 3、行數 25 ｜超過：路數 9 > 6 ｜結構：x".format(row)
+
+
+def test_scope_line_reads_an_english_heading(tmp_path):
+    (tmp_path / "spec.md").write_text("# Unit\n\n## Scope & Boundaries\n\nOnly x to z.\n", encoding="utf-8")
+    assert R.scope_line(tmp_path) == "Only x to z."
