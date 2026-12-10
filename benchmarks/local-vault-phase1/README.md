@@ -1,6 +1,6 @@
 # Benchmark: `local-vault` Phase 1 — Zunft vs. Plain Agents (Rust + TypeScript)
 
-> **Status: complete for phase 1.** All four groups are scored (B and D twice: an original run and a rerun with usage logged). **Group C (agent + A's structure map) has not been run yet.**
+> **Status: complete for phase 1.** All four groups are scored (A once, C once, and B/D twice: an original run and a rerun with usage logged).
 
 **Question**: Starting from the same app-sized request — a local-first Markdown notes engine, Rust core + TypeScript graph/search ([`prompt.md`](prompt.md)) — how does the full Zunft pipeline compare with AI coding agents working alone?
 

@@ -56,18 +56,23 @@ In short: **a weak map produces a well-tested but weak product; a strong map —
 
 > **Important:** every benchmark below ran **with no human in the loop** — one request in, one build out. That measures the pipeline alone, which is only half of Zunft. The back-and-forth and the human stop described above — the part Zunft is built for — is not measured yet, and is the hardest part to benchmark fairly.
 
-Same app-sized request ([`local-vault`](benchmarks/local-vault-phase1/): a Markdown notes engine in Rust + TypeScript), scored by the same language-neutral test fixtures:
+Same app-sized request ([`local-vault`](benchmarks/local-vault-phase1/): a Markdown notes engine in Rust + TypeScript), scored by the same language-neutral test fixtures (showing run 2 with usage logged for B/D; run 1 is also in [`benchmarks/local-vault-phase1/`](benchmarks/local-vault-phase1/)):
 
-| | Zunft | Plain agent (Opus) | Plain agent (Haiku) |
-|---|---|---|---|
-| Hard checks passed | 152 / 154 | 153 / 154 | **154 / 154** |
-| Lines of code | **290** | 2,416 | 1,510 |
-| Max cyclomatic complexity | **9** | 28 | 15 |
-| Functions over complexity 10 | **0** | 8 | 0 |
-| Pipeline (Architect + Auditor + Builder) | 31 calls, ~110k tokens, $0.08 | — | — |
-| Maintainer / agent session | ~360k tokens, 29 min | not logged | not logged |
+| | A — Zunft | C — Opus + map | B — Plain Opus | D — Plain Haiku |
+|---|---|---|---|---|
+| Hard checks passed | 152 / 154 | **154 / 154** | 153 / 154 | **154 / 154** |
+| Policy items | 48 / 51 | **51 / 51** | 51 / 51 | 49 / 51 |
+| Lines of code (nloc) | **396** | 1,290 | 1,581 *(run 1: 2,416)* | 1,509 *(run 1: 1,510)* |
+| Max cyclomatic complexity | **9** | 24 | 22 *(run 1: 28)* | 21 *(run 1: 15)* |
+| Functions over CCN 10 | **0** | 7 | 8 *(run 1: 16)* | 12 *(run 1: 8)* |
+| Functions over CCN 15 | **0** | 2 | 3 *(run 1: 8)* | 4 *(run 1: 0)* |
+| Pipeline (Architect + Auditor + Builder) | 31 calls, ~110k tokens, $0.08 | — | — | — |
+| Maintainer / agent session | ~360k new tokens, 29 min | **88k tokens, 5.2 min** | 108k tokens, 8.0 min | 140k tokens, 6.0 min |
 
-**What this shows:** Zunft's gates cap complexity on purpose (a cyclomatic-complexity check runs at KP2a, KP3 and KP4), so the smaller, flatter code is enforced by the harness, not something the models did on their own. The interesting result is that **pushing the complexity ceiling down did not cost correctness**: with no human involved, Zunft still ties plain agents. Earlier benchmarks also show where Zunft lost (missed spec contradictions, weaker self-written tests) and what was changed in response. All four benchmarks, including the losses, are in **[`benchmarks/`](benchmarks/)**.
+**What this shows:**
+- **The structure map transfers:** given *only* A's `structure_map.md`, a plain Opus agent (Group C) used fewer tokens than every other plain-agent run (88k vs. 108k–140k), wrote less code (1,290 nloc), and got a perfect score (154/154 hard, 51/51 policy).
+- **The pipeline enforces the complexity ceiling:** Group A is ~1/3 of Group C's size (396 nloc, including its Rust CLI) and the **only** group with **0 functions over CCN 10** (Group C followed the map's layout, but nothing capped per-function complexity and its `render_markdown` hit CCN 24).
+- **Honest trade-off:** pushing complexity down did not break correctness, though A's two misses came from its spec boundary (`<h7>` wasn't capped in the unit spec) and the Maintainer session still costs ~3× the pipeline's tokens. All four benchmarks, including earlier runs where Zunft lost, are in **[`benchmarks/`](benchmarks/)**.
 
 ---
 
@@ -183,8 +188,7 @@ Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per uni
 
 Zunft is at **v0.1**. Being honest about where it stands:
 
-- Benchmarks so far are one run per group, with no human in the loop, and test one-shot builds. Zunft does not yet stop on its own when the Maintainer drifts; it relies on you to. The main claim — that rebuilding from the map keeps a product maintainable over many changes — needs phase-2 (change request) benchmarks, which are not done yet.
-- The `local-vault` "agent + structure map" group has not been run, so the map's effect is not yet separated from the pipeline's.
+- Benchmarks so far have no human in the loop and test one-shot builds (A has 1 run; B and D have 2; C has 1). Zunft does not yet stop on its own when the Maintainer drifts; it relies on you to. The main claim — that rebuilding from the map keeps a product maintainable over many changes — needs phase-2 (change request) benchmarks, which are not done yet.
 - **The harness itself needs the same discipline as the code it guards.** Some internal modules and package paths under `tools/judge1/` still use Chinese working names, and the CLI entry point locates scripts at run time. A refactor to a plain ASCII package layout is planned so contributors, Windows users and a future PyPI release are not affected.
 
 Issues and benchmark reproductions are welcome.

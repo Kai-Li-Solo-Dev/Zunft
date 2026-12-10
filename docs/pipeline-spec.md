@@ -7,10 +7,17 @@ leaves everything between keypoints free.
 
 ## Complexity & Readability Targets
 
-| Language | Max Cyclomatic Paths (`C901`) | Max Nesting Depth | Max Non-Empty Lines / Function |
-|---|---:|---:|---:|
-| **Python** | `6` | `3` | `25` |
-| **Rust / C** | `10` | `3` | `40` |
+Zunft enforces per-function simplicity limits in code (`zunft/metrics/complexity.py`) across all five supported unit languages:
+
+| Language | Build Gate: Max Cyclomatic Paths | Max Nesting Depth | Max Non-Empty Lines / Function | Measurement |
+|---|---:|---:|---:|---|
+| **Python** | `6` | `3` | `25` | Python AST (`ast_cyclomatic_complexity`, matching `radon` / `ruff C901`) |
+| **Rust** | `10` | `3` | `40` | `measure_rust` (formatted via `rustfmt` when available) |
+| **C** | `10` | `3` | `40` | `measure_c` |
+| **Go** | `10` | `3` | `40` | `measure_go` |
+| **TypeScript** | `10` | `3` | `40` | `measure_ts` |
+
+*(Optional pre-build `compare-save` drafts use a slightly tighter ceiling — `8 / 3 / 35` for Rust, C, Go, and TypeScript — so the blind Builder has headroom to stay within the final `10 / 3 / 40` gate.)*
 
 ## The Four Keypoints
 
