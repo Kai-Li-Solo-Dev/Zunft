@@ -80,7 +80,8 @@ def _ensure_server(idle_s: int = IDLE_TIMEOUT_S) -> tuple[bool, str]:
     if free_mib is not None and free_mib < MIN_FREE_MIB:
         return (
             False,
-            f"STATUS: GPU_BUSY\nRTX 3060 (GPU 0) 僅剩 {free_mib} MiB（需 >= {MIN_FREE_MIB} MiB，可能 Inkling/Bolt 正在使用）。請改用 grep/read_file 或稍後重試。",
+            "STATUS: GPU_BUSY\n" + msg("RTX 3060 (GPU 0) has only {} MiB free (needs >= {} MiB; Inkling/Bolt may be using it). Use grep/read_file instead, or try again later.",
+                                    "RTX 3060 (GPU 0) 僅剩 {} MiB（需 >= {} MiB，可能 Inkling/Bolt 正在使用）。請改用 grep/read_file 或稍後重試。").format(free_mib, MIN_FREE_MIB),
         )
 
     if not Path(MODEL_PATH).is_file():
@@ -110,7 +111,8 @@ def _ensure_server(idle_s: int = IDLE_TIMEOUT_S) -> tuple[bool, str]:
         err_msg = (res.stderr or res.stdout or "").strip()[:300]
         return (
             False,
-            f"STATUS: ERROR\n無法透過 harness-zone 啟動 {ZONE_NAME}（exit {res.returncode}）：{err_msg}",
+            "STATUS: ERROR\n" + msg("Could not start {} through harness-zone (exit {}): {}",
+                                  "無法透過 harness-zone 啟動 {}（exit {}）：{}").format(ZONE_NAME, res.returncode, err_msg),
         )
 
     for _ in range(40):  # 最多等 20 秒（實測約 5.4 秒）
@@ -163,9 +165,10 @@ def run_scout(
     if total_bytes > MAX_TOTAL_BYTES:
         detail = "\n".join(f"  - {f} ({sz/1024:.1f} KB)" for f, sz in sizes)
         return (
-            f"STATUS: STOP_SCOPE_EXCEEDED\n"
-            f"REASON: 目標檔案總計 {total_bytes/1024:.1f} KB，超過安全上限 {MAX_TOTAL_BYTES/1024:.1f} KB（32K 窗口保護）。請拆分檔案分批探勘：\n"
-            f"{detail}"
+            "STATUS: STOP_SCOPE_EXCEEDED\n"
+            "REASON: " + msg("the target files total {:.1f} KB, over the safety limit of {:.1f} KB (32K context guard). Split the files and scout them in batches:\n",
+                              "目標檔案總計 {:.1f} KB，超過安全上限 {:.1f} KB（32K 窗口保護）。請拆分檔案分批探勘：\n").format(total_bytes/1024, MAX_TOTAL_BYTES/1024)
+            + detail
         )
 
     ok, mode_or_err = _ensure_server(idle_s=idle_s)
@@ -198,8 +201,8 @@ def run_scout(
     parsed, parse_note = extract_json(resp["content"])
     if not isinstance(parsed, dict):
         return (
-            f"STATUS: ERROR\n模型回傳非合法 JSON（{parse_note}）：\n"
-            f"{(resp['content'] or '')[:600]}"
+            "STATUS: ERROR\n" + msg("The model did not return valid JSON ({}):\n", "模型回傳非合法 JSON（{}）：\n").format(parse_note)
+            + f"{(resp['content'] or '')[:600]}"
         )
 
     status = str(parsed.get("status") or "UNKNOWN")
@@ -267,9 +270,9 @@ def run_scout(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="harness scout — 本機 Gemma 4 12B 探勘副手")
-    ap.add_argument("query", help="單一明確的查證問題")
-    ap.add_argument("files", nargs="+", help="目標檔案路徑（支援多檔或 glob）")
+    ap = argparse.ArgumentParser(description=msg("harness scout — local Gemma 4 12B scouting helper", "harness scout — 本機 Gemma 4 12B 探勘副手"))
+    ap.add_argument("query", help=msg("one clear question to check", "單一明確的查證問題"))
+    ap.add_argument("files", nargs="+", help=msg("target file paths (several files or globs)", "目標檔案路徑（支援多檔或 glob）"))
     ap.add_argument("--max-snippets", type=int, default=10)
     ap.add_argument("--idle-timeout", type=int, default=IDLE_TIMEOUT_S)
     args = ap.parse_args()

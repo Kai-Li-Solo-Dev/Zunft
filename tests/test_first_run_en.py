@@ -176,3 +176,30 @@ def test_layer_d_messages_in_english(monkeypatch):
         server.run_send({})
     except ValueError as e:
         assert str(e) == "send needs two files: prompt, cases"
+
+
+def test_scout_status_messages_in_english(monkeypatch, tmp_path):
+    """scout's own STATUS lines (scope too big, GPU busy, start failed, bad JSON) are English in English mode."""
+    import types
+    from zunft.scout import scout
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    han = re.compile("[一-鿿]")
+    big = tmp_path / "big.py"
+    big.write_text("x" * (scout.MAX_TOTAL_BYTES + 10))
+    said = [scout.run_scout("q", [str(big)])]
+    monkeypatch.setattr(scout, "_health_ok", lambda: False)
+    monkeypatch.setattr(scout, "_gpu0_free_mib", lambda: 100)
+    said.append(scout._ensure_server()[1])
+    monkeypatch.setattr(scout, "_gpu0_free_mib", lambda: 99999)
+    monkeypatch.setattr(scout, "MODEL_PATH", str(big))
+    monkeypatch.setattr(scout.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=3, stderr="boom", stdout=""))
+    said.append(scout._ensure_server()[1])
+    small = tmp_path / "s.py"
+    small.write_text("x = 1\n")
+    monkeypatch.setattr(scout, "_ensure_server", lambda *a, **k: (True, "warm"))
+    monkeypatch.setattr(scout, "call_chat", lambda *a, **k: {"content": "not json", "elapsed_s": 1})
+    said.append(scout.run_scout("q", [str(small)]))
+    assert [s.split("\n")[0] for s in said] == ["STATUS: STOP_SCOPE_EXCEEDED", "STATUS: GPU_BUSY", "STATUS: ERROR", "STATUS: ERROR"]
+    assert not any(han.search(s) for s in said), said
+    assert "over the safety limit" in said[0] and "has only 100 MiB free" in said[1]
+    assert "Could not start" in said[2] and "did not return valid JSON" in said[3]
