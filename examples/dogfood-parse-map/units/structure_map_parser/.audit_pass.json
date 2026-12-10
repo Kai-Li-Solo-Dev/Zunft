@@ -1,0 +1,22 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-10 23:40:16",
+  "model": "gemma12b",
+  "hashes": {
+    "spec.md": "34a9f7868071aa72b00eaa4cab798000dd258090a2ef2d5a21ce124063ed890f",
+    "design.md": "f956cb3cc3a209e386ab7c37dd7b55f83e42e0a5587ac69cd8a0dc75011b2547",
+    "cases_cycle_errors.json": "1c621bf5ec6c03bbc051a77bb524b58dbb2714b22ad151196752ecb05f1d70ed",
+    "cases_duplicate_name_errors.json": "f3a15a52ed15d6e207c333d412b67bf1493e7f8adeb711856b4030590af2d9c6",
+    "cases_find_placeholder_marker.json": "d035d5517fa027f651e62c7d7054c777b9f739e02fab2f97cad47bad8818e663",
+    "cases_match_required_sections.json": "55313530b2c7c14a5969e7e0ec46c6d0fee41ba3726a34e14bd1bc9338c360f6",
+    "cases_parse_meta_deps.json": "be2ad1ba7177e20c878741c8cbae2bb56ccb1394f0a685bd7b5c0a02b2e3d1ff",
+    "cases_parse_structure_map.json": "ab2931aeb5a6c0e022eb1dc1f9e80438afe3bda69bbd4c5be12d7523eab74fc8",
+    "cases_parse_unit_line.json": "3ea1072e06db7a2b0d92db4401e44ee9b781de92063c50641fd4b9c1513a8257",
+    "cases_parse_units_section.json": "fef37b577dc8766d5333e52444971f092eac623208b9732bfaaf772f00853900",
+    "cases_placeholder_errors.json": "cfe382336ff50e1de0f51adfe9d01660dbf862b8ffbfd7594703d94afbab9ed9",
+    "cases_split_h2_sections.json": "c24866669e61b970cca9644e775c28b45e43fe32438b13ddaec2731c07e5821e",
+    "cases_unknown_dep_errors.json": "af1192a35a1057bba887062b1d5acb2abb305995b334cd062e7ba28bc3e916e0",
+    "cases_unread_errors.json": "00448ab2a5b3b8d9b03f6ab00f7d73e35a6e2e8aa54021582effae7313404d8e",
+    "cases_validate_unit_deps.json": "7558c6b4208245c3524dd51f2281ecf3ed85fca127104c4cb7b6aab840136183"
+  }
+}

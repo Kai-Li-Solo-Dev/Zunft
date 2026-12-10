@@ -1,0 +1,21 @@
+task = {
+    "def": 'def parse_meta_deps(meta)',
+    "gets": 'meta: str',
+    "returns": 'list[str]',
+    "example": '`parse_meta_deps("")` → `[]`; `parse_meta_deps("lang: python | deps: none")` → `[]`; `parse_meta_deps("lang: python｜依賴：`a`、b, c")` → `["a", "b", "c"]`; `parse_meta_deps("Deps: a；deps: b")` → `["a", "b"]`; `parse_meta_deps("deps a")` → `[]`; `parse_meta_deps("依賴：無")` → `[]`; `parse_meta_deps("deps: -, x")` → `["x"]`; `parse_meta_deps("DEPS: None, 沒有, y")` → `["y"]`; `parse_meta_deps("deps: a, a")` → `["a", "a"]`.',
+    "called_by": 'parse_unit_line',
+}
+
+must_do = [
+    {"what": r'`deps = []`; loop `for seg in re.split(r"[｜|；;]", meta)` (all segments, in order); skip the segment with `continue` unless `DEP_KEY_RE.search(seg)` (one precompiled case-insensitive regex for `"依賴"`/`"dep"` instead of an `or` chain); take the right-hand side of the first colon with `rhs = "".join(re.split(r"[:：]", seg, maxsplit=1)[1:])` (no separate colon check: a segment without `:`/`：` gives `rhs = ""`, which yields only the empty token and is dropped); extend with one comprehension `deps += [name for name in (tok.strip("` ") for tok in re.split(r"[、,，\s]+", rhs)) if name.lower() not in DEP_SKIP_TOKENS]` (`DEP_SKIP_TOKENS` already includes `""`, so no extra emptiness check); return `deps` (tokens from every matching segment, in order, duplicates kept).'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import graphlib; # Unedited init-product template markers (checked in this tuple order).; PLACEHOLDER_SMAP_MARKERS = (; "Describe a well-built peer product\'s layering",; "請填寫一個成熟同類產品的結構拆法",; ); # (key, keywords, label) for required bilingual sections, in required order.; REQUIRED_SECTIONS = (; ("參考", ("參考", "reference"), "1. Reference Structure / 參考的結構"),; ("現在", ("現在", "current"), "2. Current Structure / 現在的結構"),; ("合我們需要", ("合我們需要", "target", "desired"), "3. Target Structure / 合我們需要的結構"),; ("拆成的單元", ("拆成的單元", "units", "modules"), "4. Units / 拆成的單元"),; ); # Section keys checked for unread markers, in order.; UNREAD_CHECK_KEYS = ("參考", "現在"); # Substrings meaning a section was not actually read.; UNREAD_MARKERS = ("沒讀", "TODO: unread"); # Unit row: optional list marker, optional backticks around name,; # ASCII or full-width parenthesized meta, ASCII or full-width colon, description.; # group(1) = name, group(2) = meta, group(3) = desc (may be empty; caller rejects empty).; UNIT_ROW_RE = re.compile(; r"^(?:\\d+[.、]|[-*])?\\s*`?([A-Za-z0-9_\\u4e00-\\u9fff-]+)`?\\s*[(（](.*?)[)）]\\s*[:：]\\s*(.*)$"; ); # Dependency tokens meaning "no dependency" (compared after lowercasing).; NONE_DEP_TOKENS = ("無", "沒有", "none", "-"); # Tokens dropped from deps: the empty token plus every NONE_DEP_TOKENS value.; DEP_SKIP_TOKENS = ("", "無", "沒有", "none", "-"); # A meta segment declares dependencies iff this matches it (case-insensitive "dep" or "依賴").; DEP_KEY_RE = re.compile(r"依賴|dep", re.IGNORECASE); EMPTY_UNITS_ERROR = "結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）". Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   parse_unit_line(line): gets line: str; returns dict | None
+#     e.g. `parse_unit_line("")` → `None`; `parse_unit_line("just prose")` → `None`; `parse_unit_line("1. `parser` (lang: python | deps: none): parse things")` → `{"name": "parser", "meta": "lang: python | deps: none", "deps": [], "desc": "parse things"}`; `parse_unit_line("- cli（lang: python；依賴：parser）：入口")` → `{"name": "cli", "meta": "lang: python；依賴：parser", "deps": ["parser"], "desc": "入口"}`; `parse_unit_line("2、核心 (deps: a, b): core")` → `{"name": "核心", "meta": "deps: a, b", "deps": ["a", "b"], "desc": "core"}`; `parse_unit_line("x (lang: py):")` → `None`.
+
+# job: write the Python function in task. Do each item in must_do.

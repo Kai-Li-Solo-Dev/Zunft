@@ -1,0 +1,91 @@
+{
+ "函式": "find_placeholder_marker",
+ "題": [
+  {
+   "名字": "empty string returns null",
+   "reqs": [
+    1,
+    5
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": null
+  },
+  {
+   "名字": "chinese marker embedded in text is returned",
+   "reqs": [
+    1,
+    5
+   ],
+   "參數": [
+    "x 請填寫一個成熟同類產品的結構拆法 y"
+   ],
+   "預期": "請填寫一個成熟同類產品的結構拆法"
+  },
+  {
+   "名字": "english marker alone is returned",
+   "reqs": [
+    1,
+    5
+   ],
+   "參數": [
+    "Describe a well-built peer product's layering"
+   ],
+   "預期": "Describe a well-built peer product's layering"
+  },
+  {
+   "名字": "both markers present: tuple order wins over text position",
+   "reqs": [
+    1,
+    5
+   ],
+   "參數": [
+    "請填寫一個成熟同類產品的結構拆法\nDescribe a well-built peer product's layering"
+   ],
+   "預期": "Describe a well-built peer product's layering"
+  },
+  {
+   "名字": "real content without markers returns null",
+   "reqs": [
+    1,
+    5
+   ],
+   "參數": [
+    "## 1. Reference\nreal text"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "case-sensitive check: lowercased english marker not found",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "describe a well-built peer product's layering"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "partial marker substring is not a match",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "Describe a well-built peer product"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "marker spanning sections anywhere in full raw text",
+   "reqs": [
+    1,
+    5
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 4. Units\n請填寫一個成熟同類產品的結構拆法\n1. a (deps: none): A"
+   ],
+   "預期": "請填寫一個成熟同類產品的結構拆法"
+  }
+ ]
+}

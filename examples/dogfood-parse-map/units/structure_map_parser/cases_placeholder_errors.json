@@ -1,0 +1,97 @@
+{
+ "函式": "placeholder_errors",
+ "題": [
+  {
+   "名字": "empty text yields no errors",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": []
+  },
+  {
+   "名字": "Chinese marker uses single-quoted repr",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "請填寫一個成熟同類產品的結構拆法"
+   ],
+   "預期": [
+    "structure_map.md still contains unedited placeholder ('請填寫一個成熟同類產品的結構拆法'); follow skills/structure-map/SKILL.md"
+   ]
+  },
+  {
+   "名字": "English marker with apostrophe uses double-quoted repr",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "Describe a well-built peer product's layering"
+   ],
+   "預期": [
+    "structure_map.md still contains unedited placeholder (\"Describe a well-built peer product's layering\"); follow skills/structure-map/SKILL.md"
+   ]
+  },
+  {
+   "名字": "delegates to find_placeholder_marker: both present, tuple order picks English marker even though Chinese appears first",
+   "reqs": [
+    5,
+    1
+   ],
+   "參數": [
+    "請填寫一個成熟同類產品的結構拆法\nDescribe a well-built peer product's layering"
+   ],
+   "預期": [
+    "structure_map.md still contains unedited placeholder (\"Describe a well-built peer product's layering\"); follow skills/structure-map/SKILL.md"
+   ]
+  },
+  {
+   "名字": "marker embedded inside a full document is detected",
+   "reqs": [
+    5,
+    1
+   ],
+   "參數": [
+    "## 1. Reference\nx 請填寫一個成熟同類產品的結構拆法 y\n## 2. Current\nc"
+   ],
+   "預期": [
+    "structure_map.md still contains unedited placeholder ('請填寫一個成熟同類產品的結構拆法'); follow skills/structure-map/SKILL.md"
+   ]
+  },
+  {
+   "名字": "case-sensitive check: lowercased English marker is not detected",
+   "reqs": [
+    5,
+    1
+   ],
+   "參數": [
+    "describe a well-built peer product's layering"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "partial Chinese marker is not detected",
+   "reqs": [
+    5,
+    1
+   ],
+   "參數": [
+    "請填寫一個成熟同類產品"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "real content without markers yields no errors",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "## 1. Reference\nreal text"
+   ],
+   "預期": []
+  }
+ ]
+}

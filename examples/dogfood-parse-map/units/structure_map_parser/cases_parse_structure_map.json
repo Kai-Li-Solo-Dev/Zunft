@@ -1,0 +1,609 @@
+{
+ "函式": "parse_structure_map",
+ "題": [
+  {
+   "名字": "empty string yields four missing-section errors and never raises",
+   "reqs": [
+    8,
+    3
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": {
+    "sections": {},
+    "units": [],
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 1. Reference Structure / 參考的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 2. Current Structure / 現在的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 3. Target Structure / 合我們需要的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 4. Units / 拆成的單元」"
+    ]
+   }
+  },
+  {
+   "名字": "fully valid document with dependent units has no errors",
+   "reqs": [
+    8,
+    2,
+    3,
+    6,
+    7
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: none): A\n2. b (deps: a): B"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: none): A\n2. b (deps: a): B"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "A"
+     },
+     {
+      "name": "b",
+      "meta": "deps: a",
+      "deps": [
+       "a"
+      ],
+      "desc": "B"
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "名字": "unread reference plus prose-only units gives unread then empty-units errors",
+   "reqs": [
+    8,
+    4,
+    6
+   ],
+   "參數": [
+    "## 1. Reference\n沒讀\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\nprose only"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "沒讀",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "prose only"
+    },
+    "units": [],
+    "errors": [
+     "結構圖.md「參考」段落仍含「沒讀」，必須實際讀過才能開工",
+     "結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）"
+    ]
+   }
+  },
+  {
+   "名字": "Chinese placeholder is not reported; two-node cycle reported via graphlib",
+   "reqs": [
+    8,
+    5,
+    7
+   ],
+   "參數": [
+    "## 參考\n請填寫一個成熟同類產品的結構拆法\n## 現在\nc\n## 合我們需要\nt\n## 拆成的單元\n1. a (deps: b): A\n2. b (deps: a): B"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "請填寫一個成熟同類產品的結構拆法",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: b): A\n2. b (deps: a): B"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: b",
+      "deps": [
+       "b"
+      ],
+      "desc": "A"
+     },
+     {
+      "name": "b",
+      "meta": "deps: a",
+      "deps": [
+       "a"
+      ],
+      "desc": "B"
+     }
+    ],
+    "errors": [
+     "結構圖.md 單元依賴出現循環（涉及「a」）"
+    ]
+   }
+  },
+  {
+   "名字": "English placeholder is not reported by parse_structure_map",
+   "reqs": [
+    8,
+    5
+   ],
+   "參數": [
+    "## 參考\nDescribe a well-built peer product's layering\n## 現在\nc\n## 合我們需要\nt\n## 拆成的單元\n1. a (deps: none): A"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "Describe a well-built peer product's layering",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: none): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "A"
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "名字": "duplicate name then unknown dep; later duplicate overwrites graph so no cycle",
+   "reqs": [
+    8,
+    7
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: x): A\n2. a (deps: none): B"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: x): A\n2. a (deps: none): B"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: x",
+      "deps": [
+       "x"
+      ],
+      "desc": "A"
+     },
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "B"
+     }
+    ],
+    "errors": [
+     "結構圖.md 單元名稱重複：「a」",
+     "結構圖.md 單元「a」依賴未知的單元「x」"
+    ]
+   }
+  },
+  {
+   "名字": "self-dependency is a cycle",
+   "reqs": [
+    8,
+    7
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: a): A"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: a): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: a",
+      "deps": [
+       "a"
+      ],
+      "desc": "A"
+     }
+    ],
+    "errors": [
+     "結構圖.md 單元依賴出現循環（涉及「a」）"
+    ]
+   }
+  },
+  {
+   "名字": "unknown dependency alone is excluded from cycle graph",
+   "reqs": [
+    8,
+    7
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: zzz): A"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: zzz): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: zzz",
+      "deps": [
+       "zzz"
+      ],
+      "desc": "A"
+     }
+    ],
+    "errors": [
+     "結構圖.md 單元「a」依賴未知的單元「zzz」"
+    ]
+   }
+  },
+  {
+   "名字": "unknown dep error ordered before cycle error",
+   "reqs": [
+    8,
+    7
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: b, q): A\n2. b (deps: a): B"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: b, q): A\n2. b (deps: a): B"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: b, q",
+      "deps": [
+       "b",
+       "q"
+      ],
+      "desc": "A"
+     },
+     {
+      "name": "b",
+      "meta": "deps: a",
+      "deps": [
+       "a"
+      ],
+      "desc": "B"
+     }
+    ],
+    "errors": [
+     "結構圖.md 單元「a」依賴未知的單元「q」",
+     "結構圖.md 單元依賴出現循環（涉及「a」）"
+    ]
+   }
+  },
+  {
+   "名字": "both reference and current unread (TODO: unread and 沒讀)",
+   "reqs": [
+    8,
+    4
+   ],
+   "參數": [
+    "## 1. Reference\nTODO: unread\n## 2. Current\n沒讀\n## 3. Target\nt\n## 4. Units\n1. a (deps: none): A"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "TODO: unread",
+     "現在": "沒讀",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: none): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "A"
+     }
+    ],
+    "errors": [
+     "結構圖.md「參考」段落仍含「沒讀」，必須實際讀過才能開工",
+     "結構圖.md「現在」段落仍含「沒讀」，必須實際讀過才能開工"
+    ]
+   }
+  },
+  {
+   "名字": "missing units section produces no empty-units error",
+   "reqs": [
+    8,
+    3,
+    6
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c"
+    },
+    "units": [],
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 3. Target Structure / 合我們需要的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 4. Units / 拆成的單元」"
+    ]
+   }
+  },
+  {
+   "名字": "empty reference body reported as missing and skipped from sections",
+   "reqs": [
+    8,
+    3
+   ],
+   "參數": [
+    "## 1. Reference\n\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: none): A"
+   ],
+   "預期": {
+    "sections": {
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: none): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "A"
+     }
+    ],
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 1. Reference Structure / 參考的結構」"
+    ]
+   }
+  },
+  {
+   "名字": "error ordering: missing section, then unread, then empty-units",
+   "reqs": [
+    8,
+    3,
+    4,
+    6
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\n沒讀\n## 4. Units\nprose"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "沒讀",
+     "拆成的單元": "prose"
+    },
+    "units": [],
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 3. Target Structure / 合我們需要的結構」",
+     "結構圖.md「現在」段落仍含「沒讀」，必須實際讀過才能開工",
+     "結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）"
+    ]
+   }
+  },
+  {
+   "名字": "full-width parens/colons, 依賴 key, backticks, 、 separator, * and - markers",
+   "reqs": [
+    8,
+    6,
+    7
+   ],
+   "參數": [
+    "## 參考\nr\n## 現在\nc\n## 合我們需要\nt\n## 拆成的單元\n- core（lang: python；依賴：無）：核心\n- cli（lang: python；依賴：`core`、util）：入口\n* util (deps: none): helpers"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "- core（lang: python；依賴：無）：核心\n- cli（lang: python；依賴：`core`、util）：入口\n* util (deps: none): helpers"
+    },
+    "units": [
+     {
+      "name": "core",
+      "meta": "lang: python；依賴：無",
+      "deps": [],
+      "desc": "核心"
+     },
+     {
+      "name": "cli",
+      "meta": "lang: python；依賴：`core`、util",
+      "deps": [
+       "core",
+       "util"
+      ],
+      "desc": "入口"
+     },
+     {
+      "name": "util",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "helpers"
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "名字": "non-matching lines and empty-description rows are skipped",
+   "reqs": [
+    8,
+    6
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\nintro\nx (lang: py):\n1. a (deps: none): A"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "intro\nx (lang: py):\n1. a (deps: none): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "A"
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "名字": "dep segment without colon yields no deps; duplicate dep tokens kept",
+   "reqs": [
+    8,
+    6,
+    7
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps b): A\n2. b (deps: a, a): B"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps b): A\n2. b (deps: a, a): B"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps b",
+      "deps": [],
+      "desc": "A"
+     },
+     {
+      "name": "b",
+      "meta": "deps: a, a",
+      "deps": [
+       "a",
+       "a"
+      ],
+      "desc": "B"
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "名字": "text before first heading ignored; ### and # lines stay inside body",
+   "reqs": [
+    8,
+    2
+   ],
+   "參數": [
+    "# title\nfoo\n## 1. Reference\nr\n### sub\nmore\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: none): A"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r\n### sub\nmore",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: none): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "A"
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "名字": "repeated heading title: later body replaces earlier",
+   "reqs": [
+    8,
+    2
+   ],
+   "參數": [
+    "## 1. Reference\nold\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: none): A\n## 1. Reference\nnew"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "new",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: none): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "A"
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "名字": "case-insensitive keywords REFERENCE/CURRENT/Desired/Modules",
+   "reqs": [
+    8,
+    3
+   ],
+   "參數": [
+    "## REFERENCE\nr\n## CURRENT\nc\n## Desired\nt\n## Modules\n1. a (deps: none): A"
+   ],
+   "預期": {
+    "sections": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "1. a (deps: none): A"
+    },
+    "units": [
+     {
+      "name": "a",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "A"
+     }
+    ],
+    "errors": []
+   }
+  },
+  {
+   "名字": "malformed fuzz input does not raise; empty-title heading matches nothing",
+   "reqs": [
+    8,
+    2,
+    3
+   ],
+   "參數": [
+    "##\n## \n(((：：：\n`"
+   ],
+   "預期": {
+    "sections": {},
+    "units": [],
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 1. Reference Structure / 參考的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 2. Current Structure / 現在的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 3. Target Structure / 合我們需要的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 4. Units / 拆成的單元」"
+    ]
+   }
+  }
+ ]
+}

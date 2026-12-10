@@ -1,0 +1,165 @@
+{
+ "函式": "parse_units_section",
+ "題": [
+  {
+   "名字": "empty body returns empty list",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": []
+  },
+  {
+   "名字": "skips prose and blank lines, preserves order",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "intro\n\n1. a (deps: none): A\n2. b (deps: a): B"
+   ],
+   "預期": [
+    {
+     "name": "a",
+     "meta": "deps: none",
+     "deps": [],
+     "desc": "A"
+    },
+    {
+     "name": "b",
+     "meta": "deps: a",
+     "deps": [
+      "a"
+     ],
+     "desc": "B"
+    }
+   ]
+  },
+  {
+   "名字": "only prose lines yields empty list",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "prose only\nmore prose\n- bullet without meta"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "indented rows and whitespace-only lines with 依賴 full-width colon",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "  - a (lang: py): A  \n   \n* b (依賴：a): B"
+   ],
+   "預期": [
+    {
+     "name": "a",
+     "meta": "lang: py",
+     "deps": [],
+     "desc": "A"
+    },
+    {
+     "name": "b",
+     "meta": "依賴：a",
+     "deps": [
+      "a"
+     ],
+     "desc": "B"
+    }
+   ]
+  },
+  {
+   "名字": "duplicate unit rows are both kept",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "a (deps: none): x\na (deps: none): y"
+   ],
+   "預期": [
+    {
+     "name": "a",
+     "meta": "deps: none",
+     "deps": [],
+     "desc": "x"
+    },
+    {
+     "name": "a",
+     "meta": "deps: none",
+     "deps": [],
+     "desc": "y"
+    }
+   ]
+  },
+  {
+   "名字": "CRLF line endings handled by strip",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "a (m): x\r\nb (m): y"
+   ],
+   "預期": [
+    {
+     "name": "a",
+     "meta": "m",
+     "deps": [],
+     "desc": "x"
+    },
+    {
+     "name": "b",
+     "meta": "m",
+     "deps": [],
+     "desc": "y"
+    }
+   ]
+  },
+  {
+   "名字": "line order preserved and unknown deps kept unvalidated",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "b (deps: zz): B\na (deps: b): A"
+   ],
+   "預期": [
+    {
+     "name": "b",
+     "meta": "deps: zz",
+     "deps": [
+      "zz"
+     ],
+     "desc": "B"
+    },
+    {
+     "name": "a",
+     "meta": "deps: b",
+     "deps": [
+      "b"
+     ],
+     "desc": "A"
+    }
+   ]
+  },
+  {
+   "名字": "row with empty description is skipped",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "x (lang: py):\n1. y (deps: none): Y"
+   ],
+   "預期": [
+    {
+     "name": "y",
+     "meta": "deps: none",
+     "deps": [],
+     "desc": "Y"
+    }
+   ]
+  }
+ ]
+}

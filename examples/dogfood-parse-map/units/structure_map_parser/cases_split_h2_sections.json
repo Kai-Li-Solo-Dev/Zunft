@@ -1,0 +1,163 @@
+{
+ "函式": "split_h2_sections",
+ "題": [
+  {
+   "名字": "empty string yields empty dict",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "intro ignored, multi-line body joined and stripped, empty trailing section",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "intro\n## A\nline1\nline2\n\n## B\n"
+   ],
+   "預期": {
+    "A": "line1\nline2",
+    "B": ""
+   }
+  },
+  {
+   "名字": "repeated title: later body replaces earlier",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "## A\nx\n## A\ny"
+   ],
+   "預期": {
+    "A": "y"
+   }
+  },
+  {
+   "名字": "level-3 heading is not a section",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "### A\nx"
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "missing space after ## is not a heading",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "##A\nx"
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "bare ## line is not a heading",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "##\nx"
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "indented ## is not a heading",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    " ## A\nx"
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "## in middle of line is not a heading",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "x ## A\ny"
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "text without any heading yields empty dict",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "intro text\nmore"
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "title and body are stripped",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "##   Title  \n  body  "
+   ],
+   "預期": {
+    "Title": "body"
+   }
+  },
+  {
+   "名字": "heading as last line without newline gives empty body",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "## A"
+   ],
+   "預期": {
+    "A": ""
+   }
+  },
+  {
+   "名字": "level-3 heading inside body stays part of body",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "## A\n### sub\nx"
+   ],
+   "預期": {
+    "A": "### sub\nx"
+   }
+  },
+  {
+   "名字": "CRLF line endings removed by strip",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "## A\r\nx\r\n"
+   ],
+   "預期": {
+    "A": "x"
+   }
+  },
+  {
+   "名字": "four bilingual sections split in order",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "## 1. Reference\nr\n## 2. Current\nc\n## 3. Target\nt\n## 4. Units\n1. a (deps: none): A\n2. b (deps: a): B"
+   ],
+   "預期": {
+    "1. Reference": "r",
+    "2. Current": "c",
+    "3. Target": "t",
+    "4. Units": "1. a (deps: none): A\n2. b (deps: a): B"
+   }
+  }
+ ]
+}

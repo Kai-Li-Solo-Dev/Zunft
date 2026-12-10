@@ -1,0 +1,142 @@
+{
+ "函式": "unread_errors",
+ "題": [
+  {
+   "名字": "empty matched dict yields no errors",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": []
+  },
+  {
+   "名字": "參考 contains 沒讀, 現在 clean",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參考": "沒讀",
+     "現在": "ok"
+    }
+   ],
+   "預期": [
+    "結構圖.md「參考」段落仍含「沒讀」，必須實際讀過才能開工"
+   ]
+  },
+  {
+   "名字": "both keys flagged, ordered 參考 then 現在, one error per key even with both markers",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參考": "TODO: unread",
+     "現在": "沒讀 TODO: unread"
+    }
+   ],
+   "預期": [
+    "結構圖.md「參考」段落仍含「沒讀」，必須實際讀過才能開工",
+    "結構圖.md「現在」段落仍含「沒讀」，必須實際讀過才能開工"
+   ]
+  },
+  {
+   "名字": "non-checked key 合我們需要 with 沒讀 is ignored",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "合我們需要": "沒讀"
+    }
+   ],
+   "預期": []
+  },
+  {
+   "名字": "non-checked key 拆成的單元 with TODO: unread is ignored",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參考": "r",
+     "現在": "c",
+     "拆成的單元": "TODO: unread"
+    }
+   ],
+   "預期": []
+  },
+  {
+   "名字": "only 現在 present and flagged (參考 absent key skipped)",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "現在": "still 沒讀 here"
+    }
+   ],
+   "預期": [
+    "結構圖.md「現在」段落仍含「沒讀」，必須實際讀過才能開工"
+   ]
+  },
+  {
+   "名字": "both keys present and clean",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參考": "read everything",
+     "現在": "current layout"
+    }
+   ],
+   "預期": []
+  },
+  {
+   "名字": "TODO: unread marker is case-sensitive (lowercase does not match)",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參考": "todo: unread",
+     "現在": "TODO unread"
+    }
+   ],
+   "預期": []
+  },
+  {
+   "名字": "TODO: unread embedded mid-text in 參考 is detected",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參考": "layer a\nTODO: unread later\nlayer b",
+     "現在": "c"
+    }
+   ],
+   "預期": [
+    "結構圖.md「參考」段落仍含「沒讀」，必須實際讀過才能開工"
+   ]
+  },
+  {
+   "名字": "multiple occurrences of 沒讀 still produce only one error for the key",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "參考": "ok",
+     "現在": "沒讀 沒讀 沒讀"
+    }
+   ],
+   "預期": [
+    "結構圖.md「現在」段落仍含「沒讀」，必須實際讀過才能開工"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,239 @@
+{
+ "函式": "unknown_dep_errors",
+ "題": [
+  {
+   "名字": "empty units list yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "design example: one unknown dep, known dep ignored",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "x",
+       "b"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元「a」依賴未知的單元「x」"
+   ]
+  },
+  {
+   "名字": "all deps declared yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "name": "c",
+      "deps": [
+       "a",
+       "b"
+      ]
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "units with no deps at all yield no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "name_note": "",
+   "名字": "dep declared later in list still counts as declared",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "c"
+      ]
+     },
+     {
+      "name": "c",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "self dependency is declared so not unknown",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "multiple unknowns preserve unit order then dep order",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "x",
+       "y"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [
+       "z",
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元「a」依賴未知的單元「x」",
+    "結構圖.md 單元「a」依賴未知的單元「y」",
+    "結構圖.md 單元「b」依賴未知的單元「z」"
+   ]
+  },
+  {
+   "名字": "repeated unknown dep is reported each time",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "x",
+       "x"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元「a」依賴未知的單元「x」",
+    "結構圖.md 單元「a」依賴未知的單元「x」"
+   ]
+  },
+  {
+   "名字": "name matching is case-sensitive",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "A"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元「a」依賴未知的單元「A」"
+   ]
+  },
+  {
+   "名字": "same unknown dep from two units reported per unit",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "q"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [
+       "q"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元「a」依賴未知的單元「q」",
+    "結構圖.md 單元「b」依賴未知的單元「q」"
+   ]
+  },
+  {
+   "名字": "chinese unit names",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "核心",
+      "deps": [
+       "解析器"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元「核心」依賴未知的單元「解析器」"
+   ]
+  }
+ ]
+}

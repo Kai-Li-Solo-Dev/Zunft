@@ -1,0 +1,23 @@
+{
+  "case": "zunft-parse-map: rebuild parse_structure_map as a pure unit (CC <= 6) and unify template-placeholder checking",
+  "method": "real_run",
+  "expected": {
+    "units_built": 1,
+    "parse_structure_map_cc_under_6": true,
+    "all_existing_callers_and_fuzz_pass": true,
+    "ok": true
+  },
+  "actual": {
+    "units_built": 1,
+    "parse_structure_map_cc_under_6": true,
+    "all_existing_callers_and_fuzz_pass": true,
+    "ok": true
+  },
+  "evidence": {
+    "zunft_pr": "#84",
+    "parse_structure_map_cc": "30 -> 1 (13 pure functions all <= 6 paths, verified by ruff C901)",
+    "tests": "341 passed, 1 skipped on main (6/6 CI jobs green)",
+    "overall_auditor_gate1": "14.6s FLAG (0 BLOCKs): caught 3 contract gaps before KP1",
+    "overall_auditor_gate2": "34.0s FLAG (0 BLOCKs): caught real UNIT_ROW_RE optional-prefix regression missed by unit tests and 12B audit; fixed via architect --only parse_unit_line"
+  }
+}

@@ -1,0 +1,299 @@
+{
+ "函式": "match_required_sections",
+ "題": [
+  {
+   "名字": "empty dict yields all four missing-section errors in REQUIRED_SECTIONS order",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": {
+    "matched": {},
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 1. Reference Structure / 參考的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 2. Current Structure / 現在的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 3. Target Structure / 合我們需要的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 4. Units / 拆成的單元」"
+    ]
+   }
+  },
+  {
+   "名字": "english titles matched case-insensitively (CURRENT uppercase)",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "1. Reference": "r",
+     "2. CURRENT": "c",
+     "3. Target": "t",
+     "4. Units": "u"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "u"
+    },
+    "errors": []
+   }
+  },
+  {
+   "名字": "chinese keyword titles matched",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "1. 參考的結構": "r",
+     "2. 現在的結構": "c",
+     "3. 合我們需要的結構": "t",
+     "4. 拆成的單元": "u"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "u"
+    },
+    "errors": []
+   }
+  },
+  {
+   "名字": "full bilingual labels as titles matched",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "1. Reference Structure / 參考的結構": "r",
+     "2. Current Structure / 現在的結構": "c",
+     "3. Target Structure / 合我們需要的結構": "t",
+     "4. Units / 拆成的單元": "u"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "u"
+    },
+    "errors": []
+   }
+  },
+  {
+   "名字": "alternate keywords desired and modules; empty reference body reports error",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "1. Reference": "",
+     "現在": "c",
+     "desired": "t",
+     "modules": "u"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "u"
+    },
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 1. Reference Structure / 參考的結構」"
+    ]
+   }
+  },
+  {
+   "名字": "first matching title in iteration order wins; empty-string title ignored",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "": "x",
+     "Reference A": "first",
+     "reference B": "second",
+     "current": "c",
+     "target": "t",
+     "units": "u"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "first",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "u"
+    },
+    "errors": []
+   }
+  },
+  {
+   "名字": "first matching title has empty body: no fallback to later non-empty title",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "Reference A": "",
+     "Reference B": "second",
+     "Current": "c",
+     "Target": "t",
+     "Units": "u"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "u"
+    },
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 1. Reference Structure / 參考的結構」"
+    ]
+   }
+  },
+  {
+   "名字": "whitespace-only body treated as empty",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "Reference": "r",
+     "Current": "  \n\t ",
+     "Target": "t",
+     "Units": "u"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "r",
+     "合我們需要": "t",
+     "拆成的單元": "u"
+    },
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 2. Current Structure / 現在的結構」"
+    ]
+   }
+  },
+  {
+   "名字": "body is stored stripped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "Reference": "  r  \n",
+     "Current": "\nc",
+     "Target": "t ",
+     "Units": "\n u \n"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t",
+     "拆成的單元": "u"
+    },
+    "errors": []
+   }
+  },
+  {
+   "名字": "only non-matching titles yields all four errors",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "Title": "structure_map_parser",
+     "Notes": "n"
+    }
+   ],
+   "預期": {
+    "matched": {},
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 1. Reference Structure / 參考的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 2. Current Structure / 現在的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 3. Target Structure / 合我們需要的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 4. Units / 拆成的單元」"
+    ]
+   }
+  },
+  {
+   "名字": "single title containing every keyword satisfies all sections",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "reference current target units": "x"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "x",
+     "現在": "x",
+     "合我們需要": "x",
+     "拆成的單元": "x"
+    },
+    "errors": []
+   }
+  },
+  {
+   "名字": "only units section missing reports only units error",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "Reference": "r",
+     "Current": "c",
+     "Target": "t"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "r",
+     "現在": "c",
+     "合我們需要": "t"
+    },
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 4. Units / 拆成的單元」"
+    ]
+   }
+  },
+  {
+   "名字": "multiple missing sections reported in required order",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "UNITS": "u",
+     "REFERENCE": "r"
+    }
+   ],
+   "預期": {
+    "matched": {
+     "參考": "r",
+     "拆成的單元": "u"
+    },
+    "errors": [
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 2. Current Structure / 現在的結構」",
+     "結構圖.md / structure_map.md 缺少或空白段落：「## 3. Target Structure / 合我們需要的結構」"
+    ]
+   }
+  }
+ ]
+}

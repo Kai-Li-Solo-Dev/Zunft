@@ -1,0 +1,280 @@
+{
+ "函式": "cycle_errors",
+ "題": [
+  {
+   "名字": "empty units list yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "acyclic chain yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "self loop is a cycle",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元依賴出現循環（涉及「a」）"
+   ]
+  },
+  {
+   "名字": "unknown dep excluded from graph, no cycle",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "zzz"
+      ]
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "two-node cycle reports first node",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元依賴出現循環（涉及「a」）"
+   ]
+  },
+  {
+   "名字": "three-node cycle reports first node",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [
+       "c"
+      ]
+     },
+     {
+      "name": "c",
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元依賴出現循環（涉及「a」）"
+   ]
+  },
+  {
+   "名字": "self loop on later unit after acyclic unit",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": [
+       "b"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元依賴出現循環（涉及「b」）"
+   ]
+  },
+  {
+   "名字": "diamond DAG yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "name": "c",
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "name": "d",
+      "deps": [
+       "b",
+       "c"
+      ]
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "later duplicate without deps overwrites earlier self loop",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "name": "a",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "later duplicate with self loop overwrites earlier acyclic",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元依賴出現循環（涉及「a」）"
+   ]
+  },
+  {
+   "名字": "unknown dep mixed with known acyclic dep",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b",
+       "ghost"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [
+       "ghost"
+      ]
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "single cycle error even with extra unknown deps",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b",
+       "x"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [
+       "a",
+       "y"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元依賴出現循環（涉及「a」）"
+   ]
+  }
+ ]
+}
