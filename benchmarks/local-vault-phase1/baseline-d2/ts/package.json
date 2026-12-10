@@ -1,0 +1,11 @@
+{
+  "name": "notes-engine-ts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Vault graph, search and CLI layer for the notes engine (Node 22, no dependencies)",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "cli": "node --experimental-strip-types src/cli.ts"
+  }
+}
