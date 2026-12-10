@@ -31,3 +31,31 @@ def test_bare_flag_without_req_still_marks_invalid_flag():
     v = kp_audit_pack.parse_audit_verdict("Something feels off.\nVERDICT: FLAG", req_ids=["1"])
     assert v["verdict"] == "FLAG"
     assert v["invalid_flag"] is True
+
+
+def test_check_design_without_bwrap_stops_with_clear_message(tmp_path, monkeypatch):
+    """The path users hit: check-design runs the KP2a precheck through agent_entry.execute_bash.
+    Without bwrap it must stop with the install message, not a FileNotFoundError traceback,
+    and must not run anything outside the sandbox."""
+    import shutil
+    from pathlib import Path
+
+    import pytest
+
+    from zunft.pipeline import keypoints
+    from zunft.sandbox import agent_entry
+
+    src = Path(__file__).resolve().parents[1] / "examples" / "dogfood-precheck"
+    product = tmp_path / "product"
+    shutil.copytree(src, product)
+    unit = product / "units" / "python_param_types"
+
+    real_which = shutil.which
+    monkeypatch.setattr(agent_entry.shutil, "which", lambda name, *a, **k: None if name == "bwrap" else real_which(name, *a, **k))
+
+    def no_unsandboxed_run(*args, **kwargs):
+        raise AssertionError("a case was run without the sandbox")
+
+    monkeypatch.setattr(agent_entry.subprocess, "run", no_unsandboxed_run)
+    with pytest.raises(ValueError, match=r"bwrap \(bubblewrap\) not found"):
+        keypoints.check_design(unit)

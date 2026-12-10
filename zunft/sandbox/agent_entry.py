@@ -140,10 +140,19 @@ def box_args(folder, command):
     return args
 
 
+BWRAP_MISSING = (
+    "bwrap (bubblewrap) not found: KP2a precheck and KP3/KP4 run every case inside a bwrap sandbox, "
+    "and Zunft will not run them unsandboxed. Install bubblewrap (`sudo apt install bubblewrap` or "
+    "`sudo pacman -S bubblewrap`); on macOS or Windows use Linux or WSL2. Check with `zunft doctor`."
+)
+
+
 def execute_bash(command, folder):
-    """跑一行指令，回 (給 Bolt 的字, 給紀錄的事實)。"""
+    """跑一行指令，回 (給 Bolt 的字, 給紀錄的事實)。沒有 bwrap 就停（ValueError），不在沙盒外跑。"""
     if not command.strip():
         return "the command is empty", {"結束碼": None, "印出字數": 0, "切掉": False, "秒": 0}
+    if shutil.which("bwrap") is None:
+        raise ValueError(BWRAP_MISSING)
     start = time.time()
     try:
         p = subprocess.run(box_args(folder, command), capture_output=True, text=True, timeout=SECONDS)
