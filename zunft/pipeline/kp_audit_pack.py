@@ -111,11 +111,12 @@ def parse_audit_verdict(raw_text, req_ids=None):
                 else:
                     missing_reqs.append(rid)
 
+        raw_verdict = verdict
         if flagged_reqs:
             verdict = "FLAG"
         elif verdict == "PASS" and missing_reqs:
             verdict = "FLAG"
-        if verdict == "FLAG" and not cited_any:
+        if raw_verdict == "FLAG" and not cited_any:
             invalid_flag = True
 
     return {

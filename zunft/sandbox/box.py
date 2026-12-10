@@ -69,6 +69,13 @@ def run_full(code, func, front, inputs, env=None, env_change=None, timeout=10, i
                       "command": command}, ensure_ascii=False)
     try:
         p = subprocess.run(box_args(), input=job, capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError:
+        return "", [{
+            "broken": (
+                "bwrap (bubblewrap) not found — required for sandboxed KP2a/KP3/KP4 execution on Linux "
+                "(install `bubblewrap`, or run in WSL2/Linux on macOS/Windows)"
+            )
+        }]
     except subprocess.TimeoutExpired:
         return "", [{"stopped": timeout}]
     lines = p.stdout.strip().splitlines()
