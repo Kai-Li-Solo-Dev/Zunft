@@ -6,6 +6,8 @@
 > "Used by" comes from a static scan of imports and script names. Product code is disposable; **this harness is not**, so this map is meant to be read.
 > 「被誰使用」是靜態掃描 import 和腳本檔名的結果。產品程式碼可以丟，**harness 不能丟**，所以這份地圖是要讓人讀懂的。
 
+**Moved so far / 已搬移：** batch 1 (✅ below) — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`. Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
+
 **Status / 狀態**
 - **core**: on the main KP1→KP4 path / 主要產線上
 - **support**: CLI, config, board, reports / CLI、設定、看板、報告
@@ -52,18 +54,18 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 | `送.sh` | Sends one function card to the Builder, runs tests, records the run | 把一張函式卡送給 Builder、跑測試、記錄結果 | `server.py` | core | Phase 4: → `pipeline/send.py` |
 | `寫_code_direct.py` | Builder: one direct model call per function, then `考.py` | Builder：每個函式一次直接呼叫模型，再交給 `考.py` | `送.sh` | core | → `pipeline/builder_direct.py` |
 | `direct_code_pack.py` | Builds Builder messages, strips code fences, picks upstream signatures | 組 Builder 訊息、去掉程式碼框、挑上游函式簽名 | `寫_code_direct.py`, `kp_design.py` | core | move |
-| `command_backend.py` | Runs `mode = "command"` subscription CLIs in an empty temp dir | 在空暫存目錄執行訂閱制 CLI（`mode = "command"`） | `audit_kp.py`, `寫_*_direct.py`, `zunft_doctor.py` | core | move |
+| `command_backend.py` → **`zunft/command_backend.py`** ✅ | Runs `mode = "command"` subscription CLIs in an empty temp dir | 在空暫存目錄執行訂閱制 CLI（`mode = "command"`） | `audit_kp.py`, `寫_*_direct.py`, `zunft_doctor.py` | core | move |
 | `考.py` | Runs a function against its test cases inside the sandbox | 在沙箱裡拿測試案例考一個函式 | `送.sh`, `寫_code_direct.py`, `kp_*`, `server.py` | core | → `pipeline/exam.py` |
 | `函式清單.py` | Locks the function list of a unit; rejects silent renames | 鎖定單元的函式清單，擋下偷偷改名 | `送.sh`, `kp_*`, `server.py` | core | → `pipeline/function_list.py` |
 | `已有的函式.py` | Supplies already-passed functions so a new one can call them | 提供已通過的函式，讓新函式可以呼叫 | `送.sh`, `考.py`, `kp_*`, `server.py` | core | → `pipeline/passed_functions.py` |
 | `看設計.py` | "Mirror" printed to the Architect after `design.md` is written | Architect 寫完設計後印給它看的「鏡子」 | `server.py` | core | → `pipeline/design_mirror.py` |
 | `assemble_py.py` | Assembles passed functions into the final module | 把通過的函式組成最終模組 | `server.py` | core | move |
-| `cost_log.py` | Token/cost ledger (`usage.jsonl`) and `zunft cost` | Token 與成本帳本、`zunft cost` | `server.py`, `audit_kp.py`, `寫_*_direct.py` | support | move |
+| `cost_log.py` → **`zunft/cost_log.py`** ✅ | Token/cost ledger (`usage.jsonl`) and `zunft cost` | Token 與成本帳本、`zunft cost` | `server.py`, `audit_kp.py`, `寫_*_direct.py` | support | move |
 | `harness_status.py` | Pure logic: unit stages, error ownership, focus unit | 純邏輯：單元階段、錯誤歸屬、焦點單元 | `status_io.py` | support | move |
 | `status_io.py` | Reads product/unit files and feeds `harness_status.py` | 讀產品與單元檔案，交給 `harness_status.py` | `server.py`, `board_server.py`, `zunft_doctor.py` | support | move |
 | `board_server.py`, `board.html` | Zunft Board web server and UI | Zunft 看板的伺服器與網頁 | `server.py` | support | move |
-| `zunft_config.py` | Loads `zunft.toml` + `ZUNFT_*` env vars | 讀 `zunft.toml` 和環境變數 | many / 很多 | support | move |
-| `zunft_paths.py` | Resolves English/Chinese project file names | 解析中英文專案檔名 | many / 很多 | support | move |
+| `zunft_config.py` → **`zunft/config.py`** ✅ | Loads `zunft.toml` + `ZUNFT_*` env vars | 讀 `zunft.toml` 和環境變數 | many / 很多 | support | move |
+| `zunft_paths.py` → **`zunft/paths.py`** ✅ | Resolves English/Chinese project file names | 解析中英文專案檔名 | many / 很多 | support | move |
 | `zunft_doctor.py`, `zunft_init.py`, `zunft_rules.py` | `doctor`, `init-product/unit`, `rules` commands | `doctor`、`init-*`、`rules` 指令 | `server.py` | support | move |
 
 ## `tools/judge1/core/` — sandbox and measurement / 沙箱與測量

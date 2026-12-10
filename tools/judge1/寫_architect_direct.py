@@ -19,11 +19,11 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "core"))
 
 import arch_structured  # noqa: E402
-import command_backend  # noqa: E402
-import cost_log  # noqa: E402
+from zunft import command_backend  # noqa: E402
+from zunft import cost_log  # noqa: E402
 import design_patcher  # noqa: E402
-import zunft_config  # noqa: E402
-import zunft_paths  # noqa: E402
+from zunft import config as zunft_config  # noqa: E402
+from zunft import paths as zunft_paths  # noqa: E402
 import 函式清單  # noqa: E402
 import 已有的函式  # noqa: E402
 import 關鍵點 as KP  # noqa: E402

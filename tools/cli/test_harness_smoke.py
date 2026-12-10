@@ -24,6 +24,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TOOLS = REPO_ROOT / "tools"
+PACKAGE = REPO_ROOT / "zunft"
 CLI_BIN = TOOLS / "cli" / "bin" / "zunft"
 
 sys.path.insert(0, str(TOOLS / "cli"))
@@ -33,7 +34,7 @@ CLI_SCRIPTS = [TOOLS / "cli" / "bin" / "zunft", TOOLS / "cli" / "bin" / "harness
 
 
 def _python_sources() -> list[Path]:
-    files = [p for p in TOOLS.rglob("*.py") if "__pycache__" not in p.parts]
+    files = [p for p in (*TOOLS.rglob("*.py"), *PACKAGE.rglob("*.py")) if "__pycache__" not in p.parts]
     files += [p for p in CLI_SCRIPTS if p.exists()]
     return sorted(files)
 
@@ -62,6 +63,38 @@ def _optional_import_nodes(tree: ast.AST) -> set[int]:
                     if isinstance(inner, (ast.Import, ast.ImportFrom)):
                         optional.add(id(inner))
     return optional
+
+
+def _package_imports(path: Path) -> list[tuple[int, str]]:
+    """`from zunft[.sub] import name` / `import zunft.sub` targets, as dotted module paths."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module and node.module.split(".")[0] == "zunft":
+            found += [(node.lineno, f"{node.module}.{a.name}") for a in node.names]
+        elif isinstance(node, ast.Import):
+            found += [(node.lineno, a.name) for a in node.names if a.name.split(".")[0] == "zunft"]
+    return found
+
+
+def _module_exists(dotted: str) -> bool:
+    base = REPO_ROOT.joinpath(*dotted.split("."))
+    parent = base.parent
+    return (
+        base.with_suffix(".py").exists()
+        or (base / "__init__.py").exists()
+        or parent.with_suffix(".py").exists()  # `from zunft.x import some_name`
+        or dotted == "zunft"
+    )
+
+
+def test_package_imports_point_at_real_modules() -> None:
+    missing = []
+    for path in _python_sources():
+        for lineno, dotted in _package_imports(path):
+            if not _module_exists(dotted):
+                missing.append(f"{path.relative_to(REPO_ROOT)}:{lineno} imports '{dotted}'")
+    assert not missing, "Imports of missing zunft modules:\n" + "\n".join(missing)
 
 
 def _top_level_imports(path: Path) -> list[tuple[int, str]]:
@@ -99,7 +132,7 @@ def test_all_imports_resolve() -> None:
     for path in _python_sources():
         rel = path.relative_to(REPO_ROOT).as_posix()
         for lineno, name in _top_level_imports(path):
-            if name in local or name in stdlib or name == "__future__" or name in DEV_DEPENDENCIES:
+            if name in local or name in stdlib or name in {"__future__", "zunft"} or name in DEV_DEPENDENCIES:
                 continue
             if (rel, name) in KNOWN_LEGACY_IMPORTS:
                 continue
@@ -113,8 +146,8 @@ SCRIPT_REF = re.compile(r"""["']([^"'\s/{}]+\.(?:py|sh))["']""")
 
 
 def test_scripts_run_by_name_exist() -> None:
-    """Scripts that the CLI and 送.sh launch by file name must exist under tools/."""
-    existing = {p.name for p in TOOLS.rglob("*") if p.is_file()}
+    """Scripts that the CLI and 送.sh launch by file name must exist under tools/ or zunft/."""
+    existing = {p.name for root in (TOOLS, PACKAGE) for p in root.rglob("*") if p.is_file()}
     launchers = [TOOLS / "cli" / "server.py", TOOLS / "judge1" / "送.sh"]
     # Names that are created at run time, not shipped with the harness.
     generated = {"寫_code.py", "假的.py", "inner.py", "f.py", "x.py", "examples.py", "md_input.py"}

@@ -25,7 +25,7 @@ for _p in (str(HERE), str(HERE / "core")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import zunft_config  # noqa: E402
+from zunft import config as zunft_config  # noqa: E402
 BIN = Path(zunft_config.find_cli_bin())
 
 import 關鍵點 as KP  # noqa: E402
@@ -258,7 +258,7 @@ def test_mock_http_code_direct_and_architect_direct(monkeypatch):
 
 
 def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
-    import zunft_config
+    from zunft import config as zunft_config
     import 外面
 
     # 1. ZUNFT_CONFIG 指到不存在的檔 → Fail-Closed
@@ -339,7 +339,7 @@ def test_init_product_and_unit_idempotent_and_pass_kp1(tmp_path, monkeypatch):
 
 
 def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
-    import zunft_config
+    from zunft import config as zunft_config
     import zunft_doctor
 
     # 1. 未設 zunft.toml 且系統語系不在支援清單（如 ja_JP / 未設）→ 預設英文
@@ -454,7 +454,7 @@ def test_fuzz_case_contract_check(fn_name, cases):
 
 
 def test_design_patcher_preserves_requirement_coverage_and_audit_en_and_cmd_cost(tmp_path):
-    import cost_log
+    from zunft import cost_log
 
     # 1. --only targeting the LAST function must NOT drop trailing ## Requirement Coverage
     orig_with_cov = (

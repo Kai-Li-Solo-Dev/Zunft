@@ -101,7 +101,7 @@ def covered(design):
 def look(folder_text):
     """回要印的整份字。"""
     folder = Path(folder_text).expanduser()
-    import zunft_paths
+    from zunft import paths as zunft_paths
     design_path = zunft_paths.find_design(folder)
     if not design_path.exists():
         return "{} 還沒有 設計.md。".format(folder)

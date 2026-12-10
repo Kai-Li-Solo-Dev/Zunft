@@ -13,7 +13,7 @@ for _p in (str(HERE), str(HERE / "core")):
         sys.path.insert(0, _p)
 
 import audit_kp  # noqa: E402
-import command_backend  # noqa: E402
+from zunft import command_backend  # noqa: E402
 import zunft_doctor  # noqa: E402
 import 寫_architect_direct  # noqa: E402
 import 寫_code_direct  # noqa: E402

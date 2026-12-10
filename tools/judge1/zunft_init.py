@@ -57,7 +57,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
     """初始化一個 Zunft 標準產品資料夾（依語系建立英文或中文骨架 + AGENTS.md + product_guard）。"""
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
-    import zunft_config  # noqa: E402
+    from zunft import config as zunft_config  # noqa: E402
     lang = zunft_config.get_lang()
     repo = Path(folder_str).expanduser().resolve()
     repo.mkdir(parents=True, exist_ok=True)
@@ -148,7 +148,7 @@ def init_unit(folder_str: str, language: str = "python") -> dict[str, Any]:
     """初始化一個標準單元資料夾（英文或中文骨架），開箱即過 KP1。"""
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
-    import zunft_config  # noqa: E402
+    from zunft import config as zunft_config  # noqa: E402
     lang = zunft_config.get_lang()
     unit = Path(folder_str).expanduser().resolve()
     unit.mkdir(parents=True, exist_ok=True)
@@ -223,7 +223,7 @@ def init_unit(folder_str: str, language: str = "python") -> dict[str, Any]:
 def format_result(title: str, res: dict[str, Any]) -> str:
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
-    import zunft_config  # noqa: E402
+    from zunft import config as zunft_config  # noqa: E402
     lang = res.get("lang") or zunft_config.get_lang()
     target = res.get("repo") or res.get("unit") or ""
     lines = [f"{title}: {target}"]

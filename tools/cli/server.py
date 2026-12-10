@@ -11,10 +11,18 @@
 試法：printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 server.py
 """
 import json
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Transitional (#15 phase 2): the harness is moving from tools/ into the `zunft` package.
+# Make the package importable here and in every subprocess, whether running from a source
+# checkout (tools/ -> repo root) or an installed wheel (zunft_runtime/ -> site-packages).
+_ZUNFT_ROOT = Path(__file__).resolve().parents[2]
+if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists() and str(_ZUNFT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ZUNFT_ROOT))
+    os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(_ZUNFT_ROOT), os.environ.get("PYTHONPATH", "")) if p)
 import fact_report as 事實報告   # noqa: E402
 
 
@@ -64,7 +72,7 @@ def design_section(folder, name):
     j1_dir = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1_dir not in sys.path:
         sys.path.insert(0, j1_dir)
-    import zunft_paths
+    from zunft import paths as zunft_paths
     path = zunft_paths.find_design(Path(folder))
     if not path.exists():
         return ""
@@ -461,7 +469,7 @@ def run_cost(arguments):
     jdir = str(Path(__file__).resolve().parent.parent / "judge1")
     if jdir not in sys.path:
         sys.path.insert(0, jdir)
-    import cost_log
+    from zunft import cost_log
     folder = str(arguments.get("folder") or ".").strip() or "."
     summary = cost_log.summarize_cost(folder)
     return cost_log.format_cost_report(summary)
@@ -515,7 +523,7 @@ def run_build_unit(arguments):
     core_out = "\n".join(core_lines) if core_lines else "無需重建的函式（全已過線）"
 
     # 4. 記錄通過函式的設計快照（防設計改後未重送）
-    import zunft_paths
+    from zunft import paths as zunft_paths
     parsed = kp.parse_design_md(zunft_paths.find_design(folder).read_text(encoding="utf-8"), strict=False)
     record_path = folder / SENT_DESIGN
     sent = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else {}
@@ -683,7 +691,7 @@ def run_lang_tool(arguments):
     j1 = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1 not in sys.path:
         sys.path.insert(0, j1)
-    import zunft_config  # noqa: E402
+    from zunft import config as zunft_config  # noqa: E402
     wanted = str(arguments.get("lang") or "").strip()
     if not wanted:
         cur = zunft_config.get_lang()
@@ -708,7 +716,7 @@ def run_rules_tool(arguments):
     j1 = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1 not in sys.path:
         sys.path.insert(0, j1)
-    import zunft_config  # noqa: E402
+    from zunft import config as zunft_config  # noqa: E402
     import zunft_rules  # noqa: E402
     raw = str(arguments.get("options") or "").strip()
     parts = shlex.split(raw) if raw else []

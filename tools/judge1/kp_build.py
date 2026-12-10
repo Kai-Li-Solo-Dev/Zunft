@@ -120,7 +120,7 @@ def list_needs_rebuild(folder, only_fns=None):
     """增量建置判斷（KP3）：回傳真正需要寫碼／重寫的函式清單。
     只重建：未通過、超線、或自身 prompt/cases 確實變動的函式；不因文字提及上游函式名就盲目連鎖重寫未變動函式。"""
     folder = Path(folder).expanduser().resolve()
-    import zunft_paths
+    from zunft import paths as zunft_paths
     parsed = parse_design_md(zunft_paths.find_design(folder).read_text(encoding="utf-8"), strict=False)
     all_fns = [f["name"] for f in parsed["functions"]]
     only_set = set(only_fns) if only_fns else None
@@ -202,7 +202,7 @@ def check_single_send(prompt_path, cases_path):
     if not fn_name:
         raise ValueError(f"{cfile.name} 缺少「函式」欄位")
 
-    import zunft_paths
+    from zunft import paths as zunft_paths
     design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
         raise ValueError(f"缺少 {design_path}")
@@ -260,7 +260,7 @@ def check_ready_to_build(folder):
             errors.append(f"[{one.name}] 函式 {fn_name} 簡單分數超線（{beyond_txt}），未通過報告禁止組裝成品")
 
         sent_file = one / "設計_送出時.json"
-        import zunft_paths
+        from zunft import paths as zunft_paths
         design_file = zunft_paths.find_design(one)
         if sent_file.is_file() and design_file.is_file():
             sent_map = json.loads(sent_file.read_text(encoding="utf-8"))

@@ -9,7 +9,6 @@
 """
 import json
 import os
-import sys
 from pathlib import Path
 
 SETTING = Path(__file__).resolve().parent / "外面.json"   # 使用者自己的設定，跟模型卡一樣在 harness 裡改
@@ -23,10 +22,7 @@ def where():
             raise ValueError("外面：ZUNFT_DATA_DIR 指向的不是存在的資料夾：" + str(folder))
         return folder
     try:
-        jdir = str(Path(__file__).resolve().parent.parent)
-        if jdir not in sys.path:
-            sys.path.insert(0, jdir)
-        import zunft_config  # noqa: E402
+        from zunft import config as zunft_config  # noqa: E402
         cfg_dir = zunft_config.get_data_dir()
         if cfg_dir is not None:
             if not cfg_dir.is_dir():

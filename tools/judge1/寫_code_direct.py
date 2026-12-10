@@ -22,10 +22,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "core"))
 
-import command_backend  # noqa: E402
-import cost_log  # noqa: E402
+from zunft import command_backend  # noqa: E402
+from zunft import cost_log  # noqa: E402
 import direct_code_pack  # noqa: E402
-import zunft_config  # noqa: E402
+from zunft import config as zunft_config  # noqa: E402
 import 外面  # noqa: E402
 import 考  # noqa: E402
 
