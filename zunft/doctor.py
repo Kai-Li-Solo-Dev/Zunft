@@ -134,7 +134,7 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
     repos = status_io.discover_repos(paths)
     missing_guards = [r.name for r in repos if (r / ".git").is_dir() and r.parent.name == "products" and not status_io._has_guard_hook(r)]
     if missing_guards:
-        checks.append(_check("product_guard", "WARN", _t(lang, f"Missing product_guard hook: {', '.join(missing_guards)}", f"缺少 product_guard hook：{', '.join(missing_guards)}"), _t(lang, "Run `zunft init-product <repo>` to install product_guard", "請在產品 repo 執行 zunft init-product 或安裝 product_guard")))
+        checks.append(_check("product_guard", "WARN", _t(lang, f"Missing or broken product_guard hook (not installed, or its guard.py no longer exists): {', '.join(missing_guards)}. Fix: zunft init-product <repo>", f"缺少 product_guard hook：{', '.join(missing_guards)}"), _t(lang, "Run `zunft init-product <repo>` to install product_guard", "請在產品 repo 執行 zunft init-product 或安裝 product_guard")))
     else:
         checks.append(_check("product_guard", "OK", _t(lang, f"Checked {len(repos)} product repo(s), all guarded", f"已檢查 {len(repos)} 個產品庫，無缺漏")))
 

@@ -436,3 +436,57 @@ def test_hook_skips_symbolic_ref_updates_such_as_git_init(tmp_path):
         text=True,
     )
     assert res.returncode == 0, res.stderr
+
+
+def _hook_target(repo: Path) -> str:
+    from zunft import status_io  # noqa: E402
+    hook = repo / ".git" / "hooks" / "reference-transaction"
+    return str(status_io.hook_guard_path(hook.read_text(encoding="utf-8")))
+
+
+def test_hook_pointing_at_a_missing_guard_is_reported_and_repaired(tmp_path):
+    """A hook whose guard.py was moved or deleted blocks every commit: doctor must not call it guarded,
+    and re-running init-product must repair it (#15)."""
+    from zunft import init_product as zunft_init  # noqa: E402
+    from zunft import status_io  # noqa: E402
+
+    repo = tmp_path / "products" / "app"
+    zunft_init.init_product(str(repo))
+    hook = repo / ".git" / "hooks" / "reference-transaction"
+    gone = tmp_path / "old_harness" / "tools" / "product_guard" / "guard.py"   # never created
+    hook.write_text(f"#!/bin/sh\n# Zunft product_guard hook\nexec {sys.executable} {gone} hook \"$@\"\n", encoding="utf-8")
+
+    assert not status_io._has_guard_hook(repo)
+    res = zunft_init.init_product(str(repo))
+    assert res["guard_hook"].startswith("updated"), res["guard_hook"]
+    assert _hook_target(repo) == str(GUARD)
+    assert status_io._has_guard_hook(repo)
+
+
+def test_init_product_moves_old_shim_hooks_to_the_current_guard(tmp_path):
+    """Hooks still running the forwarding shim (tools/product_guard/guard.py) are repointed, so the shim can go."""
+    from zunft import init_product as zunft_init  # noqa: E402
+    from zunft import status_io  # noqa: E402
+
+    repo = tmp_path / "products" / "app"
+    zunft_init.init_product(str(repo))
+    shim = Path(__file__).resolve().parents[1] / "tools" / "product_guard" / "guard.py"
+    hook = repo / ".git" / "hooks" / "reference-transaction"
+    hook.write_text(f"#!/bin/sh\nexec {sys.executable} {shim} hook \"$@\"\n", encoding="utf-8")
+    assert status_io._has_guard_hook(repo)          # the shim still works today
+
+    res = zunft_init.init_product(str(repo))
+    assert res["guard_hook"].startswith("updated"), res["guard_hook"]
+    assert _hook_target(repo) == str(GUARD)
+    assert zunft_init.init_product(str(repo))["guard_hook"].startswith("installed")   # idempotent afterwards
+
+
+def test_doctor_flags_a_broken_hook(tmp_path):
+    from zunft import doctor, init_product as zunft_init  # noqa: E402
+
+    repo = tmp_path / "products" / "app"
+    zunft_init.init_product(str(repo))
+    hook = repo / ".git" / "hooks" / "reference-transaction"
+    hook.write_text(f"#!/bin/sh\nexec {sys.executable} /nonexistent/guard.py hook \"$@\"\n", encoding="utf-8")
+    text = doctor.format_doctor(doctor.run_doctor([str(repo)]))
+    assert "Missing or broken product_guard hook" in text and "init-product" in text

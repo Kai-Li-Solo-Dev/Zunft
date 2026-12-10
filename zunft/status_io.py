@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -160,12 +161,33 @@ def _scan_product(repo: Path) -> dict:
     return summary
 
 
+def hook_guard_path(text: str) -> Path | None:
+    """The guard.py a product_guard hook command runs, or None if the text is not one."""
+    if " hook" not in text:
+        return None
+    for line in text.splitlines():
+        try:
+            parts = shlex.split(line, comments=True)
+        except ValueError:
+            continue
+        for part in parts:
+            if part.endswith("guard.py"):
+                return Path(part)
+    return None
+
+
+def _guard_runs(text: str) -> bool:
+    """True only if the hook names a guard.py that still exists (a moved or deleted file blocks every commit)."""
+    path = hook_guard_path(text)
+    return path is not None and path.is_file()
+
+
 def _has_guard_hook(repo: Path) -> bool:
     hook_file = repo / ".git" / "hooks" / "reference-transaction"
     if hook_file.is_file() and os.access(hook_file, os.X_OK):
         try:
             txt = hook_file.read_text(encoding="utf-8", errors="ignore")
-            if "guard.py" in txt and " hook" in txt:
+            if _guard_runs(txt):
                 return True
         except Exception:
             pass
@@ -178,7 +200,7 @@ def _has_guard_hook(repo: Path) -> bool:
             ["git", "-C", str(repo), "config", "--get", "hook.harness-product-structure.command"],
             capture_output=True, text=True, timeout=3,
         )
-        if ev.returncode == 0 and ev.stdout.strip() == "reference-transaction" and cmd.returncode == 0 and "guard.py" in cmd.stdout and " hook" in cmd.stdout:
+        if ev.returncode == 0 and ev.stdout.strip() == "reference-transaction" and cmd.returncode == 0 and _guard_runs(cmd.stdout):
             ver = subprocess.run(["git", "--version"], capture_output=True, text=True, timeout=3)
             m = re.search(r"(\d+)\.(\d+)", ver.stdout)
             if m and (int(m.group(1)), int(m.group(2))) >= (2, 54):
@@ -199,7 +221,7 @@ def _doctor_check(repos: list[Path]) -> dict:
         issues.append(HS.classify_error("doctor_env", f"找不到 ruff 靜態檢查工具（{ruff_bin}）", "zunft.toml"))
     for repo in repos:
         if (repo / ".git").is_dir() and repo.parent.name == "products" and not _has_guard_hook(repo):
-            issues.append(HS.classify_error("guard", f"{repo.name} 尚未安裝 product_guard Git hook", f"{repo.name}/.git/hooks"))
+            issues.append(HS.classify_error("guard", f"{repo.name} 沒有可用的 product_guard Git hook（未安裝，或指向的 guard.py 已不存在）；重跑 zunft init-product {repo}", f"{repo.name}/.git/hooks"))
     return {"ok": len(issues) == 0, "issues": issues}
 
 
