@@ -1,6 +1,17 @@
 """看設計的檢查。跑法：cd ~/harness/tools/judge1 && ~/harness/.venv/bin/python -m pytest -q test_看設計.py"""
 
+import re
+
+import pytest
+
 from zunft.pipeline import design_mirror as D   # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _zh_tw(monkeypatch):
+    """These checks read the zh-TW text word for word; the English output has its own tests below."""
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+
 
 WORDS = "# 第 1 步\n\n## 這支 py 做的範圍\n把 x 變成 z。\n\n## 要求\n1. 先變成 y\n2. 再變成 z\n"
 DESIGN = ("## 函式（2 個）\nmake_a\n- 拿到：x\n- 交出：y\n- 例子：(1) -> 2\n\n"
@@ -55,3 +66,14 @@ def test_it_writes_nothing(tmp_path):
     folder_with(tmp_path, DESIGN)
     D.look(str(tmp_path))
     assert sorted(p.name for p in tmp_path.iterdir()) == ["原話.md", "設計.md"]
+
+
+def test_mirror_in_english_has_no_chinese(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    words = "# Step 1\n\n## Scope\nturn x into z.\n\n## Requirements\n1. first y\n2. then z\n"
+    design = "make_a\n- 拿到：x\n- 交出：y\n"
+    text = D.look(folder_with(tmp_path, design, words))
+    for word in ("設計.md", "原話.md", "要求對到哪個函式", "拿到"):   # file names and design-format words are data
+        text = text.replace(word, "")
+    assert "The functions I read (1)" in text
+    assert not re.search("[\u4e00-\u9fff]", text), text

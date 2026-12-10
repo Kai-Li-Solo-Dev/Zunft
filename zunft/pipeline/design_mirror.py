@@ -19,14 +19,28 @@ import sys
 from pathlib import Path
 
 from zunft.pipeline import function_list   # noqa: E402
+from zunft.config import msg   # noqa: E402
 
-COVER = "要求對到哪個函式"
+COVER = "要求對到哪個函式"   # the section title in the design file: data, the same in both languages
 QUESTIONS = [
     "一個函式交給另一個函式的東西：兩邊是不是用同一套 key？收的那一邊要不要先認是哪一種、再一格一格搬？",
     "一包一路傳下去的東西裡，有沒有只活一輪的？它們什麼時候清掉？",
     "「什麼情況下做什麼、說什麼」：條件寫在哪裡、要說的字寫在哪裡，是不是同一個地方？",
     "每個函式拿到的每一包東西：你寫得出它一開始的樣子嗎，每一格都在、都有值？",
 ]
+QUESTIONS_EN = [
+    ("What one function hands to another: do both sides use the same keys? Does the receiving side have to tell "
+    "which kind it got first, then copy it field by field?"),
+    "In a bundle passed all the way down, is anything alive for only one round? When is it cleared?",
+    ("\"In which case do what, say what\": where are the conditions written, where are the words to say written, "
+    "and is it the same place?"),
+    ("Every bundle each function receives: can you write what it looks like at the start, with every field there "
+    "and holding a value?"),
+]
+
+
+def questions():
+    return msg(QUESTIONS_EN, QUESTIONS)
 
 
 def count_line(design):
@@ -38,8 +52,10 @@ def count_line(design):
     names = function_list.names_in(design)
     if int(said.group(1)) == len(names):
         return None
-    return ("設計.md 寫「函式（{} 個）」，系統讀到 {} 個：{}。讀不到的那幾個：名字要自己一行，下一行以「- 拿到」開頭"
-            "（見 docs/pipeline-spec.md 設計格式）。").format(said.group(1), len(names), "、".join(names) or "一個都沒有")
+    return msg("The design file says it has {} functions; the system reads {}: {}. For the ones it cannot read: "
+               "the name goes on its own line and the next line starts with \"- 拿到\" (see the design format in docs/pipeline-spec.md).",
+               "設計.md 寫「函式（{} 個）」，系統讀到 {} 個：{}。讀不到的那幾個：名字要自己一行，下一行以「- 拿到」開頭"
+               "（見 docs/pipeline-spec.md 設計格式）。").format(*_count_args(said.group(1), names, msg("none at all", "一個都沒有")))
 
 
 def same_line(design):
@@ -51,7 +67,13 @@ def same_line(design):
     names = function_list.names_in(design)
     if int(said.group(1)) != len(names):
         return None
-    return "設計.md 寫「函式（{} 個）」，系統現在讀到 {} 個：{}。".format(said.group(1), len(names), "、".join(names))
+    return msg("The design file says it has {} functions; the system now reads {}: {}.",
+               "設計.md 寫「函式（{} 個）」，系統現在讀到 {} 個：{}。").format(*_count_args(said.group(1), names, ""))
+
+
+def _count_args(said, names, empty):
+    """The format arguments of count_line / same_line."""
+    return said, len(names), msg(", ", "、").join(names) or empty
 
 
 def requirements(words):
@@ -103,65 +125,78 @@ def look(folder_text):
     from zunft import paths as zunft_paths
     design_path = zunft_paths.find_design(folder)
     if not design_path.exists():
-        return "{} 還沒有 設計.md。".format(folder)
+        return msg("{} has no design file (設計.md / design.md) yet.", "{} 還沒有 設計.md。").format(folder)
     design = design_path.read_text(encoding="utf-8")
     names = function_list.names_in(design)
-    out = ["看設計（{}）：下面是系統讀到的事實和幾個問題。沒有過或不過；照你的判斷改 設計.md，改了可以再打一次。".format(design_path)]
+    out = [msg("Design mirror ({}): below are the facts the system read and a few questions. There is no pass or fail; "
+               "change the design file as you judge, and run this again after a change.",
+               "看設計（{}）：下面是系統讀到的事實和幾個問題。沒有過或不過；照你的判斷改 設計.md，改了可以再打一次。").format(design_path)]
 
     out.append("")
-    out.append("== 一、我讀到的函式（{} 個）==".format(len(names)))
+    out.append(msg("== 1. The functions I read ({}) ==", "== 一、我讀到的函式（{} 個）==").format(len(names)))
     if names:
-        out.append("、".join(names))
+        out.append(msg(", ", "、").join(names))
         if count_line(design):
             out.append(count_line(design))
     else:
-        out.append("一個都讀不到。系統是這樣認函式的：名字自己一行，下一行以「- 拿到」開頭（見 docs/pipeline-spec.md）。")
+        out.append(msg("None could be read. This is how the system finds a function: the name on its own line, and the next line "
+                       "starting with \"- 拿到\" (see docs/pipeline-spec.md).",
+                       "一個都讀不到。系統是這樣認函式的：名字自己一行，下一行以「- 拿到」開頭（見 docs/pipeline-spec.md）。"))
 
     out.append("")
-    out.append("== 二、原話.md 的範圍和要求（每一條是哪個函式在負責？）==")
+    out.append(msg("== 2. The spec's scope and requirements (which function is responsible for each one?) ==",
+                   "== 二、原話.md 的範圍和要求（每一條是哪個函式在負責？）=="))
     words_path = zunft_paths.find_spec(folder)
     if not words_path.exists():
-        out.append("這個資料夾沒有 原話.md。")
+        out.append(msg("This folder has no spec (spec.md / 原話.md).", "這個資料夾沒有 原話.md。"))
     else:
         words = words_path.read_text(encoding="utf-8")
         for title in ("範圍", "留下"):
             text = section(words, title)
             if text:
-                out.append("（原話.md「{}」那一段，原樣）".format(title))
+                out.append(msg("(the spec's \"{}\" section, as written)", "（原話.md「{}」那一段，原樣）").format(title))
                 out.append(text)
         rows = requirements(words)
         cover = covered(design)
         if rows:
-            out.append("（原話.md 的要求，原樣）")
+            out.append(msg("(the spec's requirements, as written)", "（原話.md 的要求，原樣）"))
             for number, text in rows:
                 out.append("{}. {}".format(number, text))
         if cover is None:
-            out.append("設計.md 還沒有「{}」那一段。在設計.md 最後加這一段：上面的範圍、留下的東西、每一條要求，各一行寫是哪個函式在負責，".format(COVER))
-            out.append("例：「3：make_label、save_label」。寫的時候發現有哪一條沒有函式在負責，就是設計漏了那一塊。")
+            out.append(msg("The design file has no \"{}\" section yet. Add it at the end of the design file: for the scope, what is kept, "
+                           "and each requirement above, one line naming the function responsible,",
+                           "設計.md 還沒有「{}」那一段。在設計.md 最後加這一段：上面的範圍、留下的東西、每一條要求，各一行寫是哪個函式在負責，").format(COVER))
+            out.append(msg("e.g. \"3: make_label, save_label\". If, while writing it, a requirement has no function responsible, "
+                           "that is the piece the design is missing.",
+                           "例：「3：make_label、save_label」。寫的時候發現有哪一條沒有函式在負責，就是設計漏了那一塊。"))
         else:
             quiet = True
             for number, text in rows:
                 if number not in cover:
-                    out.append("  要求 {} 還沒有寫是誰在負責。".format(number))
+                    out.append(msg("  Requirement {} does not say who is responsible yet.", "  要求 {} 還沒有寫是誰在負責。").format(number))
                     quiet = False
                     continue
                 real = [n for n in cover[number] if n in names]
                 if cover[number] and not real:   # 那一條寫了英文的名字，卻沒有一個是系統讀到的函式（有一個讀得到就不說話：其他的可能只是值的名字）
-                    out.append("  要求 {} 寫的名字沒有一個是系統讀到的函式：{}".format(number, "、".join(dict.fromkeys(cover[number]))))
+                    out.append(msg("  None of the names under requirement {} is a function the system read: {}",
+                                   "  要求 {} 寫的名字沒有一個是系統讀到的函式：{}").format(number, msg(", ", "、").join(dict.fromkeys(cover[number]))))
                     quiet = False
             if quiet:
-                out.append("  每一條要求都寫了。（負責得對不對，系統不判斷。）")
+                out.append(msg("  Every requirement names a function. (Whether that is the right one, the system does not judge.)",
+                               "  每一條要求都寫了。（負責得對不對，系統不判斷。）"))
 
     out.append("")
-    out.append("== 三、回頭看四個地方（照你的判斷決定要不要改；函式有哪幾個、怎麼改都由你）==")
-    for k, question in enumerate(QUESTIONS, 1):
+    out.append(msg("== 3. Look back at four places (decide as you judge whether to change anything; which functions there are "
+                   "and how to change them is up to you) ==",
+                   "== 三、回頭看四個地方（照你的判斷決定要不要改；函式有哪幾個、怎麼改都由你）=="))
+    for k, question in enumerate(questions(), 1):
         out.append("{}. {}".format(k, question))
     return "\n".join(out)
 
 
 def main():
     if len(sys.argv) != 2:
-        sys.exit("用法：python3 -m zunft.pipeline.design_mirror <py 的資料夾>")
+        sys.exit(msg("usage: python3 -m zunft.pipeline.design_mirror <py folder>", "用法：python3 -m zunft.pipeline.design_mirror <py 的資料夾>"))
     print(look(sys.argv[1]))
 
 
