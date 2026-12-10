@@ -13,9 +13,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import board_server as BS  # noqa: E402
-import status_io  # noqa: E402
-import zunft_init  # noqa: E402
+from zunft.board import server as BS  # noqa: E402
+from zunft import status_io  # noqa: E402
+from zunft import init_product as zunft_init  # noqa: E402
 
 
 def test_board_read_ref_blocks_sibling_prefix_traversal_and_sensitive_files(tmp_path):
@@ -91,7 +91,7 @@ def test_board_lan_token_authentication_and_cookie(tmp_path):
 
 
 def test_board_html_escapes_dynamic_fields():
-    html = (HERE / "board.html").read_text(encoding="utf-8")
+    html = (HERE.parents[1] / "zunft" / "board" / "board.html").read_text(encoding="utf-8")
     assert "function escHtml(" in html
     assert "escHtml(err.next_action)" in html
     assert "escHtml(err.evidence)" in html

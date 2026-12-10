@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-GUARD = Path(__file__).with_name("guard.py").resolve()
+GUARD = (Path(__file__).resolve().parents[2] / "zunft" / "guard" / "guard.py")   # moved in #15
 
 
 def _install_ref_tx_hook(repo: Path) -> None:
@@ -405,8 +405,8 @@ def test_init_product_installs_working_guard_hook(tmp_path):
     judge1_dir = Path(__file__).resolve().parent.parent / "judge1"
     if str(judge1_dir) not in sys.path:
         sys.path.insert(0, str(judge1_dir))
-    import zunft_init  # noqa: E402
-    import status_io  # noqa: E402
+    from zunft import init_product as zunft_init  # noqa: E402
+    from zunft import status_io  # noqa: E402
 
     repo = tmp_path / "guarded_product"
     res = zunft_init.init_product(str(repo))

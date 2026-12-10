@@ -14,7 +14,7 @@ for _p in (str(HERE), str(HERE / "core")):
 
 from zunft.pipeline import audit_kp  # noqa: E402
 from zunft import command_backend  # noqa: E402
-import zunft_doctor  # noqa: E402
+from zunft import doctor as zunft_doctor  # noqa: E402
 from zunft.pipeline import architect_direct as 寫_architect_direct  # noqa: E402
 from zunft.pipeline import builder_direct as 寫_code_direct  # noqa: E402
 

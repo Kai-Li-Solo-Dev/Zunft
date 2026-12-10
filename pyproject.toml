@@ -38,6 +38,8 @@ packages = [
     "zunft.sandbox",
     "zunft.metrics",
     "zunft.pipeline",
+    "zunft.guard",
+    "zunft.board",
     "zunft_runtime.cli",
     "zunft_runtime.cli.bin",
     "zunft_runtime.judge1",
@@ -57,4 +59,5 @@ packages = [
 "zunft_runtime.judge1" = ["*.sh", "*.html", "*.json", "*.yml", "*.toml", "*.md", "*.txt"]
 "zunft.metrics" = ["method_library/*.json"]
 "zunft.pipeline" = ["send.sh"]
-"zunft_runtime.product_guard" = ["gitconfig"]
+"zunft.guard" = ["gitconfig"]
+"zunft.board" = ["board.html"]

@@ -16,7 +16,7 @@ for _p in (str(HERE), str(HERE / "core")):
 from zunft.pipeline import keypoints as KP  # noqa: E402
 from zunft.pipeline import exam as 考  # noqa: E402
 from zunft.metrics import complexity as 簡單分數  # noqa: E402
-import zunft_init  # noqa: E402
+from zunft import init_product as zunft_init  # noqa: E402
 
 
 def test_ts_and_go_complexity_measures():
