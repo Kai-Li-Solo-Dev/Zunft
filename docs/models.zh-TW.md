@@ -12,7 +12,7 @@
 
 > **本機模型的結果取決於 CPT-LoRA 訓練。** 這個 repo 裡所有本機模型的執行（例如 [`local-vault-hybrid`](../examples/local-vault-hybrid/) 和 [`focus-log`](../examples/focus-log/)）用的都是這組持續預訓練 adapters，不是原版 Gemma 4。在作者的實測中，未訓練的原版模型在 Zunft 各角色裡表現不同：會陷入思考迴圈，也無法穩定遵守角色的輸出格式。如果你接上未訓練的本機模型，結果會不一樣。
 
-產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。模型推薦、作者自己的配置與訓練筆記，見 [`docs/models.zh-TW.md`](../docs/models.zh-TW.md) 和 [`docs/lora-data-concept.zh-TW.md`](../docs/lora-data-concept.zh-TW.md)。
+產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。本機 adapters 的訓練筆記見 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。
 
 ## Slot 模式
 
@@ -21,6 +21,13 @@
 - **標準模式（雲端，不需 GPU）**：把 slot 指向任何 OpenAI 相容 API（DeepSeek、OpenRouter、OpenAI、Anthropic 代理等）。
 - **訂閱制 CLI（`mode = "command"`）**：例如 `command = ["claude", "-p", "--tools", ""]`，或 Codex / Gemini CLI 的非互動參數（見 `zunft.toml.example`）。Zunft 透過 `stdin` 傳入 prompt，每次呼叫都在全新的空暫存目錄中以 `shell=False` 執行，確保 Builder 看不到 `cases_*.json`，再從 `stdout` 讀取結果。*自動化使用前，請先確認你的訂閱服務條款與速率限制。*
 - **混合本機模式**：把 `auditor` 和 `builder` 放到本機 `llama-server` 端點（例如 Gemma 4 12B / E4B CPT-LoRA），邊際成本 $0，也能離線使用。
+
+`zunft build-unit` 送出函式時，由單元 `mode.txt` 裡的 `writer` 決定用哪個 Builder：
+- `writer: config`：只用 `[models.builder]` slot（上面任一種模式都可以：訂閱制 CLI、OpenAI 相容 url、本機 server）。slot 沒設定時，送出會直接報錯停下，不會改用別的模型。不是下面這些預設的 Builder，都用這個。
+- `gemma4` / `gemma4-e4b` / `gemma4-base`：作者的本機預設。
+- `deepseek`：雲端路徑：有設 `[models.builder]` slot 就用它，否則用 DeepSeek。本機預設拿不到 GPU 時，會退回這條路徑。
+
+執行紀錄（`場.jsonl`）會記下實際用的是哪個模型。
 
 ## 如何快速接上自己的訂閱制 AI CLI（`mode = "command"`）
 
@@ -64,6 +71,24 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 | Builder | Gemma 4 E4B CPT-LoRA（`Q4_K_M`） | RTX 2060，透過 `llama-server` | $0 |
 | Builder 備援 | DeepSeek V4.1 | OpenRouter | 每次幾美分 |
 | Scout / Gate | Gemma 4 12B（或 DeepSeek） | 本機 / 雲端 | $0 |
+
+### 也實測過：用 Claude Code 當 Maintainer（2026-12-10）
+
+`precheck_all` 重建（[案例紀錄](../examples/dogfood-precheck/CASE_STUDY.zh-TW.md)）所有雲端角色都用 Claude，用來展示這套配置用 Claude 也能跑：
+
+| 角色 | 模型 | 執行位置 | 邊際成本 |
+|---|---|---|---|
+| Lead / Maintainer | Claude Code | 雲端訂閱 | 訂閱費 |
+| Architect | Claude，`mode = "command"`（`claude -p --tools "" --setting-sources project`） | 同一個訂閱 | 無法計量 |
+| Cold Auditor | Gemma 4 12B CPT-LoRA | RTX 3060，本機 | $0 |
+| Builder | Claude，`mode = "command"`，單元 `mode.txt`：`writer: config` | 同一個訂閱 | 無法計量 |
+
+實際用起來：
+- **能跑**：5 個單元、40 個函式，`precheck_all` CC 59 → 4。Architect 每次 69–264 秒。
+- **讓 CLI 保持中立。** 裸的 `claude -p` 仍會載入你個人的 `CLAUDE.md` 和 hooks。加 `--setting-sources project` 就會拿掉；`--bare` 則會把計費改成 API key。設定方式見上面的〈如何快速接上自己的訂閱制 AI CLI〉。
+- **看不到花費。** 產線 64 次呼叫裡有 51 次走訂閱，所以 `zunft cost` 顯示 `sub (n/a)`，不是價格。API slot 可以算到美分。
+- **Maintainer 仍然需要人喊停。** Claude Code 一開始沒討論就一口氣寫完結構圖、spec 和 golden 案例，接著想把舊行為鎖起來當證明。在呼叫任何模型之前，人喊停了大約十次。同一個下午，Antigravity（Gemini）走的是另一種捷徑：自己手寫功能、跳過 KP1–KP4。並排比較：[兩個 Maintainer](case-studies/two-maintainers.md)。
+- **新路徑會找到 harness 的 bug。** 用訂閱制 CLI 當 Builder，碰到以前沒人碰過的 bug：`writer:` 被忽略（現在有 `writer: config`，PR #50），`build-unit` 忽略 `[models.builder]`（PR #49）。
 
 全雲端的範例與 benchmark（`bill-split`、`env-lint`、`semver-check`、`local-vault`）刻意不使用本機 GPU，讓任何人只要有 API key 就能重現。
 

@@ -12,7 +12,7 @@ Each pipeline role is a slot in `zunft.toml`. Any slot can use:
 
 > **Local results depend on the CPT-LoRA training.** Every local-model run in this repo (for example [`local-vault-hybrid`](../examples/local-vault-hybrid/) and [`focus-log`](../examples/focus-log/)) uses these continued-pretraining adapters, not stock Gemma 4. In the author's runs, the untrained base models behaved differently in Zunft's roles: they got caught in thinking loops and did not follow the role formats reliably. Expect different results if you plug in an untrained local model.
 
-Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Model recommendations, the author's own setup and training notes are in [`docs/models.md`](../docs/models.md) and [`docs/lora-data-concept.md`](../docs/lora-data-concept.md).
+Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Training notes for the local adapters are in [`lora-data-concept.md`](lora-data-concept.md).
 
 ## Slot Modes
 
@@ -72,6 +72,31 @@ Hardware: AMD Ryzen 5 3500X (6-core), 32 GB RAM, RTX 3060 (12 GB) + RTX 2060 (6 
 | Builder fallback | DeepSeek V4.1 | OpenRouter | Cents per run |
 | Scout / Gate | Gemma 4 12B (or DeepSeek) | Local / cloud | $0 |
 
+### Also tested: Claude Code as Maintainer (2026-12-10)
+
+The `precheck_all` rebuild ([case study](../examples/dogfood-precheck/CASE_STUDY.md)) ran with Claude on every
+cloud role, to show the setup works with Claude too:
+
+| Role | Model | Where | Marginal cost |
+|---|---|---|---|
+| Lead / Maintainer | Claude Code | Cloud subscription | Subscription |
+| Architect | Claude, `mode = "command"` (`claude -p --tools "" --setting-sources project`) | Same subscription | Not metered |
+| Cold Auditor | Gemma 4 12B CPT-LoRA | RTX 3060, local | $0 |
+| Builder | Claude, `mode = "command"`, unit `mode.txt`: `writer: config` | Same subscription | Not metered |
+
+What it was like:
+- **It works**: 5 units, 40 functions, `precheck_all` CC 59 → 4. Architect calls took 69–264 s.
+- **Keep the CLI neutral.** A bare `claude -p` still loads your personal `CLAUDE.md` and hooks.
+  `--setting-sources project` removes them; `--bare` would switch billing to an API key. Setup: see *Linking Your Own Subscription CLI* above.
+- **Cost is not visible.** 51 of 64 pipeline calls ran on the subscription, so `zunft cost` shows `sub (n/a)`, not
+  a price. API slots are measurable to the cent.
+- **The Maintainer still needed stopping.** Claude Code first wrote the map, spec and golden cases in one go without
+  discussing them, then wanted to lock the old behavior as the proof. About ten stops from the human came before any
+  model was called. The same afternoon, Antigravity (Gemini) cut a different corner: it hand-wrote the feature and
+  skipped KP1–KP4. Side by side: [two Maintainers](case-studies/two-maintainers.md).
+- **A new path finds harness bugs.** Using a subscription CLI as Builder hit bugs no earlier run had: `writer:` was
+  ignored (now `writer: config`, PR #50) and `build-unit` ignored `[models.builder]` (PR #49).
+
 All-cloud examples and benchmarks (`bill-split`, `env-lint`, `semver-check`, `local-vault`) deliberately skip local GPUs so anyone can reproduce them with an API key alone.
 
 ## Choosing a Maintainer Model (Author's Experience, YMMV)
@@ -86,7 +111,7 @@ Pick whichever model's failure modes you read best.
 
 ## Other Local Builders the Author Tried
 
-**Flint 40B (terse, less-reasoning variant)** and **Inkling 2 Mini** both work as Code Builders, but take **several minutes per function**, while Gemma 4 E4B and DeepSeek finish in **20–70 seconds**. Their built-in presets were removed in v0.2 refactoring (#15); to use them or any other local model, point the `builder` slot in `zunft.toml` at its OpenAI-compatible endpoint (e.g. a `llama-server` on `http://127.0.0.1:8081/v1`).
+**Flint 40B (terse, less-reasoning variant)** and **Inkling 2 Mini** both work as Code Builders, but take **several minutes per function**, while Gemma 4 E4B and DeepSeek finish in **20–70 seconds**. Their built-in presets were removed in the package refactor (#15); to use them or any other local model, point the `builder` slot in `zunft.toml` at its OpenAI-compatible endpoint (e.g. a `llama-server` on `http://127.0.0.1:8081/v1`).
 
 ## Companion LoRA Adapters
 
