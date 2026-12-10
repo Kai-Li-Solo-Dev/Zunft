@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 from zunft.cli import fact_report   # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 
 def run_report(arguments):
@@ -491,13 +492,24 @@ def run_build_unit(arguments):
         c_file = folder / f"cases_{fn_name}.json"
         done = subprocess.run(["bash", str(SEND), str(p_file), str(c_file)], capture_output=True, text=True, env={**os.environ, "ZUNFT_PYTHON": sys.executable})
         out_txt = (done.stdout + done.stderr).rstrip("\n")
+        if done.returncode == 2:
+            # send.sh stopped before calling any model (missing setup, unknown Builder, missing file):
+            # a setup problem, not a design failure, so it does not go through the failure routing.
+            raise ValueError("\n".join(p for p in (gate_msg, *core_lines) if p) + "\n" + msg(
+                f"SETUP {fn_name}: {out_txt or 'the Builder could not start'}\n"
+                "Nothing was built: fix the Builder setup (zunft doctor), then run build-unit again.",
+                f"SETUP {fn_name}：{out_txt or 'Builder 無法啟動'}\n"
+                "沒有建置任何函式：請先修好 Builder 設定（zunft doctor），再重跑 build-unit。"))
         if done.returncode != 0:
             failed_rc = done.returncode
-            core_lines.append(f"FAIL {fn_name}: {out_txt.splitlines()[-1] if out_txt else 'build failed'}")
-            core_lines.append(out_txt)
+            last = out_txt.splitlines()[-1] if out_txt else "build failed"
+            core_lines.append(f"FAIL {fn_name}: {last}")
+            if out_txt != last:
+                core_lines.append(out_txt)
             break
         core_lines.append(f"OK {fn_name}")
-    core_out = "\n".join(core_lines) if core_lines else "無需重建的函式（全已過線）"
+    core_out = "\n".join(core_lines) if core_lines else msg("No function needs rebuilding (all are within the limits)",
+                                                               "無需重建的函式（全已過線）")
 
     # 4. 記錄通過函式的設計快照（防設計改後未重送）
     from zunft import paths as zunft_paths

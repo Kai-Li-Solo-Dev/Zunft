@@ -11,6 +11,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -90,8 +91,11 @@ def _chat_text(url: str, model: str, api_key: str, system: str, user: str, max_t
             data=body,
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
         )
-        with urllib.request.urlopen(req, timeout=300) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            raise ValueError(zunft_config.model_call_failed("architect", url, exc)) from exc
         msg = data["choices"][0]["message"]
         content = (msg.get("content") or "").strip()
         if content:
@@ -225,7 +229,9 @@ def _pack_context(folder: Path) -> str:
 
 def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None = None) -> str:
     folder = Path(folder_str).expanduser().resolve()
-    print(KP.check_prep(folder), flush=True)
+    # check-prep's own "Next: zunft architect ..." line would tell you to run what is already running
+    prep = KP.check_prep(folder).splitlines()
+    print("\n".join(line for line in prep if not line.startswith(("Next:", "下一步："))), flush=True)
     _require_real_structure_map(folder)
     lang = KP.parse_mode(folder)["language"]
     shared_file = {

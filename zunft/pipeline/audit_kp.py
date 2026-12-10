@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -106,8 +107,11 @@ def run_audit(folder_str: str) -> tuple[bool, str]:
             data=json.dumps(payload).encode("utf-8"),
             headers=headers,
         )
-        with urllib.request.urlopen(req, timeout=180) as resp:  # nosec B310
-            data = json.loads(resp.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp:  # nosec B310
+                data = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            raise ValueError(zunft_config.model_call_failed("auditor", chat_url, exc)) from exc
         if not use_cloud:
             gemma12b_zone.touch()
         u = data.get("usage") or {}

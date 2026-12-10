@@ -158,7 +158,7 @@ def _problem_text(problem):
         where += msg(f" ({problem['name']})", f"（{problem['name']}）")
     reason = problem["reason"]
     said = msg(PROBLEM_TEXT_EN.get(reason, reason), PROBLEM_TEXT.get(reason, reason))
-    detail = str(problem.get("detail") or "")
+    detail = exam.fact_text(problem.get("detail") or "")   # load failures carry the exam's recorded phrases
     return msg(": ", "：").join(part for part in (where, said, detail) if part)
 
 

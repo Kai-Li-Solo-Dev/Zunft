@@ -117,13 +117,18 @@ def _scan_unit(repo: Path, unit_name: str, report: dict | None) -> dict:
         passed = [fn for fn, tag in runs.items() if passed_functions.passed(tag)]
         failed = [fn for fn, tag in runs.items() if not passed_functions.passed(tag)]
         if failed:
-            stages["kp3"] = {"status": "fail", "summary": f"{len(passed)}/{len(runs)} 過｜失敗：{', '.join(failed)}", "model_slot": writer, "raw_error": f"失敗即停：{', '.join(failed)}", "source_ref": f"py工作/{unit_name}/報告.txt"}
+            stages["kp3"] = {"status": "fail",
+                             "summary": zunft_config.msg(f"{len(passed)}/{len(runs)} passed | failed: {', '.join(failed)}",
+                                                         f"{len(passed)}/{len(runs)} 過｜失敗：{', '.join(failed)}"),
+                             "model_slot": writer,
+                             "raw_error": zunft_config.msg(f"Stopped at the first failure: {', '.join(failed)}", f"失敗即停：{', '.join(failed)}"),
+                             "source_ref": f"{units_root.name}/{unit_name}/報告.txt"}
         elif runs:
-            stages["kp3"] = {"status": "pass", "summary": f"{len(passed)}/{len(runs)} 函式全過", "model_slot": writer}
+            stages["kp3"] = {"status": "pass", "summary": zunft_config.msg(f"{len(passed)}/{len(runs)} functions all passed", f"{len(passed)}/{len(runs)} 函式全過"), "model_slot": writer}
 
     # KP4
     if (udir / ".build_manifest.json").is_file():
-        stages["kp4"] = {"status": "pass", "summary": "已組裝＋.build_manifest.json 雜湊就緒", "model_slot": "Assemble"}
+        stages["kp4"] = {"status": "pass", "summary": zunft_config.msg("Assembled; .build_manifest.json hash ready", "已組裝＋.build_manifest.json 雜湊就緒"), "model_slot": "Assemble"}
 
     return {"name": unit_name, "lang": lang, "stages": stages}
 
@@ -216,15 +221,16 @@ def _has_guard_hook(repo: Path) -> bool:
 def _doctor_check(repos: list[Path]) -> dict:
     issues = []
     if not zunft_config.resolve_api_key(zunft_config.get_slot("architect"), "architect"):
-        issues.append(HS.classify_error("doctor_env", "尚未設定 API Key（請設 DEEPSEEK_API_KEY 或建立 zunft.toml）", "zunft.toml"))
+        issues.append(HS.classify_error("doctor_env", zunft_config.msg("No API key set (set DEEPSEEK_API_KEY or create zunft.toml)", "尚未設定 API Key（請設 DEEPSEEK_API_KEY 或建立 zunft.toml）"), "zunft.toml"))
     if not shutil.which("git"):
-        issues.append(HS.classify_error("doctor_env", "系統找不到 git 指令", "PATH"))
+        issues.append(HS.classify_error("doctor_env", zunft_config.msg("git command not found", "系統找不到 git 指令"), "PATH"))
     ruff_bin = zunft_config.find_ruff()
     if not (Path(ruff_bin).is_file() or shutil.which(ruff_bin)):
-        issues.append(HS.classify_error("doctor_env", f"找不到 ruff 靜態檢查工具（{ruff_bin}）", "zunft.toml"))
+        issues.append(HS.classify_error("doctor_env", zunft_config.msg(f"ruff (static checker) not found ({ruff_bin})", f"找不到 ruff 靜態檢查工具（{ruff_bin}）"), "zunft.toml"))
     for repo in repos:
         if (repo / ".git").is_dir() and repo.parent.name == "products" and not _has_guard_hook(repo):
-            issues.append(HS.classify_error("guard", f"{repo.name} 沒有可用的 product_guard Git hook（未安裝，或指向的 guard.py 已不存在）；重跑 zunft init-product {repo}", f"{repo.name}/.git/hooks"))
+            issues.append(HS.classify_error("guard", zunft_config.msg(f"{repo.name} has no working product_guard Git hook (not installed, or its guard.py no longer exists); run zunft init-product {repo} again",
+                                                             f"{repo.name} 沒有可用的 product_guard Git hook（未安裝，或指向的 guard.py 已不存在）；重跑 zunft init-product {repo}"), f"{repo.name}/.git/hooks"))
     return {"ok": len(issues) == 0, "issues": issues}
 
 

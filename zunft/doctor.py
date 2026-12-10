@@ -130,7 +130,17 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
                 checks.append(_check(f"slot:{slot_name}", "WARN", _t(lang, f"{url} missing API key", f"{url} 未偵測到 API Key"), _t(lang, f"Set {key_var}", f"請設定 {key_var}")))
         else:
             if slot_name == "auditor" and slot_mode != "cloud" and mode == "hybrid":
-                checks.append(_check(f"slot:{slot_name}", "INFO", _t(lang, "Not set in zunft.toml (hybrid mode defaults to local_zone 12B)", "未於 zunft.toml 指定（hybrid 模式預設使用 local_zone 12B）")))
+                from zunft.pipeline import gemma12b_zone
+                missing = gemma12b_zone.missing_parts()
+                if not missing:
+                    checks.append(_check(f"slot:{slot_name}", "INFO", _t(lang, "Not set in zunft.toml (hybrid mode defaults to local_zone 12B)", "未於 zunft.toml 指定（hybrid 模式預設使用 local_zone 12B）")))
+                else:
+                    checks.append(_check(
+                        f"slot:{slot_name}", "WARN",
+                        _t(lang, "Not set in zunft.toml, and the local_zone 12B it would fall back to is not installed here (missing: " + ", ".join(missing) + ")",
+                           "未於 zunft.toml 指定，且預設改用的本機 local_zone 12B 不在這台機器上（缺少：" + "、".join(missing) + "）"),
+                        _t(lang, "Set [models.auditor] in zunft.toml (mode = \"cloud\" + url + model, or mode = \"command\")",
+                           "請在 zunft.toml 設定 [models.auditor]（mode = \"cloud\" + url + model，或 mode = \"command\"）")))
             elif key_present:
                 checks.append(_check(f"slot:{slot_name}", "OK", _t(lang, "Built-in default endpoint (API key detected)", "使用內建預設端點（已偵測到 API Key）")))
             else:
