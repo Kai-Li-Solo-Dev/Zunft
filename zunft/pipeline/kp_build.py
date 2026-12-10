@@ -65,15 +65,22 @@ def check_post_drift(folder):
     lines = []
 
     for fn_name, run_tag in runs_map.items():
+        chain_board = stages / run_tag.rsplit("-", 1)[0] / "寫_chain.json"
+        if chain_board.is_file() and not passed_functions.passed(run_tag):
+            continue
         code_path = stages / run_tag / "寫_code.py"
         if not code_path.is_file():
             continue
         code = code_path.read_text(encoding="utf-8")
         if not code.strip():
             continue
-        actual, _ = _measure_code_for_lang(code, lang, fn_name)
-        if actual is None:
-            actual, _ = _measure_code_for_lang(code, lang, None)
+        try:
+            actual, _ = _measure_code_for_lang(code, lang, fn_name)
+            if actual is None:
+                actual, _ = _measure_code_for_lang(code, lang, None)
+        except ValueError as exc:
+            lines.append(f"⚠ 無法量測 {fn_name}（{run_tag}）：{exc}")
+            continue
         if actual is None:
             continue
 

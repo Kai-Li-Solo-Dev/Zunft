@@ -152,6 +152,7 @@ def main():
     sys_p, usr_p = direct_code_pack.build_direct_messages(prompt_txt, shared_txt, language, name, upstream_sigs)
 
     print(f"{writer_label}｜{tag}｜direct 單次直出")
+    raw = ""
     try:
         raw, seconds, cost = _call_direct(backend, sys_p, usr_p, start_dir=cases_dir, fn_name=name)
         program = direct_code_pack.strip_code_fence(raw)
@@ -179,6 +180,8 @@ def main():
     (stage / "dsh_events.jsonl").write_text("", encoding="utf-8")
 
     passed = result["過了"] == result["題數"] and result["題數"] > 0
+    if not passed and raw:
+        (stage / "寫_raw.txt").write_text(raw, encoding="utf-8")
     structured = {"passed": passed, "exit_code": code, "elapsed_secs": seconds, "code": program, "error": "" if passed else check_str.strip()}
     (stage / "寫_result.json").write_text(json.dumps(structured, ensure_ascii=False, indent=1), encoding="utf-8")
     res_json_env = os.environ.get("JUDGE1_RESULT_JSON", "").strip()
