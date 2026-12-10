@@ -181,10 +181,12 @@ def _complexity_cap_note(lang: str) -> str:
 
 def _load_architect_skill_excerpt(lang: str = "python") -> str:
     """Return a concise, tool-free Architect contract aligned with stateless direct/command execution."""
+    from zunft.pipeline import kp_design
     return (
         "Stateless Zunft Architect rules (you have NO shell/filesystem tools; do NOT try to run CLI commands or write /tmp drafts):\n"
         "- The harness automatically runs KP1 check-prep, scaffold-prompts, KP2a check-design, KP2b cold audit, and KP3 AST complexity checks.\n"
         f"- {_complexity_cap_note(lang)}\n"
+        f"- {kp_design.DESIGN_ZERO_ARG_RULE}\n"
         "- Prefer basic data representations (lookup dict vs long if/elif chains, stdlib helpers vs nested loops) so every function lands comfortably below the cap without unreadable one-liners.\n"
         "- Never pre-write final product implementation files; output ONLY the requested design/shared-type blocks."
     )
