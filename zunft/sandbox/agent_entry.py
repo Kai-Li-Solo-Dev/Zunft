@@ -100,6 +100,17 @@ def is_value(value):
         return False
 
 
+def rustup_home_args():
+    """rustup 裝的 Rust：~/.cargo/bin/rustc 只是轉接程式，真正的編譯器在 RUSTUP_HOME（預設 ~/.rustup）。
+    家目錄在沙盒裡被蓋掉，所以要把它也唯讀接回去，不然 rustc 在沙盒裡只會說「run 'rustup default stable'」
+    （12/10 #30：GitHub CI 和大多數用 rustup 的機器都是這樣；系統套件裝的 /usr/bin/rustc 沒有這個問題）。"""
+    import shutil
+    if shutil.which("rustc") is None:
+        return []
+    home = Path(os.environ.get("RUSTUP_HOME") or (HOME / ".rustup"))
+    return ["--ro-bind", str(home), str(home)] if home.is_dir() else []
+
+
 def box_args(folder, command):
     """bwrap 的設定：跟 箱子.py 一樣整台唯讀、蓋掉家目錄、/run 和 箱子.HIDE、沒網路、清掉像金鑰的環境變數；
     不一樣的：工作資料夾真的掛進去（可寫、會留著）、/tmp 有大小上限、用 prlimit 限記憶體和單一檔案大小、跑的是 bash。"""
@@ -123,6 +134,7 @@ def box_args(folder, command):
                 if s not in seen_roots and cand.is_dir() and (s.startswith("/opt/") or s.startswith(str(HOME) + "/")):
                     seen_roots.add(s)
                     args += ["--ro-bind", s, s]
+    args += rustup_home_args()
     args += ["--bind", str(folder), str(folder), "--chdir", str(folder)]
     args += ["prlimit", f"--as={MEMORY}", f"--fsize={FILE_SIZE}", "--", "bash", "-c", command]
     return args
