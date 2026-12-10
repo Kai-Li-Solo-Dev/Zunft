@@ -112,7 +112,7 @@ zunft lang zh-TW                        # 切換為繁體中文
 | **公開基準測試**（完整收錄 Zunft 輸掉的場次） | [`benchmarks/`](benchmarks/) |
 | **四關管線規格與各語言複雜度上限** | [`docs/pipeline-spec.md`](docs/pipeline-spec.md) |
 | **模型槽位設定**（雲端 API、訂閱 CLI `claude -p`、本機 LoRA、`[models.gate]`） | [`docs/models.zh-TW.md`](docs/models.zh-TW.md) |
-| **`zunft/` 完整原始碼地圖** | [`docs/harness-map.md`](docs/harness-map.md) |
+| **`zunft/` 完整原始碼地圖** | [`docs/harness-map.zh-TW.md`](docs/harness-map.zh-TW.md) |
 | **商業授權**（USD $299 單次全公司買斷） | [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) |
 | **日常使用 Zunft**（訊號、往上游修、80/20 定位、其他工具） | [`docs/using-zunft.zh-TW.md`](docs/using-zunft.zh-TW.md) |
 | **完整的快速上手**（第一個單元、升級、測試） | [`docs/quickstart.zh-TW.md`](docs/quickstart.zh-TW.md) |
