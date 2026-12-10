@@ -196,7 +196,7 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
         if n > limit:
             block_msg = (
                 f"[BLOCK] this is now over adding up layers：{gid} 未驗證修改已超過 {limit} 次，"
-                f"請停下來與 kai 討論重設計並依標準流程重寫（檔案：{'、'.join(touched)}）"
+                f"請停下來與 Human Owner 討論重設計並依標準流程重寫（檔案：{'、'.join(touched)}）"
             )
             guard_scope.notify_user("Zunft [BLOCK] — Add-on Circuit Breaker", block_msg)
             raise ValueError(block_msg)
@@ -500,7 +500,7 @@ def review(unit):
         if over_limit and (not isinstance(kai_note, str) or not kai_note.strip()):
             raise ValueError(
                 "[BLOCK] this is now over adding up layers："
-                f"{'、'.join(over_limit)} 已達 {limit} 次上限，須先與 kai 討論重設計並在 結構驗證 填入「kai討論決議」才能放行"
+                f"{'、'.join(over_limit)} 已達 {limit} 次上限，須先與 Human Owner 討論重設計並在 結構驗證 填入「kai討論決議」才能放行"
             )
         payload = {"歸屬理由": reason, "案例": report.get("案例") or report.get("case", ""), "單元": folder.name}
         if isinstance(kai_note, str) and kai_note.strip():
@@ -523,7 +523,7 @@ def summarize_flags(raw_state, limit=None):
         flagged.append({
             "外掛": gid,
             "修改次數": f"{n}/{limit}",
-            "狀態": f"達上限（{limit}/{limit}，下次修改將觸發阻擋，須找 kai 討論重設計）" if n >= limit else "未經結構驗證",
+            "狀態": f"達上限（{limit}/{limit}，下次修改將觸發阻擋，須找 Human Owner 討論重設計）" if n >= limit else "未經結構驗證",
             "檔案": sorted(by_group.get(gid, [])),
         })
     return flagged

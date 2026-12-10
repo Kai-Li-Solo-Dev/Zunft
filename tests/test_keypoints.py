@@ -354,12 +354,12 @@ def test_product_handoff_routing(tmp_path):
     assert ("實跑符合" in out_handoff or "real run passed" in out_handoff)
     report["待決結果"] = ["給等級", "給原始分數"]
     path.write_text(json.dumps(report))
-    with pytest.raises(ValueError, match="交 kai 決定"):
+    with pytest.raises(ValueError, match="交 Human Owner 決定"):
         KP.check_prep(unit)
 
     # 走 Architect 本人的入口（direct），確認待決結果在呼叫任何模型前就返回。
     from zunft.pipeline import architect_direct
-    with pytest.raises(ValueError, match="交 kai 決定"):
+    with pytest.raises(ValueError, match="交 Human Owner 決定"):
         architect_direct.run_direct(str(unit))
 
 

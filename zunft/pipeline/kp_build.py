@@ -106,7 +106,7 @@ def check_post_drift(folder):
                 msg = (
                     f"⚠ compare 預估落差警告：{fn_name} 事前 compare({ep}/{ed}/{el}) vs 實作({ap}/{ad}/{al})"
                     + (f"［實作超線：{'、'.join(beyond)}］" if is_over else "")
-                    + " → 請 kai 與 Maintainer 檢視標準 Prompt 是否未鎖住草稿結構，或校準 compare"
+                    + " → 請 Human Owner 與 Maintainer 檢視標準 Prompt 是否未鎖住草稿結構，或校準 compare"
                 )
                 drift_warnings.append((fn_name, msg))
                 lines.append(msg)
@@ -171,14 +171,14 @@ def diagnose_failure(folder, failed_fns, drift_info=None):
         if any(k in low_err for k in ("filenotfounderror", "no such file", "外面")):
             out.append(f"- {fn_name}（外部檔案／樣本缺失）→ 退回 **Maintainer**：檢查 `外面/` 真實樣本與 `原話.md` 邊界條件")
         elif fn_name in drift_names:
-            out.append(f"- {fn_name}（compare 預估低但實作失敗）→ 升級 **Maintainer ＋ kai**：檢視標準 Prompt 與 compare 盲點")
+            out.append(f"- {fn_name}（compare 預估低但實作失敗）→ 升級 **Maintainer ＋ Human Owner**：檢視標準 Prompt 與 compare 盲點")
         else:
             out.append(f"- {fn_name}（自修後仍未通過假例子）→ 退回 **Architect**：資料表示法或 must_do 不夠單純，換表示法重測（不准改函式清單）")
 
     for fn_name, beyond_txt in drift_info["over_limit"]:
         if fn_name in drift_names:
             out.append(
-                f"- {fn_name}（簡單分數超線：{beyond_txt}，且與 compare 預估落差大）→ 警告 **kai ＋ Maintainer** 並退回 **Architect** 重設表示法"
+                f"- {fn_name}（簡單分數超線：{beyond_txt}，且與 compare 預估落差大）→ 警告 **Human Owner ＋ Maintainer** 並退回 **Architect** 重設表示法"
             )
         else:
             out.append(

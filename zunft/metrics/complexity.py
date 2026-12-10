@@ -436,31 +436,31 @@ if __name__ == "__main__":
     if "--c" in sys.argv:   # C 的程式（judge1.0 的場，寫_設定.json 記「語言：c」，11/29）：套 kai 給 Rust 的那一組標準
         only = [a for a in sys.argv[2:] if a != "--c"]
         for r in measure_c(text, only[0] if only else None):
-            standard = "｜kai 的標準（C，跟 Rust 同一組）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
+            standard = "｜標準（C，跟 Rust 同一組）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
             beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
             print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_c(text, r["def"]))
         sys.exit()
     if "--ts" in sys.argv:
         only = [a for a in sys.argv[2:] if a != "--ts"]
         for r in measure_ts(text, only[0] if only else None):
-            standard = "｜kai 的標準（TypeScript）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
+            standard = "｜標準（TypeScript）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
             beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
             print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_ts(text, r["def"]))
         sys.exit()
     if "--go" in sys.argv:
         only = [a for a in sys.argv[2:] if a != "--go"]
         for r in measure_go(text, only[0] if only else None):
-            standard = "｜kai 的標準（Go）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
+            standard = "｜標準（Go）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
             beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
             print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_go(text, r["def"]))
         sys.exit()
     if "--rust" in sys.argv:   # Rust 的程式（judge1.0 的場，寫_設定.json 記「語言：rust」）：套 kai 給 Rust 的那一組標準
         only = [a for a in sys.argv[2:] if a != "--rust"]
         for r in measure_rust(text, only[0] if only else None):
-            standard = "｜kai 的標準（Rust）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
+            standard = "｜標準（Rust）：" + "、".join(f"{k} {v}" for k, v in COMFORT_RUST.items())
             beyond = [f"{k} {r[k]} > {v}" for k, v in COMFORT_RUST.items() if r[k] > v]
             print(r, standard, "｜超過：" + "、".join(beyond) if beyond else "", "｜" + structure_rust(text, r["def"]))
         sys.exit()
     for r in measure(text, sys.argv[2] if len(sys.argv) > 2 else None):
-        standard = "｜kai 的標準：" + "、".join(f"{k} {v}" for k, v in COMFORT.items())
+        standard = "｜標準：" + "、".join(f"{k} {v}" for k, v in COMFORT.items())
         print(r, standard, "｜超過：" + "、".join(over(r)) if over(r) else "", "｜" + structure(text, r["def"]))

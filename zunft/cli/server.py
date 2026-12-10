@@ -45,7 +45,7 @@ def run_py_report(arguments):
             name = line[3:].split("：")[0]
             if name in sent and sent[name] != design_section(folder, name):
                 keep.append("⚠ 設計改過：{} 最後一次送出以後，設計.md 裡它的那一段改了，現在的程式是照舊的設計寫的——要照現在的設計重做 prompt、重送".format(name))
-    return "整份報告寫在 {}（{} 字；kai 的原話和要求、每個函式的成績和程式、整支）。下面只是每個函式的成績：\n{}".format(
+    return "整份報告寫在 {}（{} 字；原話和要求、每個函式的成績和程式、整支）。下面只是每個函式的成績：\n{}".format(
         path, len(full), "\n".join(keep))
 
 
@@ -94,7 +94,7 @@ def _score_file(path_str):
 
     if not rows:
         return "{}（{}）：沒有讀到任何函式".format(p.name, label), {"count": 0, "over": 0, "max_p": 0, "max_d": 0, "max_l": 0}
-    standard = "｜kai 的標準（{}）：".format(label) + "、".join("{} {}".format(k, v) for k, v in limit.items())
+    standard = "｜標準（{}）：".format(label) + "、".join("{} {}".format(k, v) for k, v in limit.items())
     lines = ["== {}（{}，{} 個函式）==".format(p.name, label, len(rows))]
     over_count = 0
     for r in rows:
@@ -814,10 +814,10 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
     {
         "name": "py",
         "參數": ["folder"],
-        "一句": "一支 py 的報告（judge1.0）：整份（kai 的原話和要求｜每個函式的結果和本機 AI 寫的程式｜整支）寫進那支 py 的資料夾的 報告.txt，畫面只印每個函式的成績",
+        "一句": "一支 py 的報告（judge1.0）：整份（原話和要求｜每個函式的結果和本機 AI 寫的程式｜整支）寫進那支 py 的資料夾的 報告.txt，畫面只印每個函式的成績",
         "description": (
-            "judge1.0 做的一支 py 的報告，給 kai 看的那一份。給這支 py 的資料夾（裡面有 原話.md 和 送.sh 記的 場.jsonl）。"
-            "交回三段：kai 的原話和要求（原話.md 整份）、每個送過本機 AI 的函式（送了幾次、最後一次的結果、自問句數、程式、簡單分數）、"
+            "judge1.0 做的一支 py 的報告，給 Human Owner 看的那一份。給這支 py 的資料夾（裡面有 原話.md 和 送.sh 記的 場.jsonl）。"
+            "交回三段：原話和要求（原話.md 整份）、每個送過本機 AI 的函式（送了幾次、最後一次的結果、自問句數、程式、簡單分數）、"
             "整支接起來的程式。只有事實；沒有紀錄的寫「沒有紀錄」。整份寫進資料夾的 報告.txt，交回的只有每個函式的成績和那個檔的路徑。"
         ),
         "inputSchema": {

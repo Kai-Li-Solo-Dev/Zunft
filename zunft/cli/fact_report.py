@@ -309,10 +309,10 @@ def engine_report(folder):
             excused.append("{}（{}）：{}｜{}".format(row["函式"], row["支"], "、".join(beyond), allowed[row["函式"]]))
         elif beyond:
             over.append("{}（{}）：{}".format(row["函式"], row["支"], "、".join(beyond)))
-    lines.append("== 三、沒過報告的（超過 kai 給 Rust 的標準：{}）==".format("、".join("{} {}".format(k, v) for k, v in complexity.COMFORT_RUST.items())))
+    lines.append("== 三、沒過報告的（超過 Rust 的標準：{}）==".format("、".join("{} {}".format(k, v) for k, v in complexity.COMFORT_RUST.items())))
     lines.extend(over or ["沒有"])
     if excused:
-        lines.append("超過但 kai 看過、算例外的（例外.txt）：")
+        lines.append("超過但 Human Owner 看過、算例外的（例外.txt）：")
         lines.extend("  " + line for line in excused)
     lines.append("")
     lines.append("== 三之二、每一格最大的三個（量出來的事實）==")
@@ -353,7 +353,7 @@ def py_report(folder_text):
     words = folder / "spec.md"
     if not words.exists():
         words = folder / "原話.md"
-    lines.append("== 一、kai 的原話和要求（{}，整份）==".format(words))
+    lines.append("== 一、原話和要求（{}，整份）==".format(words))
     if words.exists():
         lines.append(words.read_text(encoding="utf-8").rstrip("\n"))
     else:
@@ -399,7 +399,7 @@ def py_report(folder_text):
         if code is not None:
             score = score_part(run_folder, code)[1]
             if name in exceptions_of(folder) and "超過" in score:
-                score += " ｜例外（kai 看過，這個超過不算沒過）：" + exceptions_of(folder)[name]
+                score += " ｜例外（Human Owner 看過，這個超過不算沒過）：" + exceptions_of(folder)[name]
             lines.append(score)
             whole.append(code.rstrip("\n"))
     lines.append("")
