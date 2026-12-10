@@ -16,7 +16,6 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
 from zunft import data_dir   # noqa: E402
 
 PAGE = Path(__file__).resolve().parents[2] / "judge1.0" / "做一支py.md"   # agent 讀的那一頁；系統的程式在 tools/judge1，不跟它放一起（11/23：DeepSeek 把同一個資料夾裡的系統程式全讀了，還對著這支檢查改設計）

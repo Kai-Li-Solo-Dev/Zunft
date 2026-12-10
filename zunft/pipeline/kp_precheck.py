@@ -15,17 +15,12 @@ import hashlib
 import json
 import re
 import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
 
 THIS_DIR = Path(__file__).resolve().parent
 CORE_DIR = THIS_DIR / "core"
-for _p in (str(THIS_DIR), str(CORE_DIR)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
 from zunft.pipeline import case_contract_check   # noqa: E402
 from zunft import paths as zunft_paths   # noqa: E402
 from zunft.pipeline import function_list   # noqa: E402

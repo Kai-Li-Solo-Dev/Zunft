@@ -1,11 +1,9 @@
 """關鍵點檢查與事後對帳的單元測試。"""
 import json
-import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from zunft.pipeline import function_list as L   # noqa: E402
 from zunft.pipeline import keypoints as KP   # noqa: E402
 

@@ -11,8 +11,6 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
 
 from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402
 from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402

@@ -1,8 +1,5 @@
 """看設計的檢查。跑法：cd ~/harness/tools/judge1 && ~/harness/.venv/bin/python -m pytest -q test_看設計.py"""
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from zunft.pipeline import design_mirror as D   # noqa: E402
 
 WORDS = "# 第 1 步\n\n## 這支 py 做的範圍\n把 x 變成 z。\n\n## 要求\n1. 先變成 y\n2. 再變成 z\n"

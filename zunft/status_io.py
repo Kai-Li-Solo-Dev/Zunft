@@ -14,10 +14,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent   # the harness repo root (zunft/ -> repo root)
 GUARD_PY = HERE / "guard" / "guard.py"
-for _p in (str(HERE), str(HERE / "core")):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
 from zunft import harness_status as HS  # noqa: E402
 from zunft.pipeline import kp_prep  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402

@@ -127,6 +127,12 @@ export DEEPSEEK_API_KEY="sk-your-key"   # or any OpenAI-compatible endpoint
 zunft doctor                            # check your setup
 ```
 
+### Upgrading from a checkout before the package refactor (#15)
+
+1. Re-install so the new `zunft` entry point is registered: `pip install -e ".[dev]"`.
+2. Re-run `zunft init-product <repo>` once per product: it repoints each product's Git hook at the new guard (`zunft doctor` flags any hook that still points at a missing file).
+3. If an MCP client runs Zunft's server by path (`tools/cli/server.py`), change it to `<your venv>/bin/python -m zunft.cli.server`.
+
 Build your first unit:
 
 ```bash
@@ -189,7 +195,7 @@ Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per uni
 Zunft is at **v0.1**. Being honest about where it stands:
 
 - Benchmarks so far have no human in the loop and test one-shot builds (A has 1 run; B and D have 2; C has 1). Zunft does not yet stop on its own when the Maintainer drifts; it relies on you to. The main claim — that rebuilding from the map keeps a product maintainable over many changes — needs phase-2 (change request) benchmarks, which are not done yet.
-- **The harness itself needs the same discipline as the code it guards.** Some internal modules and package paths under `tools/judge1/` still use Chinese working names, and the CLI entry point locates scripts at run time. A refactor to a plain ASCII package layout is planned so contributors, Windows users and a future PyPI release are not affected.
+- **The harness itself needs the same discipline as the code it guards.** The package refactor is done ([#15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)): the harness is now a standard `zunft` Python package with English identifiers and a normal `zunft` entry point (data formats such as `結構圖.md` and JSON keys are unchanged). It does **not** yet pass its own complexity gate: 42 functions are over CC 10 ([#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)).
 
 Issues and benchmark reproductions are welcome.
 

@@ -1,7 +1,7 @@
 """test_cli_functional.py：Zunft CLI 契約測試（clig.dev）＋全指令黑盒功能測試（含本機 Mock OpenAI HTTP）。
 
 設計原則：
-- 全部透過真實 subprocess 執行 `tools/出口/bin/zunft`（不靠內部 import 偷跑）。
+- 全部透過真實 subprocess 執行 `python -m zunft`（不靠內部 import 偷跑）。
 - 每個測試都在完全隔離的乾淨 `HOME`、`ZUNFT_DATA_DIR`、`ZUNFT_CONFIG` 下執行，保證不依賴開發者本機環境。
 """
 from __future__ import annotations
@@ -17,9 +17,8 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CLI_BIN = str(REPO_ROOT / "tools" / "cli" / "bin" / "zunft")
+CLI = [sys.executable, "-m", "zunft"]   # the `zunft` command, without depending on PATH
 
-sys.path.insert(0, str(REPO_ROOT / "tools" / "cli"))
 from zunft.cli import server as mcp_server  # noqa: E402
 
 
@@ -42,7 +41,7 @@ def _clean_env(tmp_path: Path, lang: str = "en", extra: dict[str, str] | None = 
 
 def _run_cli(args: list[str], env: dict[str, str], cwd: Path | None = None) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [CLI_BIN, *args],
+        [*CLI, *args],
         capture_output=True,
         text=True,
         env=env,

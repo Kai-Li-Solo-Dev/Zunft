@@ -20,10 +20,9 @@
 main() {
 set -uo pipefail
 
-# Transitional (#15 phase 2): make the `zunft` package importable for every python3 call below
-# (source checkout: tools/judge1/../.. = repo root; installed wheel: zunft_runtime/judge1/../.. = site-packages).
-ZUNFT_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-[ -f "$ZUNFT_ROOT/zunft/__init__.py" ] && export PYTHONPATH="$ZUNFT_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+# Run every Python step with the interpreter that runs Zunft (server.py passes it as ZUNFT_PYTHON),
+# so the zunft package is importable even when that venv is not activated.
+PY="${ZUNFT_PYTHON:-python3}"
 
 SCHEDULE="${ZUNFT_SCHEDULE_FILE:-$HOME/Projects/SCHEDULE-li-dev.md}"   # GPU 使用表（作者自用）；檔案不存在就略過
 LLAMA_INKLING_BIN="${ZUNFT_LLAMA_BIN:-$HOME/llama-build/inkling-2card/build/bin/llama-server}"
@@ -77,7 +76,7 @@ if [ -z "$MODEL" ] && [ -f "$unit_dir/本機AI.txt" ]; then
     MODEL=$(tr -d ' \r\n' < "$unit_dir/本機AI.txt")
 fi
 if [ -z "$MODEL" ]; then
-    rt_mode=$(python3 -c 'from zunft import config as zunft_config; print(zunft_config.get_runtime_mode())' 2>/dev/null || echo hybrid)
+    rt_mode=$("$PY" -c 'from zunft import config as zunft_config; print(zunft_config.get_runtime_mode())' 2>/dev/null || echo hybrid)
     if [ "$rt_mode" = "cloud" ]; then
         MODEL=deepseek
     else
@@ -105,16 +104,16 @@ esac
 exec 9>/tmp/judge1_送.lock
 flock 9   # 一次只跑一場
 
-name=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["函式"])' "$cases")
+name=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["函式"])' "$cases")
 tag="j1-$name-$(date +%m%d-%H%M%S)"
 
 # 關鍵檢查點門檻：直接打 送.sh 或 harness send 也必須通過第 1、2 站關鍵檢查點，禁止繞過 compare-save 或偷塞行數限制。
-if ! python3 -m zunft.pipeline.keypoints check-send "$prompt" "$cases"; then
+if ! "$PY" -m zunft.pipeline.keypoints check-send "$prompt" "$cases"; then
     exit 1
 fi
 
 # 那條法：這支 py 的函式清單第一次送的時候記下來；之後 設計.md 的函式多了、少了、改名了，或要送的函式不在清單裡，都不送。
-if ! python3 -m zunft.pipeline.function_list "$(dirname "$prompt")" "$name"; then
+if ! "$PY" -m zunft.pipeline.function_list "$(dirname "$prompt")" "$name"; then
     exit 1
 fi
 
@@ -122,7 +121,7 @@ model_up() { curl -sf -m 3 "http://127.0.0.1:$PORT/health" >/dev/null; }
 
 note() {   # 在使用表「登記」那一串的最後加一行，或在自己那一行後面接一句（若無使用表則略過）
     [ -n "${SCHEDULE:-}" ] && [ -f "$SCHEDULE" ] || return 0
-    python3 - "$SCHEDULE" "$tag" "$1" "$2" <<'EOF'
+    "$PY" - "$SCHEDULE" "$tag" "$1" "$2" <<'EOF'
 import re, sys
 from pathlib import Path
 path, tag, kind, words = sys.argv[1:]
@@ -140,7 +139,7 @@ EOF
 
 # 這支 py 其他已經寫好、過了的函式：考的時候放在前面，prompt 接上「not in your file」那一段（已有的函式.py）。一個都沒有就照 agent 寫的送。
 send_prompt="$prompt"
-mapfile -t ready < <(python3 -m zunft.pipeline.passed_functions "$(dirname "$prompt")" "$name" "$prompt")
+mapfile -t ready < <("$PY" -m zunft.pipeline.passed_functions "$(dirname "$prompt")" "$name" "$prompt")
 if [ "${#ready[@]}" = 2 ]; then
     export CHAIN_FRONT="${ready[0]}"
     send_prompt="${ready[1]}"
@@ -163,7 +162,7 @@ if [ "$RUNNER" != deepseek ]; then   # 下面到 fi 是本機模型才有的：�
 # 埠上已經有伺服器：開的模型檔要跟這次要的一樣（gemma4 和 gemma4-base 都用 8019），不一樣就退回雲端（gemma4）或不送（gemma4-base）
 if model_up; then
     want=$(basename "$(printf '%s\n' "${SERVER[@]}" | grep -m1 '\.gguf$')")
-    have=$(curl -sf -m 5 "http://127.0.0.1:$PORT/props" | python3 -c 'import json,sys,os; print(os.path.basename(json.load(sys.stdin).get("model_path","")))' 2>/dev/null)
+    have=$(curl -sf -m 5 "http://127.0.0.1:$PORT/props" | "$PY" -c 'import json,sys,os; print(os.path.basename(json.load(sys.stdin).get("model_path","")))' 2>/dev/null)
     if [ "$have" != "$want" ]; then
         if can_fallback; then
             fallback_cloud "$PORT 上開的是 ${have:-認不出}，非 $want"
@@ -234,7 +233,7 @@ status=0
 direct_backend="$MODEL"
 [ "$RUNNER" = deepseek ] && direct_backend="deepseek"
 JUDGE1_DIRECT_BACKEND="$direct_backend" JUDGE1_WRITER="$LABEL" \
-    python3 -m zunft.pipeline.builder_direct "$tag" "$send_prompt" "$cases" "${CHAIN_FRONT:-}" || status=$?
+    "$PY" -m zunft.pipeline.builder_direct "$tag" "$send_prompt" "$cases" "${CHAIN_FRONT:-}" || status=$?
 
 if [ "$started" = 1 ]; then
     kill "$server_pid" 2>/dev/null || true
@@ -246,12 +245,12 @@ if [ "$started" = 1 ]; then
 fi
 # 照總表：這一場不是「全過」，結束碼就不是 0（Builder 跑得完但沒過，也不能回 0）。
 passed=true
-if ! python3 -c 'import sys; from zunft.pipeline import passed_functions as H; sys.exit(0 if H.passed(sys.argv[1]) else 1)' "$tag-1"; then
+if ! "$PY" -c 'import sys; from zunft.pipeline import passed_functions as H; sys.exit(0 if H.passed(sys.argv[1]) else 1)' "$tag-1"; then
     passed=false
     [ "$status" = 0 ] && status=1
 fi
 # 記下這一場是哪個函式的，給整支 py 的報告用（harness py <資料夾>）：prompt 檔所在的資料夾就是這支 py 的資料夾。
-python3 - "$(dirname "$prompt")/場.jsonl" "$name" "$tag-1" "$status" "$passed" "$LABEL" <<'EOF'
+"$PY" - "$(dirname "$prompt")/場.jsonl" "$name" "$tag-1" "$status" "$passed" "$LABEL" <<'EOF'
 import json, sys, time
 path, name, run, status, passed, model = sys.argv[1:]
 row = {"函式": name, "場": run, "時間": time.strftime("%Y-%m-%d %H:%M"), "全過": passed == "true", "結束碼": int(status), "模型": model}

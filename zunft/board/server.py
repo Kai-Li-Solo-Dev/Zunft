@@ -8,15 +8,12 @@ import json
 import os
 import secrets
 import subprocess
-import sys
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BOARD_HTML = HERE / "board.html"
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
 
 from zunft import status_io  # noqa: E402
 

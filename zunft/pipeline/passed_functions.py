@@ -18,7 +18,6 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
 from zunft import data_dir   # noqa: E402
 
 HEAD = "# not in your file; the system gives these when your code runs (do not write them; use them by these names):"
@@ -141,7 +140,6 @@ def first_time(folder):
 
 def _unit_order_from_structure_map(folder):
     """若本層、上一層或 模式.txt 指過去有標準 結構圖.md，依第 4 段拆成的單元順序回傳 [單元名, ...]；沒有或讀不到回 []。"""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from zunft.pipeline import keypoints
     smap = keypoints.find_structure_map(folder)
     if smap is None or not smap.is_file():
@@ -184,7 +182,6 @@ def engine_c_parts(folder):
     folder = Path(folder).resolve()
     if not (folder.parent / "型別.rs").exists():
         return []
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from zunft.pipeline import exam
     found = []
     for other in folder.parent.iterdir():
@@ -217,7 +214,6 @@ def everything_in_front(folder, sending, prompt_path):
     asked = Path(prompt_path).read_text(encoding="utf-8")
     ready = ready_functions(folder, sending, prompt_path)
     in_front = ready
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from zunft.pipeline import exam
     mine = exam.language_of(folder)
     in_front = whole_and_no_callers(part_functions(folder), [name for name, _, _ in ready], sending)

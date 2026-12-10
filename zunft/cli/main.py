@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""zunft / harness CLI: Clean, grouped, bilingual command-line entrypoint.
+"""zunft CLI (entry point `zunft = zunft.cli.main:main`): Clean, grouped, bilingual command-line entrypoint.
 
 Supports:
   zunft                         Show grouped command overview (hides low-level tools by default)
@@ -12,7 +11,6 @@ Supports:
 from __future__ import annotations
 
 import difflib
-import os
 import shlex
 import sys
 from pathlib import Path
@@ -26,17 +24,6 @@ for _stream in (sys.stdout, sys.stderr):
         except Exception:
             pass
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "judge1"))
-# Transitional (#15 phase 2): the harness is moving from tools/ into the `zunft` package.
-# Make the package importable here and in every subprocess, whether running from a source
-# checkout (tools/ -> repo root) or an installed wheel (zunft_runtime/ -> site-packages).
-_ZUNFT_ROOT = Path(__file__).resolve().parents[3]
-if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists():
-    if str(_ZUNFT_ROOT) not in sys.path:
-        sys.path.insert(0, str(_ZUNFT_ROOT))
-    if str(_ZUNFT_ROOT) not in os.environ.get("PYTHONPATH", "").split(os.pathsep):
-        os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(_ZUNFT_ROOT), os.environ.get("PYTHONPATH", "")) if p)
 from zunft.cli import server  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 

@@ -19,8 +19,6 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
 
 from zunft.scout.cases import _verify_verbatim  # noqa: E402
 from zunft.scout.prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt  # noqa: E402

@@ -7,7 +7,7 @@ rename breaks the harness in ways the functional tests may not reach:
 2. Every import in the harness resolves to the standard library, an installed
    package, or a harness module that still exists (imports inside functions
    included, since server.py loads most modules lazily).
-3. Every script the harness runs by file name (for example `送.sh`) still exists.
+3. Every script the harness runs by file name (for example `send.sh`) still exists.
 4. `zunft <command> --help` works for every registered command.
 """
 from __future__ import annotations
@@ -23,25 +23,19 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-TOOLS = REPO_ROOT / "tools"
 PACKAGE = REPO_ROOT / "zunft"
 TESTS = REPO_ROOT / "tests"
-CLI_BIN = TOOLS / "cli" / "bin" / "zunft"
+CLI = [sys.executable, "-m", "zunft"]   # the `zunft` command, without depending on PATH
 
-sys.path.insert(0, str(TOOLS / "cli"))
 from zunft.cli import server as mcp_server  # noqa: E402
-
-CLI_SCRIPTS = [TOOLS / "cli" / "bin" / "zunft", TOOLS / "cli" / "bin" / "harness"]
 
 
 def _python_sources() -> list[Path]:
-    files = [p for p in (*TOOLS.rglob("*.py"), *PACKAGE.rglob("*.py"), *TESTS.rglob("*.py")) if "__pycache__" not in p.parts]
-    files += [p for p in CLI_SCRIPTS if p.exists()]
-    return sorted(files)
+    return sorted(p for p in (*PACKAGE.rglob("*.py"), *TESTS.rglob("*.py")) if "__pycache__" not in p.parts)
 
 
 def _local_module_names() -> set[str]:
-    return {p.stem for root in (TOOLS, TESTS) for p in root.rglob("*.py") if "__pycache__" not in p.parts}
+    return {p.stem for p in TESTS.rglob("*.py") if "__pycache__" not in p.parts} | {"conftest"}
 
 
 def _optional_import_nodes(tree: ast.AST) -> set[int]:
@@ -147,8 +141,8 @@ SCRIPT_REF = re.compile(r"""["']([^"'\s/{}]+\.(?:py|sh))["']""")
 
 
 def test_scripts_run_by_name_exist() -> None:
-    """Scripts that the CLI and 送.sh launch by file name must exist under tools/ or zunft/."""
-    existing = {p.name for root in (TOOLS, PACKAGE) for p in root.rglob("*") if p.is_file()}
+    """Scripts that the CLI and send.sh launch by file name must exist in the zunft package."""
+    existing = {p.name for p in PACKAGE.rglob("*") if p.is_file()}
     launchers = [PACKAGE / "cli" / "server.py", PACKAGE / "pipeline" / "send.sh"]
     # Names that are created at run time, not shipped with the harness.
     generated = {"寫_code.py", "假的.py", "inner.py", "f.py", "x.py", "examples.py", "md_input.py"}
@@ -182,7 +176,7 @@ def _clean_env(tmp_path: Path) -> dict[str, str]:
 @pytest.mark.parametrize("command", [t["name"] for t in mcp_server.TOOLS])
 def test_every_command_has_help(command: str, tmp_path: Path) -> None:
     res = subprocess.run(
-        [sys.executable, str(CLI_BIN), command, "--help"],
+        [*CLI, command, "--help"],
         env=_clean_env(tmp_path),
         capture_output=True,
         text=True,
@@ -190,7 +184,7 @@ def test_every_command_has_help(command: str, tmp_path: Path) -> None:
         timeout=60,
     )
     assert res.returncode == 0, res.stderr
-    assert f"Usage: zunft {command}" in res.stdout or f"Usage: {CLI_BIN.name} {command}" in res.stdout
+    assert f"Usage: zunft {command}" in res.stdout
 
 
 def test_every_zunft_subpackage_is_packaged() -> None:

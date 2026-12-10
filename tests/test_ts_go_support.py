@@ -3,15 +3,8 @@ from __future__ import annotations
 
 import json
 import shutil
-import sys
-from pathlib import Path
 
 import pytest
-
-HERE = Path(__file__).resolve().parent
-for _p in (str(HERE), str(HERE / "core")):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
 
 from zunft.pipeline import keypoints as KP  # noqa: E402
 from zunft.pipeline import exam  # noqa: E402

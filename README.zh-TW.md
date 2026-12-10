@@ -128,6 +128,12 @@ zunft doctor                            # 檢查環境
 zunft lang zh-TW                        # 切換為繁體中文
 ```
 
+### 從套件重構（#15）之前的版本升級
+
+1. 重新安裝，讓新的 `zunft` 進入點生效：`pip install -e ".[dev]"`。
+2. 每個產品各跑一次 `zunft init-product <repo>`：它會把產品的 Git hook 改指向新的 guard（`zunft doctor` 會標出仍指向不存在檔案的 hook）。
+3. 如果有 MCP 用戶端是用路徑執行 Zunft 的 server（`tools/cli/server.py`），請改成 `<你的 venv>/bin/python -m zunft.cli.server`。
+
 建立第一個單元：
 
 ```bash
@@ -190,7 +196,7 @@ zunft cost ./my-app                     # 從 usage.jsonl 統計 token 與美元
 Zunft 目前是 **v0.1**。老實說明現況：
 
 - 目前的 benchmark 沒有人類參與，而且只測一次性建置（A 組 1 輪、B／D 組各 2 輪、C 組 1 輪）。Zunft 還不會在 Maintainer 走偏時自動停下，目前要靠你來喊停。最主要的主張，也就是「從結構圖重建能讓產品在多次修改後依然好維護」，需要 phase-2（修改需求）的 benchmark 來驗證，目前還沒做。
-- **Harness 本身也需要和它把關的程式碼一樣的紀律。**`tools/judge1/` 底下部分內部模組和套件路徑仍使用中文命名，CLI 進入點也是在執行時才去尋找腳本。我們計畫重構成純 ASCII 的套件結構，避免影響貢獻者、Windows 使用者，以及未來上架 PyPI。
+- **Harness 本身也需要和它把關的程式碼一樣的紀律。**套件重構已完成（[#15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)）：harness 現在是標準的 `zunft` Python 套件，程式識別字為英文，並有一般的 `zunft` 進入點（`結構圖.md`、JSON 欄位等資料格式不變）。它**還沒有**通過自己的複雜度關卡：有 42 個函式超過複雜度 10（[#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)）。
 
 歡迎開 issue，也歡迎重現 benchmark。
 

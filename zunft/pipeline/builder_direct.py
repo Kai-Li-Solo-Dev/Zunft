@@ -18,9 +18,6 @@ import time
 import urllib.request
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE / "core"))
 
 from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402
@@ -201,7 +198,7 @@ def main():
         encoding="utf-8",
     )
     print(f"第 1｜def {name}｜{row['狀態']}｜假例子 {row['假例子']}｜輪 1｜秒 {seconds}｜{cost} 美元")
-    done = subprocess.run([zunft_config.find_cli_bin(), "report", tag + "-1"], capture_output=True, text=True)
+    done = subprocess.run([*zunft_config.cli_command(), "report", tag + "-1"], capture_output=True, text=True)
     print((done.stdout or done.stderr).rstrip("\n"))
     sys.exit(0 if code == 0 else 3)
 

@@ -1,8 +1,5 @@
 """函式清單的檢查。跑法：cd ~/harness/tools/judge1 && ~/harness/.venv/bin/python -m pytest -q test_函式清單.py"""
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from zunft.pipeline import function_list as L   # noqa: E402
 
 import pytest

@@ -31,7 +31,6 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
 from zunft.sandbox import agent_entry   # noqa: E402
 
 INNER = r'''

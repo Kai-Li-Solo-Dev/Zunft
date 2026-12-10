@@ -7,9 +7,6 @@ import time
 import urllib.request
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE / "core"))
 
 from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402

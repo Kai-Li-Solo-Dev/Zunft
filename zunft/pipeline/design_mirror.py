@@ -18,7 +18,6 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from zunft.pipeline import function_list   # noqa: E402
 
 COVER = "要求對到哪個函式"

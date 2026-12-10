@@ -29,10 +29,9 @@ Homepage = "https://github.com/Kai-Li-Solo-Dev/Zunft"
 Repository = "https://github.com/Kai-Li-Solo-Dev/Zunft"
 
 [project.scripts]
-zunft = "zunft_entry:main"
+zunft = "zunft.cli.main:main"
 
 [tool.setuptools]
-py-modules = ["zunft_entry"]
 packages = [
     "zunft",
     "zunft.sandbox",
@@ -42,18 +41,9 @@ packages = [
     "zunft.board",
     "zunft.scout",
     "zunft.cli",
-    "zunft_runtime.cli",
-    "zunft_runtime.cli.bin",
-    "zunft_runtime.product_guard",
 ]
 
-[tool.setuptools.package-dir]
-"zunft_runtime.cli" = "tools/cli"
-"zunft_runtime.cli.bin" = "tools/cli/bin"
-"zunft_runtime.product_guard" = "tools/product_guard"
-
 [tool.setuptools.package-data]
-"zunft_runtime.cli.bin" = ["zunft", "harness"]
 "zunft.metrics" = ["method_library/*.json"]
 "zunft.pipeline" = ["send.sh"]
 "zunft.guard" = ["gitconfig"]

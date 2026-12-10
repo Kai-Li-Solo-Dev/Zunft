@@ -255,15 +255,9 @@ def find_ruff(start_dir: Path | str | None = None) -> str:
     return "ruff"
 
 
-def find_cli_bin() -> str:
-    """回傳本 repo 的 CLI 入口（支援 tools/cli/bin 與 tools/出口/bin）。"""
-    for sub in ("cli", "出口"):
-        bin_dir = REPO_ROOT / "tools" / sub / "bin"
-        for name in ("zunft", "harness"):
-            cand = bin_dir / name
-            if cand.exists():
-                return str(cand)
-    return "zunft"
+def cli_command() -> list[str]:
+    """The zunft CLI as a command list, run with the current interpreter (works whether or not the venv is activated)."""
+    return [sys.executable, "-m", "zunft"]
 
 
 def get_tool_path(key: str, default: str = "", start_dir: Path | str | None = None) -> str:
