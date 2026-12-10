@@ -32,6 +32,7 @@ import time
 from pathlib import Path
 
 from zunft.sandbox import agent_entry   # noqa: E402
+from zunft.pipeline import c_case_program, go_case_program, ts_typecheck_program   # noqa: E402  built with Zunft (#30)
 
 INNER = r'''
 import json, sys
@@ -377,45 +378,6 @@ static int judge1_same(double got, double want, double tolerance) {
 """
 
 
-def c_case(number, name, case):
-    """一題排成 main 裡的一段：if (k == 題號) { 準備; 叫; 每一個要比的比 預期; 印 JUDGE1 那一行 }。"""
-    arguments = ", ".join(str(a) for a in case["參數"])
-    looks = case.get("看")
-    wants = case["預期"]
-    if looks is not None and not isinstance(looks, list):
-        looks, wants = [looks], [wants]
-    tolerance = case.get("差多少以內")
-    tolerance = -1 if tolerance is None else tolerance
-    lines = ["    if (k == %d) {" % number]
-    if case.get("準備"):
-        lines.append("        " + str(case["準備"]))
-    if looks is None:
-        lines.append("        __typeof__(%s(%s)) got = %s(%s);" % (name, arguments, name, arguments))
-        if tolerance < 0:   # 沒寫差多少以內：照原型別用 == 比（大的整數轉成小數會丟掉最後幾位）；NaN 對 NaN 算對
-            lines.append("        int ok = (got == (%s)) || (got != got && (%s) != (%s));" % (wants, wants, wants))
-        else:
-            lines.append("        int ok = judge1_same((double)got, (double)(%s), %s);" % (wants, tolerance))
-        lines.append("        JUDGE1_SHOW(got);")
-    else:
-        lines.append("        %s(%s);" % (name, arguments))
-        lines.append("        int ok = 1;")
-        for j, (look, want) in enumerate(zip(looks, wants)):
-            same = "((got == (%s)) || (got != got && (%s) != (%s)))" % (want, want, want) if tolerance < 0 else "judge1_same((double)got, (double)(%s), %s)" % (want, tolerance)
-            lines.append("        { __typeof__(%s) got = %s; ok = ok && %s; %sJUDGE1_SHOW(got); }" % (look, look, same, 'judge1_put(", "); ' if j > 0 else ""))
-    lines.append('        printf("JUDGE1\\t%d\\t%%s\\t%%s\\n", ok ? "true" : "false", judge1_buf);' % number)
-    lines.append("    }")
-    return "\n".join(lines)
-
-
-def c_program(name, types, front, code, cases):
-    """排成一個 .c 檔的字：型別.h → 放在前面的函式 → 這個函式 → main（第 k 題在 ./main k 才跑）。"""
-    parts = [C_HEAD.strip("\n"), types.strip("\n"), front.strip("\n"), code.strip("\n"), "int main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;"]
-    for number, case in enumerate(cases, 1):
-        parts.append(c_case(number, name, case))
-    parts.append("    return 0;\n}")
-    return "\n\n".join(part for part in parts if part) + "\n"
-
-
 C_FLAGS = "-std=gnu11 -O1 -g -mavx2 -mfma -fsanitize=undefined,bounds-strict -fno-sanitize-recover=all -Wall -Wno-unused-function -Wno-unused-variable -Wno-tautological-compare"
 
 
@@ -425,7 +387,7 @@ def check_c(code, data, cases, folder_of_py, front):
     types = header.read_text(encoding="utf-8") if header.exists() else ""
     folder = agent_entry.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
     try:
-        (folder / "main.c").write_text(c_program(data["函式"], types, front, code, cases), encoding="utf-8")
+        (folder / "main.c").write_text(c_case_program.c_program(C_HEAD, data["函式"], types, front, code, cases), encoding="utf-8")
         runs = "; ".join("./main {k} >> result.txt 2>> run.txt || echo \"JUDGE1\t{k}\tfalse\t（這一題當場停了，結束碼 $?）\" >> result.txt".format(k=k)
                          for k in range(1, len(cases) + 1))
         command = "gcc " + C_FLAGS + " main.c -o main -lm 2> compile.txt; if [ -x main ]; then touch result.txt run.txt; " + runs + "; fi"
@@ -501,11 +463,53 @@ def _strip_ts_exports(src):
     return re.sub(r"(?m)^export\s+(?=(?:async\s+)?function\b|type\b|interface\b|const\b|let\b|class\b)", "", src)
 
 
+TSC_FLAGS = ["--noEmit", "--strict", "--target", "es2022", "--lib", "es2022", "--module", "esnext", "--skipLibCheck"]
+
+
+def _design_return_type(folder_of_unit, name):
+    """design.md 寫的這個函式交出什麼型別（沒有 design.md 或找不到這個函式就是空的）。"""
+    from zunft import paths as zunft_paths
+    from zunft.pipeline import kp_design
+    design = zunft_paths.find_design(Path(folder_of_unit))
+    if not design.is_file():
+        return ""
+    functions = kp_design.parse_design_md(design.read_text(encoding="utf-8"))["functions"]
+    return next((f["ret"] for f in functions if f["name"] == name), "")
+
+
+def typecheck_typescript(name, types_txt, front, code, cases, folder_of_unit):
+    """node 只會拿掉型別、不檢查，所以先交給 TypeScript 自己的型別檢查器 tsc（#30）：每一題寫成真的呼叫，
+    參數個數、參數型別、預期型別不對都會被擋。回 None＝過；回字串＝不過的原因（找不到 tsc 也算不過）。
+    tsc 只讀檔、不執行程式，所以不進沙盒。"""
+    import shutil
+    import subprocess
+    import tempfile
+    tsc_bin = shutil.which("tsc")
+    if not tsc_bin:
+        return "找不到 tsc（TypeScript 型別檢查器）：請先 npm install -g typescript"
+    source = ts_typecheck_program.ts_typecheck_program(name, _design_return_type(folder_of_unit, name), types_txt, front, code, cases)
+    with tempfile.TemporaryDirectory(prefix="zunft-tsc-") as tmp:
+        (Path(tmp) / "check.ts").write_text(source, encoding="utf-8")
+        done = subprocess.run([tsc_bin, *TSC_FLAGS, "check.ts"], cwd=tmp, capture_output=True, text=True, timeout=180, check=False)
+    if done.returncode == 0:
+        return None
+    return "tsc 型別檢查不過：\n" + (done.stdout + done.stderr).strip()[-3000:]
+
+
+def _all_failed(cases, shown, why):
+    """整支載不進來（編不過、型別檢查不過）：每一題都算不對，「載入」是原因。"""
+    rows = [{"名字": c["名字"], "對": False, "給了": shown, "參數": c["參數"], "預期": c["預期"]} for c in cases]
+    return {"過了": 0, "題數": len(rows), "題": rows, "載入": why}
+
+
 def check_typescript(code, data, cases, folder_of_unit, front):
-    """TypeScript 考法：利用 Node.js 原生 strip-types 在 bwrap 沙盒直接執行 .ts 並比對 JSON 結果。"""
+    """TypeScript 考法：先用 tsc 看型別，再利用 Node.js 原生 strip-types 在 bwrap 沙盒直接執行 .ts 並比對 JSON 結果。"""
     import shutil
     types_path = Path(folder_of_unit) / "types.ts"
     types_txt = types_path.read_text(encoding="utf-8") if types_path.is_file() else ""
+    type_problem = typecheck_typescript(data["函式"], types_txt, front, code, cases, folder_of_unit)
+    if type_problem:
+        return _all_failed(cases, "（型別檢查不過）", type_problem)
     job = {"func": data["函式"], "cases": cases}
     ts_src = "\n\n".join(p for p in (
         _strip_ts_exports(types_txt).strip(),
@@ -528,66 +532,9 @@ def check_typescript(code, data, cases, folder_of_unit, front):
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     if "load" in out:
-        rows = [{"名字": c["名字"], "對": False, "給了": "（程式載不進來）", "參數": c["參數"], "預期": c["預期"]} for c in cases]
-        return {"過了": 0, "題數": len(rows), "題": rows, "載入": out["load"]}
+        return _all_failed(cases, "（程式載不進來）", out["load"])
     rows = out["rows"]
     return {"過了": sum(1 for r in rows if r["對"]), "題數": len(rows), "題": rows}
-
-
-def _go_program(name, types_txt, front, code, cases):
-    import re
-    clean_types = re.sub(r"(?m)^\s*package\s+\w+\s*$", "", types_txt).strip()
-    extra_imports = []
-    body_types = []
-    in_imp = False
-    for line in clean_types.splitlines():
-        s = line.strip()
-        if s.startswith("import ("):
-            in_imp = True
-            continue
-        if in_imp:
-            if s == ")":
-                in_imp = False
-            elif s:
-                extra_imports.append(s)
-            continue
-        if s.startswith("import "):
-            extra_imports.append(s[len("import "):].strip())
-            continue
-        body_types.append(line)
-    combined_body = "\n".join(body_types) + "\n" + front + "\n" + code
-    filtered_extra = []
-    for imp in extra_imports:
-        pkg = imp.strip().strip('"').split("/")[-1]
-        if pkg and re.search(rf"\b{re.escape(pkg)}\.", combined_body):
-            filtered_extra.append(imp)
-    for std_pkg in ("sort", "strings", "strconv", "math", "regexp", "slices", "maps"):
-        lit = f'"{std_pkg}"'
-        if lit not in filtered_extra and re.search(rf"\b{std_pkg}\.", combined_body):
-            filtered_extra.append(lit)
-    all_imports = list(dict.fromkeys(['"fmt"', '"reflect"'] + filtered_extra))
-    imp_block = "import (\n" + "\n".join(f"\t{i}" for i in all_imports) + "\n)"
-    case_lines = []
-    for idx, c in enumerate(cases, 1):
-        args = ", ".join(str(a) for a in c["參數"])
-        want = str(c["預期"])
-        case_lines.append(
-            f'\t{{\n'
-            f'\t\tgot := {name}({args})\n'
-            f'\t\twant := {want}\n'
-            f'\t\tok := reflect.DeepEqual(got, want)\n'
-            f'\t\tfmt.Printf("JUDGE1\\t{idx}\\t%v\\t%#v\\n", ok, got)\n'
-            f'\t}}'
-        )
-    parts = [
-        "package main",
-        imp_block,
-        "\n".join(body_types).strip(),
-        front.strip(),
-        code.strip(),
-        "func main() {\n" + "\n".join(case_lines) + "\n}",
-    ]
-    return "\n\n".join(p for p in parts if p) + "\n"
 
 
 def check_go(code, data, cases, folder_of_unit, front):
@@ -598,7 +545,7 @@ def check_go(code, data, cases, folder_of_unit, front):
     folder = agent_entry.workspace("judge1-考-{}-{}".format(data["函式"], int(time.time() * 1000) % 100000000))
     try:
         (folder / "go.mod").write_text("module zunftcase\n\ngo 1.22\n", encoding="utf-8")
-        (folder / "main.go").write_text(_go_program(data["函式"], types_txt, front, code, cases), encoding="utf-8")
+        (folder / "main.go").write_text(go_case_program.go_program(data["函式"], types_txt, front, code, cases), encoding="utf-8")
         go_bin = shutil.which("go") or "go"
         agent_entry.execute_bash(f'GOCACHE=$PWD/.gocache GOPATH=$PWD/.gopath "{go_bin}" run main.go > result.txt 2> compile.txt', folder)
         said = (folder / "compile.txt").read_text(encoding="utf-8") if (folder / "compile.txt").exists() else ""

@@ -14,14 +14,13 @@ import ast
 import hashlib
 import json
 import re
-import subprocess
-import tempfile
 import time
 from pathlib import Path
 
 THIS_DIR = Path(__file__).resolve().parent
 CORE_DIR = THIS_DIR / "core"
 from zunft.pipeline import case_contract_check   # noqa: E402
+from zunft.pipeline import precheck_core, python_param_types   # noqa: E402  built with Zunft (#30)
 from zunft import paths as zunft_paths   # noqa: E402
 from zunft.pipeline import function_list   # noqa: E402
 from zunft.pipeline import passed_functions   # noqa: E402
@@ -87,231 +86,130 @@ def _parse_prompt_sections(text):
     return ns, errors
 
 
-def precheck_all(folder):
-    """三語言統一空殼預檢（Rust / Python / C）：檢查所有 cases_<fn>.json 存在、>= 2 題、且語法與型別合法。"""
-    folder = Path(folder).expanduser().resolve()
+# ---------------------------------------------------------------------------
+# KP2a empty-shell precheck (#30, rebuilt with Zunft; map: examples/dogfood-precheck/structure_map.md)
+# The rules live in precheck_core (built by Zunft, no language words). This shell only reads files,
+# writes one stub per function and runs it through the normal exam runner — the same path as the real exam.
+# A stub stops at once with STUB_MARKER, so a case is usable when its call reaches the function body.
+# ---------------------------------------------------------------------------
+STUB_MARKER = "ZUNFT_STUB"
+
+def _json_param_problems(fn, file):
+    """Python cases pass JSON values, so a parameter annotated with a type JSON cannot carry can never get it."""
+    return [{"file": file, "case": None, "name": fn["name"], "reason": "param_not_json", "detail": f"{hit['param']}: {hit['annotation']}"}
+            for hit in python_param_types.python_param_types(fn["params"])]
+
+
+# Per language, only what truly differs: display name, tools that must exist, the stub body, and an optional
+# design check (no program run). The signature line comes from _canonical_def_sig; the runner is exam.check.
+LANGUAGES = {
+    "python": {"label": "Python", "tools": [], "stub": '{sig}:\n    raise NotImplementedError("ZUNFT_STUB")\n',
+               "design_check": _json_param_problems},
+    "rust": {"label": "Rust", "tools": ["rustc"], "stub": '{sig} {{\n    panic!("ZUNFT_STUB")\n}}\n'},
+    "c": {"label": "C", "tools": ["gcc"], "stub": "{sig} {{\n    judge1_stub_reached();\n}}\n"},
+    "typescript": {"label": "TypeScript", "tools": ["node", "tsc"], "stub": '{sig} {{\n    throw new Error("ZUNFT_STUB");\n}}\n'},
+    "go": {"label": "Go", "tools": ["go"], "stub": '{sig} {{\n    panic("ZUNFT_STUB")\n}}\n'},
+}
+
+PROBLEM_TEXT = {
+    "missing_file": "缺少假例子檔",
+    "bad_json": "JSON 語法錯誤",
+    "not_object": "內容不是 JSON 物件",
+    "wrong_function_name": "「函式」欄位和設計的函式名稱不同",
+    "cases_not_list": "「題」必須是 JSON list",
+    "too_few_cases": "「題」至少要有 2 題（涵蓋正常與邊界／錯誤），目前題數",
+    "case_not_object": "這一題不是 JSON 物件",
+    "case_missing_keys": "缺少欄位",
+    "args_not_list": "「參數」必須是 JSON list",
+    "load_failed": "用空殼考的時候載入／編譯失敗（題目的參數或預期在這個語言裡不合法）",
+    "did_not_reach_stub": "呼叫沒有走到函式本體（參數個數、型別或寫法不對）",
+    "param_not_json": "參數宣告了 JSON 傳不進去的型別，請改用 JSON 型別（如 `today_iso: str`）",
+    "case_contract": "",
+}
+
+
+def _problem_text(problem):
+    where = problem["file"]
+    if problem.get("case"):
+        where += f" 第 {problem['case']} 題"
+    if problem.get("name"):
+        where += f"（{problem['name']}）"
+    said = PROBLEM_TEXT.get(problem["reason"], problem["reason"])
+    detail = str(problem.get("detail") or "")
+    return "：".join(part for part in (where, said, detail) if part)
+
+
+def _raise_problems(problems):
+    raise ValueError("precheck 失敗：\n- " + "\n- ".join(_problem_text(p) for p in problems))
+
+
+def _read_case_file(path):
+    if not path.is_file():
+        return {"status": "missing"}
+    try:
+        return {"status": "ok", "data": json.loads(path.read_text(encoding="utf-8"))}
+    except ValueError as e:
+        return {"status": "bad_json", "error": str(e)}
+
+
+def _parsed_design(folder):
     design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
         raise ValueError(f"找不到 {design_path}")
     parsed = parse_design_md(design_path.read_text(encoding="utf-8"), strict=True)
     if parsed["errors"]:
         raise ValueError("設計.md 格式錯誤：\n- " + "\n- ".join(parsed["errors"]))
+    return parsed
 
+
+def _language_of(lang):
+    import shutil
+    entry = LANGUAGES.get(lang)
+    if entry is None:
+        raise ValueError(f"不支援的預檢語言：{lang}")
+    missing = [tool for tool in entry["tools"] if shutil.which(tool) is None]
+    if missing:
+        raise ValueError(f"{entry['label']} 空殼預檢需要的工具找不到：{', '.join(missing)}")
+    return entry
+
+
+def _contract_problems(fn, items, file):
+    said = case_contract_check.check_exception_format(fn["name"], items)
+    said += case_contract_check.check_spec_key_coverage(fn["name"], fn.get("raw_section") or "", items)
+    return [{"file": "", "case": None, "name": None, "reason": "case_contract", "detail": line} for line in said]   # 訊息裡已經有檔名
+
+
+def _function_problems(folder, fn, lang, entry):
+    file = f"cases_{fn['name']}.json"
+    items = json.loads((folder / file).read_text(encoding="utf-8"))["題"]
+    stub = entry["stub"].format(sig=_canonical_def_sig(fn, lang))
+    fakes_path = folder / "假的.py"
+    fakes = fakes_path.read_text(encoding="utf-8") if fakes_path.is_file() else ""
+    result = exam.check(stub, str(folder / file), fakes=fakes)
+    design_check = entry.get("design_check")
+    problems = (design_check(fn, file) if design_check else []) + _contract_problems(fn, items, file)
+    return problems + precheck_core.runner_problems(file, result, STUB_MARKER)
+
+
+def precheck_all(folder):
+    """KP2a 空殼預檢（五種語言同一套）：題目檔都在、格式對，而且每一題拿空殼去考都「走得到函式本體」。
+    走得到＝這一題的呼叫在這個語言裡合法（參數個數、型別、寫法、import 都對）；這件事交給那個語言自己的
+    編譯器／執行環境回答（exam 的 runner），這裡不寫任何語言規則。"""
+    folder = Path(folder).expanduser().resolve()
+    functions = _parsed_design(folder)["functions"]
+    names = [fn["name"] for fn in functions]
+    case_files = {name: _read_case_file(folder / f"cases_{name}.json") for name in names}
+    problems = precheck_core.case_file_problems(names, case_files)
+    if problems:
+        _raise_problems(problems)
     lang = parse_mode(folder)["language"]
-    errors = []
-    case_map = {}
-    for fn in parsed["functions"]:
-        cpath = folder / f"cases_{fn['name']}.json"
-        if not cpath.is_file():
-            errors.append(f"缺少假例子檔：{cpath.name}")
-            continue
-        try:
-            cdata = json.loads(cpath.read_text(encoding="utf-8"))
-        except Exception as e:
-            errors.append(f"{cpath.name} JSON 語法錯誤：{e}")
-            continue
-        if cdata.get("函式") != fn["name"]:
-            errors.append(f"{cpath.name} 的「函式」欄位為 {cdata.get('函式')!r}，應為 {fn['name']!r}")
-        cases = cdata.get("題")
-        if not isinstance(cases, list) or len(cases) < 2:
-            errors.append(f"{cpath.name} 的「題」至少要有 2 題（涵蓋正常與邊界／錯誤），目前只有 {len(cases) if isinstance(cases, list) else 0} 題")
-            continue
-        if lang == "rust" and "Result<" in (fn.get("returns") or ""):
-            exps = [str(it.get("預期") or "") for it in cases if isinstance(it, dict)]
-            has_ok = any(e.lstrip().startswith("Ok(") for e in exps)
-            has_err = any(e.lstrip().startswith("Err(") for e in exps)
-            if not (has_ok and has_err):
-                errors.append(
-                    f"{cpath.name} 回傳 Result<...>，必須同時包含至少 1 題 Ok(...) 與 1 題 Err(...)（禁止為過關而刪除 Err 測資）"
-                )
-                continue
-        case_map[fn["name"]] = (fn, cdata)
-
-    if errors:
-        raise ValueError("precheck 失敗：\n- " + "\n- ".join(errors))
-
-    if lang == "rust":
-        hcore = next((p for p in (THIS_DIR / "harness_core", THIS_DIR.parents[1] / "tools" / "judge1" / "harness_core") if p.is_file()), THIS_DIR / "harness_core")   # #15：舊位置也找
-        if hcore.is_file():
-            done = subprocess.run([str(hcore), "precheck", str(folder)], capture_output=True, text=True)
-            out = (done.stdout + done.stderr).strip()
-            if done.returncode != 0:
-                hint = '（提示：precheck 用 `let _ = got == (<預期>);` 驗證，Rust 參數與預期皆須為合法 Rust 運算式字串，例 `Ok(...)` 或 `Err("...".to_string())`）'
-                raise ValueError(f"Rust 空殼預檢失敗：\n{out}\n{hint}")
-            return f"PASS precheck（Rust，{len(case_map)} 個函式）：\n{out}"
-        # Pure-Python rustc fallback when compiled harness_core binary is not present
-        import shutil
-        rustc_bin = shutil.which("rustc")
-        if not rustc_bin:
-            total_q = sum(len(c["題"]) for _, c in case_map.values())
-            return f"PASS precheck（Rust 結構檢查，{len(case_map)} 個函式，共 {total_q} 題；未偵測到 rustc 略過編譯預檢）"
-        types_rs = exam.types_text(folder)
-        stubs = [types_rs]
-        for fn in parsed["functions"]:
-            sig = _canonical_def_sig(fn, "rust")
-            stubs.append(f"{sig} {{ unimplemented!() }}")
-        checks = ["#[allow(dead_code, unused_variables)]\nfn __precheck_all_cases() {"]
-        for name, (fn, cdata) in case_map.items():
-            for item in cdata["題"]:
-                args = ", ".join(str(a) for a in item.get("參數", []))
-                exp = str(item.get("預期", "()"))
-                checks.append(f"    {{ let got = {name}({args}); let _ = got == ({exp}); }}")
-        checks.append("}")
-        rs_src = "\n\n".join(p for p in stubs + ["\n".join(checks)] if p.strip()) + "\n"
-        with tempfile.NamedTemporaryFile("w", suffix=".rs", delete=False, encoding="utf-8") as tf:
-            tf.write(rs_src)
-            tmp_rs = Path(tf.name)
-        tmp_rmeta = tmp_rs.with_suffix(".rmeta")
-        try:
-            done = subprocess.run(
-                [rustc_bin, "--edition", "2021", "--crate-type", "lib", "--emit=metadata", "-o", str(tmp_rmeta), str(tmp_rs)],
-                capture_output=True, text=True,
-            )
-        finally:
-            tmp_rs.unlink(missing_ok=True)
-            tmp_rmeta.unlink(missing_ok=True)
-        if done.returncode != 0:
-            hint = '（提示：precheck 用 `let _ = got == (<預期>);` 驗證，Rust 參數與預期皆須為合法 Rust 運算式字串，例 `Ok(...)` 或 `Err("...".to_string())`）'
-            raise ValueError(f"Rust 空殼預檢失敗（rustc）：\n{done.stderr.strip()}\n{hint}")
-        total_q = sum(len(c["題"]) for _, c in case_map.values())
-        return f"PASS precheck（Rust，{len(case_map)} 個函式，共 {total_q} 題）"
-
-    if lang == "python":
-        import importlib.util
-        for aux in ("import.txt", "假的.py"):
-            ap = folder / aux
-            if ap.is_file():
-                try:
-                    tree = ast.parse(ap.read_text(encoding="utf-8"), filename=aux)
-                except SyntaxError as e:
-                    errors.append(f"{aux} Python 語法錯誤：{e}")
-                    continue
-                if aux == "import.txt":
-                    for node in ast.walk(tree):
-                        mods = (
-                            [a.name.split(".")[0] for a in node.names] if isinstance(node, ast.Import)
-                            else ([node.module.split(".")[0]] if isinstance(node, ast.ImportFrom) and node.module and node.level == 0 else [])
-                        )
-                        for mod in mods:
-                            if importlib.util.find_spec(mod) is None:
-                                errors.append(
-                                    f"import.txt 引用了隔離測試環境載不到的模組 '{mod}'（請只放標準庫 import 與常數；上游單元依賴由結構圖自動注入，勿手寫進 import.txt）"
-                                )
-        non_json_type_re = re.compile(r"\b(?:datetime\.date|datetime\.datetime|date|datetime|Path|re\.Pattern)\b")
-        for name, (fn, cdata) in case_map.items():
-            if non_json_type_re.search(fn["params"]):
-                errors.append(
-                    f"函式 {name} 參數宣告了非 JSON 型別（`{fn['params']}`）：Python 假例子參數由 JSON 直接傳入，請改用純 JSON 型別（如 `today_iso: str`、`users_dir: str`）"
-                )
-            sig = _canonical_def_sig(fn, "python")
-            has_vararg = "*" in fn["params"]
-            param_cnt = 0 if not fn["params"] else len([x for x in fn["params"].split(",") if x.strip()])
-            try:
-                ast.parse(f"{sig}:\n    pass\n")
-            except SyntaxError as e:
-                errors.append(f"函式 {name} 簽章 {sig!r} 語法不合法：{e}")
-            for idx, item in enumerate(cdata["題"], 1):
-                if not isinstance(item, dict) or "名字" not in item or "參數" not in item or "預期" not in item:
-                    errors.append(f"cases_{name}.json 第 {idx} 題缺少 名字／參數／預期")
-                    continue
-                if not isinstance(item["參數"], list):
-                    errors.append(f"cases_{name}.json 第 {idx} 題「參數」必須是 JSON list")
-                elif not has_vararg and len(item["參數"]) != param_cnt:
-                    errors.append(f"cases_{name}.json 第 {idx} 題給了 {len(item['參數'])} 個參數，但 {name} 需要 {param_cnt} 個")
-            errors.extend(case_contract_check.check_exception_format(name, cdata["題"]))
-            errors.extend(case_contract_check.check_spec_key_coverage(name, fn.get("raw_section") or "", cdata["題"]))
-        if errors:
-            raise ValueError("Python 空殼預檢失敗：\n- " + "\n- ".join(errors))
-        total_q = sum(len(c["題"]) for _, c in case_map.values())
-        return f"PASS precheck（Python，{len(case_map)} 個函式，共 {total_q} 題）"
-
-    if lang == "c":
-        header_path = folder / "型別.h"
-        header_txt = header_path.read_text(encoding="utf-8") if header_path.is_file() else ""
-        stubs = [exam.C_PRELUDE, header_txt]
-        for fn in parsed["functions"]:
-            sig = _canonical_def_sig(fn, "c")
-            ret = fn["ret"] or "void"
-            body = "return;" if ret == "void" else f"{ret} __z = {{0}}; return __z;"
-            stubs.append(f"{sig} {{ {body} }}")
-        checks = ["void __precheck_all_cases(void) {"]
-        for name, (fn, cdata) in case_map.items():
-            ret = fn["ret"] or "void"
-            for idx, item in enumerate(cdata["題"], 1):
-                prep = item.get("準備", "")
-                args = ", ".join(str(a) for a in item.get("參數", []))
-                checks.append(f"  {{ {prep}")
-                if ret == "void":
-                    checks.append(f"    {name}({args});")
-                else:
-                    checks.append(f"    {ret} __got = {name}({args}); (void)__got;")
-                if "看" in item:
-                    watches = item["看"] if isinstance(item["看"], list) else [item["看"]]
-                    for w in watches:
-                        checks.append(f"    (void)({w});")
-                checks.append("  }")
-        checks.append("}")
-        c_src = "\n\n".join(stubs + ["\n".join(checks)]) + "\n"
-        with tempfile.NamedTemporaryFile("w", suffix=".c", delete=False, encoding="utf-8") as tf:
-            tf.write(c_src)
-            tmp_c = Path(tf.name)
-        try:
-            done = subprocess.run(["gcc", "-fsyntax-only", "-O1", "-mavx2", "-mfma", str(tmp_c)], capture_output=True, text=True)
-        finally:
-            tmp_c.unlink(missing_ok=True)
-        if done.returncode != 0:
-            raise ValueError(f"C 空殼預檢失敗（gcc -fsyntax-only）：\n{done.stderr.strip()}")
-        total_q = sum(len(c["題"]) for _, c in case_map.values())
-        return f"PASS precheck（C，{len(case_map)} 個函式，共 {total_q} 題）"
-
-    if lang == "typescript":
-        for name, (fn, cdata) in case_map.items():
-            raw_p = fn["params"].strip()
-            has_rest = "..." in raw_p
-            param_cnt = 0 if not raw_p else len([x for x in raw_p.split(",") if x.strip()])
-            for idx, item in enumerate(cdata["題"], 1):
-                if not isinstance(item, dict) or "名字" not in item or "參數" not in item or "預期" not in item:
-                    errors.append(f"cases_{name}.json 第 {idx} 題缺少 名字／參數／預期")
-                    continue
-                if not isinstance(item["參數"], list):
-                    errors.append(f"cases_{name}.json 第 {idx} 題「參數」必須是 JSON list")
-                elif not has_rest and len(item["參數"]) > param_cnt:
-                    errors.append(f"cases_{name}.json 第 {idx} 題給了 {len(item['參數'])} 個參數，但 {name} 最多接受 {param_cnt} 個")
-            errors.extend(case_contract_check.check_exception_format(name, cdata["題"]))
-            errors.extend(case_contract_check.check_spec_key_coverage(name, fn.get("raw_section") or "", cdata["題"]))
-        types_ts = folder / "types.ts"
-        if types_ts.is_file():
-            import shutil
-            node_bin = shutil.which("node")
-            if node_bin:
-                with tempfile.NamedTemporaryFile("w", suffix=".ts", delete=False, encoding="utf-8") as tf:
-                    tf.write(types_ts.read_text(encoding="utf-8"))
-                    tmp_ts = Path(tf.name)
-                try:
-                    done = subprocess.run([node_bin, str(tmp_ts)], capture_output=True, text=True, timeout=10)
-                    if done.returncode != 0:
-                        errors.append(f"types.ts 語法或執行錯誤：\n{(done.stderr or done.stdout).strip()}")
-                finally:
-                    tmp_ts.unlink(missing_ok=True)
-        if errors:
-            raise ValueError("TypeScript 空殼預檢失敗：\n- " + "\n- ".join(errors))
-        total_q = sum(len(c["題"]) for _, c in case_map.values())
-        return f"PASS precheck（TypeScript，{len(case_map)} 個函式，共 {total_q} 題）"
-
-    if lang == "go":
-        for name, (fn, cdata) in case_map.items():
-            for idx, item in enumerate(cdata["題"], 1):
-                if not isinstance(item, dict) or "名字" not in item or "參數" not in item or "預期" not in item:
-                    errors.append(f"cases_{name}.json 第 {idx} 題缺少 名字／參數／預期")
-                    continue
-                if not isinstance(item["參數"], list):
-                    errors.append(f"cases_{name}.json 第 {idx} 題「參數」必須是 JSON list")
-        if errors:
-            raise ValueError("Go 空殼預檢失敗：\n- " + "\n- ".join(errors))
-        total_q = sum(len(c["題"]) for _, c in case_map.values())
-        return f"PASS precheck（Go，{len(case_map)} 個函式，共 {total_q} 題）"
-
-    raise ValueError(f"不支援的預檢語言：{lang}")
+    entry = _language_of(lang)
+    for fn in functions:
+        problems += _function_problems(folder, fn, lang, entry)
+    if problems:
+        _raise_problems(problems)
+    total = sum(len(case_files[name]["data"]["題"]) for name in names)
+    return f"PASS precheck（{entry['label']}，{len(names)} 個函式，共 {total} 題）"
 
 
 def _extract_case_req_ids(item):
