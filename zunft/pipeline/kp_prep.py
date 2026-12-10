@@ -129,13 +129,16 @@ def parse_structure_map(text):
                 found_body = body
                 break
         if not found_body:
-            errors.append(f"結構圖.md / structure_map.md 缺少或空白段落：「## {label}」")
+            errors.append(_t(f"structure_map.md / 結構圖.md is missing a section, or it is empty: \"## {label}\"",
+                              f"結構圖.md / structure_map.md 缺少或空白段落：「## {label}」"))
         else:
             matched[key] = found_body
 
     for key in ("參考", "現在"):
         if key in matched and ("沒讀" in matched[key] or "TODO: unread" in matched[key]):
-            errors.append(f"結構圖.md「{key}」段落仍含「沒讀」，必須實際讀過才能開工")
+            errors.append(_t(f"structure_map.md: the \"{key}\" section still says \"沒讀\" (TODO: unread); "
+                              f"read it for real before work starts",
+                              f"結構圖.md「{key}」段落仍含「沒讀」，必須實際讀過才能開工"))
 
     units = []
     unit_pat = re.compile(
@@ -163,14 +166,17 @@ def parse_structure_map(text):
                             deps.append(tok)
             units.append({"name": uname, "meta": meta, "deps": deps, "desc": desc})
         if not units:
-            errors.append("結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）")
+            errors.append(_t("structure_map.md / 結構圖.md: no standard unit line found under \"Units / 拆成的單元\" "
+                              "(format: `1. <unit> (lang: python | deps: none): responsibility`)",
+                              "結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）"))
 
     # 檢查依賴存在性與無循環（DAG）
     by_name = {u["name"]: u["deps"] for u in units}
     for u in units:
         for d in u["deps"]:
             if d not in by_name:
-                errors.append(f"結構圖.md 單元「{u['name']}」依賴未知的單元「{d}」")
+                errors.append(_t(f"structure_map.md: unit \"{u['name']}\" depends on an unknown unit \"{d}\"",
+                                  f"結構圖.md 單元「{u['name']}」依賴未知的單元「{d}」"))
 
     visiting, visited = set(), set()
 
@@ -189,7 +195,8 @@ def parse_structure_map(text):
 
     for u in units:
         if not dfs(u["name"]):
-            errors.append(f"結構圖.md 單元依賴出現循環（涉及「{u['name']}」）")
+            errors.append(_t(f"structure_map.md: the unit dependencies form a cycle (involving \"{u['name']}\")",
+                              f"結構圖.md 單元依賴出現循環（涉及「{u['name']}」）"))
             break
 
     return {"sections": matched, "units": units, "errors": errors}
@@ -246,11 +253,14 @@ def parse_words_md(text):
 
     errors = []
     if not goal:
-        errors.append("原話.md 缺少「## 原話與終點」（或背景／目標）段落")
+        errors.append(_t("spec.md is missing a \"## Goal\" section (原話與終點 / background / goal)",
+                         "原話.md 缺少「## 原話與終點」（或背景／目標）段落"))
     if not scope:
-        errors.append("原話.md 缺少「## 範圍與邊界」段落")
+        errors.append(_t("spec.md is missing a \"## Scope\" section (範圍與邊界)",
+                         "原話.md 缺少「## 範圍與邊界」段落"))
     if not reqs:
-        errors.append("原話.md「## 要求」段落沒有編號要求（格式：`1. ...`）")
+        errors.append(_t("spec.md: the \"## Requirements\" section (要求) has no numbered requirements (format: `1. ...`)",
+                         "原話.md「## 要求」段落沒有編號要求（格式：`1. ...`）"))
     return {"goal": goal, "scope": scope, "requirements": reqs, "required_entrypoints": req_fns, "errors": errors}
 
 
@@ -260,36 +270,46 @@ def product_result(map_path):
     try:
         report = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise ValueError(f"退回 Maintainer：無法讀取 {path}（{exc}）") from exc
+        raise ValueError(_t(f"Back to the Maintainer: cannot read {path} ({exc})",
+                              f"退回 Maintainer：無法讀取 {path}（{exc}）")) from exc
     case = report.get("case") if isinstance(report, dict) else None
     if not isinstance(case, str) or not case.strip():
         case = report.get("案例") if isinstance(report, dict) else None
     if not isinstance(case, str) or not case.strip():
-        raise ValueError("退回 Maintainer：產品驗收 / acceptance.json 缺少可辨認的案例（case / 案例）")
+        raise ValueError(_t("Back to the Maintainer: acceptance.json / 產品驗收.json has no recognizable case (case / 案例)",
+                            "退回 Maintainer：產品驗收 / acceptance.json 缺少可辨認的案例（case / 案例）"))
     pending_key = "pending_decision" if "pending_decision" in report else ("待決結果" if "待決結果" in report else None)
     if pending_key:
         choices = report[pending_key]
         if (not isinstance(choices, list) or len(choices) < 2
                 or not all(isinstance(x, str) and x.strip() for x in choices)
                 or len({x.strip() for x in choices}) < 2):
-            raise ValueError(f"退回 Maintainer：{case} 需要列出不同的產品結果")
-        raise ValueError(f"交 Human Owner 決定：{case}｜" + " 或 ".join(choices))
+            raise ValueError(_t(f"Back to the Maintainer: {case} must list at least two different product results",
+                                f"退回 Maintainer：{case} 需要列出不同的產品結果"))
+        raise ValueError(_t(f"For the Human Owner to decide: {case} | " + " or ".join(choices),
+                            f"交 Human Owner 決定：{case}｜" + " 或 ".join(choices)))
 
     mode = report.get("method") or report.get("方式")
     if mode not in ("實跑", "紙上", "real_run", "dry_run"):
-        raise ValueError(f"退回 Maintainer：{case} 需要標明實跑或紙上（real_run / dry_run）")
+        raise ValueError(_t(f"Back to the Maintainer: {case} must say whether it is a real run or a dry run (method: real_run / dry_run)",
+                            f"退回 Maintainer：{case} 需要標明實跑或紙上（real_run / dry_run）"))
     expected = report.get("expected") if "expected" in report else report.get("預期")
     actual = report.get("actual") if "actual" in report else report.get("交付")
     if not isinstance(expected, dict) or not expected or not isinstance(actual, dict):
-        raise ValueError(f"退回 Maintainer：{case} 缺少預期欄位或交付記錄")
+        raise ValueError(_t(f"Back to the Maintainer: {case} has no expected fields or no delivered record (expected / actual)",
+                            f"退回 Maintainer：{case} 缺少預期欄位或交付記錄"))
     differences = []
     for field, wanted in expected.items():
         if field not in actual:
-            differences.append(f"{field}：預期 {json.dumps(wanted, ensure_ascii=False)}，交付缺少此欄")
+            differences.append(_t(f"{field}: expected {json.dumps(wanted, ensure_ascii=False)}, missing from the delivery",
+                                  f"{field}：預期 {json.dumps(wanted, ensure_ascii=False)}，交付缺少此欄"))
         elif json.dumps(wanted, sort_keys=True) != json.dumps(actual[field], sort_keys=True):
-            differences.append(f"{field}：預期 {json.dumps(wanted, ensure_ascii=False)}，交付 {json.dumps(actual[field], ensure_ascii=False)}")
+            differences.append(_t(
+                f"{field}: expected {json.dumps(wanted, ensure_ascii=False)}, delivered {json.dumps(actual[field], ensure_ascii=False)}",
+                f"{field}：預期 {json.dumps(wanted, ensure_ascii=False)}，交付 {json.dumps(actual[field], ensure_ascii=False)}"))
     if differences:
-        raise ValueError(f"退回 Maintainer：{case}（{mode}）\n" + "\n".join(differences))
+        raise ValueError(_t(f"Back to the Maintainer: {case} ({mode})\n", f"退回 Maintainer：{case}（{mode}）\n")
+                         + "\n".join(differences))
     label = _t("real run passed" if mode in ("實跑", "real_run") else "dry-run only (pending real run)",
                "實跑符合" if mode in ("實跑", "real_run") else "僅紙上走過，待實跑")
     return _t(
@@ -302,19 +322,22 @@ def check_prep(folder):
     """第 1 站檢查點（kai → Maintainer → Architect）：比對產品驗收.json 並驗施工準備。"""
     folder = Path(folder).expanduser().resolve()
     if not folder.is_dir():
-        raise ValueError(f"找不到單元資料夾：{folder}")
+        raise ValueError(_t(f"Unit folder not found: {folder}", f"找不到單元資料夾：{folder}"))
 
     errors = []
     mode = parse_mode(folder)
     if mode["language"] not in set(VALID_LANGS.values()):
-        errors.append(f"模式.txt 語言不合法：{mode['language_raw']}（只收 {' / '.join(sorted(set(VALID_LANGS.values())))}）")
+        errors.append(_t(
+            f"mode.txt: invalid language {mode['language_raw']} (accepted: {' / '.join(sorted(set(VALID_LANGS.values())))})",
+            f"模式.txt 語言不合法：{mode['language_raw']}（只收 {' / '.join(sorted(set(VALID_LANGS.values())))}）"))
     if mode["writer"] not in VALID_WRITERS:
-        errors.append(f"模式.txt 誰寫不合法：{mode['writer']}（只收 {sorted(VALID_WRITERS)}）")
+        errors.append(_t(f"mode.txt: invalid writer {mode['writer']} (accepted: {sorted(VALID_WRITERS)})",
+                         f"模式.txt 誰寫不合法：{mode['writer']}（只收 {sorted(VALID_WRITERS)}）"))
 
     words_path = zunft_paths.find_spec(folder)
     words_info = None
     if not words_path.is_file():
-        errors.append(f"缺少 spec.md / 原話.md：{words_path}")
+        errors.append(_t(f"Missing spec.md / 原話.md: {words_path}", f"缺少 spec.md / 原話.md：{words_path}"))
     else:
         wtext = words_path.read_text(encoding="utf-8")
         words_info = parse_words_md(wtext)
@@ -323,12 +346,15 @@ def check_prep(folder):
             ext_dir = zunft_paths.find_external_dir(folder)
             has_files = ext_dir.is_dir() and any(p.is_file() for p in ext_dir.rglob("*"))
             if not has_files:
-                errors.append("原話.md 提到「外面/」，但 外面/ 資料夾不存在或裡面沒有真實樣本檔")
+                errors.append(_t("spec.md mentions \"外面/\", but the 外面/ folder is missing or has no real sample files",
+                                 "原話.md 提到「外面/」，但 外面/ 資料夾不存在或裡面沒有真實樣本檔"))
 
     smap_path = find_structure_map(folder)
     smap_info = None
     if smap_path is None or not smap_path.is_file():
-        errors.append("缺少 結構圖.md（請 Maintainer 先完成 structure-map：放在 ../結構圖.md、本資料夾，或在 模式.txt 寫「結構圖：<路徑>」）")
+        errors.append(_t("Missing structure_map.md (the Maintainer writes the structure map first: put it in ../structure_map.md "
+                         "or this folder, or name it in mode.txt with \"structure_map: <path>\")",
+                         "缺少 結構圖.md（請 Maintainer 先完成 structure-map：放在 ../結構圖.md、本資料夾，或在 模式.txt 寫「結構圖：<路徑>」）"))
     else:
         try:
             product = product_result(smap_path)
@@ -338,7 +364,8 @@ def check_prep(folder):
         errors.extend(smap_info["errors"])
         unit_names = [u["name"] for u in smap_info["units"]]
         if unit_names and folder.name not in unit_names:
-            errors.append(f"結構圖.md 第 4 段單元清單（{'、'.join(unit_names)}）未包含本資料夾名稱「{folder.name}」")
+            errors.append(_t(f"structure_map.md: the unit list in section 4 ({', '.join(unit_names)}) does not include this folder's name \"{folder.name}\"",
+                             f"結構圖.md 第 4 段單元清單（{'、'.join(unit_names)}）未包含本資料夾名稱「{folder.name}」"))
 
     if errors:
         hdr = _t("check-prep FAILED (blocked before Architect):", "check-prep 未通過（擋在 Architect 開工前）：")

@@ -39,6 +39,8 @@ CHEAT_LINE_RE = re.compile(
 from zunft.pipeline.kp_prep import *  # noqa: F401,F403
 from zunft.pipeline.kp_design import *  # noqa: F401,F403
 from zunft.pipeline.kp_precheck import *  # noqa: F401,F403
+from zunft.pipeline.kp_precheck import _METRIC_EN  # noqa: E402
+from zunft.config import msg  # noqa: E402
 
 def check_post_drift(folder):
     """第 4 站事後對帳：比對 Code Builder 寫完的實際簡單分數 vs Architect 的 compare紀錄.json，並檢查超線。
@@ -79,22 +81,26 @@ def check_post_drift(folder):
             if actual is None:
                 actual, _ = _measure_code_for_lang(code, lang, None)
         except ValueError as exc:
-            lines.append(f"⚠ 無法量測 {fn_name}（{run_tag}）：{exc}")
+            lines.append(msg(f"⚠ Cannot measure {fn_name} ({run_tag}): {exc}", f"⚠ 無法量測 {fn_name}（{run_tag}）：{exc}"))
             continue
         if actual is None:
             continue
 
-        beyond = [f"{k} {actual[k]} > {v}" for k, v in limit.items() if actual[k] > v]
+        beyond = [msg(f"{_METRIC_EN.get(k, k)} {actual[k]} > {v}", f"{k} {actual[k]} > {v}")
+                  for k, v in limit.items() if actual[k] > v]
         is_over = bool(beyond) and fn_name not in excused
         if is_over:
-            over_limit.append((fn_name, "、".join(beyond)))
+            over_limit.append((fn_name, msg(", ", "、").join(beyond)))
 
         if fn_name in comp_records:
             est = comp_records[fn_name]
             ep, ed, el = est.get("路數", 0), est.get("巢狀", 0), est.get("行數", 0)
             ap, ad, al = actual["路數"], actual["巢狀"], actual["行數"]
             dp, dd, dl = ap - ep, ad - ed, al - el
-            diff_line = f"[compare 對照] {fn_name}：預估({ep}/{ed}/{el}) → 實作({ap}/{ad}/{al})｜差值 Δ({dp:+d}/{dd:+d}/{dl:+d})"
+            diff_line = msg(
+                f"[compare vs actual] {fn_name}: estimate({ep}/{ed}/{el}) -> actual({ap}/{ad}/{al}) | Δ({dp:+d}/{dd:+d}/{dl:+d})",
+                f"[compare 對照] {fn_name}：預估({ep}/{ed}/{el}) → 實作({ap}/{ad}/{al})｜差值 Δ({dp:+d}/{dd:+d}/{dl:+d})",
+            )
             lines.append(diff_line)
             big_jump = (
                 is_over
@@ -103,13 +109,17 @@ def check_post_drift(folder):
                 or (al >= el + 12 and al >= max(1, el) * 1.8)
             )
             if big_jump:
-                msg = (
+                warning = msg(
+                    f"⚠ compare estimate drift: {fn_name} compare beforehand ({ep}/{ed}/{el}) vs actual ({ap}/{ad}/{al})"
+                    + (f" [actual over the limits: {', '.join(beyond)}]" if is_over else "")
+                    + " -> Human Owner and Maintainer: check whether the standard prompt failed to lock in the draft's "
+                      "structure, or recalibrate compare",
                     f"⚠ compare 預估落差警告：{fn_name} 事前 compare({ep}/{ed}/{el}) vs 實作({ap}/{ad}/{al})"
                     + (f"［實作超線：{'、'.join(beyond)}］" if is_over else "")
-                    + " → 請 Human Owner 與 Maintainer 檢視標準 Prompt 是否未鎖住草稿結構，或校準 compare"
+                    + " → 請 Human Owner 與 Maintainer 檢視標準 Prompt 是否未鎖住草稿結構，或校準 compare",
                 )
-                drift_warnings.append((fn_name, msg))
-                lines.append(msg)
+                drift_warnings.append((fn_name, warning))
+                lines.append(warning)
 
     return {
         "over_limit": over_limit,
@@ -164,26 +174,40 @@ def diagnose_failure(folder, failed_fns, drift_info=None):
     if drift_info is None:
         drift_info = check_post_drift(folder)
     drift_names = {n for n, _ in drift_info["drift_warnings"]}
-    out = ["== Code Builder 檢查點診斷（失敗歸因路由）=="]
+    out = [msg("== Code Builder checkpoint diagnosis (who the failure goes back to) ==",
+               "== Code Builder 檢查點診斷（失敗歸因路由）==")]
 
     for fn_name, err in failed_fns:
         low_err = err.lower()
         if any(k in low_err for k in ("filenotfounderror", "no such file", "外面")):
-            out.append(f"- {fn_name}（外部檔案／樣本缺失）→ 退回 **Maintainer**：檢查 `外面/` 真實樣本與 `原話.md` 邊界條件")
+            out.append(msg(
+                f"- {fn_name} (external file / sample missing) -> back to the **Maintainer**: check the real samples "
+                f"in `外面/` and the boundary conditions in `spec.md`",
+                f"- {fn_name}（外部檔案／樣本缺失）→ 退回 **Maintainer**：檢查 `外面/` 真實樣本與 `原話.md` 邊界條件"))
         elif fn_name in drift_names:
-            out.append(f"- {fn_name}（compare 預估低但實作失敗）→ 升級 **Maintainer ＋ Human Owner**：檢視標準 Prompt 與 compare 盲點")
+            out.append(msg(
+                f"- {fn_name} (compare estimated it low, but the code failed) -> escalate to the **Maintainer + Human Owner**: "
+                f"check the standard prompt and compare's blind spot",
+                f"- {fn_name}（compare 預估低但實作失敗）→ 升級 **Maintainer ＋ Human Owner**：檢視標準 Prompt 與 compare 盲點"))
         else:
-            out.append(f"- {fn_name}（自修後仍未通過假例子）→ 退回 **Architect**：資料表示法或 must_do 不夠單純，換表示法重測（不准改函式清單）")
+            out.append(msg(
+                f"- {fn_name} (still fails its cases after self-repair) -> back to the **Architect**: the data representation "
+                f"or must_do is not simple enough; change the representation and test again (do not change the function list)",
+                f"- {fn_name}（自修後仍未通過假例子）→ 退回 **Architect**：資料表示法或 must_do 不夠單純，換表示法重測（不准改函式清單）"))
 
     for fn_name, beyond_txt in drift_info["over_limit"]:
         if fn_name in drift_names:
-            out.append(
-                f"- {fn_name}（簡單分數超線：{beyond_txt}，且與 compare 預估落差大）→ 警告 **Human Owner ＋ Maintainer** 並退回 **Architect** 重設表示法"
-            )
+            out.append(msg(
+                f"- {fn_name} (simplicity score over the limits: {beyond_txt}, and far from the compare estimate) -> "
+                f"warn the **Human Owner + Maintainer** and send it back to the **Architect** to redo the representation",
+                f"- {fn_name}（簡單分數超線：{beyond_txt}，且與 compare 預估落差大）→ 警告 **Human Owner ＋ Maintainer** 並退回 **Architect** 重設表示法",
+            ))
         else:
-            out.append(
-                f"- {fn_name}（簡單分數超線：{beyond_txt}）→ 退回 **Architect**：換更基本的資料表示法簡化控制流（法：不准拆函式）"
-            )
+            out.append(msg(
+                f"- {fn_name} (simplicity score over the limits: {beyond_txt}) -> back to the **Architect**: use a more basic "
+                f"data representation to simplify the control flow (the Law: do not split the function)",
+                f"- {fn_name}（簡單分數超線：{beyond_txt}）→ 退回 **Architect**：換更基本的資料表示法簡化控制流（法：不准拆函式）",
+            ))
 
     if drift_info["over_limit"]:
         fns_csv = ",".join(fn for fn, _ in drift_info["over_limit"])
@@ -205,26 +229,27 @@ def check_single_send(prompt_path, cases_path):
         check_prep(folder)
 
     if not pfile.is_file() or not cfile.is_file():
-        raise ValueError(f"找不到 prompt 或 cases 檔：{pfile} / {cfile}")
+        raise ValueError(msg(f"Prompt or cases file not found: {pfile} / {cfile}", f"找不到 prompt 或 cases 檔：{pfile} / {cfile}"))
     cdata = json.loads(cfile.read_text(encoding="utf-8"))
     fn_name = cdata.get("函式", "")
     if not fn_name:
-        raise ValueError(f"{cfile.name} 缺少「函式」欄位")
+        raise ValueError(msg(f"{cfile.name} has no \"函式\" field", f"{cfile.name} 缺少「函式」欄位"))
 
     from zunft import paths as zunft_paths
     design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
-        raise ValueError(f"缺少 {design_path}")
+        raise ValueError(msg(f"Missing {design_path}", f"缺少 {design_path}"))
     parsed = parse_design_md(design_path.read_text(encoding="utf-8"), strict=not legacy)
     if parsed["errors"]:
-        raise ValueError("設計.md 格式未過：\n- " + "\n- ".join(parsed["errors"]))
+        raise ValueError(msg("design.md is not in the right format:\n- ", "設計.md 格式未過：\n- ") + "\n- ".join(parsed["errors"]))
     fn_map = {f["name"]: f for f in parsed["functions"]}
     if fn_name not in fn_map:
-        raise ValueError(f"函式 {fn_name} 不在 設計.md 裡")
+        raise ValueError(msg(f"Function {fn_name} is not in design.md", f"函式 {fn_name} 不在 設計.md 裡"))
 
     pns, perrs = _parse_prompt_sections(pfile.read_text(encoding="utf-8"))
     if perrs:
-        raise ValueError(f"{pfile.name} 未過標準 Prompt 檢查：\n- " + "\n- ".join(perrs))
+        raise ValueError(msg(f"{pfile.name} fails the standard prompt check:\n- ", f"{pfile.name} 未過標準 Prompt 檢查：\n- ")
+                         + "\n- ".join(perrs))
 
     if not legacy:
         limit = _comfort_for_lang(parse_mode(folder)["language"])
@@ -232,15 +257,19 @@ def check_single_send(prompt_path, cases_path):
         comp_records = json.loads(comp_path.read_text(encoding="utf-8")) if comp_path.is_file() else {}
         if fn_name in comp_records:
             crec = comp_records[fn_name]
-            beyond = [f"{k} {crec[k]} > {v}" for k, v in limit.items() if crec.get(k, 0) > v]
-            if beyond:
-                raise ValueError(f"函式 {fn_name} 的 compare 紀錄超線（{'、'.join(beyond)}），禁止送出")
+            over = [(k, crec[k], v) for k, v in limit.items() if crec.get(k, 0) > v]
+            if over:
+                raise ValueError(msg(
+                    f"The compare record of function {fn_name} is over the limits "
+                    f"({', '.join(f'{_METRIC_EN.get(k, k)} {n} > {v}' for k, n, v in over)}); it cannot be sent",
+                    f"函式 {fn_name} 的 compare 紀錄超線（{'、'.join(f'{k} {n} > {v}' for k, n, v in over)}），禁止送出",
+                ))
 
         cases = cdata.get("題")
         if not isinstance(cases, list) or len(cases) < 2:
-            raise ValueError(f"{cfile.name} 至少要有 2 題假例子")
+            raise ValueError(msg(f"{cfile.name} needs at least 2 cases", f"{cfile.name} 至少要有 2 題假例子"))
 
-    return f"PASS check-send（{fn_name}）"
+    return msg(f"PASS check-send ({fn_name})", f"PASS check-send（{fn_name}）")
 
 
 def check_ready_to_build(folder):
@@ -261,12 +290,16 @@ def check_ready_to_build(folder):
         if rec is not None:
             for fn_name in rec["函式"]:
                 if fn_name not in runs_map:
-                    errors.append(f"[{one.name}] 函式 {fn_name} 尚未送寫碼通過")
+                    errors.append(msg(f"[{one.name}] function {fn_name} has not been written and passed yet",
+                                      f"[{one.name}] 函式 {fn_name} 尚未送寫碼通過"))
                 elif not passed_functions.passed(runs_map[fn_name]):
-                    errors.append(f"[{one.name}] 函式 {fn_name} 最後一場（{runs_map[fn_name]}）假例子未全過")
+                    errors.append(msg(f"[{one.name}] function {fn_name} did not pass all its cases in its last run ({runs_map[fn_name]})",
+                                      f"[{one.name}] 函式 {fn_name} 最後一場（{runs_map[fn_name]}）假例子未全過"))
         drift = check_post_drift(one)
         for fn_name, beyond_txt in drift["over_limit"]:
-            errors.append(f"[{one.name}] 函式 {fn_name} 簡單分數超線（{beyond_txt}），未通過報告禁止組裝成品")
+            errors.append(msg(f"[{one.name}] function {fn_name} is over the simplicity score limits ({beyond_txt}); "
+                              f"the product cannot be assembled until it passes",
+                              f"[{one.name}] 函式 {fn_name} 簡單分數超線（{beyond_txt}），未通過報告禁止組裝成品"))
 
         sent_file = one / "設計_送出時.json"
         from zunft import paths as zunft_paths
@@ -279,10 +312,12 @@ def check_ready_to_build(folder):
             }
             for fn_name in runs_map:
                 if fn_name in sent_map and fn_name in cur_map and sent_map[fn_name] != cur_map[fn_name]:
-                    errors.append(f"[{one.name}] 函式 {fn_name} 在 設計.md 已改動但尚未重送寫碼")
+                    errors.append(msg(f"[{one.name}] function {fn_name} changed in design.md but has not been written again",
+                                      f"[{one.name}] 函式 {fn_name} 在 設計.md 已改動但尚未重送寫碼"))
 
     if errors:
-        raise ValueError("check-build 未通過（禁止組裝未達標成品）：\n- " + "\n- ".join(errors))
-    return f"PASS check-build（{folder.name}）"
+        raise ValueError(msg("check-build FAILED (a product that does not meet the bar cannot be assembled):\n- ",
+                             "check-build 未通過（禁止組裝未達標成品）：\n- ") + "\n- ".join(errors))
+    return msg(f"PASS check-build ({folder.name})", f"PASS check-build（{folder.name}）")
 
 __all__ = ['CHEAT_LINE_RE', 'COMPARE_FILE', 'CORE_DIR', 'THIS_DIR', 'VALID_LANGS', 'VALID_WRITERS', 'check_post_drift', 'check_ready_to_build', 'check_single_send', 'diagnose_failure', 'list_needs_rebuild']

@@ -15,6 +15,9 @@ def isolate_records(tmp_path, monkeypatch):
         "案例": "95 分", "方式": "紙上", "預期": {"等級": "A"}, "交付": {"等級": "A"}
     }))
     monkeypatch.setattr(L, "records", lambda: tmp_path / "紀錄")
+    # These tests check the Chinese wording (zh-TW), which must stay word for word;
+    # English is checked in test_gate_messages_follow_lang and test_kp1_kp2a_messages_follow_lang.
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
 
 
 VALID_SMAP = """# demo 結構圖
@@ -241,6 +244,15 @@ def test_post_drift_and_failure_routing(tmp_path, monkeypatch):
     assert "compare 預估落差警告" in joined_lines
     diag = KP.diagnose_failure(unit, [], drift)
     assert "Maintainer" in diag and "Architect" in diag
+
+    # The same drift in English (en): same counts, English lines that server.py's report filter keeps
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    drift = KP.check_post_drift(unit)
+    assert len(drift["over_limit"]) == 1 and len(drift["drift_warnings"]) == 1
+    joined_lines = "\n".join(drift["lines"])
+    assert "[compare vs actual] grade: estimate(" in joined_lines
+    assert "⚠ compare estimate drift: grade" in joined_lines and "nesting 4 > 3" in joined_lines
+    assert not re.search(r"[一-鿿]", joined_lines + KP.diagnose_failure(unit, [], drift)), joined_lines
 
 
 def test_wrong_entrypoints_all_blocked(tmp_path, monkeypatch):
@@ -577,3 +589,70 @@ def test_gate_messages_follow_lang(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="KP2b 審查指紋已失效（擋在 KP3 build-unit 前）") as e:
         KP.check_audit_pass(unit)
     assert "在上次 audit PASS 後有檔案變動 ['design.md']" in str(e.value)
+
+
+def test_kp1_kp2a_messages_follow_lang(tmp_path, monkeypatch):
+    """KP1 (check-prep) and KP2a (design, compare-save, prompt, precheck problems) say why they block
+    in English under `en`, and keep the Chinese wording under `zh-TW`. Data-format words (file names,
+    design.md field names such as 拿到 / 交出, cases-file keys) stay as written."""
+    from zunft.pipeline import kp_precheck
+
+    han = re.compile(r"[一-鿿]")
+    # The "結構：..." line comes from metrics/complexity.py (Layer B of #81) and is still Chinese.
+    data_words = re.compile(r"原話\.md|結構圖\.md|設計\.md|產品驗收\.json|外面/|沒讀|拿到|交出|要做的事|"
+                            r"要求對到哪個函式|不超過 N 行|函式|題|參數|結構：[^\n]*")
+
+    def en_error(call, expected):
+        monkeypatch.setenv("ZUNFT_LANG", "en")
+        with pytest.raises(ValueError) as e:
+            call()
+        text = str(e.value)
+        assert expected in text, text
+        assert not han.search(data_words.sub("", text)), text
+        return text
+
+    unit = tmp_path / "calc_u"
+    unit.mkdir()
+    (unit / "模式.txt").write_text("語言：python\n誰寫：deepseek\n", encoding="utf-8")
+    (tmp_path / "產品驗收.json").unlink()
+
+    # KP1: nothing written yet
+    out = en_error(lambda: KP.check_prep(unit), "check-prep FAILED (blocked before Architect)")
+    assert "Missing spec.md / 原話.md" in out and "Missing structure_map.md" in out
+
+    # KP1: dependency cycle in the structure map
+    (unit / "spec.md").write_text("# calc_u\n\n## Goal\n- grade\n\n## Scope\n- pure\n\n## Requirements\n1. grade a score\n",
+                                  encoding="utf-8")
+    (tmp_path / "acceptance.json").write_text(json.dumps(
+        {"case": "score 95", "method": "dry_run", "expected": {"grade": "A"}, "actual": {"grade": "B"}}))
+    (tmp_path / "structure_map.md").write_text(VALID_SMAP.replace("依賴：無", "依賴：calc_u"), encoding="utf-8")
+    en_error(lambda: KP.check_prep(unit), "the unit dependencies form a cycle")
+
+    # KP1: delivery differs from the expected result, then a pending decision
+    (tmp_path / "structure_map.md").write_text(VALID_SMAP, encoding="utf-8")
+    out = en_error(lambda: KP.check_prep(unit), "Back to the Maintainer: score 95 (dry_run)")
+    assert 'grade: expected "A", delivered "B"' in out
+    (tmp_path / "acceptance.json").write_text(json.dumps(
+        {"case": "score 95", "pending_decision": ["give a grade", "give the raw score"]}))
+    en_error(lambda: KP.check_prep(unit), "For the Human Owner to decide: score 95 | give a grade or give the raw score")
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    with pytest.raises(ValueError, match="交 Human Owner 決定：score 95｜give a grade 或 give the raw score"):
+        KP.check_prep(unit)
+
+    # KP2a: design.md fields, compare-save, prompt wording, per-case precheck problems
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    errs = KP.parse_design_md("# calc_u\n\n### grade\n", strict=True)["errors"]
+    assert errs and all("is missing `- " in e for e in errs), errs
+    deep = tmp_path / "deep.py"
+    deep.write_text("def grade(s):\n    if s:\n        if s > 1:\n            if s > 2:\n                if s > 3:\n"
+                    "                    return 'A'\n    return 'F'\n", encoding="utf-8")
+    out = en_error(lambda: KP.compare_save(unit, "grade", deep, deep), "compare-save blocked (red light)")
+    assert "nesting 4" in out and "over: paths 5 > 4, nesting 4 > 3" in out
+    _, perrs = kp_precheck._parse_prompt_sections("task = {}\n# write it in at most 5 lines\n")
+    assert any(e.startswith("The prompt uses forbidden wording") for e in perrs), perrs
+    assert "Missing the closing `# job: write the ...` section" in perrs
+    problem = {"file": "cases_grade.json", "case": 2, "name": "neg", "reason": "did_not_reach_stub", "detail": ""}
+    assert kp_precheck._problem_text(problem) == (
+        "cases_grade.json case 2 (neg): the call did not reach the function body (wrong argument count, types or syntax)")
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    assert kp_precheck._problem_text(problem) == "cases_grade.json 第 2 題（neg）：呼叫沒有走到函式本體（參數個數、型別或寫法不對）"

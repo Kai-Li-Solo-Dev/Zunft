@@ -39,7 +39,7 @@ def run_py_report(arguments):
     sent = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
     keep = []
     for line in full.split("\n"):
-        if line.startswith(("-- ", "第幾：", "{'def'", "函式清單", "[compare 對照]", "⚠ compare", "- ")):
+        if line.startswith(("-- ", "第幾：", "{'def'", "函式清單", "[compare 對照]", "[compare vs actual]", "⚠ compare", "- ")):
             keep.append(line.split("｜結構")[0])
         if line.startswith("-- ") and "：" in line:
             name = line[3:].split("：")[0]

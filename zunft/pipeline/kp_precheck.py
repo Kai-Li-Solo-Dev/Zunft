@@ -30,6 +30,7 @@ from zunft.pipeline import exam   # noqa: E402
 from zunft.metrics import complexity   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
+_METRIC_EN = {"路數": "paths", "巢狀": "nesting", "行數": "lines"}   # simplicity-score names in English messages
 VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
 VALID_WRITERS = {"gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "config"}
 CHEAT_LINE_RE = re.compile(
@@ -46,9 +47,11 @@ def _parse_prompt_sections(text):
     """檢查標準 4 段式 prompt_<fn>.txt：task / must_do / terms / # job:，回 (info_dict, errors)。"""
     errors = []
     if CHEAT_LINE_RE.search(text):
-        errors.append("Prompt 含有壓縮行數的禁用字眼（如 `at most N lines` / `不超過 N 行`）；超線必須改資料表示法，不准用 Prompt 硬壓")
+        errors.append(msg("The prompt uses forbidden wording that squeezes the line count (such as `at most N lines` / `不超過 N 行`); "
+                          "when code is over the limit, change the data representation instead of forcing it in the prompt",
+                          "Prompt 含有壓縮行數的禁用字眼（如 `at most N lines` / `不超過 N 行`）；超線必須改資料表示法，不准用 Prompt 硬壓"))
     if "# job:" not in text:
-        errors.append("缺少結尾 `# job: write the ...` 段落")
+        errors.append(msg("Missing the closing `# job: write the ...` section", "缺少結尾 `# job: write the ...` 段落"))
 
     ns = {}
     code_body = "\n".join(l for l in text.splitlines() if not l.strip().startswith("#"))
@@ -60,29 +63,30 @@ def _parse_prompt_sections(text):
                 if key in ("task", "must_do", "terms"):
                     ns[key] = ast.literal_eval(node.value)
     except Exception as e:
-        errors.append(f"Prompt 的 task / must_do / terms 不是合法的 Python literal 格式：{e}")
+        errors.append(msg(f"The prompt's task / must_do / terms are not valid Python literals: {e}",
+                              f"Prompt 的 task / must_do / terms 不是合法的 Python literal 格式：{e}"))
         return ns, errors
 
     task = ns.get("task")
     if not isinstance(task, dict):
-        errors.append("缺少 `task = {...}`")
+        errors.append(msg("Missing `task = {...}`", "缺少 `task = {...}`"))
     else:
         for req_k in ("def", "gets", "returns"):
             if not str(task.get(req_k, "")).strip():
-                errors.append(f"`task` 缺少非空欄位 `{req_k}`")
+                errors.append(msg(f"`task` is missing a non-empty `{req_k}`", f"`task` 缺少非空欄位 `{req_k}`"))
 
     must_do = ns.get("must_do")
     if not isinstance(must_do, list) or not must_do:
-        errors.append("缺少非空的 `must_do = [...]`")
+        errors.append(msg("Missing a non-empty `must_do = [...]`", "缺少非空的 `must_do = [...]`"))
     else:
         for idx, item in enumerate(must_do, 1):
             if not isinstance(item, dict) or not str(item.get("what", "")).strip():
-                errors.append(f"`must_do` 第 {idx} 項必須有非空的 `what`")
+                errors.append(msg(f"`must_do` item {idx} needs a non-empty `what`", f"`must_do` 第 {idx} 項必須有非空的 `what`"))
             elif "TODO" in str(item.get("what", "")):
-                errors.append(f"`must_do` 第 {idx} 項仍留有未填完的 TODO")
+                errors.append(msg(f"`must_do` item {idx} still has an unfilled TODO", f"`must_do` 第 {idx} 項仍留有未填完的 TODO"))
 
     if not isinstance(ns.get("terms"), dict):
-        errors.append("缺少 `terms = {...}`")
+        errors.append(msg("Missing `terms = {...}`", "缺少 `terms = {...}`"))
 
     return ns, errors
 
@@ -127,21 +131,39 @@ PROBLEM_TEXT = {
     "param_not_json": "參數宣告了 JSON 傳不進去的型別，請改用 JSON 型別（如 `today_iso: str`）",
     "case_contract": "",
 }
+# The same per-problem reasons in English. Field names of the cases file (函式, 題, 參數) are data, kept as written.
+PROBLEM_TEXT_EN = {
+    "missing_file": "cases file is missing",
+    "bad_json": "JSON syntax error",
+    "not_object": "the content is not a JSON object",
+    "wrong_function_name": "the \"函式\" field differs from the function name in the design",
+    "cases_not_list": "\"題\" must be a JSON list",
+    "too_few_cases": "\"題\" needs at least 2 cases (normal plus edge/error); cases now",
+    "case_not_object": "this case is not a JSON object",
+    "case_missing_keys": "missing fields",
+    "args_not_list": "\"參數\" must be a JSON list",
+    "load_failed": "loading/compiling failed when the case ran against the stub "
+                   "(the case's arguments or expected value are not valid in this language)",
+    "did_not_reach_stub": "the call did not reach the function body (wrong argument count, types or syntax)",
+    "param_not_json": "a parameter is declared with a type JSON cannot pass; use a JSON type (such as `today_iso: str`)",
+    "case_contract": "",
+}
 
 
 def _problem_text(problem):
     where = problem["file"]
     if problem.get("case"):
-        where += f" 第 {problem['case']} 題"
+        where += msg(f" case {problem['case']}", f" 第 {problem['case']} 題")
     if problem.get("name"):
-        where += f"（{problem['name']}）"
-    said = PROBLEM_TEXT.get(problem["reason"], problem["reason"])
+        where += msg(f" ({problem['name']})", f"（{problem['name']}）")
+    reason = problem["reason"]
+    said = msg(PROBLEM_TEXT_EN.get(reason, reason), PROBLEM_TEXT.get(reason, reason))
     detail = str(problem.get("detail") or "")
-    return "：".join(part for part in (where, said, detail) if part)
+    return msg(": ", "：").join(part for part in (where, said, detail) if part)
 
 
 def _raise_problems(problems):
-    raise ValueError("precheck 失敗：\n- " + "\n- ".join(_problem_text(p) for p in problems))
+    raise ValueError(msg("precheck failed:\n- ", "precheck 失敗：\n- ") + "\n- ".join(_problem_text(p) for p in problems))
 
 
 def _read_case_file(path):
@@ -156,10 +178,10 @@ def _read_case_file(path):
 def _parsed_design(folder):
     design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
-        raise ValueError(f"找不到 {design_path}")
+        raise ValueError(msg(f"{design_path} not found", f"找不到 {design_path}"))
     parsed = parse_design_md(design_path.read_text(encoding="utf-8"), strict=True)
     if parsed["errors"]:
-        raise ValueError("設計.md 格式錯誤：\n- " + "\n- ".join(parsed["errors"]))
+        raise ValueError(msg("design.md format errors:\n- ", "設計.md 格式錯誤：\n- ") + "\n- ".join(parsed["errors"]))
     return parsed
 
 
@@ -167,10 +189,11 @@ def _language_of(lang):
     import shutil
     entry = LANGUAGES.get(lang)
     if entry is None:
-        raise ValueError(f"不支援的預檢語言：{lang}")
+        raise ValueError(msg(f"precheck does not support the language: {lang}", f"不支援的預檢語言：{lang}"))
     missing = [tool for tool in entry["tools"] if shutil.which(tool) is None]
     if missing:
-        raise ValueError(f"{entry['label']} 空殼預檢需要的工具找不到：{', '.join(missing)}")
+        raise ValueError(msg(f"{entry['label']} stub precheck needs tools that are not installed: {', '.join(missing)}",
+                             f"{entry['label']} 空殼預檢需要的工具找不到：{', '.join(missing)}"))
     return entry
 
 
@@ -251,10 +274,12 @@ def _check_requirement_traceability(folder, winfo, parsed, fn_names, upstream_na
     req_to_fns = {}
 
     if covered is None:
-        errors.append(
+        errors.append(msg(
+            "design.md / 設計.md has no requirement mapping section (`## Requirement Coverage` or `## 要求對到哪個函式`); "
+            f"map each of the {len(reqs)} numbered requirements in spec.md to a specific function",
             "設計.md / design.md 缺少需求對照段落（`## 要求對到哪個函式` 或 `## Requirement Coverage`），"
-            f"必須逐條將 spec.md 的 {len(reqs)} 條編號需求對到具體函式"
-        )
+            f"必須逐條將 spec.md 的 {len(reqs)} 條編號需求對到具體函式",
+        ))
         return errors
 
     for req_id, req_text in reqs:
@@ -263,13 +288,16 @@ def _check_requirement_traceability(folder, winfo, parsed, fn_names, upstream_na
         if not valid_mapped:
             snippet = req_text[:80] + ("..." if len(req_text) > 80 else "")
             if mapped:
-                errors.append(
-                    f"需求 REQ-{req_id}（{snippet}）對到的函式 {mapped} 不在本單元或上游函式清單中"
-                )
+                errors.append(msg(
+                    f"Requirement REQ-{req_id} ({snippet}) maps to {mapped}, which is not in this unit's or an upstream unit's function list",
+                    f"需求 REQ-{req_id}（{snippet}）對到的函式 {mapped} 不在本單元或上游函式清單中",
+                ))
             else:
-                errors.append(
-                    f"設計.md / design.md 漏掉需求 REQ-{req_id}（{snippet}），請在需求對照表對應到具體函式並寫入 `- 要做的事：`"
-                )
+                errors.append(msg(
+                    f"design.md / 設計.md leaves out requirement REQ-{req_id} ({snippet}); map it to a specific function "
+                    f"in the requirement mapping and write it into that function's `- 要做的事：`",
+                    f"設計.md / design.md 漏掉需求 REQ-{req_id}（{snippet}），請在需求對照表對應到具體函式並寫入 `- 要做的事：`",
+                ))
         else:
             req_to_fns[req_id] = set(valid_mapped)
 
@@ -296,9 +324,11 @@ def _check_requirement_traceability(folder, winfo, parsed, fn_names, upstream_na
         covered_in_mapped = any(req_id in case_reqs_by_fn.get(f, set()) for f in mapped_local)
         if not covered_in_mapped:
             snippet = req_text[:80] + ("..." if len(req_text) > 80 else "")
-            errors.append(
-                f"cases 缺少需求 REQ-{req_id} 覆蓋（{snippet}）：請在 {mapped_local} 的 `cases_<fn>.json` 中至少加 1 題並標註 `\"reqs\": [{int(req_id)}]`"
-            )
+            errors.append(msg(
+                f"No case covers requirement REQ-{req_id} ({snippet}): add at least 1 case to `cases_<fn>.json` "
+                f"of {mapped_local} and tag it `\"reqs\": [{int(req_id)}]`",
+                f"cases 缺少需求 REQ-{req_id} 覆蓋（{snippet}）：請在 {mapped_local} 的 `cases_<fn>.json` 中至少加 1 題並標註 `\"reqs\": [{int(req_id)}]`",
+            ))
 
     return errors
 
@@ -310,7 +340,7 @@ def check_design(folder):
         check_prep(folder)
     design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
-        raise ValueError(f"缺少 {design_path}")
+        raise ValueError(msg(f"Missing {design_path}", f"缺少 {design_path}"))
 
     errors = []
     try:
@@ -325,9 +355,10 @@ def check_design(folder):
     # 1. 法（若已經鎖過函式清單，不能增減或改名）
     rec = function_list.record_of(folder)
     if rec is not None and rec["函式"] != fn_names:
-        errors.append(
-            f"違反那條法：已鎖定的函式清單為 {rec['函式']}，但目前 設計.md 為 {fn_names}\n{function_list.law()}"
-        )
+        errors.append(msg(
+            f"Breaks the Law: the locked function list is {rec['函式']}, but design.md now has {fn_names}\n{function_list.law()}",
+            f"違反那條法：已鎖定的函式清單為 {rec['函式']}，但目前 設計.md 為 {fn_names}\n{function_list.law()}",
+        ))
 
     # 2. 公開入口與需求可追溯性檢查（spec.md 編號需求 → design.md 函式對照 → cases_<fn>.json 覆蓋）
     words_path = zunft_paths.find_spec(folder)
@@ -338,14 +369,16 @@ def check_design(folder):
         for o_name, _, _ in passed_functions.part_functions(other_u)
     }
     if not words_path.is_file():
-        errors.append(f"缺少 {words_path}")
+        errors.append(msg(f"Missing {words_path}", f"缺少 {words_path}"))
     else:
         winfo = parse_words_md(words_path.read_text(encoding="utf-8"))
         missing_ep = [ep for ep in winfo.get("required_entrypoints", []) if ep not in fn_names and ep not in upstream_names]
         if missing_ep:
-            errors.append(
-                f"原話.md 指定本支必須提供公開入口函式 {missing_ep}，但 設計.md 未將其納入函式清單"
-            )
+            errors.append(msg(
+                f"spec.md requires this unit to provide the public entry point(s) {missing_ep}, "
+                f"but design.md does not list them as functions",
+                f"原話.md 指定本支必須提供公開入口函式 {missing_ep}，但 設計.md 未將其納入函式清單",
+            ))
         errors.extend(_check_requirement_traceability(folder, winfo, parsed, fn_names, upstream_names))
 
     # 3. 標準 Prompt（System Helper 自動從 設計.md 補齊缺失的標準格式）與 compare 門檻
@@ -364,21 +397,26 @@ def check_design(folder):
         pfile = folder / f"prompt_{name}.txt"
         pns = {}
         if not pfile.is_file():
-            errors.append(f"缺少標準 Prompt：{pfile.name}")
+            errors.append(msg(f"Missing standard prompt: {pfile.name}", f"缺少標準 Prompt：{pfile.name}"))
         else:
             pns, perrs = _parse_prompt_sections(pfile.read_text(encoding="utf-8"))
             for pe in perrs:
-                errors.append(f"{pfile.name}：{pe}")
+                errors.append(msg(f"{pfile.name}: {pe}", f"{pfile.name}：{pe}"))
             task_def = str((pns.get("task") or {}).get("def", "")).strip()
             if task_def and not re.search(rf"\b{re.escape(name)}\b", task_def):
-                errors.append(f"{pfile.name} 的 task['def']（{task_def!r}）未包含函式名 {name}")
+                errors.append(msg(f"task['def'] in {pfile.name} ({task_def!r}) does not contain the function name {name}",
+                                  f"{pfile.name} 的 task['def']（{task_def!r}）未包含函式名 {name}"))
 
         # compare 紀錄（選用工具）：若有紀錄則驗不超線；不強迫每次小修都寫雙草稿跑 compare-save
         if name in comp_records:
             crec = comp_records[name]
-            beyond = [f"{k} {crec[k]} > {v}" for k, v in limit.items() if crec.get(k, 0) > v]
-            if beyond:
-                errors.append(f"函式 {name} 的 compare 紀錄超線（{'、'.join(beyond)}），擋在 Code Builder 前")
+            over = [(k, crec[k], v) for k, v in limit.items() if crec.get(k, 0) > v]
+            if over:
+                errors.append(msg(
+                    f"The compare record of function {name} is over the limits "
+                    f"({', '.join(f'{_METRIC_EN.get(k, k)} {n} > {v}' for k, n, v in over)}); blocked before the Code Builder",
+                    f"函式 {name} 的 compare 紀錄超線（{'、'.join(f'{k} {n} > {v}' for k, n, v in over)}），擋在 Code Builder 前",
+                ))
 
     # 4. 三語言秒級靜態空殼 precheck（零沙盒乾跑）
     precheck_msg = ""
@@ -462,9 +500,12 @@ def check_audit_pass(folder):
     try:
         data = json.loads(pass_file.read_text(encoding="utf-8"))
     except Exception as exc:
-        raise ValueError(f"KP2b 審查紀錄損毀（{AUDIT_PASS_FILE}）：{exc}；請重新執行 `zunft audit {folder}`。") from exc
+        raise ValueError(msg(f"KP2b audit record is corrupt ({AUDIT_PASS_FILE}): {exc}; run `zunft audit {folder}` again.",
+                             f"KP2b 審查紀錄損毀（{AUDIT_PASS_FILE}）：{exc}；請重新執行 `zunft audit {folder}`。")) from exc
     if not isinstance(data, dict) or data.get("verdict") != "PASS" or not isinstance(data.get("hashes"), dict):
-        raise ValueError(f"KP2b 審查紀錄無效（verdict={data.get('verdict') if isinstance(data, dict) else None!r}）；請重新執行 `zunft audit {folder}`。")
+        verdict = data.get("verdict") if isinstance(data, dict) else None
+        raise ValueError(msg(f"KP2b audit record is not valid (verdict={verdict!r}); run `zunft audit {folder}` again.",
+                             f"KP2b 審查紀錄無效（verdict={verdict!r}）；請重新執行 `zunft audit {folder}`。"))
     saved = data["hashes"]
     current = compute_audit_fingerprint(folder)
     changed = sorted(k for k in set(saved) | set(current) if saved.get(k) != current.get(k))

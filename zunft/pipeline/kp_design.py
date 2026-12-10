@@ -29,6 +29,7 @@ from zunft.metrics import complexity   # noqa: E402
 from zunft.config import msg   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
+_METRIC_EN = {"路數": "paths", "巢狀": "nesting", "行數": "lines"}   # simplicity-score names in English messages
 VALID_LANGS = {
     "python": "python",
     "py": "python",
@@ -162,11 +163,14 @@ def parse_design_md(text, strict=False):
 
         if strict:
             if not gets_raw:
-                errors.append(f"函式 {name} 缺少 `- 拿到：`")
+                errors.append(msg(f"Function {name} is missing `- 拿到：` (its parameters)",
+                                  f"函式 {name} 缺少 `- 拿到：`"))
             if not returns_raw:
-                errors.append(f"函式 {name} 缺少 `- 交出：`")
+                errors.append(msg(f"Function {name} is missing `- 交出：` (its return value)",
+                                  f"函式 {name} 缺少 `- 交出：`"))
             if not todo_raw:
-                errors.append(f"函式 {name} 缺少 `- 要做的事：`")
+                errors.append(msg(f"Function {name} is missing `- 要做的事：` (what it does)",
+                                  f"函式 {name} 缺少 `- 要做的事：`"))
 
         functions.append({
             "name": name,
@@ -181,7 +185,8 @@ def parse_design_md(text, strict=False):
         })
 
     if strict and not functions:
-        errors.append("設計.md 沒有讀到任何 `### <函式名>` 段落")
+        errors.append(msg("design.md has no `### <function name>` section",
+                          "設計.md 沒有讀到任何 `### <函式名>` 段落"))
 
     # 解析「要求對到哪個函式」/「Requirement Coverage」
     covered = None
@@ -255,7 +260,8 @@ def _measure_code_for_lang(code, lang, fn_name=None):
                 rows = [r for r in rows if r["def"] == fn_name]
             sfn = complexity.structure
     except SyntaxError as e:
-        raise ValueError(f"草稿語法錯誤（第 {e.lineno} 行）：{e.msg}") from None
+        raise ValueError(msg(f"Syntax error in the draft (line {e.lineno}): {e.msg}",
+                             f"草稿語法錯誤（第 {e.lineno} 行）：{e.msg}")) from None
     if not rows:
         return None, ""
     target = rows[0]
@@ -290,7 +296,7 @@ def compare_save(folder, fn_name, path_a, path_b):
     pa, pb = Path(path_a).expanduser().resolve(), Path(path_b).expanduser().resolve()
     for p in (pa, pb):
         if not p.is_file():
-            raise ValueError(f"找不到草稿檔：{p}")
+            raise ValueError(msg(f"Draft file not found: {p}", f"找不到草稿檔：{p}"))
 
     candidates = []
     for label, p in (("A", pa), ("B", pb)):
@@ -300,9 +306,11 @@ def compare_save(folder, fn_name, path_a, path_b):
         if row is None:
             row, stxt = _measure_code_for_lang(code, lang, None)
         if row is None:
-            raise ValueError(f"草稿 {label}（{p.name}）裡讀不到任何函式")
+            raise ValueError(msg(f"No function found in draft {label} ({p.name})",
+                                 f"草稿 {label}（{p.name}）裡讀不到任何函式"))
         limit = _compare_draft_limit(lang)
-        beyond = [f"{k} {row[k]} > {v}" for k, v in limit.items() if row[k] > v]
+        beyond = [msg(f"{_METRIC_EN.get(k, k)} {row[k]} > {v}", f"{k} {row[k]} > {v}")
+                  for k, v in limit.items() if row[k] > v]
         if lang == "python":
             tree = ast.parse(code)
             target_nodes = [
@@ -316,11 +324,13 @@ def compare_save(folder, fn_name, path_a, path_b):
                     if sub is not fnode and isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef))
                 ]
                 if nested_defs:
-                    beyond.append(f"含巢狀 def（{', '.join(nested_defs)}）")
+                    beyond.append(msg(f"nested def ({', '.join(nested_defs)})",
+                                      f"含巢狀 def（{', '.join(nested_defs)}）"))
                 fn_lines = code.splitlines()[fnode.lineno - 1:getattr(fnode, "end_lineno", len(code.splitlines()))]
                 max_len = max((len(l) for l in fn_lines), default=0)
                 if max_len > 160:
-                    beyond.append(f"單行長 {max_len} > 160（禁止硬擠單行規避行數）")
+                    beyond.append(msg(f"a line is {max_len} characters > 160 (do not squeeze code onto one line to dodge the line count)",
+                                      f"單行長 {max_len} > 160（禁止硬擠單行規避行數）"))
         candidates.append({
             "label": label,
             "path": p,
@@ -333,14 +343,22 @@ def compare_save(folder, fn_name, path_a, path_b):
 
     valid = [c for c in candidates if not c["beyond"]]
     detail_lines = [
-        f"  做法 {c['label']}（{c['path'].name}）：路數 {c['row']['路數']}、巢狀 {c['row']['巢狀']}、行數 {c['row']['行數']}｜"
-        + ("超過：" + "、".join(c["beyond"]) if c["beyond"] else "在線內")
-        + f"｜{c['struct']}"
+        msg(
+            f"  Option {c['label']} ({c['path'].name}): paths {c['row']['路數']}, nesting {c['row']['巢狀']}, "
+            f"lines {c['row']['行數']} | "
+            + ("over: " + ", ".join(c["beyond"]) if c["beyond"] else "within the limits")
+            + f" | {c['struct']}",
+            f"  做法 {c['label']}（{c['path'].name}）：路數 {c['row']['路數']}、巢狀 {c['row']['巢狀']}、行數 {c['row']['行數']}｜"
+            + ("超過：" + "、".join(c["beyond"]) if c["beyond"] else "在線內")
+            + f"｜{c['struct']}",
+        )
         for c in candidates
     ]
     if not valid:
         raise ValueError(
-            f"compare-save 紅燈擋下：{fn_name} 的兩種草稿都超過簡單分數標準線，請換更基本的資料表示法後再試：\n"
+            msg(f"compare-save blocked (red light): both drafts of {fn_name} are over the simplicity score limits; "
+                f"try a more basic data representation and run it again:\n",
+                f"compare-save 紅燈擋下：{fn_name} 的兩種草稿都超過簡單分數標準線，請換更基本的資料表示法後再試：\n")
             + "\n".join(detail_lines)
         )
 
@@ -372,7 +390,9 @@ def compare_save(folder, fn_name, path_a, path_b):
         _sync_compare_line_in_design(design_path, fn_name, records[fn_name])
 
     return (
-        f"PASS compare-save（{fn_name} → 選做法 {winner['label']}：路數 {winner['row']['路數']}、巢狀 {winner['row']['巢狀']}、行數 {winner['row']['行數']}，已存入 {COMPARE_FILE}）\n"
+        msg(f"PASS compare-save ({fn_name} -> option {winner['label']}: paths {winner['row']['路數']}, "
+            f"nesting {winner['row']['巢狀']}, lines {winner['row']['行數']}; saved to {COMPARE_FILE})\n",
+            f"PASS compare-save（{fn_name} → 選做法 {winner['label']}：路數 {winner['row']['路數']}、巢狀 {winner['row']['巢狀']}、行數 {winner['row']['行數']}，已存入 {COMPARE_FILE}）\n")
         + "\n".join(detail_lines)
     )
 
@@ -522,7 +542,8 @@ def auto_sort_design_functions(folder):
 
     if len(ordered_names) != len(names):
         cyc = [n for n in names if n not in ordered_names]
-        raise ValueError(f"設計.md 函式之間出現互相呼叫循環：{cyc}")
+        raise ValueError(msg(f"design.md: the functions call each other in a cycle: {cyc}",
+                             f"設計.md 函式之間出現互相呼叫循環：{cyc}"))
 
     if ordered_names == names:
         return False
@@ -560,11 +581,13 @@ def scaffold_prompts(folder, overwrite=False, only_fns=None):
     from zunft import paths as zunft_paths
     design_path = zunft_paths.find_design(folder)
     if not design_path.is_file():
-        raise ValueError(f"找不到 {design_path}，請先寫好 設計.md")
+        raise ValueError(msg(f"{design_path} not found; write design.md first",
+                             f"找不到 {design_path}，請先寫好 設計.md"))
     auto_sort_design_functions(folder)
     parsed = parse_design_md(design_path.read_text(encoding="utf-8"), strict=True)
     if parsed["errors"]:
-        raise ValueError("設計.md 格式未過，無法編譯 Prompt：\n- " + "\n- ".join(parsed["errors"]))
+        raise ValueError(msg("design.md is not in the right format, so the prompts cannot be compiled:\n- ",
+                             "設計.md 格式未過，無法編譯 Prompt：\n- ") + "\n- ".join(parsed["errors"]))
 
     lang = parse_mode(folder)["language"]
     speak = {"python": "Python", "rust": "Rust", "c": "C", "typescript": "TypeScript", "go": "Go"}[lang]

@@ -27,10 +27,12 @@ C（11/29 kai：Rust 留安全的部分，要硬體能力的小部分——寬�
 用法：python3 -m zunft.pipeline.exam <程式檔> <假例子檔> [--前面=<py 檔>] [--假的=<py 檔>]      印一份 JSON：{"過了", "題數", "題": [{"名字", "對", "給了", "參數", "預期"}]}
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
 
+from zunft.config import get_lang, msg   # noqa: E402
 from zunft.sandbox import agent_entry   # noqa: E402
 from zunft.pipeline import c_case_program, go_case_program, ts_typecheck_program   # noqa: E402  built with Zunft (#30)
 
@@ -609,23 +611,63 @@ def check(code, cases_path, front="", fakes=""):
     return {"過了": sum(1 for r in rows if r["對"]), "題數": len(rows), "題": rows}
 
 
+# The result keeps the exam's own facts as recorded (in 場.jsonl / 寫_check.json, and some are compared in code,
+# such as "（程式編不過）"). For English output, check_text says the fixed phrases among them in English.
+FACT_EN = (
+    ("（程式編不過）", "(the program did not compile)"),
+    ("（程式載不進來）", "(the program could not be loaded)"),
+    ("（型別檢查不過）", "(type check failed)"),
+    ("（這一題沒有印出結果）", "(this case printed no result)"),
+    ("前面幾支 C 的部分 gcc 說的：", "What gcc said about the earlier C parts:"),
+    ("rustc 編不過：", "rustc could not compile it:"),
+    ("gcc 編不過：", "gcc could not compile it:"),
+    ("找不到 tsc（TypeScript 型別檢查器）：請先 npm install -g typescript",
+     "tsc (the TypeScript type checker) not found: run npm install -g typescript first"),
+    ("tsc 型別檢查不過：", "tsc type check failed:"),
+    ("node 載入／語法失敗：", "node failed to load it / syntax error:"),
+    ("go run 編不過／跑不起來：", "go run could not compile or run it:"),
+    ("跑的時候說的話：", "What it said while running:"),
+    ("跑不起來：", "Could not run: "),
+)
+FACT_EN_RE = (
+    (re.compile(r"（跑到這一題以前程式就停了，結束碼 (-?\d+)）"), r"(the program stopped before this case, exit code \1)"),
+    (re.compile(r"（這一題當場停了，結束碼 (-?\d+)）"), r"(this case crashed, exit code \1)"),
+    (re.compile(r"^它沒有寫出 (\S+)$"), r"it did not write \1"),
+)
+
+
+def fact_text(text):
+    """One of the exam's recorded facts, in the current language (see FACT_EN); zh-TW gets it as recorded."""
+    text = str(text)
+    if get_lang() == "zh-TW":
+        return text
+    for zh, en in FACT_EN:
+        text = text.replace(zh, en)
+    for pattern, en in FACT_EN_RE:
+        text = pattern.sub(en, text)
+    return text
+
+
 def check_text(cases_path, result):
     """寫_check.txt 的字：第一行總數，沒過的每一題一行（題名｜實際｜不對），程式載不進來另外一行。"""
-    lines = ["假例子檔 {}｜假例子 {} 對 {} 不對".format(Path(cases_path).name, result["過了"], result["題數"] - result["過了"])]
+    passed, failed = result["過了"], result["題數"] - result["過了"]
+    lines = [msg("Cases file {} | cases: {} passed, {} failed".format(Path(cases_path).name, passed, failed),
+                 "假例子檔 {}｜假例子 {} 對 {} 不對".format(Path(cases_path).name, passed, failed))]
     if "載入" in result:
-        lines.append("  - 程式載不進來｜{}｜不對".format(result["載入"]))
+        lines.append(msg("  - the program could not be loaded | {} | FAIL", "  - 程式載不進來｜{}｜不對").format(fact_text(result["載入"])))
     if "警告" in result:
-        lines.append("  - 編譯器的警告（編得過）：\n" + result["警告"])
+        lines.append(msg("  - compiler warnings (it compiles):\n", "  - 編譯器的警告（編得過）：\n") + fact_text(result["警告"]))
     for row in result["題"]:
         if not row["對"]:
-            lines.append("  - {}｜實際：{}｜不對".format(row["名字"], row["給了"]))
+            lines.append(msg("  - {} | actual: {} | FAIL", "  - {}｜實際：{}｜不對").format(row["名字"], fact_text(row["給了"])))
     return "\n".join(lines) + "\n"
 
 
 def main():
     paths = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(paths) != 2:
-        sys.exit("用法：python3 -m zunft.pipeline.exam <程式檔> <假例子檔> [--前面=<py 檔>] [--假的=<py 檔>]")
+        sys.exit(msg("Usage: python3 -m zunft.pipeline.exam <program file> <cases file> [--前面=<py file>] [--假的=<py file>]",
+                     "用法：python3 -m zunft.pipeline.exam <程式檔> <假例子檔> [--前面=<py 檔>] [--假的=<py 檔>]"))
     extra = {"前面": "", "假的": ""}
     for a in sys.argv[1:]:
         for key in extra:
