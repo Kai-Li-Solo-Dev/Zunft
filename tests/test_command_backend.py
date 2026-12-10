@@ -172,3 +172,12 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     )
     ok, summary = audit_kp.run_audit(str(unit))
     assert ok is True and "[PASS]" in summary
+
+    # 4. Builder command slot works through the real path: build-unit -> send.sh -> builder_direct.
+    #    (Step 2 above calls builder_direct directly with JUDGE1_DIRECT_BACKEND unset; send.sh always set it,
+    #    so the [models.builder] slot was silently ignored and DeepSeek was called instead.)
+    from zunft.cli import server
+    built = server.run_build_unit({"folder": str(unit)})
+    assert "OK add_one" in built, built
+    runs = [json.loads(line) for line in (unit / "場.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert runs and "command:" in json.dumps(runs[-1], ensure_ascii=False), runs[-1]

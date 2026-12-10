@@ -10,6 +10,8 @@ Every model slot in `zunft.toml` supports one of three modes:
 - **Subscription CLI (`mode = "command"`)**: for example `command = ["claude", "-p", "--tools", ""]`, or the Codex / Gemini CLI non-interactive flags (see `zunft.toml.example`). Zunft pipes the prompt via `stdin`, runs every call in a fresh empty temp directory with `shell=False` so the Builder stays blind to `cases_*.json`, and reads `stdout`. *Check your subscription's terms of service and rate limits before automated use.*
 - **Hybrid local**: run `auditor` and `builder` on local `llama-server` endpoints (e.g. Gemma 4 12B / E4B CPT-LoRA) for $0 marginal cost and offline use.
 
+When `zunft build-unit` sends a function, the unit's `mode.txt` `writer` picks the path: `gemma4` / `gemma4-e4b` / `gemma4-base` start the author's local presets; `deepseek` is the cloud path, which uses the `[models.builder]` slot (any of the modes above) and falls back to DeepSeek only when no slot is set. A local preset that cannot get its GPU falls back to the same cloud path.
+
 ## Recommended Presets by Role
 
 | Role | Recommended | Why |

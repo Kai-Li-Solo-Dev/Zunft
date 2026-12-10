@@ -231,7 +231,20 @@ fi
 
 status=0
 direct_backend="$MODEL"
-[ "$RUNNER" = deepseek ] && direct_backend="deepseek"
+if [ "$RUNNER" = deepseek ]; then
+    # 雲端這條路：不指定後端，讓 builder_direct 讀 zunft.toml 的 [models.builder]（command 或 url）；沒設定才是 DeepSeek 1017。
+    # （12/10 之前這裡寫死 deepseek，[models.builder] 在 build-unit 永遠不會生效。）紀錄上的模型名也照設定寫。
+    direct_backend=""
+    slot_label=$("$PY" -c 'import sys
+from pathlib import Path
+from zunft import config, command_backend
+slot = config.get_slot("builder", Path(sys.argv[1]))
+if command_backend.is_command_slot(slot) and slot.get("command"):
+    print("command:" + str(slot["command"][0]))
+elif slot.get("url") and slot.get("model"):
+    print(str(slot["model"]))' "$unit_dir" 2>/dev/null)
+    [ -n "$slot_label" ] && LABEL="$slot_label"
+fi
 JUDGE1_DIRECT_BACKEND="$direct_backend" JUDGE1_WRITER="$LABEL" \
     "$PY" -m zunft.pipeline.builder_direct "$tag" "$send_prompt" "$cases" "${CHAIN_FRONT:-}" || status=$?
 
