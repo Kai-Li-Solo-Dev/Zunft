@@ -266,8 +266,9 @@ def test_wrong_entrypoints_all_blocked(tmp_path, monkeypatch):
         KP.scaffold_prompts(unit)
     with pytest.raises(ValueError, match="結構圖.md"):
         KP.check_design(unit)
-    hcore_bin = Path(__file__).resolve().with_name("harness_core")
-    if hcore_bin.is_file():
+    _root = Path(__file__).resolve().parents[1]   # same places kp_precheck looks for the optional binary
+    hcore_bin = next((p for p in (_root / "zunft" / "pipeline" / "harness_core", _root / "tools" / "judge1" / "harness_core") if p.is_file()), None)
+    if hcore_bin is not None:
         hcore_res = subprocess.run(
             [str(hcore_bin), "build-unit", str(unit)],
             capture_output=True, text=True,

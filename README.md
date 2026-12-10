@@ -196,7 +196,7 @@ Issues and benchmark reproductions are welcome.
 ## Tests
 
 ```bash
-ZUNFT_DATA_DIR=/tmp/zunft_test_data pytest -q tools/
+ZUNFT_DATA_DIR=/tmp/zunft_test_data pytest -q tests/
 ```
 
 ## License

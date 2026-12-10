@@ -91,7 +91,7 @@ def test_board_lan_token_authentication_and_cookie(tmp_path):
 
 
 def test_board_html_escapes_dynamic_fields():
-    html = (HERE.parents[1] / "zunft" / "board" / "board.html").read_text(encoding="utf-8")
+    html = (HERE.parent / "zunft" / "board" / "board.html").read_text(encoding="utf-8")
     assert "function escHtml(" in html
     assert "escHtml(err.next_action)" in html
     assert "escHtml(err.evidence)" in html

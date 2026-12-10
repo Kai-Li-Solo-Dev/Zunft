@@ -6,7 +6,7 @@
 > "Used by" comes from a static scan of imports and script names. Product code is disposable; **this harness is not**, so this map is meant to be read.
 > 「被誰使用」是靜態掃描 import 和腳本檔名的結果。產品程式碼可以丟，**harness 不能丟**，所以這份地圖是要讓人讀懂的。
 
-**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/`; batch 3a — keypoint and helper modules; batch 3b — Architect, Builder, Auditor and `send.sh`; all into `zunft/pipeline/`; batch 4 — guard, board, status, doctor, init, rules; batch 5 — Scout; batch 6 — CLI / MCP server (`zunft/cli/`) (✅ below). Still in `tools/`: the `bin/zunft` launcher (Phase 3), two forwarding shims, and tests. Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
+**Moved so far / 已搬移：** batch 1 — `zunft/config.py`, `zunft/paths.py`, `zunft/cost_log.py`, `zunft/command_backend.py`; batch 2 — `zunft/data_dir.py`, `zunft/sandbox/`, `zunft/metrics/`; batch 3a — keypoint and helper modules; batch 3b — Architect, Builder, Auditor and `send.sh`; all into `zunft/pipeline/`; batch 4 — guard, board, status, doctor, init, rules; batch 5 — Scout; batch 6 — CLI / MCP server (`zunft/cli/`) (✅ below). Tests moved to `tests/`. Still in `tools/`: the `bin/zunft` launcher (Phase 3) and two forwarding shims. Code still imports them under their old names (`from zunft import config as zunft_config`) so each move stays a pure move.
 
 **Status / 狀態**
 - **core**: on the main KP1→KP4 path / 主要產線上
@@ -33,7 +33,7 @@ zunft (CLI) ─► server.py ─┬─ check-prep   ─► 關鍵點.py ─► k
 | `bin/harness` | Older name for the same CLI | 同一個 CLI 的舊名字 | — | support | Phase 3: decide keep/remove |
 | `server.py` → **`zunft/cli/server.py`** ✅ | Registry of every command (`TOOLS`) and their implementations; also an MCP server | 所有指令的登記表（`TOOLS`）與實作；也是 MCP server | `bin/zunft` | core | moved; `tools/cli/server.py` kept as a forwarding shim for MCP configs that run it by path |
 | `fact_report.py` → **`zunft/cli/fact_report.py`** ✅ | Assembles the factual report for one Builder run (`zunft report`) | 把一場 Builder 執行的事實整理成報告 | `server.py` | support | moved |
-| `test_*.py` | CLI contract tests, report tests, **harness smoke tests** | CLI 契約測試、報告測試、**harness 冒煙測試** | CI | test | move with code |
+| `test_*.py` → **`tests/`** ✅ | All harness tests now live in `tests/` (Chinese-named ones renamed: `test_考` → `test_exam`, `test_關鍵點` → `test_keypoints`, `test_函式清單` → `test_function_list`, `test_已有的函式` → `test_passed_functions`, `test_看設計` → `test_design_mirror`) | 所有 harness 測試都在 `tests/` | CI | test | done |
 
 ## `tools/judge1/` — pipeline / 產線
 
