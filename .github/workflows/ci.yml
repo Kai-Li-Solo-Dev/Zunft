@@ -5,6 +5,11 @@ on:
     branches: [main, master]
   pull_request:
 
+# A new commit on the same PR cancels that PR's older run; pushes to main are never cancelled.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -126,7 +131,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        # macOS runners are scarce (5 at a time per account) and jobs were cancelled while queued.
+        # macOS runs on pull requests only; the merge commit on main was already tested there.
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["macos-latest", "windows-latest"]') || fromJSON('["windows-latest"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
