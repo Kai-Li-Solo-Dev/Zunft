@@ -13,7 +13,7 @@
 - **授權：** 個人與小公司（少於 100 人且營收低於 100 萬美元）免費，可以用來做商業產品；更大的公司 299 美元一次買斷。不是開源。[詳情](#授權條款)
 - **它站在現有工具下面。** 現有程式用 `zunft scope` 鎖住，KP1–KP4 只跑承重的核心，不取代你整個流程。
 - **形狀不是免費的。** 建一次比直接叫模型貴（無人那輪 Maintainer 約 36 萬 token、29 分鐘；產線本身 $0.08）。我們賭的是長期：只要一直用 Zunft 維護或整個重建，程式每天都維持在人管得動的大小，不會像全自動駕駛那樣越疊越大、越來越難改。這一點還沒量過。
-- **Harness 自己還沒過關。** `zunft/` 裡仍有函式超過 CC 10；目前只有 `precheck_all` 重建過，拆成每個函式 CC ≤ 6。
+- **Harness 自己還沒過關。** `zunft/` 裡仍有函式超過 CC 10；目前只有 `precheck_all` 重建過，拆成每個函式 CC ≤ 6。現在 CI 有棘輪擋住其餘函式變得更複雜。
 
 Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配為它微調過的小型本機模型：作者自己訓練的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，不是原版 Gemma。
 
@@ -126,7 +126,7 @@ zunft lang zh-TW                        # 切換為繁體中文
 Zunft 目前是 **v0.1**。老實說明現況：
 
 - 目前的 benchmark 沒有人類參與，而且只測一次性建置（A 組 1 輪、B／D 組各 2 輪、C 組 1 輪）。Zunft 還不會在 Maintainer 走偏時自動停下，目前要靠你來喊停。最主要的主張，也就是「從結構圖重建能讓產品在多次修改後依然好維護」，需要 phase-2（修改需求）的 benchmark 來驗證，目前還沒做。
-- **Harness 本身也需要和它把關的程式碼一樣的紀律。**套件重構已完成（[#15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)）：harness 現在是標準的 `zunft` Python 套件，程式識別字為英文，並有一般的 `zunft` 進入點（新產品使用英文檔名，例如 `structure_map.md`；舊產品的中文檔名，例如 `結構圖.md`，仍然可用；資料檔裡的 JSON 欄位不變）。`precheck_all` 已經用 Zunft 自己的產線重建（59 → 4，見[案例](docs/case-studies/two-maintainers.md)），但 harness 整體**還沒有**通過自己的複雜度關卡：仍有 41 個函式超過複雜度 10（ruff C901），也還沒有機制擋住新的超標函式（[#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)）。
+- **Harness 本身也需要和它把關的程式碼一樣的紀律。**套件重構已完成（[#15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)）：harness 現在是標準的 `zunft` Python 套件，程式識別字為英文，並有一般的 `zunft` 進入點（新產品使用英文檔名，例如 `structure_map.md`；舊產品的中文檔名，例如 `結構圖.md`，仍然可用；資料檔裡的 JSON 欄位不變）。`precheck_all` 已經用 Zunft 自己的產線重建（59 → 4，見[案例](docs/case-studies/two-maintainers.md)），但 harness 整體**還沒有**通過自己的複雜度關卡：仍有 41 個函式超過複雜度 10（ruff C901）。從 [#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30) 起，CI 有一道複雜度棘輪擋住情況變差：新程式必須維持在 CC ≤ 10，清單上的函式只能變簡單（`scripts/complexity_ratchet.py`）。
 
 歡迎開 issue，也歡迎重現 benchmark。
 
