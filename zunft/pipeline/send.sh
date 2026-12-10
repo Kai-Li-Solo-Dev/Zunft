@@ -280,9 +280,9 @@ row = {"函式": name, "場": run, "時間": time.strftime("%Y-%m-%d %H:%M"), "�
 open(path, "a", encoding="utf-8").write(json.dumps(row, ensure_ascii=False) + "\n")
 EOF
 if [ "$passed" = true ]; then
-    echo "這一場全過。名字：$tag-1（再看一次報告：harness report $tag-1）"
+    echo "這一場全過。名字：$tag-1（再看一次報告：zunft report $tag-1）"
 else
-    echo "這一場沒有全過（結果在上面的報告）。名字：$tag-1（再看一次報告：harness report $tag-1）"
+    echo "這一場沒有全過（結果在上面的報告）。名字：$tag-1（再看一次報告：zunft report $tag-1）"
 fi
 exit "$status"
 }

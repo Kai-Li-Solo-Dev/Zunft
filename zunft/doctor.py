@@ -171,8 +171,8 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
                 checks.append(_check("bwrap_sandbox", "WARN", f"{bwrap_bin} probe failed: {exc}"))
         else:
             checks.append(_check(
-                "bwrap_sandbox", "WARN",
-                _t(lang, "bwrap (bubblewrap) not found — required for KP3 sandboxed test execution on Linux", "找不到 bwrap（bubblewrap）— Linux 執行 KP3 沙盒測試需要此工具"),
+                "bwrap_sandbox", "FAIL",
+                _t(lang, "bwrap (bubblewrap) not found — required for sandboxed KP2a/KP3/KP4 execution on Linux", "找不到 bwrap（bubblewrap）— Linux 執行 KP2a/KP3/KP4 沙盒測試需要此工具"),
                 _t(lang, "Install bubblewrap (e.g. `sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`)", "請安裝 bubblewrap（如 `sudo apt install bubblewrap` 或 `sudo pacman -S bubblewrap`）"),
             ))
     else:
