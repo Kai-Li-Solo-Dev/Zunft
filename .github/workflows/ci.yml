@@ -126,8 +126,35 @@ jobs:
         run: |
           bandit -r -lll -q zunft
 
+  # Decides on a cheap Linux runner whether a change is Markdown-only, before any macOS runner is asked for.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.detect.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Detect a Markdown-only change
+        id: detect
+        shell: bash
+        run: |
+          # Same rule as the step of that name in cross-platform below.
+          if ! git rev-parse -q --verify HEAD^1 >/dev/null; then echo "docs_only=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed=$(git -c core.quotePath=false diff --name-only HEAD^1 HEAD)
+          echo "$changed"
+          if [ -n "$changed" ] && ! echo "$changed" | grep -qv '\.md$'; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
   cross-platform:
-    runs-on: ${{ matrix.os }}
+    needs: changes
+    # A Markdown-only pull request does not need a macOS machine: its "cross-platform (macos-latest)" check
+    # (required on main) runs on Linux, skips the heavy steps like every docs-only run, and reports success.
+    # macOS runners are scarce, and docs PRs queued for one were cancelled and blocked the merge.
+    runs-on: ${{ (matrix.os == 'macos-latest' && needs.changes.outputs.docs_only == 'true') && 'ubuntu-latest' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
