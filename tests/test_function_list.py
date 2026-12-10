@@ -1,4 +1,4 @@
-"""函式清單的檢查。跑法：cd ~/harness/tools/judge1 && ~/harness/.venv/bin/python -m pytest -q test_函式清單.py"""
+"""函式清單的檢查。跑法：python -m pytest -q tests/test_function_list.py"""
 
 from zunft.pipeline import function_list as L   # noqa: E402
 
@@ -74,3 +74,15 @@ def test_old_record_in_the_folder_is_moved_out(tmp_path):
     (tmp_path / "函式清單.json").write_text('{"函式": ["make_a", "make_b"], "時間": "2026-11-23 15:50"}', encoding="utf-8")
     assert L.recorded(tmp_path) == ["make_a", "make_b"]
     assert not (tmp_path / "函式清單.json").exists()
+
+
+def test_law_needs_no_repo_file(monkeypatch, tmp_path):
+    """裝成套件後沒有 judge1.0/：法還是印得出來，不讀檔。"""
+    monkeypatch.setattr(L, "PAGE", tmp_path / "不存在" / "做一支py.md")
+    assert L.law().startswith("法：函式的數量定了，不能拆、不能加。")
+
+
+def test_law_matches_the_page():
+    """套件裡的法跟 judge1.0/做一支py.md 寫的那一行一字不差。"""
+    lines = [x for x in L.PAGE.read_text(encoding="utf-8").splitlines() if x.startswith("法：")]
+    assert lines == [L.law()]

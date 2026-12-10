@@ -33,17 +33,14 @@ def names_in(design):
     return names
 
 
+# 那條法放在套件裡，不從 repo 的文件讀：pip install 之後 judge1.0/ 不在，讀檔會 FileNotFoundError。
+# 文件 judge1.0/做一支py.md 也寫著同一句，tests/test_function_list.py 檢查兩邊一字不差。
+LAW = "法：函式的數量定了，不能拆、不能加。一個函式卡住或超過簡單分數標準，是資料表示法不夠基本——回去重新定義它的拿到、交出、資料表示法，不拆函式。"
+
+
 def law():
-    """做一支py.md 裡的那條法：從「法：」那一行開始，到括號那一行以前。"""
-    kept = []
-    for line in PAGE.read_text(encoding="utf-8").splitlines():
-        if line.startswith("法："):
-            kept.append(line)
-        elif kept and (line.strip() == "" or line.startswith("（")):
-            break
-        elif kept:
-            kept.append(line)
-    return "\n".join(kept)
+    """那條法：函式的數量定了，不能拆、不能加。"""
+    return LAW
 
 
 def records():
