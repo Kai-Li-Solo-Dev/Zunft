@@ -172,16 +172,22 @@ def _require_real_structure_map(folder: Path) -> Path | None:
     return smap
 
 
-def _load_architect_skill_excerpt() -> str:
-    skill_path = HERE.parent.parent / "skills" / "architect" / "SKILL.md"
-    if not skill_path.is_file():
-        return ""
-    body = skill_path.read_text(encoding="utf-8").strip()
-    if body.startswith("---"):
-        parts = body.split("---", 2)
-        if len(parts) == 3:
-            body = parts[2].strip()
-    return body[:2400]
+def _complexity_cap_note(lang: str) -> str:
+    low = (lang or "python").strip().lower()
+    if low == "python":
+        return "Python hard complexity cap per function: CCN <= 6, max nesting <= 3, <= 25 lines."
+    return f"{lang} hard complexity cap per function: CCN <= 10, max nesting <= 3, <= 40 lines."
+
+
+def _load_architect_skill_excerpt(lang: str = "python") -> str:
+    """Return a concise, tool-free Architect contract aligned with stateless direct/command execution."""
+    return (
+        "Stateless Zunft Architect rules (you have NO shell/filesystem tools; do NOT try to run CLI commands or write /tmp drafts):\n"
+        "- The harness automatically runs KP1 check-prep, scaffold-prompts, KP2a check-design, KP2b cold audit, and KP3 AST complexity checks.\n"
+        f"- {_complexity_cap_note(lang)}\n"
+        "- Prefer basic data representations (lookup dict vs long if/elif chains, stdlib helpers vs nested loops) so every function lands comfortably below the cap without unreadable one-liners.\n"
+        "- Never pre-write final product implementation files; output ONLY the requested design/shared-type blocks."
+    )
 
 
 def _pack_context(folder: Path) -> str:
@@ -289,6 +295,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         total_reqs = len(re.findall(r"(?m)^\s*\d+\.\s+", spec_path.read_text(encoding="utf-8")))
         sys1_e4b = (
             f"You are the judge1.0 Architect for unit `{folder.name}` ({lang}). Output ONLY JSON matching the schema.\n"
+            f"- {_complexity_cap_note(lang)}\n"
             "- `imports`: stdlib imports and static constants only (NEVER define functions).\n"
             "- `functions`: list every function with `name`, `gets` (comma-separated typed params like `a: str | None, b: int`, always mark `| None` when None is allowed), `returns`, `steps` (exact rules & exact error strings, NO code blocks), `example` (include None/edge cases).\n"
             f"- `req_map`: cover ALL requirements 1..{total_reqs} from {spec_path.name}."
@@ -302,8 +309,8 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         (folder / shared_file).write_text((spec_obj.get("imports") or "").rstrip() + "\n", encoding="utf-8")
         design_path.write_text(design_md, encoding="utf-8")
     else:
-        skill_excerpt = _load_architect_skill_excerpt()
-        skill_block = f"\n\n### Bundled Architect Skill (`skills/architect/SKILL.md`)\n{skill_excerpt}\n" if skill_excerpt else ""
+        skill_excerpt = _load_architect_skill_excerpt(lang)
+        skill_block = f"\n\n### Architect Contract (Stateless Mode)\n{skill_excerpt}\n" if skill_excerpt else ""
         sys1 = (
             f"You are the judge1.0 Architect for unit `{folder.name}` ({lang}).\n"
             f"Output ONLY file blocks formatted as:\n===FILE: {shared_file}===\n...\n===FILE: {design_fname}===\n...\n===END===\n"

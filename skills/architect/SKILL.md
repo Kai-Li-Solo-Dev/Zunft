@@ -14,6 +14,8 @@ Read first:
 
 ### Enforce Entry & Exit Keypoints Only — Free in Between
 
+> **Note (Stateless `zunft architect` mode)**: When invoked via `zunft architect` (direct API or command mode with `--tools ""`), the Architect runs with **no shell tools** and outputs only design/test blocks; the harness executes KP1, `scaffold-prompts`, KP2a, KP2b, and KP3 AST complexity checks automatically. Interactive CLI commands below (`check-prep`, optional `compare-save`, `check-design`, `audit`) apply only to interactive agent sessions with terminal access.
+
 1. **Entry Gate (KP1)**: Run `zunft check-prep .`. If it fails, stop immediately
    and return the reported discrepancy or `pending_decision` to the Maintainer /
    Human Owner.
