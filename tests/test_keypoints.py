@@ -1,5 +1,6 @@
 """關鍵點檢查與事後對帳的單元測試。"""
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -499,7 +500,7 @@ def test_true_ast_complexity_and_cost_ledger(tmp_path):
     assert "architect" in report and "auditor" in report and "builder" in report and "TOTAL" in report
 
 
-def test_kp2b_audit_pass_fingerprint_lock(tmp_path):
+def test_kp2b_audit_pass_fingerprint_lock(tmp_path, monkeypatch):
     """Verify KP2b -> KP3 mechanical lock blocks skipped audit, FLAG, and post-audit edits."""
     unit = tmp_path / "calc_u"
     unit.mkdir()
@@ -513,7 +514,8 @@ def test_kp2b_audit_pass_fingerprint_lock(tmp_path):
         encoding="utf-8",
     )
 
-    # 1. No audit run -> blocked
+    # 1. No audit run -> blocked (messages checked in Chinese here; English in test_gate_messages_follow_lang)
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
     with pytest.raises(ValueError, match="KP2b 未通過"):
         KP.check_audit_pass(unit)
 
@@ -542,3 +544,36 @@ def test_kp2b_audit_pass_fingerprint_lock(tmp_path):
     KP.clear_audit_pass(unit)
     with pytest.raises(ValueError, match="KP2b 未通過"):
         KP.check_audit_pass(unit)
+
+
+def test_gate_messages_follow_lang(tmp_path, monkeypatch):
+    """The KP2b -> KP3 gate (the message shown when it stops you) speaks the configured language:
+    English in `en`, and the original Chinese wording, unchanged, in `zh-TW`."""
+    unit = tmp_path / "calc_u"
+    unit.mkdir()
+    (unit / "spec.md").write_text("# calc_u\n\n## Goal\n- x\n\n## Requirements\n1. a\n\n## Scope\n- pure\n", encoding="utf-8")
+    (unit / "design.md").write_text(
+        "# calc_u\n\n### fn\n- 拿到：`x: int`\n- 交出：`int`\n- 要做的事：return x\n\n## Requirement Coverage\n- 1: fn\n",
+        encoding="utf-8",
+    )
+    (unit / "cases_fn.json").write_text(
+        json.dumps({"函式": "fn", "題": [{"名字": "a", "reqs": [1], "參數": [1], "預期": 1}]}), encoding="utf-8")
+    han = re.compile(r"[一-鿿]")
+
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    with pytest.raises(ValueError, match="KP2b not passed") as e:
+        KP.check_audit_pass(unit)
+    assert not han.search(str(e.value))
+    KP.record_audit_pass(unit, model="mock-auditor")
+    ok = KP.check_audit_pass(unit)
+    assert ok.startswith("PASS check-audit (") and not han.search(ok)
+    (unit / "design.md").write_text((unit / "design.md").read_text(encoding="utf-8").replace("return x", "return x + 1"),
+                                    encoding="utf-8")
+    with pytest.raises(ValueError, match="KP2b audit is stale") as e:
+        KP.check_audit_pass(unit)
+    assert "design.md" in str(e.value) and not han.search(str(e.value))
+
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    with pytest.raises(ValueError, match="KP2b 審查指紋已失效（擋在 KP3 build-unit 前）") as e:
+        KP.check_audit_pass(unit)
+    assert "在上次 audit PASS 後有檔案變動 ['design.md']" in str(e.value)

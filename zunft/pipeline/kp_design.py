@@ -26,6 +26,7 @@ from zunft.pipeline import passed_functions   # noqa: E402
 from zunft import data_dir   # noqa: E402
 from zunft.pipeline import exam   # noqa: E402
 from zunft.metrics import complexity   # noqa: E402
+from zunft.config import msg   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 VALID_LANGS = {
@@ -651,9 +652,11 @@ def scaffold_prompts(folder, overwrite=False, only_fns=None):
         pfile.write_text(content, encoding="utf-8")
         created.append(name)
 
-    return (
+    return msg(
+        f"scaffold-prompts done ({folder.name}, {speak}): "
+        f"compiled {len(created)} ({', '.join(created) or 'none'}), kept {len(kept)} ({', '.join(kept) or 'none'})",
         f"scaffold-prompts 完成（{folder.name}，{speak}）："
-        f"編譯 {len(created)} 份（{'、'.join(created) or '無'}），保留 {len(kept)} 份（{'、'.join(kept) or '無'}）"
+        f"編譯 {len(created)} 份（{'、'.join(created) or '無'}），保留 {len(kept)} 份（{'、'.join(kept) or '無'}）",
     )
 
 __all__ = ['CHEAT_LINE_RE', 'COMPARE_FILE', 'CORE_DIR', 'THIS_DIR', 'VALID_LANGS', 'VALID_WRITERS', '_canonical_def_sig', '_comfort_for_lang', '_compare_draft_limit', '_is_legacy_pre_kp_unit', '_lang_from_ext_or_folder', '_measure_code_for_lang', '_split_todo_steps', '_sync_compare_line_in_design', 'auto_sort_design_functions', 'compare_save', 'parse_design_md', 'scaffold_prompts']

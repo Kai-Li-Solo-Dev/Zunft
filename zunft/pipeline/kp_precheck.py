@@ -25,6 +25,7 @@ from zunft import paths as zunft_paths   # noqa: E402
 from zunft.pipeline import function_list   # noqa: E402
 from zunft.pipeline import passed_functions   # noqa: E402
 from zunft import data_dir   # noqa: E402
+from zunft.config import msg   # noqa: E402
 from zunft.pipeline import exam   # noqa: E402
 from zunft.metrics import complexity   # noqa: E402
 
@@ -209,7 +210,8 @@ def precheck_all(folder):
     if problems:
         _raise_problems(problems)
     total = sum(len(case_files[name]["data"]["題"]) for name in names)
-    return f"PASS precheck（{entry['label']}，{len(names)} 個函式，共 {total} 題）"
+    return msg(f"PASS precheck ({entry['label']}, {len(names)} functions, {total} cases)",
+               f"PASS precheck（{entry['label']}，{len(names)} 個函式，共 {total} 題）")
 
 
 def _extract_case_req_ids(item):
@@ -387,12 +389,13 @@ def check_design(folder):
             errors.append(str(e))
 
     if errors:
-        raise ValueError("check-design 未通過（擋在 Code Builder 開跑前）：\n- " + "\n- ".join(errors))
+        raise ValueError(msg("check-design FAILED (blocked before the Code Builder runs):",
+                             "check-design 未通過（擋在 Code Builder 開跑前）：") + "\n- " + "\n- ".join(errors))
 
-    return (
-        f"PASS check-design（{folder.name}：{len(fn_names)} 個函式全過標準格式、法、compare 門檻與預檢）\n"
-        f"  {precheck_msg.splitlines()[0] if precheck_msg else ''}"
-    ).rstrip()
+    head = msg(f"PASS check-design ({folder.name}: {len(fn_names)} functions; standard format, the Law, "
+               "compare limits and precheck all pass)",
+               f"PASS check-design（{folder.name}：{len(fn_names)} 個函式全過標準格式、法、compare 門檻與預檢）")
+    return (head + "\n" + f"  {precheck_msg.splitlines()[0] if precheck_msg else ''}").rstrip()
 
 
 AUDIT_PASS_FILE = ".audit_pass.json"
@@ -449,10 +452,13 @@ def check_audit_pass(folder):
         return "PASS check-audit (legacy pre-KP unit)"
     pass_file = folder / AUDIT_PASS_FILE
     if not pass_file.is_file():
-        raise ValueError(
+        raise ValueError(msg(
+            f"KP2b not passed (blocked before KP3 build-unit): {folder.name} has no {AUDIT_PASS_FILE} "
+            f"(`zunft audit` has not passed yet, or the last audit was FLAG). "
+            f"Run `zunft audit {folder}` and get VERDICT: PASS first.",
             f"KP2b 未通過（擋在 KP3 build-unit 前）：{folder.name} 缺少 {AUDIT_PASS_FILE}（尚未通過 `zunft audit` 或上次審查為 FLAG）。"
             f"請先執行 `zunft audit {folder}` 取得 VERDICT: PASS。"
-        )
+        ))
     try:
         data = json.loads(pass_file.read_text(encoding="utf-8"))
     except Exception as exc:
@@ -463,11 +469,14 @@ def check_audit_pass(folder):
     current = compute_audit_fingerprint(folder)
     changed = sorted(k for k in set(saved) | set(current) if saved.get(k) != current.get(k))
     if changed:
-        raise ValueError(
+        raise ValueError(msg(
+            f"KP2b audit is stale (blocked before KP3 build-unit): {folder.name} changed after the last audit PASS: "
+            f"{changed}. Run `zunft audit {folder}` again and get VERDICT: PASS before build-unit.",
             f"KP2b 審查指紋已失效（擋在 KP3 build-unit 前）：{folder.name} 在上次 audit PASS 後有檔案變動 {changed}。"
             f"請重新執行 `zunft audit {folder}` 確認 VERDICT: PASS 後再 build-unit。"
-        )
-    return f"PASS check-audit（{folder.name}：KP2b 審查指紋吻合，{len(current)} 份規格／設計／測資檔無漂移）"
+        ))
+    return msg(f"PASS check-audit ({folder.name}: KP2b fingerprint matches; {len(current)} spec/design/case files unchanged)",
+               f"PASS check-audit（{folder.name}：KP2b 審查指紋吻合，{len(current)} 份規格／設計／測資檔無漂移）")
 
 
 __all__ = [

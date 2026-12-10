@@ -427,10 +427,13 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         elapsed_s=dt,
         detail=f"calls={calls}" + (f",only={','.join(only_list)}" if orig_design else ""),
     )
-    mode_tag = f"｜only={','.join(only_list)}" if orig_design else ""
+    mode_tag = zunft_config.msg(" | only=", "｜only=") + ",".join(only_list) if orig_design else ""
     return (
         f"{scaf_msg}\n{gate_msg}\n"
-        f"[Direct Architect 完成｜模型：{label}{mode_tag}｜呼叫：{calls} 次｜耗時：{dt}s｜tokens: in={tot_in:,} out={tot_out:,}｜估計：${est:.4f}]"
+        + zunft_config.msg(
+            f"[Direct Architect done | model: {label}{mode_tag} | calls: {calls} | time: {dt}s | tokens: in={tot_in:,} out={tot_out:,} | est: ${est:.4f}]",
+            f"[Direct Architect 完成｜模型：{label}{mode_tag}｜呼叫：{calls} 次｜耗時：{dt}s｜tokens: in={tot_in:,} out={tot_out:,}｜估計：${est:.4f}]",
+        )
     )
 
 

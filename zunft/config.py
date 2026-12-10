@@ -56,6 +56,12 @@ def get_lang(start_dir: Path | str | None = None) -> str:
     return "en"
 
 
+
+def msg(en: str, zh: str) -> str:
+    """User-facing text in the current language (get_lang): zh-TW gets `zh`, everything else `en`.
+    Both are written out in full at the call site, so each language reads naturally on its own."""
+    return zh if get_lang() == "zh-TW" else en
+
 def set_lang(lang: str, target_path: Path | None = None) -> tuple[str, Path]:
     """驗證並持久化 [zunft].lang 至 zunft.toml（保留其餘設定不覆寫）。"""
     canonical = normalize_lang(lang)
