@@ -2,10 +2,10 @@
 
 做什麼：讀一支 py 的資料夾裡的 設計.md，找出函式的名字（名字自己一行、下一行是「- 拿到」，照 例子_condition_label.md 的排法）。
   還沒記過這支 py：把名字記下來（記在外面的 紀錄/judge1函式清單/，不在 agent 工作的資料夾裡）。
-  記過了：跟現在 設計.md 裡的名字比，多了、少了、改名了都不收，印 做一支py.md 的那條法。
+  記過了：跟現在 設計.md 裡的名字比，多了、少了、改名了都不收，印那條法（LAW）。
   有給「要送的函式」：它不在記下的清單裡也不收。
 原意：kai 11/23——agent 的 prompt 一失敗就想把函式拆成兩個，但那是表示法錯了。擋在 agent 拆得成的那一個點（改函式清單），當成法、印出來。
-不做什麼：不看函式的定義寫得好不好；拿到、交出、要做的事、例子怎麼改都不管（那正是重新定義）。法的字只在 做一支py.md，這支從那裡讀。
+不做什麼：不看函式的定義寫得好不好；拿到、交出、要做的事、例子怎麼改都不管（那正是重新定義）。法的字放在這支的 LAW；judge1.0/做一支py.md 寫著同一句，測試確認兩邊一致。
 誰用：送.sh 每次送之前叫；一支 py 的報告（harness py）讀它記的清單。
 用法：python3 -m zunft.pipeline.function_list <py 的資料夾> [要送的函式]      收：結束碼 0；不收：印原因和法，結束碼 1
 """
@@ -33,17 +33,14 @@ def names_in(design):
     return names
 
 
+# 那條法放在套件裡，不從 repo 的文件讀：pip install 之後 judge1.0/ 不在，讀檔會 FileNotFoundError。
+# 文件 judge1.0/做一支py.md 也寫著同一句，tests/test_function_list.py 檢查兩邊一字不差。
+LAW = "法：函式的數量定了，不能拆、不能加。一個函式卡住或超過簡單分數標準，是資料表示法不夠基本——回去重新定義它的拿到、交出、資料表示法，不拆函式。"
+
+
 def law():
-    """做一支py.md 裡的那條法：從「法：」那一行開始，到括號那一行以前。"""
-    kept = []
-    for line in PAGE.read_text(encoding="utf-8").splitlines():
-        if line.startswith("法："):
-            kept.append(line)
-        elif kept and (line.strip() == "" or line.startswith("（")):
-            break
-        elif kept:
-            kept.append(line)
-    return "\n".join(kept)
+    """那條法：函式的數量定了，不能拆、不能加。"""
+    return LAW
 
 
 def records():
