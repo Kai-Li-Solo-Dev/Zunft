@@ -136,7 +136,7 @@ In a product Git repo, each accepted commit counts once; saves and failed
 commits do not. A flag means *not structurally verified*; no flag means
 verified. The guard speaks only twice:
 
-- the first time a flag is set: `[FLAG] … 未經結構驗證（not verified）`;
+- the first time a flag is set: `[FLAG] … has no structure review (not verified)`;
 - edits 1 to 3 are counted quietly;
 - the 4th (over `guarded_limit`, default 3):
   `[BLOCK] this is now over adding up layers`. The Maintainer stops, discusses
@@ -161,9 +161,11 @@ verification results live in the repo's Git common directory.
 1. Re-check which unit owns the work, adjust the design if needed, and run the
    real product case.
 2. Stage the change, and add to the same `acceptance.json`:
-   `"結構驗證":{"單元":"<unit folder>","變更檔案":["<sorted real paths>"],"歸屬理由":"<why this unit owns it>"}`.
-   If the add-on already hit the limit, first discuss a redesign with the
-   human and also fill in `"kai討論決議":"…"`.
+   `"structure_review":{"unit":"<unit folder>","changed_files":["<sorted real paths>"],"reason":"<why this unit owns it>"}`,
+   with `"method":"real_run"`. If the add-on already hit the limit, first discuss
+   a redesign with the human and also fill in `"owner_decision":"…"`.
+   The Chinese keys work too (`結構驗證` / `單元` / `變更檔案` / `歸屬理由` /
+   `kai討論決議`, `真模型實跑`, `盲測`).
 3. Run `zunft product-review`. It checks:
    - **No smuggled hand-written code:** every staged unit `.py` listed in
      `structure_map.md` must match the `zunft build` output and its
@@ -177,10 +179,10 @@ verification results live in the repo's Git common directory.
      `shellMaxLines`). Over the limit: move static content out or make it a unit.
    - **Real-run acceptance:** a product with a local-model Core (or
      `productGuard.requireRealModel=true`) must fill
-     `"真模型實跑":{"模型":"…","非模擬":true,"結果":"…"}`. Mocks alone cannot
+     `"real_model_run":{"model":"…","not_mocked":true,"result":"…"}`. Mocks alone cannot
      close it. An interactive or conversational product (or
      `productGuard.requireBlindTest=true`) must fill
-     `"盲測":{"案例數":>=1,"場景":[…],"退路驗證":"…"}`, proving a user who does
+     `"blind_test":{"cases":>=1,"scenes":[…],"fallback_check":"…"}`, proving a user who does
      not know the rules does not get stuck in a loop.
    - **Core purity:** files registered as Core are scanned for hard-coded phone
      numbers, industry-background prompts (such as 「這是一家賣…」) and words
