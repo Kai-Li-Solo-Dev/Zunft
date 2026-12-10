@@ -11,8 +11,14 @@ noncommercial organizations — including for commercial work** — under the
   revenue** in the prior tax year (2019 dollars, adjusted for inflation), plus
   noncommercial organizations. You may use Zunft to build and sell your own
   products.
-- **Commercial license required**: Companies above either threshold that use
-  Zunft (including internal engineering workflows, unmodified or forked).
+- **Free 60-day evaluation**: Any company, whatever its size, may use Zunft
+  free for up to 60 consecutive days to evaluate it, including on its real
+  projects. The 60 days start the first time anyone at the company uses it,
+  once per company. See the additional permission at the top of
+  [LICENSE](LICENSE).
+- **Commercial license required**: Companies above either threshold that keep
+  using Zunft after the 60-day evaluation (including internal engineering
+  workflows, unmodified or forked).
 
 Code and other output you produce with Zunft belongs to you. The license
 covers Zunft itself, not the software you build with it.
