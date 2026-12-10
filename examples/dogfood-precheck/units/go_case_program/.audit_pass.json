@@ -1,0 +1,19 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-10 18:48:09",
+  "model": "gemma12b",
+  "hashes": {
+    "spec.md": "d4fe7e440f983c63a559b96c016f1db2398967536cdb94dc76f91253b204db5b",
+    "design.md": "13d03a0bcfa4bd684d9f207954224990f0f33c156c5e04f184e1db21dc137072",
+    "cases_case_block.json": "99e6d4b5709828cd17d28f349d5aa78fcf8469b06572000ef674bf335ef66f3d",
+    "cases_clean_spec.json": "eb6a2e6e15f8fcee5a0cff430868d219d0ff4f6ff9465d1998d8a361eb58050d",
+    "cases_go_program.json": "06bae023bca10a011a239df9484504798b7b65638b54e04b9d3c5e01c2d715ff",
+    "cases_import_block.json": "09234200a88fdf00607a5ace7f6842c3005b1fb5f0233d69583a8cc680154c2d",
+    "cases_keep_spec.json": "ed9867a82cd1c156f48962f0e86b3f6d4dffa9668265b2f4807c8069f3ec9438",
+    "cases_missing_std.json": "f584158ffb054f7dd0bc2a7406d55b656955f8ee1d015faf61fb4c21b971d550",
+    "cases_spec_name.json": "5f66874324c163a63789dd32b697fc5c580de29feed7f87655034de6d0439949",
+    "cases_spec_path.json": "ff7d3f9b99ddcc534c8dd18b0badf5be8e8f8bd6c0e0cdd103fbd353c331bed6",
+    "cases_split_types.json": "611022fe27c85f6c1c682a5067ed1594bc908828d6a890b52124e434476e495f",
+    "cases_top_kind.json": "bc05da7678deed3d8e52d8fdcbf3b07487fd9d5c42b1e83d87da1ea8cfc4597b"
+  }
+}

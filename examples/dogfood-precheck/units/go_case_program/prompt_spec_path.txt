@@ -1,0 +1,17 @@
+task = {
+    "def": 'def spec_path(spec)',
+    "gets": 'spec: str',
+    "returns": 'str (the path between the quotes, without quotes)',
+    "example": 'spec_path(\'"math/rand"\') == \'math/rand\'; spec_path(\'m "math"\') == \'math\'; spec_path(\'_ "embed"\') == \'embed\'',
+    "called_by": 'keep_spec',
+}
+
+must_do = [
+    {"what": '`spec` is a cleaned spec. Return `re.search(r\'"([^"]*)"\', spec).group(1)`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

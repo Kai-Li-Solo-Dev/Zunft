@@ -1,0 +1,305 @@
+{
+ "函式": "case_block",
+ "題": [
+  {
+   "名字": "value shape exact compare, arguments joined",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    "add",
+    1,
+    {
+     "參數": [
+      1,
+      2
+     ],
+     "預期": "3"
+    }
+   ],
+   "預期": "    if (k == 1) {\n        __typeof__(add(1, 2)) got = add(1, 2);\n        int ok = (got == (3)) || (got != got && (3) != (3));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "value shape with tolerance and 準備 line",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    "f",
+    2,
+    {
+     "參數": [
+      "x"
+     ],
+     "預期": "1.5",
+     "準備": "double x = 1;",
+     "差多少以內": 0.01
+    }
+   ],
+   "預期": "    if (k == 2) {\n        double x = 1;\n        __typeof__(f(x)) got = f(x);\n        int ok = judge1_same((double)got, (double)(1.5), 0.01);\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t2\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "value shape tolerance zero boundary uses judge1_same",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    3,
+    {
+     "參數": [],
+     "預期": "0",
+     "差多少以內": 0
+    }
+   ],
+   "預期": "    if (k == 3) {\n        __typeof__(f()) got = f();\n        int ok = judge1_same((double)got, (double)(0), 0);\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t3\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "all optional fields null: no 準備 line, exact compare, empty args",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    "f",
+    4,
+    {
+     "參數": null,
+     "預期": "1",
+     "準備": null,
+     "看": null,
+     "差多少以內": null
+    }
+   ],
+   "預期": "    if (k == 4) {\n        __typeof__(f()) got = f();\n        int ok = (got == (1)) || (got != got && (1) != (1));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t4\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "empty 準備 string is falsy and skipped",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    5,
+    {
+     "參數": [],
+     "預期": "1",
+     "準備": ""
+    }
+   ],
+   "預期": "    if (k == 5) {\n        __typeof__(f()) got = f();\n        int ok = (got == (1)) || (got != got && (1) != (1));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t5\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "argument items of mixed types turned to text with str()",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    "f",
+    12,
+    {
+     "參數": [
+      "\"s\"",
+      true,
+      1.5
+     ],
+     "預期": "0"
+    }
+   ],
+   "預期": "    if (k == 12) {\n        __typeof__(f(\"s\", True, 1.5)) got = f(\"s\", True, 1.5);\n        int ok = (got == (0)) || (got != got && (0) != (0));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t12\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "watch shape two items with tolerance and 準備 (dry run case 2)",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "add",
+    2,
+    {
+     "參數": [
+      "p"
+     ],
+     "看": [
+      "p.x",
+      "p.y"
+     ],
+     "預期": [
+      "1",
+      "2"
+     ],
+     "準備": "struct P p = {0};",
+     "差多少以內": 0.01
+    }
+   ],
+   "預期": "    if (k == 2) {\n        struct P p = {0};\n        add(p);\n        int ok = 1;\n        { __typeof__(p.x) got = p.x; ok = ok && judge1_same((double)got, (double)(1), 0.01); JUDGE1_SHOW(got); }\n        { __typeof__(p.y) got = p.y; ok = ok && judge1_same((double)got, (double)(2), 0.01); judge1_put(\", \"); JUDGE1_SHOW(got); }\n        printf(\"JUDGE1\\t2\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "watch shape single item exact compare wrapped in parens",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "g",
+    6,
+    {
+     "參數": [
+      "&s"
+     ],
+     "看": [
+      "s.n"
+     ],
+     "預期": [
+      "5"
+     ]
+    }
+   ],
+   "預期": "    if (k == 6) {\n        g(&s);\n        int ok = 1;\n        { __typeof__(s.n) got = s.n; ok = ok && ((got == (5)) || (got != got && (5) != (5))); JUDGE1_SHOW(got); }\n        printf(\"JUDGE1\\t6\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "watch shape empty lists gives only call and ok lines",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    7,
+    {
+     "參數": [],
+     "看": [],
+     "預期": []
+    }
+   ],
+   "預期": "    if (k == 7) {\n        f();\n        int ok = 1;\n        printf(\"JUDGE1\\t7\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "watch shape non-string 預期 item passed through str()",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "h",
+    8,
+    {
+     "參數": [
+      1
+     ],
+     "看": [
+      "v"
+     ],
+     "預期": [
+      3
+     ]
+    }
+   ],
+   "預期": "    if (k == 8) {\n        h(1);\n        int ok = 1;\n        { __typeof__(v) got = v; ok = ok && ((got == (3)) || (got != got && (3) != (3))); JUDGE1_SHOW(got); }\n        printf(\"JUDGE1\\t8\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }"
+  },
+  {
+   "名字": "bad: 看 and 預期 lists of unequal length",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    2,
+    {
+     "參數": [],
+     "看": [
+      "a"
+     ],
+     "預期": [
+      "1",
+      "2"
+     ]
+    }
+   ],
+   "預期": "    if (k == 2) {\n#error \"case 2: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }"
+  },
+  {
+   "名字": "bad: single-string 看",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    3,
+    {
+     "參數": [],
+     "看": "p.x",
+     "預期": "1"
+    }
+   ],
+   "預期": "    if (k == 3) {\n#error \"case 3: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }"
+  },
+  {
+   "名字": "bad: no 看 with non-string 預期",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    9,
+    {
+     "參數": [
+      1
+     ],
+     "預期": 3
+    }
+   ],
+   "預期": "    if (k == 9) {\n#error \"case 9: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }"
+  },
+  {
+   "名字": "bad: 預期 missing entirely, 準備 ignored",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    10,
+    {
+     "參數": [],
+     "準備": "int q = 0;"
+    }
+   ],
+   "預期": "    if (k == 10) {\n#error \"case 10: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }"
+  },
+  {
+   "名字": "bad: 看 list with 預期 string",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    11,
+    {
+     "參數": [],
+     "看": [
+      "a"
+     ],
+     "預期": "1"
+    }
+   ],
+   "預期": "    if (k == 11) {\n#error \"case 11: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }"
+  },
+  {
+   "名字": "bad: no 看 with list 預期",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    13,
+    {
+     "參數": [],
+     "預期": [
+      "1"
+     ]
+    }
+   ],
+   "預期": "    if (k == 13) {\n#error \"case 13: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }"
+  }
+ ]
+}

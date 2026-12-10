@@ -1,0 +1,85 @@
+{
+ "函式": "spec_name",
+ "題": [
+  {
+   "名字": "explicit alias name wins",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "m \"math\""
+   ],
+   "預期": "m"
+  },
+  {
+   "名字": "no name uses last path element",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"math/rand\""
+   ],
+   "預期": "rand"
+  },
+  {
+   "名字": "single element path",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"fmt\""
+   ],
+   "預期": "fmt"
+  },
+  {
+   "名字": "underscore side-effect name",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "_ \"embed\""
+   ],
+   "預期": "_"
+  },
+  {
+   "名字": "dot import name",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    ". \"fmt\""
+   ],
+   "預期": "."
+  },
+  {
+   "名字": "deep path with dots in domain uses last element",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"golang.org/x/exp/slices\""
+   ],
+   "預期": "slices"
+  },
+  {
+   "名字": "alias overrides path last element",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "r \"math/rand\""
+   ],
+   "預期": "r"
+  },
+  {
+   "名字": "two-level std path",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "\"encoding/json\""
+   ],
+   "預期": "json"
+  }
+ ]
+}

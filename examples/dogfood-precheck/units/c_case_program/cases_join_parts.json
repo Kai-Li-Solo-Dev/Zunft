@@ -1,0 +1,119 @@
+{
+ "函式": "join_parts",
+ "題": [
+  {
+   "名字": "design example: strip newlines, skip empty and None, keep spaces",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "\nA\n",
+     "",
+     null,
+     "  B",
+     "C\n\n"
+    ]
+   ],
+   "預期": "A\n\n  B\n\nC\n"
+  },
+  {
+   "名字": "empty list gives single newline",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    []
+   ],
+   "預期": "\n"
+  },
+  {
+   "名字": "part of only newlines is skipped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "\n\n"
+    ]
+   ],
+   "預期": "\n"
+  },
+  {
+   "名字": "only None part is skipped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     null
+    ]
+   ],
+   "預期": "\n"
+  },
+  {
+   "名字": "single part gets exactly one trailing newline",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "X"
+    ]
+   ],
+   "預期": "X\n"
+  },
+  {
+   "名字": "whitespace-only part is kept since only newlines are stripped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "  ",
+     "A"
+    ]
+   ],
+   "預期": "  \n\nA\n"
+  },
+  {
+   "名字": "internal newlines are preserved",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "a\n\nb"
+    ]
+   ],
+   "預期": "a\n\nb\n"
+  },
+  {
+   "名字": "tabs are not stripped, only newline characters",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "\tA\t\n"
+    ]
+   ],
+   "預期": "\tA\t\n"
+  },
+  {
+   "名字": "trailing newlines on many parts collapse to one blank-line separator",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     "A\n\n\n",
+     "\n\nB\n",
+     "",
+     "C"
+    ]
+   ],
+   "預期": "A\n\nB\n\nC\n"
+  }
+ ]
+}

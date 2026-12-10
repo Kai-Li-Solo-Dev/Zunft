@@ -1,0 +1,23 @@
+task = {
+    "def": 'def all_case_lines(name, ret, cases)',
+    "gets": 'name: str, ret: str | None, cases: list[dict] | None',
+    "returns": 'list[str]',
+    "example": '`("add", "number", [{"參數":[1,2],"預期":3},{"參數":[None],"預期":{"丟出":"e"}},{"參數":[0,0],"預期":0}])` → `["const __zunft_got_1 = add(1, 2);", "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;", "const __zunft_got_3 = add(0, 0);", "const __zunft_want_3: Awaited<ReturnType<typeof add>> = 0;"]`；`("f", "void", [{"參數":[1],"預期":None}])` → `["const __zunft_got_1 = f(1);"]`；`("f", "", None)` → `[]`；`("f", "number", [])` → `[]`',
+    "called_by": 'ts_typecheck_program',
+}
+
+must_do = [
+    {"what": 'Steps:'},
+    {"what": 'If `cases` is None, use `[]`.'},
+    {"what": 'Compute `typed = has_typed_return(ret)` once.'},
+    {"what": 'Loop `for k, case in enumerate(cases, 1)`. Numbering counts every case, including throw cases that produce no lines.'},
+    {"what": 'Extend a result list with `case_lines(name, k, case, typed)`.'},
+    {"what": 'Return the flat list in case order.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def has_typed_return(ret); def case_lines(name, k, case, typed)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

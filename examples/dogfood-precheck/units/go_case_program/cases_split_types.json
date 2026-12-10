@@ -1,0 +1,300 @@
+{
+ "函式": "split_types",
+ "題": [
+  {
+   "名字": "spec example: package dropped, import block with alias, blank line and comment, single import, type line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "package lib\nimport (\n\tm \"math\"\n\n\t\"strings\" // text\n)\nimport \"sort\"\ntype Pair struct{ A int }"
+   ],
+   "預期": [
+    [
+     "type Pair struct{ A int }"
+    ],
+    [
+     "m \"math\"",
+     "\"strings\"",
+     "\"sort\""
+    ]
+   ]
+  },
+  {
+   "名字": "empty types_txt gives one empty type line and no specs",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": [
+    [
+     ""
+    ],
+    []
+   ]
+  },
+  {
+   "名字": "type lines only, blank line kept in order",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "type A int\n\ntype B int"
+   ],
+   "預期": [
+    [
+     "type A int",
+     "",
+     "type B int"
+    ],
+    []
+   ]
+  },
+  {
+   "名字": "block with underscore and dot specs",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import (\n\t_ \"embed\"\n\t. \"fmt\"\n)"
+   ],
+   "預期": [
+    [],
+    [
+     "_ \"embed\"",
+     ". \"fmt\""
+    ]
+   ]
+  },
+  {
+   "名字": "block opened without space import(",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import(\n\t\"fmt\"\n)"
+   ],
+   "預期": [
+    [],
+    [
+     "\"fmt\""
+    ]
+   ]
+  },
+  {
+   "名字": "single-line aliased import with trailing comment",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import m \"math\" // fast"
+   ],
+   "預期": [
+    [],
+    [
+     "m \"math\""
+    ]
+   ]
+  },
+  {
+   "名字": "line starting with importer is a type line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "importer := 1"
+   ],
+   "預期": [
+    [
+     "importer := 1"
+    ],
+    []
+   ]
+  },
+  {
+   "名字": "type line kept unstripped as written",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\ttype A int  "
+   ],
+   "預期": [
+    [
+     "\ttype A int  "
+    ],
+    []
+   ]
+  },
+  {
+   "名字": "package line alone is dropped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "package lib"
+   ],
+   "預期": [
+    [],
+    []
+   ]
+  },
+  {
+   "名字": "indented package line is dropped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "  package lib\ntype T int"
+   ],
+   "預期": [
+    [
+     "type T int"
+    ],
+    []
+   ]
+  },
+  {
+   "名字": "block closed then type line returns to top level",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import (\n\t\"os\"\n)\ntype T int"
+   ],
+   "預期": [
+    [
+     "type T int"
+    ],
+    [
+     "\"os\""
+    ]
+   ]
+  },
+  {
+   "名字": "closing paren with comment ends block",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import (\n\t\"os\"\n) // end\ntype T int"
+   ],
+   "預期": [
+    [
+     "type T int"
+    ],
+    [
+     "\"os\""
+    ]
+   ]
+  },
+  {
+   "名字": "specs kept in order of appearance across forms",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import \"b\"\nimport (\n\t\"a\"\n)"
+   ],
+   "預期": [
+    [],
+    [
+     "\"b\"",
+     "\"a\""
+    ]
+   ]
+  },
+  {
+   "名字": "duplicate specs are not deduped here",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import \"fmt\"\nimport \"fmt\""
+   ],
+   "預期": [
+    [],
+    [
+     "\"fmt\"",
+     "\"fmt\""
+    ]
+   ]
+  },
+  {
+   "名字": "spacing inside spec preserved",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import (\n\tm   \"math\"\n)"
+   ],
+   "預期": [
+    [],
+    [
+     "m   \"math\""
+    ]
+   ]
+  },
+  {
+   "名字": "path with slash kept whole",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import \"math/rand\""
+   ],
+   "預期": [
+    [],
+    [
+     "\"math/rand\""
+    ]
+   ]
+  },
+  {
+   "名字": "trailing newline gives trailing empty type line",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "type A int\n"
+   ],
+   "預期": [
+    [
+     "type A int",
+     ""
+    ],
+    []
+   ]
+  },
+  {
+   "名字": "unclosed block collects remaining specs",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import (\n\t\"os\""
+   ],
+   "預期": [
+    [],
+    [
+     "\"os\""
+    ]
+   ]
+  },
+  {
+   "名字": "only blank lines inside block yield no specs",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "import (\n\n\n)"
+   ],
+   "預期": [
+    [],
+    []
+   ]
+  }
+ ]
+}

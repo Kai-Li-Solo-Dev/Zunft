@@ -1,0 +1,17 @@
+task = {
+    "def": 'def case_tol(case)',
+    "gets": 'case: dict',
+    "returns": 'int | float, the tolerance, where -1 means exact comparison',
+    "example": '`case_tol({}) == -1`; `case_tol({"差多少以內": None}) == -1`; `case_tol({"差多少以內": 0.01}) == 0.01`; `case_tol({"差多少以內": 0}) == 0`.',
+    "called_by": 'compare_expr',
+}
+
+must_do = [
+    {"what": 'set `tol = case.get("差多少以內")`. Return `-1` when `tol is None`, otherwise return `tol` unchanged. Use one conditional expression.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

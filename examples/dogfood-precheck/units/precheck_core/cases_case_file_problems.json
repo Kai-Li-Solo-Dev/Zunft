@@ -1,0 +1,1125 @@
+{
+ "函式": "case_file_problems",
+ "題": [
+  {
+   "名字": "empty fn_names gives empty list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    {}
+   ],
+   "預期": []
+  },
+  {
+   "名字": "missing file and absent key both missing_file in order",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add",
+     "sub"
+    ],
+    {
+     "add": {
+      "status": "missing"
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    },
+    {
+     "file": "cases_sub.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "valid unit has no problems",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "a",
+         "參數": [
+          1
+         ],
+         "預期": 2
+        },
+        {
+         "名字": "b",
+         "參數": [
+          2
+         ],
+         "預期": 3
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": []
+  },
+  {
+   "名字": "bad_json detail is error text",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "bad_json",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "bad_json",
+     "detail": "Expecting value: line 1 column 1 (char 0)"
+    }
+   ]
+  },
+  {
+   "名字": "bad_json without error gives empty detail",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "bad_json"
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "bad_json",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "unknown status treated as missing_file",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "weird"
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "entry without status treated as missing_file",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {}
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "data list is not_object",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": [
+       1,
+       2
+      ]
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "data string is not_object",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": "hi"
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "data null is not_object",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": null
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "wrong function name detail is repr",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "sub",
+       "題": [
+        {
+         "名字": "a",
+         "參數": [],
+         "預期": 1
+        },
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "wrong_function_name",
+     "detail": "'sub'"
+    }
+   ]
+  },
+  {
+   "名字": "absent function name detail is None",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "題": [
+        {
+         "名字": "a",
+         "參數": [],
+         "預期": 1
+        },
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "wrong_function_name",
+     "detail": "None"
+    }
+   ]
+  },
+  {
+   "名字": "bool function name detail is True",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": true,
+       "題": [
+        {
+         "名字": "a",
+         "參數": [],
+         "預期": 1
+        },
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "wrong_function_name",
+     "detail": "True"
+    }
+   ]
+  },
+  {
+   "名字": "wrong name keeps checking then cases_not_list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "sub",
+       "題": "x"
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "wrong_function_name",
+     "detail": "'sub'"
+    },
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "cases_not_list",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "cases dict is cases_not_list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": {
+        "名字": "a"
+       }
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "cases_not_list",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "cases absent is cases_not_list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add"
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "cases_not_list",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "empty cases list too_few_cases 0",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": []
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "0"
+    }
+   ]
+  },
+  {
+   "名字": "one valid case too_few_cases 1",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "a",
+         "參數": [
+          1
+         ],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "1"
+    }
+   ]
+  },
+  {
+   "名字": "one bad case still checked after too_few_cases",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        7
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "1"
+    },
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": null,
+     "reason": "case_not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "wrong name then too_few then item problem",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "mul",
+       "題": [
+        {
+         "名字": "z"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "wrong_function_name",
+     "detail": "'mul'"
+    },
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "1"
+    },
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "z",
+     "reason": "case_missing_keys",
+     "detail": "參數, 預期"
+    }
+   ]
+  },
+  {
+   "名字": "case_not_object for list item at case 2",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "a",
+         "參數": [],
+         "預期": 1
+        },
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 2,
+     "name": null,
+     "reason": "case_not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "missing 參數 and 預期 with name",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "a",
+         "參數": [],
+         "預期": 1
+        },
+        {
+         "名字": "b"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 2,
+     "name": "b",
+     "reason": "case_missing_keys",
+     "detail": "參數, 預期"
+    }
+   ]
+  },
+  {
+   "名字": "missing 名字 and 參數 gives null name",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "預期": 1
+        },
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": null,
+     "reason": "case_missing_keys",
+     "detail": "名字, 參數"
+    }
+   ]
+  },
+  {
+   "名字": "empty item misses all three keys",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {},
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": null,
+     "reason": "case_missing_keys",
+     "detail": "名字, 參數, 預期"
+    }
+   ]
+  },
+  {
+   "名字": "only 名字 missing with null values present",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "參數": null,
+         "預期": null
+        },
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": null,
+     "reason": "case_missing_keys",
+     "detail": "名字"
+    }
+   ]
+  },
+  {
+   "名字": "args string is args_not_list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "a",
+         "參數": [],
+         "預期": 1
+        },
+        {
+         "名字": "d",
+         "參數": "x",
+         "預期": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 2,
+     "name": "d",
+     "reason": "args_not_list",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "args null is args_not_list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "n",
+         "參數": null,
+         "預期": 1
+        },
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "n",
+     "reason": "args_not_list",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "args dict is args_not_list",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "a",
+         "參數": {
+          "x": 1
+         },
+         "預期": 1
+        },
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "a",
+     "reason": "args_not_list",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "missing keys wins over bad args at most one per item",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "m",
+         "參數": "x"
+        },
+        {
+         "名字": "b",
+         "參數": [],
+         "預期": 2
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "m",
+     "reason": "case_missing_keys",
+     "detail": "預期"
+    }
+   ]
+  },
+  {
+   "名字": "several item problems in case order",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        "s",
+        {
+         "名字": "ok",
+         "參數": [],
+         "預期": 0
+        },
+        {
+         "名字": "c",
+         "參數": 3,
+         "預期": 0
+        },
+        {
+         "名字": "d"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": null,
+     "reason": "case_not_object",
+     "detail": ""
+    },
+    {
+     "file": "cases_add.json",
+     "case": 3,
+     "name": "c",
+     "reason": "args_not_list",
+     "detail": ""
+    },
+    {
+     "file": "cases_add.json",
+     "case": 4,
+     "name": "d",
+     "reason": "case_missing_keys",
+     "detail": "參數, 預期"
+    }
+   ]
+  },
+  {
+   "名字": "names checked in fn_names order not dict order",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "sub",
+     "add"
+    ],
+    {
+     "add": {
+      "status": "bad_json",
+      "error": "boom"
+     },
+     "sub": {
+      "status": "missing"
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_sub.json",
+     "case": null,
+     "name": null,
+     "reason": "missing_file",
+     "detail": ""
+    },
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "bad_json",
+     "detail": "boom"
+    }
+   ]
+  },
+  {
+   "名字": "good file then bad file only bad reported",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "add",
+     "neg"
+    ],
+    {
+     "add": {
+      "status": "ok",
+      "data": {
+       "函式": "add",
+       "題": [
+        {
+         "名字": "a",
+         "參數": [
+          1
+         ],
+         "預期": 2
+        },
+        {
+         "名字": "b",
+         "參數": [
+          2
+         ],
+         "預期": 3
+        }
+       ]
+      }
+     },
+     "neg": {
+      "status": "ok",
+      "data": 5
+     }
+    }
+   ],
+   "預期": [
+    {
+     "file": "cases_neg.json",
+     "case": null,
+     "name": null,
+     "reason": "not_object",
+     "detail": ""
+    }
+   ]
+  }
+ ]
+}

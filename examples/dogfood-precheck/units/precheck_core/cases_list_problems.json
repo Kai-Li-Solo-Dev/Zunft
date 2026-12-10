@@ -1,0 +1,308 @@
+{
+ "函式": "list_problems",
+ "題": [
+  {
+   "名字": "empty_list_too_few_zero",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    []
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "0"
+    }
+   ]
+  },
+  {
+   "名字": "single_non_dict_too_few_then_item_checked",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    [
+     7
+    ]
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "1"
+    },
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": null,
+     "reason": "case_not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "two_valid_items_no_problems",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    [
+     {
+      "名字": "a",
+      "參數": [],
+      "預期": 1
+     },
+     {
+      "名字": "b",
+      "參數": [],
+      "預期": 2
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "single_valid_item_only_too_few",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    [
+     {
+      "名字": "a",
+      "參數": [
+       1
+      ],
+      "預期": 2
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "1"
+    }
+   ]
+  },
+  {
+   "名字": "single_bad_item_too_few_first_then_missing_keys",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    [
+     {
+      "名字": "a"
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "1"
+    },
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "a",
+     "reason": "case_missing_keys",
+     "detail": "參數, 預期"
+    }
+   ]
+  },
+  {
+   "名字": "three_items_problem_in_middle_numbered_two",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    [
+     {
+      "名字": "a",
+      "參數": [],
+      "預期": 1
+     },
+     {
+      "名字": "b",
+      "參數": "x",
+      "預期": 2
+     },
+     {
+      "名字": "c",
+      "參數": [
+       3
+      ],
+      "預期": 3
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 2,
+     "name": "b",
+     "reason": "args_not_list",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "multiple_item_problems_in_case_order",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_sub.json",
+    [
+     5,
+     {},
+     {
+      "名字": "c",
+      "參數": null,
+      "預期": 0
+     },
+     {
+      "預期": 1
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "file": "cases_sub.json",
+     "case": 1,
+     "name": null,
+     "reason": "case_not_object",
+     "detail": ""
+    },
+    {
+     "file": "cases_sub.json",
+     "case": 2,
+     "name": null,
+     "reason": "case_missing_keys",
+     "detail": "名字, 參數, 預期"
+    },
+    {
+     "file": "cases_sub.json",
+     "case": 3,
+     "name": "c",
+     "reason": "args_not_list",
+     "detail": ""
+    },
+    {
+     "file": "cases_sub.json",
+     "case": 4,
+     "name": null,
+     "reason": "case_missing_keys",
+     "detail": "名字, 參數"
+    }
+   ]
+  },
+  {
+   "名字": "list_and_bool_items_are_not_objects",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    [
+     [
+      1,
+      2
+     ],
+     true
+    ]
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": null,
+     "reason": "case_not_object",
+     "detail": ""
+    },
+    {
+     "file": "cases_add.json",
+     "case": 2,
+     "name": null,
+     "reason": "case_not_object",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "名字": "dict_args_not_list_and_missing_name_only",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_add.json",
+    [
+     {
+      "名字": "a",
+      "參數": {
+       "x": 1
+      },
+      "預期": 1
+     },
+     {
+      "參數": [],
+      "預期": null
+     }
+    ]
+   ],
+   "預期": [
+    {
+     "file": "cases_add.json",
+     "case": 1,
+     "name": "a",
+     "reason": "args_not_list",
+     "detail": ""
+    },
+    {
+     "file": "cases_add.json",
+     "case": 2,
+     "name": null,
+     "reason": "case_missing_keys",
+     "detail": "名字"
+    }
+   ]
+  },
+  {
+   "名字": "file_argument_used_unchanged",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "cases_mul.json",
+    []
+   ],
+   "預期": [
+    {
+     "file": "cases_mul.json",
+     "case": null,
+     "name": null,
+     "reason": "too_few_cases",
+     "detail": "0"
+    }
+   ]
+  }
+ ]
+}

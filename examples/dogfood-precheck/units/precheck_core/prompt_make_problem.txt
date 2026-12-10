@@ -1,0 +1,17 @@
+task = {
+    "def": 'def make_problem(file, case, name, reason, detail)',
+    "gets": 'file: str, case: int | None, name: str | None, reason: str, detail: str',
+    "returns": 'dict',
+    "example": 'make_problem("cases_add.json", None, None, "missing_file", "") -> {"file": "cases_add.json", "case": None, "name": None, "reason": "missing_file", "detail": ""}; make_problem("cases_add.json", 2, "neg", "args_not_list", "") -> {"file": "cases_add.json", "case": 2, "name": "neg", "reason": "args_not_list", "detail": ""}',
+    "called_by": 'missing_keys',
+}
+
+must_do = [
+    {"what": 'No validation; return the dict literal `{"file": file, "case": case, "name": name, "reason": reason, "detail": detail}` with keys in exactly that order; no branches.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

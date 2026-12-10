@@ -1,0 +1,162 @@
+{
+ "函式": "missing_std",
+ "題": [
+  {
+   "名字": "two std packages used, none imported, fixed order",
+   "reqs": [
+    5,
+    2
+   ],
+   "參數": [
+    "strings.ToUpper(s) + strconv.Itoa(n)",
+    []
+   ],
+   "預期": [
+    "\"strings\"",
+    "\"strconv\""
+   ]
+  },
+  {
+   "名字": "aliased kept spec with same path suppresses std add",
+   "reqs": [
+    5,
+    2
+   ],
+   "參數": [
+    "strings.ToUpper(s) + strconv.Itoa(n)",
+    [
+     "s \"strings\""
+    ]
+   ],
+   "預期": [
+    "\"strconv\""
+   ]
+  },
+  {
+   "名字": "kept m \"math\" covers math path",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "math.Sqrt(2)",
+    [
+     "m \"math\""
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "output follows fixed tuple order, not body order",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "maps.Keys(x); sort.Ints(a)",
+    []
+   ],
+   "預期": [
+    "\"sort\"",
+    "\"maps\""
+   ]
+  },
+  {
+   "名字": "regexp before math in body still yields math first",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "regexp.MustCompile(x); math.Abs(y)",
+    []
+   ],
+   "預期": [
+    "\"math\"",
+    "\"regexp\""
+   ]
+  },
+  {
+   "名字": "empty body and empty kept",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "",
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "not a whole word (mysort.) is not matched",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "mysort.X()",
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "name without dot is not a use",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "strings := 1",
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "all seven std packages used",
+   "reqs": [
+    5,
+    2
+   ],
+   "參數": [
+    "maps.A; slices.B; regexp.C; math.D; strconv.E; strings.F; sort.G",
+    []
+   ],
+   "預期": [
+    "\"sort\"",
+    "\"strings\"",
+    "\"strconv\"",
+    "\"math\"",
+    "\"regexp\"",
+    "\"slices\"",
+    "\"maps\""
+   ]
+  },
+  {
+   "name_note": "",
+   "名字": "kept math/rand path does not cover math",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "math.Pi * float64(rand.Intn(3))",
+    [
+     "\"math/rand\""
+    ]
+   ],
+   "預期": [
+    "\"math\""
+   ]
+  },
+  {
+   "名字": "unrelated kept specs do not block std add",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "sort.Ints(a)",
+    [
+     "_ \"embed\"",
+     ". \"fmt\""
+    ]
+   ],
+   "預期": [
+    "\"sort\""
+   ]
+  }
+ ]
+}

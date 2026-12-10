@@ -1,0 +1,18 @@
+task = {
+    "def": 'def list_problems(file, cases)',
+    "gets": 'file: str, cases: list',
+    "returns": 'list[dict]',
+    "example": 'list_problems("cases_add.json", []) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "too_few_cases", "detail": "0"}]; list_problems("cases_add.json", [7]) -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "too_few_cases", "detail": "1"}, {"file": "cases_add.json", "case": 1, "name": None, "reason": "case_not_object", "detail": ""}]; list_problems("cases_add.json", [{"名字": "a", "參數": [], "預期": 1}, {"名字": "b", "參數": [], "預期": 2}]) -> []',
+    "called_by": 'data_problems',
+}
+
+must_do = [
+    {"what": 'start problems = []; if len(cases) < 2, append make_problem(file, None, None, "too_few_cases", str(len(cases))) and keep going (do not return); then loop `for number, item in enumerate(cases, start=1)`, call case_problem(file, number, item), and append the result when it is not None; return problems with too_few_cases first and then the item problems in case order.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def make_problem(file, case, name, reason, detail); def case_problem(file, number, item)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

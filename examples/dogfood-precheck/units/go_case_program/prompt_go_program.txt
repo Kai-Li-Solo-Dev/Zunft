@@ -1,0 +1,18 @@
+task = {
+    "def": 'def go_program(name, types_txt, front, code, cases)',
+    "gets": 'name: str, types_txt: str, front: str, code: str, cases: list[dict]',
+    "returns": 'str (full `main.go` text ending with one "\\n")',
+    "example": 'go_program(\'F\', \'\', \'\', \'\', []) == \'package main\\n\\nimport (\\n\\t"fmt"\\n\\t"reflect"\\n)\\n\\nfunc main() {\\n\\n}\\n\'; go_program(\'Double\', \'\', \'\', \'func Double(n int) int {\\n\\treturn n * 2\\n}\', [{\'參數\': [\'2\'], \'預期\': \'4\'}]) == \'package main\\n\\nimport (\\n\\t"fmt"\\n\\t"reflect"\\n)\\n\\nfunc Double(n int) int {\\n\\treturn n * 2\\n}\\n\\nfunc main() {\\n\\tfunc() {\\n\\t\\tdefer func() {\\n\\t\\t\\tif r := recover(); r != nil {\\n\\t\\t\\t\\tfmt.Printf("JUDGE1\\\\t1\\\\tfalse\\\\tpanicked: %v\\\\n", r)\\n\\t\\t\\t}\\n\\t\\t}()\\n\\t\\tgot := Double(2)\\n\\t\\twant := 4\\n\\t\\tok := reflect.DeepEqual(got, want)\\n\\t\\tfmt.Printf("JUDGE1\\\\t1\\\\t%v\\\\t%#v\\\\n", ok, got)\\n\\t}()\\n}\\n\'; go_program(\'Root\', \'package lib\\nimport m "math"\\nimport "os"\\ntype Num = float64\', \'\', \'func Root(x Num) Num { return m.Sqrt(x) + Num(len(strings.Fields("a"))) }\', []) == \'package main\\n\\nimport (\\n\\t"fmt"\\n\\t"reflect"\\n\\tm "math"\\n\\t"strings"\\n)\\n\\ntype Num = float64\\n\\nfunc Root(x Num) Num { return m.Sqrt(x) + Num(len(strings.Fields("a"))) }\\n\\nfunc main() {\\n\\n}\\n\'',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": r'''`types_txt`, `front` and `code` may be ""; `cases` may be empty and each case has `參數` and `預期`. `types, specs = split_types(types_txt)`; `type_text = "\n".join(types)`; `body = type_text + "\n" + front + "\n" + code`; `kept = [s for s in specs if keep_spec(s, body)]`, which keeps exactly the used imports so Go sees no unused or missing import; `imports = import_block(['"fmt"', '"reflect"'] + kept + missing_std(body, kept))`, where `fmt` and `reflect` are always first because the case blocks use them; `blocks = [case_block(name, i, c) for i, c in enumerate(cases, 1)]`; `main = "func main() {\n" + "\n".join(blocks) + "\n}"`; use a fixed list of parts instead of separate ifs: `parts = ["package main", imports, type_text.strip(), front.strip(), code.strip(), main]`; return `"\n\n".join(p for p in parts if p) + "\n"`, which skips empty parts. A panic in one case is caught by that case's `recover` block, so later cases still run.'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def split_types(types_txt); def keep_spec(spec, body); def missing_std(body, kept); def import_block(specs); def case_block(name, idx, case)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

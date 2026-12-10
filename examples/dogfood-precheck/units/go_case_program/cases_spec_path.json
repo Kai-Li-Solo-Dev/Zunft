@@ -1,0 +1,65 @@
+{
+ "函式": "spec_path",
+ "題": [
+  {
+   "名字": "multi-element path without name",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"math/rand\""
+   ],
+   "預期": "math/rand"
+  },
+  {
+   "名字": "aliased spec returns path only",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "m \"math\""
+   ],
+   "預期": "math"
+  },
+  {
+   "名字": "underscore spec path",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "_ \"embed\""
+   ],
+   "預期": "embed"
+  },
+  {
+   "名字": "dot import spec path",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    ". \"fmt\""
+   ],
+   "預期": "fmt"
+  },
+  {
+   "名字": "plain single path",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"strings\""
+   ],
+   "預期": "strings"
+  },
+  {
+   "名字": "domain path kept whole",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "\"golang.org/x/exp/slices\""
+   ],
+   "預期": "golang.org/x/exp/slices"
+  }
+ ]
+}

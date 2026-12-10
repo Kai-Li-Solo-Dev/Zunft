@@ -1,0 +1,93 @@
+{
+ "函式": "compare_expr",
+ "題": [
+  {
+   "名字": "exact compare when tol is -1",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "3",
+    -1
+   ],
+   "預期": "(got == (3)) || (got != got && (3) != (3))"
+  },
+  {
+   "名字": "exact compare with expression want and tol -1",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "a + b",
+    -1
+   ],
+   "預期": "(got == (a + b)) || (got != got && (a + b) != (a + b))"
+  },
+  {
+   "名字": "negative tol other than -1 still uses the exact branch",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "7",
+    -0.5
+   ],
+   "預期": "(got == (7)) || (got != got && (7) != (7))"
+  },
+  {
+   "名字": "empty want string with exact compare",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "",
+    -1
+   ],
+   "預期": "(got == ()) || (got != got && () != ())"
+  },
+  {
+   "名字": "float tolerance uses judge1_same",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "1.5",
+    0.01
+   ],
+   "預期": "judge1_same((double)got, (double)(1.5), 0.01)"
+  },
+  {
+   "名字": "zero tolerance boundary uses judge1_same",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "x",
+    0
+   ],
+   "預期": "judge1_same((double)got, (double)(x), 0)"
+  },
+  {
+   "名字": "integer positive tolerance is shown with str",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "10",
+    2
+   ],
+   "預期": "judge1_same((double)got, (double)(10), 2)"
+  },
+  {
+   "名字": "small float tolerance is shown with str",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "0.1",
+    1e-09
+   ],
+   "預期": "judge1_same((double)got, (double)(0.1), 1e-09)"
+  }
+ ]
+}

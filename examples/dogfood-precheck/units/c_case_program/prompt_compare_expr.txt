@@ -1,0 +1,17 @@
+task = {
+    "def": 'def compare_expr(want, tol)',
+    "gets": 'want: str, tol: int | float',
+    "returns": 'str, the C comparison expression, unwrapped',
+    "example": '`compare_expr("3", -1) == "(got == (3)) || (got != got && (3) != (3))"`; `compare_expr("1.5", 0.01) == "judge1_same((double)got, (double)(1.5), 0.01)"`; `compare_expr("x", 0) == "judge1_same((double)got, (double)(x), 0)"`.',
+    "called_by": 'print_line',
+}
+
+must_do = [
+    {"what": 'if `tol < 0`, return `"(got == (" + want + ")) || (got != got && (" + want + ") != (" + want + "))"`. Otherwise return `"judge1_same((double)got, (double)(" + want + "), " + str(tol) + ")"`. Use one conditional expression.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

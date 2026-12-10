@@ -1,0 +1,17 @@
+task = {
+    "def": 'def case_block(name, idx, case)',
+    "gets": 'name: str, idx: int, case: dict',
+    "returns": 'str (one Go case block, 11 lines joined by "\\n", no trailing newline)',
+    "example": 'case_block(\'Add\', 1, {\'參數\': [\'1\', 2], \'預期\': \'3\'}) == \'\\tfunc() {\\n\\t\\tdefer func() {\\n\\t\\t\\tif r := recover(); r != nil {\\n\\t\\t\\t\\tfmt.Printf("JUDGE1\\\\t1\\\\tfalse\\\\tpanicked: %v\\\\n", r)\\n\\t\\t\\t}\\n\\t\\t}()\\n\\t\\tgot := Add(1, 2)\\n\\t\\twant := 3\\n\\t\\tok := reflect.DeepEqual(got, want)\\n\\t\\tfmt.Printf("JUDGE1\\\\t1\\\\t%v\\\\t%#v\\\\n", ok, got)\\n\\t}()\'; case_block(\'Now\', 2, {\'參數\': [], \'預期\': \'"x"\'}) == \'\\tfunc() {\\n\\t\\tdefer func() {\\n\\t\\t\\tif r := recover(); r != nil {\\n\\t\\t\\t\\tfmt.Printf("JUDGE1\\\\t2\\\\tfalse\\\\tpanicked: %v\\\\n", r)\\n\\t\\t\\t}\\n\\t\\t}()\\n\\t\\tgot := Now()\\n\\t\\twant := "x"\\n\\t\\tok := reflect.DeepEqual(got, want)\\n\\t\\tfmt.Printf("JUDGE1\\\\t2\\\\t%v\\\\t%#v\\\\n", ok, got)\\n\\t}()\'',
+    "called_by": 'go_program',
+}
+
+must_do = [
+    {"what": r'''`idx` is the 1-based case number. `case` has keys `參數` (list of Go expression strings or JSON values, may be empty) and `預期` (Go expression string or value). `args = ", ".join(str(a) for a in case["參數"])`; `want = str(case["預期"])`; `n = str(idx)`; build a fixed list of 11 lines by string concatenation (do NOT use `%` formatting or f-strings, because the text has `%v` and `{`). The lines as Python literals are: `"\tfunc() {"`, `"\t\tdefer func() {"`, `"\t\t\tif r := recover(); r != nil {"`, `'\t\t\t\tfmt.Printf("JUDGE1\\t' + n + '\\tfalse\\tpanicked: %v\\n", r)'`, `"\t\t\t}"`, `"\t\t}()"`, `"\t\tgot := " + name + "(" + args + ")"`, `"\t\twant := " + want`, `"\t\tok := reflect.DeepEqual(got, want)"`, `'\t\tfmt.Printf("JUDGE1\\t' + n + '\\t%v\\t%#v\\n", ok, got)'`, `"\t}()"`. Return `"\n".join(lines)`. Leading `\t` is a real tab; the `\\t`/`\\n` inside Printf are backslash+letter. The output format `JUDGE1<TAB>number<TAB>true|false<TAB>shown value` must not change.'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

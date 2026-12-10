@@ -1,0 +1,17 @@
+task = {
+    "def": 'def clean_spec(raw)',
+    "gets": 'raw: str',
+    "returns": 'str (the spec as written, e.g. `m "math"`, or `""` when there is no quoted path)',
+    "example": 'clean_spec(\'"math"\') == \'"math"\'; clean_spec(\'m "math" // fast\') == \'m "math"\'; clean_spec(\'  _ "embed"\') == \'_ "embed"\'; clean_spec(\'. "fmt"\') == \'. "fmt"\'; clean_spec(\'\') == \'\'; clean_spec(\')\') == \'\'',
+    "called_by": 'top_kind',
+}
+
+must_do = [
+    {"what": r'''`raw` is the text of one import spec; it may have leading or trailing spaces, a trailing `//` comment, or be empty or just `)`. Use one regex search instead of manual comment splitting: `m = re.search(r'(?:[\w.]+\s*)?"[^"]*"', raw)`; the optional name part `[\w.]+` covers normal names, `_` and `.`; return `m.group(0)` when `m` is not None, otherwise return `""`; the `//` comment after the closing quote is therefore never part of the result; do not change spacing inside the match.'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

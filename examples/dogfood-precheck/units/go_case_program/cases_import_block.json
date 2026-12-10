@@ -1,0 +1,118 @@
+{
+ "函式": "import_block",
+ "題": [
+  {
+   "名字": "fmt and reflect only",
+   "reqs": [
+    6,
+    2
+   ],
+   "參數": [
+    [
+     "\"fmt\"",
+     "\"reflect\""
+    ]
+   ],
+   "預期": "import (\n\t\"fmt\"\n\t\"reflect\"\n)"
+  },
+  {
+   "名字": "duplicate fmt written once, first place wins",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "\"fmt\"",
+     "\"reflect\"",
+     "\"fmt\"",
+     "m \"math\""
+    ]
+   ],
+   "預期": "import (\n\t\"fmt\"\n\t\"reflect\"\n\tm \"math\"\n)"
+  },
+  {
+   "名字": "kept specs then std specs keep given order",
+   "reqs": [
+    6,
+    2
+   ],
+   "參數": [
+    [
+     "\"fmt\"",
+     "\"reflect\"",
+     "m \"math\"",
+     "\"strings\""
+    ]
+   ],
+   "預期": "import (\n\t\"fmt\"\n\t\"reflect\"\n\tm \"math\"\n\t\"strings\"\n)"
+  },
+  {
+   "名字": "dedupe is by exact text only",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "\"fmt\"",
+     "\"reflect\"",
+     "m \"math\"",
+     "\"math\""
+    ]
+   ],
+   "預期": "import (\n\t\"fmt\"\n\t\"reflect\"\n\tm \"math\"\n\t\"math\"\n)"
+  },
+  {
+   "名字": "later duplicate dropped, order of others kept",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "\"fmt\"",
+     "\"reflect\"",
+     "\"strings\"",
+     "\"sort\"",
+     "\"strings\""
+    ]
+   ],
+   "預期": "import (\n\t\"fmt\"\n\t\"reflect\"\n\t\"strings\"\n\t\"sort\"\n)"
+  },
+  {
+   "名字": "blank and dot imports written as given",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "\"fmt\"",
+     "\"reflect\"",
+     "_ \"embed\"",
+     ". \"fmt\""
+    ]
+   ],
+   "預期": "import (\n\t\"fmt\"\n\t\"reflect\"\n\t_ \"embed\"\n\t. \"fmt\"\n)"
+  },
+  {
+   "名字": "single spec",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    [
+     "\"fmt\""
+    ]
+   ],
+   "預期": "import (\n\t\"fmt\"\n)"
+  },
+  {
+   "名字": "empty list boundary",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    []
+   ],
+   "預期": "import (\n\n)"
+  }
+ ]
+}

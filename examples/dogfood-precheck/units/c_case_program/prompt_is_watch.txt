@@ -1,0 +1,17 @@
+task = {
+    "def": 'def is_watch(looks, wants)',
+    "gets": 'looks: Any, wants: Any',
+    "returns": 'bool, True when the case has the watch shape',
+    "example": '`is_watch(["a", "b"], ["1", "2"]) is True`; `is_watch(["a"], ["1", "2"]) is False`; `is_watch("a", ["1"]) is False`; `is_watch(None, "1") is False`; `is_watch([], []) is True`.',
+    "called_by": 'case_shape',
+}
+
+must_do = [
+    {"what": 'return the single boolean expression `isinstance(looks, list) and isinstance(wants, list) and len(looks) == len(wants)`. Do not use an if statement.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

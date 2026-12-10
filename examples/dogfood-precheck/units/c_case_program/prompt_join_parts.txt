@@ -1,0 +1,17 @@
+task = {
+    "def": 'def join_parts(parts)',
+    "gets": 'parts: list[str | None]',
+    "returns": 'str, the joined program text ending with exactly one "\\n"',
+    "example": r'`join_parts(["\nA\n", "", None, "  B", "C\n\n"]) == "A\n\n  B\n\nC\n"`; `join_parts([]) == "\n"`; `join_parts(["\n\n"]) == "\n"`.',
+    "called_by": 'arg_text',
+}
+
+must_do = [
+    {"what": r'treat a None part as `""`. Strip each part with `.strip("\n")`, which removes only newline characters, never spaces. Keep only the parts that are non-empty after stripping. Use a list comprehension for this, not a loop with if/else. Return `"\n\n".join(kept) + "\n"`.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,17 @@
+task = {
+    "def": 'def is_throw_case(case)',
+    "gets": 'case: dict',
+    "returns": 'bool',
+    "example": '`{"參數":[null],"預期":{"丟出":"bad"}}` → True; `{"參數":[1],"預期":{"a":1}}` → False; `{"參數":[1],"預期":None}` → False; `{"參數":[1],"預期":3}` → False; `{"參數":[]}` → False',
+    "called_by": 'arg_text',
+}
+
+must_do = [
+    {"what": 'Read `want = case.get("預期")`; return `isinstance(want, dict) and "丟出" in want`. This is a single boolean expression with no if-chain; any other value (None, number, list, dict without `丟出`) returns False.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

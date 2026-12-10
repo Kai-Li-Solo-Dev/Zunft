@@ -1,0 +1,282 @@
+{
+ "函式": "python_param_types",
+ "題": [
+  {
+   "名字": "dry_run_example",
+   "reqs": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "born: date, users_dir: Path, n: int = 3"
+   ],
+   "預期": [
+    {
+     "param": "born",
+     "annotation": "date"
+    },
+    {
+     "param": "users_dir",
+     "annotation": "Path"
+    }
+   ]
+  },
+  {
+   "名字": "all_parameter_kinds_in_signature_order",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "a: int, /, b: re.Pattern, *args: list[date], k: datetime.datetime, **kw: pathlib.Path | None"
+   ],
+   "預期": [
+    {
+     "param": "b",
+     "annotation": "re.Pattern"
+    },
+    {
+     "param": "args",
+     "annotation": "list[date]"
+    },
+    {
+     "param": "k",
+     "annotation": "datetime.datetime"
+    },
+    {
+     "param": "kw",
+     "annotation": "pathlib.Path | None"
+    }
+   ]
+  },
+  {
+   "名字": "nothing_blocked_returns_empty",
+   "reqs": [
+    3,
+    5
+   ],
+   "參數": [
+    "x, y: int, *, z: str = 'a'"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "typeddict_and_bare_Pattern_not_blocked",
+   "reqs": [
+    4,
+    5
+   ],
+   "參數": [
+    "rec: UserRecord, p: Pattern"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "empty_params_returns_empty",
+   "reqs": [
+    1,
+    2,
+    5
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": []
+  },
+  {
+   "名字": "broken_signature_returns_empty",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "born: date)"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "unclosed_annotation_syntax_error",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "d: list[date"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "dotted_date_and_keyword_only_union",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "d: datetime.date, *, when: datetime | None = None"
+   ],
+   "預期": [
+    {
+     "param": "d",
+     "annotation": "datetime.date"
+    },
+    {
+     "param": "when",
+     "annotation": "datetime | None"
+    }
+   ]
+  },
+  {
+   "名字": "positional_only_blocked",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "p: date, /, q: int"
+   ],
+   "預期": [
+    {
+     "param": "p",
+     "annotation": "date"
+    }
+   ]
+  },
+  {
+   "名字": "vararg_only_blocked",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "*args: Path"
+   ],
+   "預期": [
+    {
+     "param": "args",
+     "annotation": "Path"
+    }
+   ]
+  },
+  {
+   "名字": "kwarg_only_blocked",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "**kw: datetime"
+   ],
+   "預期": [
+    {
+     "param": "kw",
+     "annotation": "datetime"
+    }
+   ]
+  },
+  {
+   "名字": "unannotated_vararg_skipped_kwonly_blocked",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "*args, k: Path"
+   ],
+   "預期": [
+    {
+     "param": "k",
+     "annotation": "Path"
+    }
+   ]
+  },
+  {
+   "名字": "all_unannotated_skipped",
+   "reqs": [
+    3,
+    5
+   ],
+   "參數": [
+    "a, b=1, *args, c, **kw"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "default_value_ignored_only_annotation_checked",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "n: int = date"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "blocked_with_default_still_reported",
+   "reqs": [
+    3,
+    4,
+    5
+   ],
+   "參數": [
+    "a: date = None"
+   ],
+   "預期": [
+    {
+     "param": "a",
+     "annotation": "date"
+    }
+   ]
+  },
+  {
+   "名字": "annotation_text_is_unparsed_normalized",
+   "reqs": [
+    4,
+    5
+   ],
+   "參數": [
+    "x: Dict[str,Path]"
+   ],
+   "預期": [
+    {
+     "param": "x",
+     "annotation": "Dict[str, Path]"
+    }
+   ]
+  },
+  {
+   "名字": "string_annotation_not_blocked",
+   "reqs": [
+    4,
+    5
+   ],
+   "參數": [
+    "x: 'date'"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "re_Match_not_blocked_re_Pattern_blocked",
+   "reqs": [
+    4,
+    5
+   ],
+   "參數": [
+    "m: re.Match, p: re.Pattern"
+   ],
+   "預期": [
+    {
+     "param": "p",
+     "annotation": "re.Pattern"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+task = {
+    "def": 'def missing_keys(item)',
+    "gets": 'item: dict',
+    "returns": 'list[str]',
+    "example": 'missing_keys({"名字": "a", "參數": [], "預期": 1}) -> []; missing_keys({"名字": "a"}) -> ["參數", "預期"]; missing_keys({}) -> ["名字", "參數", "預期"]; missing_keys({"參數": None, "預期": None}) -> ["名字"]',
+    "called_by": 'case_problem',
+}
+
+must_do = [
+    {"what": 'Use the fixed tuple REQUIRED = ("名字", "參數", "預期"); return the list comprehension `[k for k in REQUIRED if k not in item]`, which keeps that fixed order; this is one comprehension, not an if-chain per key; return [] when nothing is missing.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

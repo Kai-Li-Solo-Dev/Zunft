@@ -1,0 +1,22 @@
+task = {
+    "def": 'def c_program(head, name, types, front, code, cases)',
+    "gets": 'head: str, name: str, types: str | None, front: str | None, code: str | None, cases: list[dict] | None',
+    "returns": 'str, the full `main.c` text ending with exactly one "\\n"',
+    "example": r'`c_program("H", "f", "", "", "", []) == "H\n\n" + stub_text() + "\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    return 0;\n}\n"`；`c_program("H", "f", None, None, None, None)` equals the same text as the previous example.；`c_program("H\n", "add", "\ntypedef int T;\n", "", "int add(int a,int b){return a+b;}", [{"參數": [1, 2], "預期": "3"}])` equals `"H\n\n" + stub_text() + "\n\ntypedef int T;\n\nint add(int a,int b){return a+b;}\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n" + case_block("add", 1, {"參數": [1, 2], "預期": "3"}) + "\n\n    return 0;\n}\n"`；The result for any input ends with `"    return 0;\n}\n"`.',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '1. Treat `cases` None as `[]`.'},
+    {"what": r'2. Set `main_head = "int main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;"`. Here `\n` is a real newline character.'},
+    {"what": r'3. Build `parts = [head, stub_text(), types, front, code, main_head] + [case_block(name, i, c) for i, c in enumerate(cases, 1)] + ["    return 0;\n}"]`. Cases are numbered from 1.'},
+    {"what": r'4. Return `join_parts(parts)`. That sibling does the newline stripping, skips empty or None parts, joins with `"\n\n"` and adds the final `"\n"`.'},
+    {"what": 'There are no other branches.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def stub_text(（無）); def join_parts(parts); def case_block(name, n, case)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

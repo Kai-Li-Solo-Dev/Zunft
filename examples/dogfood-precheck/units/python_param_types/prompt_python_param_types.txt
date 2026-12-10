@@ -1,0 +1,27 @@
+task = {
+    "def": 'def python_param_types(params)',
+    "gets": 'params: str',
+    "returns": 'list[dict] (each dict is exactly `{"param": str, "annotation": str}`; `[]` when nothing is blocked or the signature does not parse)',
+    "example": '`python_param_types("born: date, users_dir: Path, n: int = 3")` -> `[{"param": "born", "annotation": "date"}, {"param": "users_dir", "annotation": "Path"}]`; `python_param_types("a: int, /, b: re.Pattern, *args: list[date], k: datetime.datetime, **kw: pathlib.Path | None")` -> `[{"param": "b", "annotation": "re.Pattern"}, {"param": "args", "annotation": "list[date]"}, {"param": "k", "annotation": "datetime.datetime"}, {"param": "kw", "annotation": "pathlib.Path | None"}]`; `python_param_types("x, y: int, *, z: str = \'a\'")` -> `[]`; `python_param_types("rec: UserRecord, p: Pattern")` -> `[]`; `python_param_types("")` -> `[]`; `python_param_types("born: date)")` -> `[]`; `python_param_types("d: datetime.date, *, when: datetime | None = None")` -> `[{"param": "d", "annotation": "datetime.date"}, {"param": "when", "annotation": "datetime | None"}]`',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '`params` is a parameter list without the surrounding parentheses (for example `"born: date, users_dir: Path, n: int = 3"`). It is never None and may be `""`. Use `filter(None, ...)` to drop the missing `*args`/`**kwargs` slots instead of an `is not None and ...` condition, and use a plain `for` loop with `continue` instead of a filtered comprehension. Steps:'},
+    {"what": r'Build `source = f"def _f({params}):\n    pass\n"`.'},
+    {"what": 'In a `try` block, set `tree = ast.parse(source)`; on `SyntaxError` return `[]`.'},
+    {"what": 'Set `args = tree.body[0].args` and `result = []`.'},
+    {"what": 'Loop `for a in filter(None, [*args.posonlyargs, *args.args, args.vararg, *args.kwonlyargs, args.kwarg]):`. This one flat list literal keeps signature order: positional-only, normal, `*args`, keyword-only, `**kwargs`.'},
+    {"what": 'Inside the loop: if `a.annotation is None`, `continue`.'},
+    {"what": 'Otherwise set `text = ast.unparse(a.annotation)`.'},
+    {"what": 'If `annotation_blocked(text)` is True, append `{"param": a.arg, "annotation": text}`. Call that sibling function rather than re-implementing the name check.'},
+    {"what": 'After the loop return `result`.'},
+    {"what": 'Do not use `and`, `or`, a ternary or a comprehension in this function. The paths are base + `except` + `for` + two `if`s, which is 5. Defaults such as `= 3` are ignored, and parameters with no annotation are skipped.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def annotation_blocked(annotation)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

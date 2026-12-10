@@ -1,0 +1,17 @@
+task = {
+    "def": 'def has_typed_return(ret)',
+    "gets": 'ret: str | None',
+    "returns": 'bool',
+    "example": '`"number"` → True; `"  void "` → False; `""` → False; `None` → False; `"Promise<string>"` → True; `"string[]"` → True',
+    "called_by": 'case_lines',
+}
+
+must_do = [
+    {"what": 'Treat None as `""`; strip it; return `stripped not in {"", "void"}`. The set membership check replaces an if/elif chain. Note `"Promise<void>"` returns True, because only exact `"void"` counts as untyped.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

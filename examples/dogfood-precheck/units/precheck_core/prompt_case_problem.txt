@@ -1,0 +1,18 @@
+task = {
+    "def": 'def case_problem(file, number, item)',
+    "gets": 'file: str, number: int, item: Any',
+    "returns": 'dict | None',
+    "example": 'case_problem("cases_add.json", 1, 5) -> {"file": "cases_add.json", "case": 1, "name": None, "reason": "case_not_object", "detail": ""}; case_problem("cases_add.json", 2, {"名字": "b"}) -> {"file": "cases_add.json", "case": 2, "name": "b", "reason": "case_missing_keys", "detail": "參數, 預期"}; case_problem("cases_add.json", 3, {"預期": 1}) -> {"file": "cases_add.json", "case": 3, "name": None, "reason": "case_missing_keys", "detail": "名字, 參數"}; case_problem("cases_add.json", 4, {"名字": "d", "參數": "x", "預期": 1}) -> {"file": "cases_add.json", "case": 4, "name": "d", "reason": "args_not_list", "detail": ""}; case_problem("cases_add.json", 5, {"名字": "e", "參數": [1], "預期": None}) -> None',
+    "called_by": 'list_problems',
+}
+
+must_do = [
+    {"what": 'if item is not a dict, return make_problem(file, number, None, "case_not_object", ""); set name = item.get("名字") (None when the key is absent); set missing = missing_keys(item); if missing is non-empty, return make_problem(file, number, name, "case_missing_keys", ", ".join(missing)); if item["參數"] is not a list, return make_problem(file, number, name, "args_not_list", ""); otherwise return None; at most one problem per item, using the early-return order shown (three plain ifs, no elif chain needed).'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def make_problem(file, case, name, reason, detail); def missing_keys(item)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

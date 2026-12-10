@@ -1,0 +1,17 @@
+task = {
+    "def": 'def print_line(n)',
+    "gets": 'n: int',
+    "returns": 'str, the indented printf line for case n',
+    "example": r'''`print_line(1) == '        printf("JUDGE1\\t1\\t%s\\t%s\\n", ok ? "true" : "false", judge1_buf);'`; `print_line(12)` contains `JUDGE1\\t12\\t`.''',
+    "called_by": 'error_block',
+}
+
+must_do = [
+    {"what": r'''return `'        printf("JUDGE1\\t' + str(n) + '\\t%s\\t%s\\n", ok ? "true" : "false", judge1_buf);'`. The line has 8 leading spaces, and `\\t` / `\\n` are the two-character C escapes (a literal backslash in the output). There are no branches.'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,122 @@
+{
+ "函式": "watch_lines",
+ "題": [
+  {
+   "名字": "single watch exact",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "add",
+    "p",
+    [
+     "p.x"
+    ],
+    [
+     "1"
+    ],
+    -1
+   ],
+   "預期": [
+    "        add(p);",
+    "        int ok = 1;",
+    "        { __typeof__(p.x) got = p.x; ok = ok && ((got == (1)) || (got != got && (1) != (1))); JUDGE1_SHOW(got); }"
+   ]
+  },
+  {
+   "名字": "empty looks gives only fixed lines",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    "",
+    [],
+    [],
+    -1
+   ],
+   "預期": [
+    "        f();",
+    "        int ok = 1;"
+   ]
+  },
+  {
+   "名字": "two watches second has put",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "f",
+    "",
+    [
+     "a",
+     "b"
+    ],
+    [
+     "1",
+     "2"
+    ],
+    -1
+   ],
+   "預期": [
+    "        f();",
+    "        int ok = 1;",
+    "        { __typeof__(a) got = a; ok = ok && ((got == (1)) || (got != got && (1) != (1))); JUDGE1_SHOW(got); }",
+    "        { __typeof__(b) got = b; ok = ok && ((got == (2)) || (got != got && (2) != (2))); judge1_put(\", \"); JUDGE1_SHOW(got); }"
+   ]
+  },
+  {
+   "名字": "non-string wants passed through str with tolerance",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "g",
+    "s",
+    [
+     "s.a",
+     "s.b"
+    ],
+    [
+     1,
+     2.5
+    ],
+    0.01
+   ],
+   "預期": [
+    "        g(s);",
+    "        int ok = 1;",
+    "        { __typeof__(s.a) got = s.a; ok = ok && judge1_same((double)got, (double)(1), 0.01); JUDGE1_SHOW(got); }",
+    "        { __typeof__(s.b) got = s.b; ok = ok && judge1_same((double)got, (double)(2.5), 0.01); judge1_put(\", \"); JUDGE1_SHOW(got); }"
+   ]
+  },
+  {
+   "名字": "three watches tol zero",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "h",
+    "1, 2",
+    [
+     "x",
+     "y",
+     "z"
+    ],
+    [
+     "1",
+     "2",
+     "3"
+    ],
+    0
+   ],
+   "預期": [
+    "        h(1, 2);",
+    "        int ok = 1;",
+    "        { __typeof__(x) got = x; ok = ok && judge1_same((double)got, (double)(1), 0); JUDGE1_SHOW(got); }",
+    "        { __typeof__(y) got = y; ok = ok && judge1_same((double)got, (double)(2), 0); judge1_put(\", \"); JUDGE1_SHOW(got); }",
+    "        { __typeof__(z) got = z; ok = ok && judge1_same((double)got, (double)(3), 0); judge1_put(\", \"); JUDGE1_SHOW(got); }"
+   ]
+  }
+ ]
+}

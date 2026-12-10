@@ -1,0 +1,17 @@
+task = {
+    "def": 'def error_block(n)',
+    "gets": 'n: int',
+    "returns": 'str, 3 lines joined by "\\n", with no trailing newline',
+    "example": r'''`error_block(3) == '    if (k == 3) {\n#error "case 3: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length"\n    }'`.''',
+    "called_by": 'value_lines',
+}
+
+must_do = [
+    {"what": r'''return `"\n".join([...])` of a fixed list of 3 lines. Line 1 is `"    if (k == " + str(n) + ") {"`. Line 2 is `'#error "case ' + str(n) + ': use either no 看 with one 預期 string, or 看 and 預期 lists of the same length"'`, with no indentation. Line 3 is `"    }"`. There are no branches.'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

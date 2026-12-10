@@ -1,0 +1,18 @@
+task = {
+    "def": 'def watch_line(look, want, tol, j)',
+    "gets": 'look: str, want: str, tol: int | float, j: int',
+    "returns": 'str, one indented watch line',
+    "example": '`watch_line("p.x", "1", -1, 0) == "        { __typeof__(p.x) got = p.x; ok = ok && ((got == (1)) || (got != got && (1) != (1))); JUDGE1_SHOW(got); }"`; `watch_line("p.y", "2", 0.01, 1) == \'        { __typeof__(p.y) got = p.y; ok = ok && judge1_same((double)got, (double)(2), 0.01); judge1_put(", "); JUDGE1_SHOW(got); }\'`.',
+    "called_by": 'watch_lines',
+}
+
+must_do = [
+    {"what": 'set `e = compare_expr(want, tol)`, calling the sibling. Set `same = "(" + e + ")"` if `tol < 0`, else `e`. Set `put = \'judge1_put(", "); \'` if `j > 0`, else `""`. Return `"        { __typeof__(" + look + ") got = " + look + "; ok = ok && " + same + "; " + put + "JUDGE1_SHOW(got); }"`. Use two conditional expressions.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: from typing import Any. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def compare_expr(want, tol)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

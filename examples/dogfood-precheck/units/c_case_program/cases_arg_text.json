@@ -1,0 +1,109 @@
+{
+ "函式": "arg_text",
+ "題": [
+  {
+   "名字": "two ints joined by comma space",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    [
+     1,
+     2
+    ]
+   ],
+   "預期": "1, 2"
+  },
+  {
+   "名字": "strings are used as-is including quotes",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    [
+     "p",
+     "\"x\""
+    ]
+   ],
+   "預期": "p, \"x\""
+  },
+  {
+   "名字": "empty list gives empty string",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    []
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "None treated as empty list",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    null
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "bool and float go through str()",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    [
+     true,
+     1.5
+    ]
+   ],
+   "預期": "True, 1.5"
+  },
+  {
+   "名字": "single item has no separator",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    [
+     5
+    ]
+   ],
+   "預期": "5"
+  },
+  {
+   "名字": "None item inside list becomes str(None)",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    [
+     null
+    ]
+   ],
+   "預期": "None"
+  },
+  {
+   "名字": "negative number and C expression string",
+   "reqs": [
+    1,
+    4
+   ],
+   "參數": [
+    [
+     -3,
+     "&a[0]"
+    ]
+   ],
+   "預期": "-3, &a[0]"
+  }
+ ]
+}

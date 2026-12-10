@@ -1,0 +1,135 @@
+{
+ "函式": "has_typed_return",
+ "題": [
+  {
+   "名字": "number is typed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "number"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "padded void is untyped after strip",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "  void "
+   ],
+   "預期": false
+  },
+  {
+   "名字": "exact void is untyped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "void"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "tab and newline padded void is untyped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "\tvoid\n"
+   ],
+   "預期": false
+  },
+  {
+   "名字": "empty string is untyped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": false
+  },
+  {
+   "名字": "whitespace-only is untyped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "   "
+   ],
+   "預期": false
+  },
+  {
+   "名字": "None treated as empty so untyped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    null
+   ],
+   "預期": false
+  },
+  {
+   "名字": "Promise<string> is typed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "Promise<string>"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "Promise<void> is typed since only exact void is untyped",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "Promise<void>"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "array type is typed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "string[]"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "padded number is typed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "  number  "
+   ],
+   "預期": true
+  },
+  {
+   "名字": "voids is not exact void so typed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "voids"
+   ],
+   "預期": true
+  },
+  {
+   "名字": "Void with capital is not exact void so typed",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "Void"
+   ],
+   "預期": true
+  }
+ ]
+}

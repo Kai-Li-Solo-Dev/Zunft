@@ -1,0 +1,151 @@
+{
+ "函式": "go_program",
+ "題": [
+  {
+   "名字": "empty_everything_gives_minimal_program",
+   "reqs": [
+    1,
+    8
+   ],
+   "參數": [
+    "F",
+    "",
+    "",
+    "",
+    []
+   ],
+   "預期": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n)\n\nfunc main() {\n\n}\n"
+  },
+  {
+   "名字": "single_case_with_code",
+   "reqs": [
+    1,
+    7,
+    8
+   ],
+   "參數": [
+    "Double",
+    "",
+    "",
+    "func Double(n int) int {\n\treturn n * 2\n}",
+    [
+     {
+      "參數": [
+       "2"
+      ],
+      "預期": "4"
+     }
+    ]
+   ],
+   "預期": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n)\n\nfunc Double(n int) int {\n\treturn n * 2\n}\n\nfunc main() {\n\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t1\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Double(2)\n\t\twant := 4\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t1\\t%v\\t%#v\\n\", ok, got)\n\t}()\n}\n"
+  },
+  {
+   "名字": "aliased_import_kept_unused_dropped_std_added",
+   "reqs": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "參數": [
+    "Root",
+    "package lib\nimport m \"math\"\nimport \"os\"\ntype Num = float64",
+    "",
+    "func Root(x Num) Num { return m.Sqrt(x) + Num(len(strings.Fields(\"a\"))) }",
+    []
+   ],
+   "預期": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\tm \"math\"\n\t\"strings\"\n)\n\ntype Num = float64\n\nfunc Root(x Num) Num { return m.Sqrt(x) + Num(len(strings.Fields(\"a\"))) }\n\nfunc main() {\n\n}\n"
+  },
+  {
+   "名字": "two_cases_numbered_json_values_and_empty_args",
+   "reqs": [
+    7,
+    8
+   ],
+   "參數": [
+    "Add",
+    "",
+    "",
+    "",
+    [
+     {
+      "參數": [
+       "1",
+       2
+      ],
+      "預期": "3"
+     },
+     {
+      "參數": [],
+      "預期": 0
+     }
+    ]
+   ],
+   "預期": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n)\n\nfunc main() {\n\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t1\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Add(1, 2)\n\t\twant := 3\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t1\\t%v\\t%#v\\n\", ok, got)\n\t}()\n\tfunc() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Printf(\"JUDGE1\\t2\\tfalse\\tpanicked: %v\\n\", r)\n\t\t\t}\n\t\t}()\n\t\tgot := Add()\n\t\twant := 0\n\t\tok := reflect.DeepEqual(got, want)\n\t\tfmt.Printf(\"JUDGE1\\t2\\t%v\\t%#v\\n\", ok, got)\n\t}()\n}\n"
+  },
+  {
+   "名字": "import_block_underscore_dot_path_name_comment_blank_and_dedupe_fmt",
+   "reqs": [
+    2,
+    3,
+    4,
+    6
+   ],
+   "參數": [
+    "G",
+    "package lib\nimport (\n\t_ \"embed\"\n\n\t. \"strings\" // dot\n\t\"math/rand\"\n\t\"fmt\"\n)\ntype T int",
+    "",
+    "func G() string { return fmt.Sprint(rand.Intn(3)) }",
+    []
+   ],
+   "預期": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\t_ \"embed\"\n\t. \"strings\"\n\t\"math/rand\"\n)\n\ntype T int\n\nfunc G() string { return fmt.Sprint(rand.Intn(3)) }\n\nfunc main() {\n\n}\n"
+  },
+  {
+   "名字": "whole_word_rule_drops_mysort_and_std_added_in_fixed_order",
+   "reqs": [
+    2,
+    4,
+    5,
+    6
+   ],
+   "參數": [
+    "H",
+    "import \"sort\"\nimport \"os\"",
+    "",
+    "func H() { mysort.X(); maps.Clear(nil); strconv.Itoa(1); os.Exit(0) }",
+    []
+   ],
+   "預期": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\t\"os\"\n\t\"strconv\"\n\t\"maps\"\n)\n\nfunc H() { mysort.X(); maps.Clear(nil); strconv.Itoa(1); os.Exit(0) }\n\nfunc main() {\n\n}\n"
+  },
+  {
+   "名字": "std_used_in_front_and_code_added_in_order",
+   "reqs": [
+    2,
+    5
+   ],
+   "參數": [
+    "F",
+    "type S = []string",
+    "var r = regexp.MustCompile(\"x\")",
+    "func F() bool { return slices.Contains(S{}, \"a\") }",
+    []
+   ],
+   "預期": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n\t\"regexp\"\n\t\"slices\"\n)\n\ntype S = []string\n\nvar r = regexp.MustCompile(\"x\")\n\nfunc F() bool { return slices.Contains(S{}, \"a\") }\n\nfunc main() {\n\n}\n"
+  },
+  {
+   "名字": "types_front_code_are_stripped",
+   "reqs": [
+    8
+   ],
+   "參數": [
+    "F",
+    "\ntype A int\n",
+    "\nconst K = 1\n",
+    "  func F() int { return K }  ",
+    []
+   ],
+   "預期": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n)\n\ntype A int\n\nconst K = 1\n\nfunc F() int { return K }\n\nfunc main() {\n\n}\n"
+  }
+ ]
+}
