@@ -90,6 +90,12 @@ def _arg_usage(tool: dict, lang: str) -> str:
         return "<folder> [--only fn1,fn2] [notes...]" if lang == "en" else "<單元資料夾> [--only fn1,fn2] [說明...]"
     if tool["name"] == "build":
         return "<folder> [target_file]" if lang == "en" else "<單元資料夾> [目標檔]"
+    if tool["name"] == "scope":
+        return (
+            "<set|check|show|clear> [--allow p1,p2] [--forbid p3] [--repo path] [--json]"
+            if lang == "en"
+            else "<set|check|show|clear> [--allow p1,p2] [--forbid p3] [--repo 路徑] [--json]"
+        )
     parts = []
     optional = tool["name"] in OPTIONAL_ARG_CMDS
     for name in tool["參數"]:
