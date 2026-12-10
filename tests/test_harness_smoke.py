@@ -22,9 +22,10 @@ from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[1]
 TOOLS = REPO_ROOT / "tools"
 PACKAGE = REPO_ROOT / "zunft"
+TESTS = REPO_ROOT / "tests"
 CLI_BIN = TOOLS / "cli" / "bin" / "zunft"
 
 sys.path.insert(0, str(TOOLS / "cli"))
@@ -34,13 +35,13 @@ CLI_SCRIPTS = [TOOLS / "cli" / "bin" / "zunft", TOOLS / "cli" / "bin" / "harness
 
 
 def _python_sources() -> list[Path]:
-    files = [p for p in (*TOOLS.rglob("*.py"), *PACKAGE.rglob("*.py")) if "__pycache__" not in p.parts]
+    files = [p for p in (*TOOLS.rglob("*.py"), *PACKAGE.rglob("*.py"), *TESTS.rglob("*.py")) if "__pycache__" not in p.parts]
     files += [p for p in CLI_SCRIPTS if p.exists()]
     return sorted(files)
 
 
 def _local_module_names() -> set[str]:
-    return {p.stem for p in TOOLS.rglob("*.py") if "__pycache__" not in p.parts}
+    return {p.stem for root in (TOOLS, TESTS) for p in root.rglob("*.py") if "__pycache__" not in p.parts}
 
 
 def _optional_import_nodes(tree: ast.AST) -> set[int]:

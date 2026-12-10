@@ -20,7 +20,7 @@ import pytest
 from hypothesis import given, settings, strategies as st
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
+ROOT = HERE.parent   # repo root
 for _p in (str(HERE), str(HERE / "core")):
     if _p not in sys.path:
         sys.path.insert(0, _p)

@@ -44,19 +44,16 @@ packages = [
     "zunft.cli",
     "zunft_runtime.cli",
     "zunft_runtime.cli.bin",
-    "zunft_runtime.judge1",
     "zunft_runtime.product_guard",
 ]
 
 [tool.setuptools.package-dir]
 "zunft_runtime.cli" = "tools/cli"
 "zunft_runtime.cli.bin" = "tools/cli/bin"
-"zunft_runtime.judge1" = "tools/judge1"
 "zunft_runtime.product_guard" = "tools/product_guard"
 
 [tool.setuptools.package-data]
 "zunft_runtime.cli.bin" = ["zunft", "harness"]
-"zunft_runtime.judge1" = ["*.sh", "*.html", "*.json", "*.yml", "*.toml", "*.md", "*.txt"]
 "zunft.metrics" = ["method_library/*.json"]
 "zunft.pipeline" = ["send.sh"]
 "zunft.guard" = ["gitconfig"]

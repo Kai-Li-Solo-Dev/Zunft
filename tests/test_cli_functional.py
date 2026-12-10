@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[1]
 CLI_BIN = str(REPO_ROOT / "tools" / "cli" / "bin" / "zunft")
 
 sys.path.insert(0, str(REPO_ROOT / "tools" / "cli"))
