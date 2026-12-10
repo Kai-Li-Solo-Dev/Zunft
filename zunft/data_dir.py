@@ -18,33 +18,42 @@ _SETTING_CANDIDATES = (_HERE / "外面.json", _HERE.parent / "tools" / "judge1" 
 SETTING = next((p for p in _SETTING_CANDIDATES if p.exists()), _SETTING_CANDIDATES[0])
 
 
+def _msg(en, zh):
+    from zunft.config import msg
+    return msg(en, zh)
+
+
 def where():
     env_dir = os.environ.get("ZUNFT_DATA_DIR", "").strip()
     if env_dir:
         folder = Path(env_dir).expanduser()
         if not folder.is_dir():
-            raise ValueError("外面：ZUNFT_DATA_DIR 指向的不是存在的資料夾：" + str(folder))
+            raise ValueError(_msg("data dir: ZUNFT_DATA_DIR does not point to an existing folder: ",
+                                  "外面：ZUNFT_DATA_DIR 指向的不是存在的資料夾：") + str(folder))
         return folder
     try:
         from zunft import config as zunft_config  # noqa: E402
         cfg_dir = zunft_config.get_data_dir()
         if cfg_dir is not None:
             if not cfg_dir.is_dir():
-                raise ValueError("外面：zunft.toml [zunft].data_dir 不是一個存在的資料夾：" + str(cfg_dir))
+                raise ValueError(_msg("data dir: zunft.toml [zunft].data_dir is not an existing folder: ",
+                                      "外面：zunft.toml [zunft].data_dir 不是一個存在的資料夾：") + str(cfg_dir))
             return cfg_dir
     except ValueError:
         raise
     except Exception:
         pass
     if not SETTING.exists():
-        raise ValueError("外面：找不到設定檔 " + str(SETTING))
+        raise ValueError(_msg("data dir: not set. Set [zunft].data_dir in zunft.toml or ZUNFT_DATA_DIR to an existing folder "
+                              "(zunft doctor). No legacy setting file either: ",
+                              "外面：找不到設定檔 ") + str(SETTING))
     setting = json.loads(SETTING.read_text(encoding="utf-8"))
     text = setting.get("外面", "")
     if text == "":
-        raise ValueError("外面：" + str(SETTING) + " 的「外面」還沒填")
+        raise ValueError(_msg("data dir: the \"外面\" field in {} is empty", "外面：{} 的「外面」還沒填").format(SETTING))
     folder = Path(text).expanduser()
     if not folder.is_dir():
-        raise ValueError("外面：" + str(folder) + " 不是一個存在的資料夾")
+        raise ValueError(_msg("data dir: {} is not an existing folder", "外面：{} 不是一個存在的資料夾").format(folder))
     return folder
 
 

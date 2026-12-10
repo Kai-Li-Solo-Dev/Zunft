@@ -84,7 +84,7 @@ def _score_file(path_str):
     """用 簡單分數.py 量一個 .py/.rs/.c 檔裡每個函式的簡單分數，回 (摘要文字, 統計 dict)。"""
     p = Path(path_str)
     if not p.is_file():
-        raise ValueError("沒有這個檔：{}".format(path_str))
+        raise ValueError(msg("No such file: {}", "沒有這個檔：{}").format(path_str))
     code = p.read_text(encoding="utf-8")
     from zunft.metrics import complexity   # noqa: E402
 
@@ -100,16 +100,18 @@ def _score_file(path_str):
         struct_fn, limit, label = complexity.structure, complexity.COMFORT, "Python"
 
     if not rows:
-        return "{}（{}）：沒有讀到任何函式".format(p.name, label), {"count": 0, "over": 0, "max_p": 0, "max_d": 0, "max_l": 0}
-    standard = "｜標準（{}）：".format(label) + "、".join("{} {}".format(k, v) for k, v in limit.items())
-    lines = ["== {}（{}，{} 個函式）==".format(p.name, label, len(rows))]
+        return msg("{} ({}): no function found", "{}（{}）：沒有讀到任何函式").format(p.name, label), {"count": 0, "over": 0, "max_p": 0, "max_d": 0, "max_l": 0}
+    name_of = complexity.METRIC_EN.get
+    standard = msg("| standard ({}): ".format(label) + ", ".join("{} {}".format(name_of(k, k), v) for k, v in limit.items()),
+                   "｜標準（{}）：".format(label) + "、".join("{} {}".format(k, v) for k, v in limit.items()))
+    lines = [msg("== {} ({}, {} functions) ==", "== {}（{}，{} 個函式）==").format(p.name, label, len(rows))]
     over_count = 0
     for r in rows:
-        beyond = ["{} {} > {}".format(k, r[k], v) for k, v in limit.items() if r[k] > v]
+        beyond = [msg("{} {} > {}".format(name_of(k, k), r[k], v), "{} {} > {}".format(k, r[k], v)) for k, v in limit.items() if r[k] > v]
         if beyond:
             over_count += 1
-        over_txt = "｜超過：" + "、".join(beyond) if beyond else "｜在線內"
-        lines.append("{} {} {} ｜{}".format(r, standard, over_txt, struct_fn(code, r["def"])))
+        over_txt = msg("| over: " + ", ".join(beyond), "｜超過：" + "、".join(beyond)) if beyond else msg("| within limits", "｜在線內")
+        lines.append("{} {} {} {}{}".format(complexity.row_text(r), standard, over_txt, msg("| ", "｜"), struct_fn(code, r["def"])))
     stats = {
         "count": len(rows),
         "over": over_count,
@@ -124,10 +126,14 @@ def run_compare(arguments):
     """judge1.0 第 2 步：拿兩種寫法（兩個程式草稿檔）直接用 簡單分數.py 量，並排比較哪種結構更簡單、有沒有超線。"""
     a, b = arguments.get("a"), arguments.get("b")
     if not isinstance(a, str) or not isinstance(b, str) or a == "" or b == "":
-        raise ValueError("compare 要兩個程式檔：harness compare <做法A> <做法B>")
+        raise ValueError(msg("compare needs two code files: zunft compare <draft A> <draft B>",
+                             "compare 要兩個程式檔：harness compare <做法A> <做法B>"))
     ta, sa = _score_file(a)
     tb, sb = _score_file(b)
-    summary = (
+    summary = msg(
+        "== Comparison ==\n"
+        "A ({}): {} functions, max paths {}, max nesting {}, longest {} lines, {} over the standard\n"
+        "B ({}): {} functions, max paths {}, max nesting {}, longest {} lines, {} over the standard",
         "== 比較摘要 ==\n"
         "A（{}）：{} 個函式、最大路數 {}、最大巢狀 {}、最長 {} 行、超過標準 {} 個\n"
         "B（{}）：{} 個函式、最大路數 {}、最大巢狀 {}、最長 {} 行、超過標準 {} 個"
@@ -174,10 +180,10 @@ def run_try(arguments):
     code, prompt, cases = arguments.get("code"), arguments.get("prompt"), arguments.get("cases")
     for value in (code, prompt, cases):
         if not isinstance(value, str) or value == "":
-            raise ValueError("try 要三樣：程式檔、prompt 檔、假例子檔")
+            raise ValueError(msg("try needs three files: code, prompt, cases", "try 要三樣：程式檔、prompt 檔、假例子檔"))
     for value in (code, prompt, cases):
         if not Path(value).exists():
-            raise ValueError("找不到這個檔：{}".format(value))
+            raise ValueError(msg("File not found: {}", "找不到這個檔：{}").format(value))
     from zunft.pipeline import passed_functions
     from zunft.pipeline import exam
     name = json.loads(Path(cases).read_text(encoding="utf-8"))["函式"]
@@ -188,16 +194,18 @@ def run_try(arguments):
         fakes = fakes_path.read_text(encoding="utf-8")
     result = exam.check(Path(code).read_text(encoding="utf-8"), cases, front, fakes)
 
-    lines = ["試跑（沒有送本機 AI，沒有記進 場.jsonl）｜程式 {}".format(Path(code).name)]
+    lines = [msg("Trial run (not sent to the local AI, not recorded in 場.jsonl) | code {}",
+                 "試跑（沒有送本機 AI，沒有記進 場.jsonl）｜程式 {}").format(Path(code).name)]
     if ready:
-        names = "、".join(name for name, _, _ in ready)
-        lines.append("放在前面的已有的函式：{}（跟 send 的時候一樣：prompt 有提到名字、而且過了的）".format(names))
+        names = msg(", ", "、").join(name for name, _, _ in ready)
+        lines.append(msg("Existing functions placed in front: {} (as in send: named in the prompt, and passed)",
+                         "放在前面的已有的函式：{}（跟 send 的時候一樣：prompt 有提到名字、而且過了的）").format(names))
     else:
-        lines.append("放在前面的已有的函式：沒有")
+        lines.append(msg("Existing functions placed in front: none", "放在前面的已有的函式：沒有"))
     lines.append(exam.check_text(cases, result).rstrip("\n"))
     for row in result["題"]:
         if not row["對"]:
-            lines.append("  {}｜給的參數：{}｜預期：{}".format(row["名字"], json.dumps(row["參數"], ensure_ascii=False), json.dumps(row["預期"], ensure_ascii=False)))
+            lines.append(msg("  {} | arguments: {} | expected: {}", "  {}｜給的參數：{}｜預期：{}").format(row["名字"], json.dumps(row["參數"], ensure_ascii=False), json.dumps(row["預期"], ensure_ascii=False)))
     return "\n".join(lines)
 
 
@@ -293,11 +301,13 @@ def run_build(arguments):
     import subprocess
     folder, start = arguments.get("folder"), arguments.get("start")
     if not isinstance(folder, str) or folder == "" or not isinstance(start, str):
-        raise ValueError('build 要兩樣：py 的資料夾、最底下開始跑的那一行（不要開始那一行就給空的字 ""）')
+        raise ValueError(msg('build needs two things: the py folder, and the start line at the bottom (give "" for none)',
+                             'build 要兩樣：py 的資料夾、最底下開始跑的那一行（不要開始那一行就給空的字 ""）'))
     folder_path = Path(folder).expanduser().resolve()
     is_engine = (folder_path / "型別.rs").exists() and any((d / "場.jsonl").exists() for d in folder_path.iterdir() if d.is_dir())
     if not (folder_path / "場.jsonl").exists() and not is_engine:
-        raise ValueError("這個資料夾沒有 場.jsonl（還沒有函式送過）：{}".format(folder_path))
+        raise ValueError(msg("This folder has no 場.jsonl (no function has been sent yet): {}",
+                             "這個資料夾沒有 場.jsonl（還沒有函式送過）：{}").format(folder_path))
     _kp_mod().check_ready_to_build(folder_path)
     from zunft import data_dir
     from zunft.pipeline import exam
@@ -405,7 +415,8 @@ def run_design(arguments):
     """judge1.0 第 2 步寫完：系統把它從 設計.md 讀到的事實印給設計的 agent 看，再問四個問題（tools/judge1/看設計.py）。不擋、不記。"""
     folder = arguments.get("folder")
     if not isinstance(folder, str) or folder == "":
-        raise ValueError("folder 要給這支 py 的資料夾（裡面有 原話.md 和 設計.md）")
+        raise ValueError(msg("folder needs the py folder (with the spec and the design file)",
+                             "folder 要給這支 py 的資料夾（裡面有 原話.md 和 設計.md）"))
     from zunft.pipeline import design_mirror
     return design_mirror.look(folder)
 
@@ -474,7 +485,7 @@ def run_build_unit(arguments):
     import subprocess
     folder_str = arguments.get("folder", "")
     if not isinstance(folder_str, str) or folder_str == "":
-        raise ValueError("folder 要給這支單元的資料夾")
+        raise ValueError(msg("folder needs the unit folder", "folder 要給這支單元的資料夾"))
     folder = Path(folder_str).expanduser().resolve()
     kp = _kp_mod()
     from zunft.pipeline import function_list
@@ -554,26 +565,26 @@ def run_architect(arguments):
     folder = arguments.get("folder") or ""
     extra = (arguments.get("options") or "").strip()
     if not folder:
-        raise ValueError("architect 需要單元資料夾")
+        raise ValueError(msg("architect needs a unit folder", "architect 需要單元資料夾"))
     import shlex
     import subprocess
     cmd = [sys.executable, "-m", "zunft.pipeline.architect_direct", folder] + (shlex.split(extra) if extra else [])
     done = subprocess.run(cmd, capture_output=True, text=True)
     out = (done.stdout + done.stderr).rstrip("\n")
     if done.returncode != 0:
-        raise ValueError(out or "architect 執行失敗")
+        raise ValueError(out or msg("architect failed", "architect 執行失敗"))
     return out
 
 
 def run_audit(arguments):
     folder = arguments.get("folder") or ""
     if not folder:
-        raise ValueError("audit 需要單元資料夾")
+        raise ValueError(msg("audit needs a unit folder", "audit 需要單元資料夾"))
     import subprocess
     done = subprocess.run([sys.executable, "-m", "zunft.pipeline.audit_kp", folder], capture_output=True, text=True)
     out = (done.stdout + done.stderr).rstrip("\n")
     if done.returncode != 0:
-        raise ValueError(out or "audit 未通過（FLAG）")
+        raise ValueError(out or msg("audit did not pass (FLAG)", "audit 未通過（FLAG）"))
     return out
 
 
@@ -582,7 +593,8 @@ def run_scout_tool(arguments):
     query = arguments.get("query")
     files = arguments.get("files")
     if not isinstance(query, str) or not query.strip() or not isinstance(files, str) or not files.strip():
-        raise ValueError('scout 要兩樣：查證問題、目標檔案清單（逗號或空白分隔，可含 glob）')
+        raise ValueError(msg("scout needs two things: the question to check, and the target files (comma or space separated, globs allowed)",
+                             "scout 要兩樣：查證問題、目標檔案清單（逗號或空白分隔，可含 glob）"))
     from zunft.scout import scout  # noqa: E402
     return scout.run_scout(query, files)
 
@@ -591,10 +603,11 @@ def run_compress_tool(arguments):
     """呼叫本機 Gemma 4 12B Compressor 產出產品開工狀態交接卡（現況卡.md）。"""
     folder = arguments.get("folder")
     if not isinstance(folder, str) or not folder.strip():
-        raise ValueError("compress 要一個參數：產品資料夾（例 ~/products/my-app）")
+        raise ValueError(msg("compress needs one argument: the product folder (e.g. ~/products/my-app)",
+                             "compress 要一個參數：產品資料夾（例 ~/products/my-app）"))
     pdir = Path(folder).expanduser().resolve()
     if not pdir.is_dir():
-        raise ValueError(f"找不到產品資料夾：{pdir}")
+        raise ValueError(msg("Product folder not found: {}", "找不到產品資料夾：{}").format(pdir))
     from zunft.scout import compressor  # noqa: E402
     return compressor.compress_product(pdir, None, pdir / "現況卡.md")
 
@@ -604,7 +617,8 @@ def run_gate_tool(arguments):
     mode = arguments.get("mode")
     target = arguments.get("target")
     if mode not in ("log", "diff", "map") or not isinstance(target, str) or not target.strip():
-        raise ValueError('gate 要兩樣：模式（log、diff 或 map）、目標（測試指令、產品資料夾或 structure_map.md）')
+        raise ValueError(msg("gate needs two things: the mode (log, diff or map) and the target (a test command, a product folder or structure_map.md)",
+                             "gate 要兩樣：模式（log、diff 或 map）、目標（測試指令、產品資料夾或 structure_map.md）"))
     from zunft.scout import gate  # noqa: E402
     if mode == "log":
         return gate.run_gate_log(target)
@@ -630,7 +644,7 @@ def run_board_tool(arguments):
     extra = shlex.split(raw) if raw else []
     done = subprocess.run([sys.executable, "-m", "zunft.board.server", *extra])
     if done.returncode != 0:
-        raise ValueError(f"harness board 結束碼 {done.returncode}")
+        raise ValueError(msg("zunft board exited with code {}", "harness board 結束碼 {}").format(done.returncode))
     return ""
 
 
@@ -654,7 +668,7 @@ def run_init_product_tool(arguments):
     from zunft import init_product as zunft_init  # noqa: E402
     folder = str(arguments.get("folder") or "").strip()
     if not folder:
-        raise ValueError("init-product 需要指定產品資料夾路徑")
+        raise ValueError(msg("init-product needs the product folder path", "init-product 需要指定產品資料夾路徑"))
     return zunft_init.format_result("init-product OK", zunft_init.init_product(folder))
 
 
@@ -663,7 +677,7 @@ def run_init_unit_tool(arguments):
     from zunft import init_product as zunft_init  # noqa: E402
     folder = str(arguments.get("folder") or "").strip()
     if not folder:
-        raise ValueError("init-unit 需要指定單元資料夾路徑")
+        raise ValueError(msg("init-unit needs the unit folder path", "init-unit 需要指定單元資料夾路徑"))
     return zunft_init.format_result("init-unit OK", zunft_init.init_unit(folder))
 
 
@@ -1191,9 +1205,14 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
 
 def listed():
     """tools/list 的回話：每個工具的名字、說明、參數（不含做事的函式）。"""
+    from zunft.config import get_lang
+    from zunft.cli.mcp_en import english
     out = []
     for tool in TOOLS:
-        out.append({"name": tool["name"], "description": tool["description"], "inputSchema": tool["inputSchema"]})
+        if get_lang() == "en":
+            out.append(english(tool))
+        else:
+            out.append({"name": tool["name"], "description": tool["description"], "inputSchema": tool["inputSchema"]})
     return {"tools": out}
 
 
@@ -1210,7 +1229,8 @@ def called(params):
     names = []
     for tool in TOOLS:
         names.append(tool["name"])
-    return {"content": [{"type": "text", "text": "沒有「{}」這個工具。有的工具：{}".format(name, "、".join(names))}], "isError": True}
+    return {"content": [{"type": "text", "text": msg("There is no tool \"{}\". Available tools: {}", "沒有「{}」這個工具。有的工具：{}").format(
+        name, msg(", ", "、").join(names))}], "isError": True}
 
 
 def answer(message):

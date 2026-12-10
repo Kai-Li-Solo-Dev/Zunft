@@ -33,24 +33,29 @@ def _is_sensitive_path(rel: Path) -> bool:
     return False
 
 
+def _msg(en: str, zh: str) -> str:
+    from zunft.config import msg
+    return msg(en, zh)
+
+
 def _read_ref(repo_id: str, ref: str, repos: list[str] | None) -> str:
     rel_file = ref.split("#", 1)[0].strip()
     if not rel_file:
-        return "（無效的檔案參考）"
+        return _msg("(invalid file reference)", "（無效的檔案參考）")
     rel_path = Path(rel_file)
     if rel_path.is_absolute() or ".." in rel_path.parts:
-        return "（無效的檔案參考）"
+        return _msg("(invalid file reference)", "（無效的檔案參考）")
     if _is_sensitive_path(rel_path):
-        return "（基於安全考量，禁止透過 Board 讀取敏感設定或金鑰檔案）"
+        return _msg("(for safety, the Board does not open settings or key files)", "（基於安全考量，禁止透過 Board 讀取敏感設定或金鑰檔案）")
     for r in status_io.discover_repos(repos):
         if r.name == repo_id:
             repo_root = r.resolve()
             target = (repo_root / rel_path).resolve()
             if not target.is_relative_to(repo_root) or not target.is_file():
-                return f"（找不到檔案：{rel_file}）"
+                return _msg("(file not found: {})", "（找不到檔案：{}）").format(rel_file)
             txt = target.read_text(encoding="utf-8", errors="ignore")
             return txt[:8000] + ("\n...(truncated)" if len(txt) > 8000 else "")
-    return f"（找不到產品：{repo_id}）"
+    return _msg("(product not found: {})", "（找不到產品：{}）").format(repo_id)
 
 
 def _local_ips() -> list[tuple[str, str]]:

@@ -174,7 +174,7 @@ function authHeaders() {
   return tok ? { 'X-Zunft-Token': tok } : {};
 }
 function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 2200); }
-function copyCmd(cmd) { if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(()=>{}); showToast('已複製：' + cmd); }
+function copyCmd(cmd) { if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(()=>{}); showToast((lang==='zh'?'已複製：':'Copied: ') + cmd); }
 function toggleLang() { langManuallySet = true; lang = lang === 'zh' ? 'en' : 'zh'; document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '繁中'; render(); }
 function toggleJson() { showJson = !showJson; document.getElementById('jsonBtn').classList.toggle('active', showJson); document.getElementById('jsonPanel').style.display = showJson ? 'block' : 'none'; if (STATE) document.getElementById('jsonDump').textContent = JSON.stringify(STATE, null, 2); }
 function setTab(tab) { activeTab = tab; selectedProductId = null; selectedUnitName = null; openStageIdx = null; render(); }
@@ -205,7 +205,7 @@ function renderErrorCard(err, repoId) {
   return `<div class="err-card" onclick="event.stopPropagation()">
     <div class="err-head"><span class="owner-tag owner-${ownerSafe}">[${escHtml(err.owner)}]</span><span>${escHtml(err.headline)}</span>${qBtn}${refBtn}</div>
     <div class="err-ev">${escHtml(err.evidence)}</div>
-    <div class="err-next"><code>${escHtml(err.next_action)}</code><button class="copy-btn" data-cmd="${escAttr(err.next_action)}" onclick="copyCmd(this.dataset.cmd)">複製</button></div>
+    <div class="err-next"><code>${escHtml(err.next_action)}</code><button class="copy-btn" data-cmd="${escAttr(err.next_action)}" onclick="copyCmd(this.dataset.cmd)">${lang==='zh'?'複製':'Copy'}</button></div>
   </div>`;
 }
 
@@ -320,7 +320,7 @@ function render() {
     for (const p of STATE.products) {
       if (p.guard_status === 'BLOCK') {
         items++;
-        html += `<div class="card danger" data-repo="${escAttr(p.id)}" onclick="openProduct(this.dataset.repo)"><div class="card-head"><div class="card-title">${escHtml(p.name)}</div><span class="pill fail">3 次熔斷 BLOCK</span></div><div class="sub">存在達上限的未驗證 Add-on，需討論重設計。</div></div>`;
+        html += `<div class="card danger" data-repo="${escAttr(p.id)}" onclick="openProduct(this.dataset.repo)"><div class="card-head"><div class="card-title">${escHtml(p.name)}</div><span class="pill fail">${lang==='zh'?'3 次熔斷 BLOCK':'3-strike BLOCK'}</span></div><div class="sub">${lang==='zh'?'存在達上限的未驗證 Add-on，需討論重設計。':'An unverified add-on hit its limit; discuss a redesign.'}</div></div>`;
       }
       for (const u of p.units) {
         u.stages.forEach((s, idx) => {
