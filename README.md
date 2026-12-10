@@ -78,9 +78,11 @@ How this differs from Spec Kit, Kiro and Tessl: [`docs/comparison.md`](docs/comp
 
 ## Evidence so far
 
-- **Without a human in the loop**, on an app-sized benchmark, Zunft scored 152–154 of 154 hard checks (plain agents: 153–154) with roughly a quarter to a third of their code and no function over CC 10. Full tables, including runs where Zunft lost: [`benchmarks/`](benchmarks/).
-- **With a human in the loop**, Zunft rebuilt its own most complex function (`precheck_all`, CC 59 → 4). The hard part was a design decision the human made, not something a gate caught: [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md).
-- **Not shown yet:** that other people get the same results, that it is faster than working by hand, or that rebuilding from the map keeps a product maintainable over many changes.
+**The structure is cut by the person; Zunft holds the cut.** When Zunft rebuilt its own most complex function (`precheck_all`, CC 59), the AI Maintainer's first move was to split it and lock the old behaviour in as done. The human stopped it and asked what the function was really for, until the answer changed from "this function is too long" to "language knowledge does not belong in the harness". No gate asked that question. Once the cut was made, the gates held it: the cold audit found three problems in the specs (one an old bug the old behaviour would have locked in), the simplicity gate refused versions that passed their tests but were too complex, and the core came out at CC ≤ 6 (`precheck_all` itself: 59 → 4). Full record: [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md).
+
+**The pipeline alone**, with no human in the loop, keeps code small: on an app-sized benchmark it scored 152–154 of 154 hard checks (plain agents: 153–154) with roughly a quarter to a third of their code and no function over CC 10. That measures the gates, not the part Zunft is for. Tables, including runs where Zunft lost: [`benchmarks/`](benchmarks/).
+
+**Not shown yet:** that other people get the same results, that it is faster than working by hand, or that rebuilding from the map keeps a product maintainable over many changes.
 
 ---
 

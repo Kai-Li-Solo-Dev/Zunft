@@ -73,9 +73,11 @@ flowchart LR
 
 ## 目前的證據
 
-- **沒有人類參與時**，在一個 app 等級的 benchmark 上，Zunft 的硬性檢查通過 152–154／154（單純代理：153–154），程式碼大約只有它們的四分之一到三分之一，而且沒有任何函式的複雜度超過 10。完整表格（包括 Zunft 輸掉的場次）：[`benchmarks/`](benchmarks/README.zh-TW.md)。
-- **有人類參與時**，Zunft 重建了它自己最複雜的函式（`precheck_all`，複雜度 59 → 4）。最難的是一個由人做出的設計判斷，而不是關卡抓到的東西：[`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md)。
-- **還沒有證明的：**別人能得到同樣的結果、比手動做更快，或從結構圖重建能讓產品在多次修改後依然好維護。
+**結構由人來切，Zunft 負責守住。**Zunft 重建它自己最複雜的函式（`precheck_all`，複雜度 59）時，AI Maintainer 的第一步是把它拆開，並把舊行為鎖成完成標準。人把它停下來，一直追問這個函式到底是做什麼的，直到答案從「這個函式太長」變成「語言知識不該放在 harness 裡」。沒有任何關卡問過這個問題。切法決定之後，關卡負責守住：冷審核在 spec 裡找到三個問題（其中一個是舊行為原本會被鎖進去的舊 bug），簡化關卡擋下測試已經通過、但太複雜的版本，最後核心全部在複雜度 6 以內（`precheck_all` 本身：59 → 4）。完整紀錄：[`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md)。
+
+**只有產線、沒有人類參與時**，它能讓程式碼保持精簡：在一個 app 等級的 benchmark 上，硬性檢查通過 152–154／154（單純代理：153–154），程式碼大約只有它們的四分之一到三分之一，而且沒有任何函式的複雜度超過 10。這測到的是關卡，不是 Zunft 真正為之而生的部分。完整表格（包括 Zunft 輸掉的場次）：[`benchmarks/`](benchmarks/README.zh-TW.md)。
+
+**還沒有證明的：**別人能得到同樣的結果、比手動做更快，或從結構圖重建能讓產品在多次修改後依然好維護。
 
 ---
 
