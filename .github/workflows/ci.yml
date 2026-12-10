@@ -121,6 +121,12 @@ jobs:
           # The ruff step above only lints a fixed list of files; this catches load-time
           # crashes such as a missing import anywhere in zunft/ or tests/.
           ruff check --select F821,F822,F823 zunft tests
+      - name: Complexity ratchet (no function in zunft/ more complex than its baseline)
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          # New code stays at CC <= 10; listed functions may only get simpler (#30).
+          # After simplifying one: python scripts/complexity_ratchet.py --update, then commit the baseline.
+          python scripts/complexity_ratchet.py
       - name: Run bandit High severity security scan
         if: steps.changes.outputs.docs_only != 'true'
         run: |
