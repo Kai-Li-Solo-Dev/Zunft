@@ -37,7 +37,7 @@ VALID_LANGS = {
     "ts": "typescript",
     "go": "go",
 }
-VALID_WRITERS = {"gemma4", "gemma4-e4b", "gemma4-base", "deepseek"}
+VALID_WRITERS = {"gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "config"}
 CHEAT_LINE_RE = re.compile(
     r"(?:at\s+most|under|max(?:imum)?|fewer\s+than|no\s+more\s+than|<=)\s*\d+\s*lines"
     r"|不超過\s*\d+\s*行|最多\s*\d+\s*行",
