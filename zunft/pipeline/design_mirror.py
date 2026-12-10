@@ -21,7 +21,11 @@ from pathlib import Path
 from zunft.pipeline import function_list   # noqa: E402
 from zunft.config import msg   # noqa: E402
 
-COVER = "要求對到哪個函式"   # the section title in the design file: data, the same in both languages
+COVER = "要求對到哪個函式"   # the zh-TW title of the coverage section in the design file
+COVER_EN = "Requirement Coverage"   # its English title; kp_design reads either (and a few close variants)
+# Which spec headings hold the scope and what is left out. The keywords are the ones KP1 (kp_prep.parse_words_md)
+# reads, so a spec that passes check-prep shows here too, whether its headings are Chinese or English.
+SCOPE_SECTIONS = (("範圍", ("範圍", "邊界", "scope", "boundar")), ("留下", ("留下", "non-goal")))
 QUESTIONS = [
     "一個函式交給另一個函式的東西：兩邊是不是用同一套 key？收的那一邊要不要先認是哪一種、再一格一格搬？",
     "一包一路傳下去的東西裡，有沒有只活一輪的？它們什麼時候清掉？",
@@ -77,46 +81,34 @@ def _count_args(said, names, empty):
 
 
 def requirements(words):
-    """原話.md 裡「要求」那一段編了號的每一條：[(號碼, 那一條的字), …]"""
-    rows = []
-    inside = False
-    for line in words.splitlines():
-        if line.startswith("#"):
-            inside = "要求" in line
-            continue
-        found = re.match(r"\s*(\d+)[.、]\s*(.+)", line)
-        if inside and found:
-            rows.append((found.group(1), found.group(2).strip()))
-    return rows
+    """原話.md / spec.md 裡「要求」(Requirements) 那一段編了號的每一條：[(號碼, 那一條的字), …]。
+    用 KP1 的解析（kp_prep.parse_words_md）：中文、英文的標題，「1.」「1)」「REQ-1:」都讀得到，跟 check-prep 數的一樣。"""
+    from zunft.pipeline import kp_prep
+    return kp_prep.parse_words_md(words)["requirements"]
 
 
 def section(words, title_has):
-    """原話.md 裡標題有那幾個字的那一段，原樣（不含標題）；沒有回空字串。"""
-    kept = []
+    """原話.md 裡標題有那幾個字（之一，英文不分大小寫）的那一段，原樣（不含標題）；沒有回空字串。
+    title_has 可以是一個字串或一組字串。回 (標題們, 內文)。"""
+    keys = (title_has,) if isinstance(title_has, str) else tuple(title_has)
+    kept, titles = [], []
     inside = False
     for line in words.splitlines():
         if line.startswith("#"):
-            inside = title_has in line
+            inside = any(k in line.lower() for k in keys)
+            if inside:
+                titles.append(line.lstrip("#").strip())
             continue
         if inside:
             kept.append(line)
-    return "\n".join(kept).strip()
+    return titles, "\n".join(kept).strip()
 
 
 def covered(design):
-    """設計.md「要求對到哪個函式」那一段：{號碼: [函式名, …]}；沒有那一段回 None。一條一行，例「3：make_label、save_label」。"""
-    if COVER not in design:
-        return None
-    rows = {}
-    inside = False
-    for line in design.splitlines():
-        if line.startswith("#"):
-            inside = COVER in line
-            continue
-        found = re.match(r"\s*-?\s*(\d+)\s*(?:（[^）]*）)?\s*[：:.、]\s*(.*)", line)   # 號碼後面可以先有一段括號的說明，例「- 1（會變的話只從一個地方出去）：match_rules」
-        if inside and found and found.group(2).strip():
-            rows[found.group(1)] = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", found.group(2))   # 只拿英文的名字來對函式；中文的說明不算名字
-    return rows
+    """設計.md「要求對到哪個函式」(Requirement Coverage) 那一段：{號碼: [函式名, …]}；沒有那一段回 None。
+    一條一行，例「3：make_label、save_label」。用 KP2a 的解析（kp_design.parse_design_md），跟 check-design 讀的一樣。"""
+    from zunft.pipeline import kp_design
+    return kp_design.parse_design_md(design, strict=False)["covered"]
 
 
 def look(folder_text):
@@ -151,10 +143,11 @@ def look(folder_text):
         out.append(msg("This folder has no spec (spec.md / 原話.md).", "這個資料夾沒有 原話.md。"))
     else:
         words = words_path.read_text(encoding="utf-8")
-        for title in ("範圍", "留下"):
-            text = section(words, title)
+        for title, keys in SCOPE_SECTIONS:
+            titles, text = section(words, keys)
             if text:
-                out.append(msg("(the spec's \"{}\" section, as written)", "（原話.md「{}」那一段，原樣）").format(title))
+                out.append(msg("(the spec's \"{}\" section, as written)".format(" / ".join(titles)),
+                               "（原話.md「{}」那一段，原樣）".format(title)))
                 out.append(text)
         rows = requirements(words)
         cover = covered(design)
@@ -163,9 +156,9 @@ def look(folder_text):
             for number, text in rows:
                 out.append("{}. {}".format(number, text))
         if cover is None:
-            out.append(msg("The design file has no \"{}\" section yet. Add it at the end of the design file: for the scope, what is kept, "
-                           "and each requirement above, one line naming the function responsible,",
-                           "設計.md 還沒有「{}」那一段。在設計.md 最後加這一段：上面的範圍、留下的東西、每一條要求，各一行寫是哪個函式在負責，").format(COVER))
+            out.append(msg("The design file has no \"## {}\" section yet. Add it at the end of the design file: for the scope, what is "
+                           "kept, and each requirement above, one line naming the function responsible,".format(COVER_EN),
+                           "設計.md 還沒有「{}」那一段。在設計.md 最後加這一段：上面的範圍、留下的東西、每一條要求，各一行寫是哪個函式在負責，".format(COVER)))
             out.append(msg("e.g. \"3: make_label, save_label\". If, while writing it, a requirement has no function responsible, "
                            "that is the piece the design is missing.",
                            "例：「3：make_label、save_label」。寫的時候發現有哪一條沒有函式在負責，就是設計漏了那一塊。"))

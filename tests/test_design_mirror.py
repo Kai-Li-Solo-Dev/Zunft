@@ -77,3 +77,39 @@ def test_mirror_in_english_has_no_chinese(tmp_path, monkeypatch):
         text = text.replace(word, "")
     assert "The functions I read (1)" in text
     assert not re.search("[\u4e00-\u9fff]", text), text
+
+
+ENGLISH_SPEC = ("# Step 1\n\n## Goal\nTurn x into z.\n\n## Scope & Boundaries\nOnly x to z.\n\n## Non-goals\nNo w.\n\n"
+                "## Requirements\n1. first y\nREQ-2: then z\n")
+
+
+def english_unit(tmp_path, design):
+    (tmp_path / "spec.md").write_text(ENGLISH_SPEC, encoding="utf-8")
+    (tmp_path / "design.md").write_text(design, encoding="utf-8")
+    return str(tmp_path)
+
+
+def test_english_headings_are_read(tmp_path, monkeypatch):
+    """A spec with English headings shows its scope, non-goals and requirements; ## Requirement Coverage is read."""
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    design = DESIGN + "\n## Requirement Coverage\n- REQ-1: make_a\n- REQ-2: make_b\n"
+    text = D.look(english_unit(tmp_path, design))
+    assert '"Scope & Boundaries" section' in text and "Only x to z." in text
+    assert '"Non-goals" section' in text and "No w." in text
+    assert "1. first y" in text and "2. then z" in text
+    assert "Every requirement names a function." in text
+
+
+def test_english_missing_coverage_names_the_english_heading(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    text = D.look(english_unit(tmp_path, DESIGN))
+    assert 'no "## Requirement Coverage" section yet' in text
+    text = D.look(english_unit(tmp_path, DESIGN + "\n## Requirement Coverage\n- REQ-1: make_a\n"))
+    assert "Requirement 2 does not say who is responsible yet." in text
+
+
+def test_chinese_spec_reads_coverage_written_in_english(tmp_path):
+    """A zh-TW spec whose design uses ## Requirement Coverage is read the same way (KP2a accepts both)."""
+    cover = "\n## Requirement Coverage\n1: make_a\n2: make_b\n"
+    text = D.look(str(folder_with(tmp_path, DESIGN + cover)))
+    assert "每一條要求都寫了" in text
