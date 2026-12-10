@@ -37,7 +37,7 @@ if (_ZUNFT_ROOT / "zunft" / "__init__.py").exists():
         sys.path.insert(0, str(_ZUNFT_ROOT))
     if str(_ZUNFT_ROOT) not in os.environ.get("PYTHONPATH", "").split(os.pathsep):
         os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(_ZUNFT_ROOT), os.environ.get("PYTHONPATH", "")) if p)
-import server  # noqa: E402
+from zunft.cli import server  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 
 EN_HELP = {

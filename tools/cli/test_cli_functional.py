@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 CLI_BIN = str(REPO_ROOT / "tools" / "cli" / "bin" / "zunft")
 
 sys.path.insert(0, str(REPO_ROOT / "tools" / "cli"))
-import server as mcp_server  # noqa: E402
+from zunft.cli import server as mcp_server  # noqa: E402
 
 
 def _clean_env(tmp_path: Path, lang: str = "en", extra: dict[str, str] | None = None) -> dict[str, str]:

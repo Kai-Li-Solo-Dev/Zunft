@@ -41,6 +41,7 @@ packages = [
     "zunft.guard",
     "zunft.board",
     "zunft.scout",
+    "zunft.cli",
     "zunft_runtime.cli",
     "zunft_runtime.cli.bin",
     "zunft_runtime.judge1",
