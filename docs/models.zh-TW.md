@@ -55,7 +55,7 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 |---|---|---|
 | **Lead / Maintainer** | 前沿長上下文模型（Gemini、Claude、GPT） | 需要長上下文理解力來審閱 `structure-map` 和操作 CLI；絕不花 token 親手寫單元程式碼。 |
 | **Architect** | 高性價比推理 API（例如 DeepSeek） | 需要乾淨的拆解能力與 JSON 測試案例設計，不需要長對話紀錄。 |
-| **Auditor（KP2b）** | 本機 Gemma 4 12B CPT-LoRA，或另一個雲端模型 | 必須冷啟動且獨立（沒有對話紀錄），不需要旗艦模型。 |
+| **Auditor（KP2b）** | 本機 Gemma 4 12B CPT-LoRA，或另一個雲端模型 | 必須冷啟動且獨立（沒有對話紀錄），不需要旗艦模型。見 [12B 原版 vs CPT 實測筆記](../benchmarks/cpt-auditor-ab/README.zh-TW.md)。 |
 | **Builder（KP3）** | 本機 Gemma 4 E4B CPT-LoRA，或 DeepSeek 備援 | 範圍很窄的單一函式盲建，不需要旗艦模型。 |
 | **系統級總審查（`[models.gate]`）** | 唯讀無狀態前沿 CLI（例如 `claude -p --tools ""`） | 在進 KP1 前跑 `zunft gate map`、收尾前跑 `zunft gate diff`；無對話紀錄、只回 `PASS / FLAG / BLOCK`（不給改寫方案），專抓架構漂移與薄殼膨脹。 |
 | **Scout / Log 濾網** | 本機 12B 或便宜快速的雲端模型 | 機械式 AST 壓縮與失敗日誌過濾（`zunft gate log`），讓 Maintainer 的上下文保持精簡。 |
