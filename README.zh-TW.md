@@ -17,7 +17,7 @@
 
 Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配為它微調過的小型本機模型：作者自己訓練的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，不是原版 Gemma。
 
-<!-- TODO: 放一段 20–30 秒的 GIF，展示 `zunft board` 帶一個單元從 KP1 走到 KP4 -->
+![一個單元從 KP1 走到 KP4，含一次真實關卡阻擋（實機錄製，僅縮短模型等待時間）](docs/demo/zunft-demo.gif)
 
 ---
 
