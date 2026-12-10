@@ -12,7 +12,7 @@
 
 - **授權：** 個人與小公司（少於 100 人且營收低於 100 萬美元）免費，可以用來做商業產品；更大的公司 299 美元一次買斷。不是開源。[詳情](#授權條款)
 - **它站在現有工具下面。** 現有程式用 `zunft scope` 鎖住，KP1–KP4 只跑承重的核心，不取代你整個流程。
-- **形狀不是免費的。** 在沒有人參與的 benchmark 那一輪，Maintainer 用了約 36 萬 token、29 分鐘，比直接叫模型寫還貴。Zunft 贏的是程式碼的形狀，不是成本。
+- **形狀不是免費的。** 建一次比直接叫模型貴（無人那輪 Maintainer 約 36 萬 token、29 分鐘；產線本身 $0.08）。我們賭的是長期：只要一直用 Zunft 維護或整個重建，程式每天都維持在人管得動的大小，不會像全自動駕駛那樣越疊越大、越來越難改。這一點還沒量過。
 - **Harness 自己還沒過關。** `zunft/` 裡仍有函式超過 CC 10；目前只有 `precheck_all` 重建過，拆成每個函式 CC ≤ 6。
 
 Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配為它微調過的小型本機模型：作者自己訓練的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，不是原版 Gemma。

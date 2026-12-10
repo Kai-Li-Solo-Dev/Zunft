@@ -12,7 +12,7 @@ You and your AI agent (the *Maintainer*) agree on *what* the product is: a `stru
 
 - **License:** free for individuals and small companies (fewer than 100 people and under US$1M revenue), including for commercial products; larger companies pay US$299 once. Not open source. [Details](#license)
 - **It sits under your existing tools.** Lock existing code with `zunft scope` and run KP1–KP4 only on the load-bearing core; it does not replace your whole workflow.
-- **The shape is not free.** In the unattended benchmark run the Maintainer used about 360k tokens and 29 minutes, more than asking a model directly. What Zunft wins is the shape of the code, not the cost.
+- **The shape is not free.** Building once costs more than asking a model directly (unattended run: Maintainer ~360k tokens, 29 min; the pipeline itself $0.08). The bet is long-term: as long as you keep maintaining or rebuilding through Zunft, the code stays at a size a person can manage, instead of growing layer on layer the way autopilot code does. That has not been measured yet.
 - **The harness has not passed its own gate yet.** `zunft/` still has functions over CC 10; so far only `precheck_all` has been rebuilt, into functions of CC ≤ 6.
 
 Works with Claude Code, Cursor, Codex, Antigravity, OpenCode or any agent that can run a CLI. Runs fully in the cloud (no GPU) or with small local models fine-tuned for it — the author's own [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA), not stock Gemma.
