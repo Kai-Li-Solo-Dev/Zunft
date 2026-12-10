@@ -10,6 +10,18 @@ You and your AI agent (the *Maintainer*) agree on *what* the product is: a `stru
 
 Works with Claude Code, Cursor, Codex, Antigravity, OpenCode or any agent that can run a CLI. Runs fully in the cloud (no GPU) or with small local models fine-tuned for it — the author's own [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA), not stock Gemma.
 
+### Start Here: Docs & Evidence Map
+
+| Looking for… | Read |
+|---|---|
+| **Why Zunft exists** (real origin story & honest complexity disclosure) | [`docs/origin-story.md`](docs/origin-story.md) |
+| **Human-in-the-loop case studies** (real dogfood timelines, human stops & costs) | [`units/scope_core/CASE_STUDY.md`](units/scope_core/CASE_STUDY.md) *(Antigravity Maintainer + Hybrid GPU; Claude Code `dogfood-precheck` comparison coming next)* |
+| **Controlled benchmarks** (including runs where Zunft lost) | [`benchmarks/`](benchmarks/) |
+| **4-Keypoint spec & per-language complexity caps** | [`docs/pipeline-spec.md`](docs/pipeline-spec.md) |
+| **Model slots** (Cloud API, subscription CLI `claude -p`, local LoRA, `[models.gate]`) | [`docs/models.md`](docs/models.md) |
+| **Full source map of `zunft/`** | [`docs/harness-map.md`](docs/harness-map.md) |
+| **Commercial license** (USD $299 one-time company-wide buyout) | [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) |
+
 <!-- TODO: add a 20–30s GIF of `zunft board` walking one unit from KP1 to KP4 -->
 
 ---
@@ -49,6 +61,14 @@ Zunft does not supply judgment. The signals above still have to be read by someo
 > **About the author:** I started learning programming in September 2026. The examples in this repo were built the way described above: by arguing over the structure map, watching the signals, and stopping the AI when it drifted, rather than by reading every line of generated code. That is one person's experience, not evidence that it works for every newcomer.
 
 In short: **a weak map produces a well-tested but weak product; a strong map — and a human who stops the agent at the right moment — produces a strong product that stays maintainable.**
+
+### Where Zunft Fits (80/20 Cooperative Mode)
+
+Zunft is designed to sit **underneath** your existing AI tools and repositories, not replace your whole workflow:
+
+- **Keep your fast 80% lane** (prototypes, UI, thin I/O shells, live ops) moving fast — lock existing codebases with **`zunft scope`** (per-worktree allow/forbid boundary, `FLAG` audit log, `BLOCK` commit rejection + desktop alert) so agents cannot silently modify neighbor files.
+- **Run KP1–KP4 on the 20% load-bearing core** (pure business logic, parsers, pricing, state machines, guards) so those units stay permanently low-complexity and replaceable.
+- **Add a system-level PR audit when needed** via **`zunft gate diff`** (supports `[models.gate]`, e.g. Claude in read-only `command` mode, to review cross-file `git diff` against `structure_map.md` and active `scope` rules).
 
 ---
 
@@ -96,7 +116,7 @@ Four rules do most of the work:
 1. **The map is the source; unit code is disposable.** `structure_map.md` and specs are what you maintain. Generated unit code is a build artifact you can delete and rebuild. *Scope:* this holds while you are building units. Zunft builds units from a map; it is not a tool for operating a live system. Once a product has real users, data migrations, compatibility promises and production bugs are not pure functions of the map, and some changes will need to be made and reviewed by hand.
 2. **Separation of powers.** Each role (Architect, Auditor, Builder) is a separate model call with a narrow context. The Auditor has no chat history. The Builder never sees the test cases it is graded on.
 3. **Fail-closed gates.** A failed keypoint (KP) stops the pipeline and sends the problem back to the role that caused it — nobody downstream patches around it.
-4. **Git guard.** `product_guard` blocks unverified edits to paths you mark as strict.
+4. **Git guard & task scope.** `product_guard` blocks unverified edits to strict paths, and `zunft scope` locks per-worktree allow/forbid boundaries when adding features to existing codebases (`FLAG` audit trail on working-tree drift or unlock; `BLOCK` + desktop notice on out-of-scope commits).
 
 Your agent acts as the **Maintainer**: it drives the `zunft` CLI and never hand-writes product code. The full pipeline is specified in [`docs/pipeline-spec.md`](docs/pipeline-spec.md).
 
@@ -129,11 +149,14 @@ export DEEPSEEK_API_KEY="sk-your-key"   # or any OpenAI-compatible endpoint
 zunft doctor                            # check your setup
 ```
 
-### Upgrading from a checkout before the package refactor (#15)
+<details>
+<summary>Upgrading from a checkout before the package refactor (#15)</summary>
 
 1. Re-install so the new `zunft` entry point is registered: `pip install -e ".[dev]"`.
 2. Re-run `zunft init-product <repo>` once per product: it repoints each product's Git hook at the new guard (`zunft doctor` flags any hook that still points at a missing file).
 3. If an MCP client runs Zunft's server by path (`tools/cli/server.py`), change it to `<your venv>/bin/python -m zunft.cli.server`.
+
+</details>
 
 Build your first unit:
 
