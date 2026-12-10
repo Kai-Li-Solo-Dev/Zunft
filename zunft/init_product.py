@@ -41,14 +41,20 @@ def _install_guard_hook(repo: Path) -> str:
         py_q = shlex.quote(sys.executable)
         guard_q = shlex.quote(str(GUARD_PY))
         script = f"#!/bin/sh\n# Zunft product_guard hook\nexec {py_q} {guard_q} hook \"$@\"\n"
+        note = "installed (.git/hooks/reference-transaction)"
         if hook_path.exists():
             existing = hook_path.read_text(encoding="utf-8", errors="ignore")
-            if "guard.py" in existing and " hook" in existing:
+            from zunft import status_io
+            old_guard = status_io.hook_guard_path(existing)
+            if old_guard is not None and old_guard.is_file() and old_guard.resolve() == GUARD_PY.resolve():
                 os.chmod(hook_path, 0o755)
-                return "installed (.git/hooks/reference-transaction)"
+                return note
+            if old_guard is not None:
+                # an older Zunft hook: its guard.py moved or is gone (#15), so point it at the current one
+                note = f"updated (.git/hooks/reference-transaction; was {old_guard})"
         hook_path.write_text(script, encoding="utf-8")
         os.chmod(hook_path, 0o755)
-        return "installed (.git/hooks/reference-transaction)"
+        return note
     except Exception as exc:
         return f"hook setup failed ({exc})"
 
