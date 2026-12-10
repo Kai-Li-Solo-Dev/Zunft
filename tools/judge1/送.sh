@@ -109,12 +109,12 @@ name=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["函式"]
 tag="j1-$name-$(date +%m%d-%H%M%S)"
 
 # 關鍵檢查點門檻：直接打 送.sh 或 harness send 也必須通過第 1、2 站關鍵檢查點，禁止繞過 compare-save 或偷塞行數限制。
-if ! python3 "$(dirname "$0")/關鍵點.py" check-send "$prompt" "$cases"; then
+if ! python3 -m zunft.pipeline.keypoints check-send "$prompt" "$cases"; then
     exit 1
 fi
 
 # 那條法：這支 py 的函式清單第一次送的時候記下來；之後 設計.md 的函式多了、少了、改名了，或要送的函式不在清單裡，都不送。
-if ! python3 "$(dirname "$0")/函式清單.py" "$(dirname "$prompt")" "$name"; then
+if ! python3 -m zunft.pipeline.function_list "$(dirname "$prompt")" "$name"; then
     exit 1
 fi
 
@@ -140,7 +140,7 @@ EOF
 
 # 這支 py 其他已經寫好、過了的函式：考的時候放在前面，prompt 接上「not in your file」那一段（已有的函式.py）。一個都沒有就照 agent 寫的送。
 send_prompt="$prompt"
-mapfile -t ready < <(python3 "$(dirname "$0")/已有的函式.py" "$(dirname "$prompt")" "$name" "$prompt")
+mapfile -t ready < <(python3 -m zunft.pipeline.passed_functions "$(dirname "$prompt")" "$name" "$prompt")
 if [ "${#ready[@]}" = 2 ]; then
     export CHAIN_FRONT="${ready[0]}"
     send_prompt="${ready[1]}"
@@ -246,7 +246,7 @@ if [ "$started" = 1 ]; then
 fi
 # 照總表：這一場不是「全過」，結束碼就不是 0（Builder 跑得完但沒過，也不能回 0）。
 passed=true
-if ! python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import 已有的函式 as H; sys.exit(0 if H.passed(sys.argv[2]) else 1)' "$(dirname "$0")" "$tag-1"; then
+if ! python3 -c 'import sys; from zunft.pipeline import passed_functions as H; sys.exit(0 if H.passed(sys.argv[1]) else 1)' "$tag-1"; then
     passed=false
     [ "$status" = 0 ] && status=1
 fi

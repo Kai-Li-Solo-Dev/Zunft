@@ -190,3 +190,17 @@ def test_every_command_has_help(command: str, tmp_path: Path) -> None:
     )
     assert res.returncode == 0, res.stderr
     assert f"Usage: zunft {command}" in res.stdout or f"Usage: {CLI_BIN.name} {command}" in res.stdout
+
+
+def test_every_zunft_subpackage_is_packaged() -> None:
+    """A new zunft/ subpackage must be listed in pyproject.toml, or an installed wheel silently lacks it."""
+    import tomllib
+
+    listed = set(tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]["packages"])
+    on_disk = {
+        ".".join(p.parent.relative_to(REPO_ROOT).parts)
+        for p in PACKAGE.rglob("__init__.py")
+        if "__pycache__" not in p.parts
+    }
+    missing = sorted(on_disk - listed)
+    assert not missing, f"Add to [tool.setuptools] packages in pyproject.toml: {missing}"

@@ -13,8 +13,8 @@ for _p in (str(HERE), str(HERE / "core")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import 關鍵點 as KP  # noqa: E402
-import 考  # noqa: E402
+from zunft.pipeline import keypoints as KP  # noqa: E402
+from zunft.pipeline import exam as 考  # noqa: E402
 from zunft.metrics import complexity as 簡單分數  # noqa: E402
 import zunft_init  # noqa: E402
 

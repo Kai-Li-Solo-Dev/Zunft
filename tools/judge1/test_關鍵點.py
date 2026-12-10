@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import 函式清單 as L   # noqa: E402
-import 關鍵點 as KP   # noqa: E402
+from zunft.pipeline import function_list as L   # noqa: E402
+from zunft.pipeline import keypoints as KP   # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -366,7 +366,7 @@ def test_product_handoff_routing(tmp_path):
 
 def test_kp2_requirement_traceability_and_audit_enforcement(tmp_path):
     """Verify KP2a requirement traceability (spec -> design -> cases) and KP2b per-REQ audit enforcement."""
-    import kp_audit_pack
+    from zunft.pipeline import kp_audit_pack
 
     (tmp_path / "結構圖.md").write_text(VALID_SMAP, encoding="utf-8")
     unit = tmp_path / "calc_u"

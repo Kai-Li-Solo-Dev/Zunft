@@ -25,10 +25,10 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import 函式清單   # noqa: E402
-import 已有的函式   # noqa: E402
+from zunft.pipeline import function_list as 函式清單   # noqa: E402
+from zunft.pipeline import passed_functions as 已有的函式   # noqa: E402
 from zunft import data_dir as 外面   # noqa: E402
-import 考   # noqa: E402
+from zunft.pipeline import exam as 考   # noqa: E402
 from zunft.metrics import complexity as 簡單分數   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
@@ -41,9 +41,9 @@ CHEAT_LINE_RE = re.compile(
 )
 
 
-from kp_prep import *  # noqa: F401,F403
-from kp_design import *  # noqa: F401,F403
-from kp_precheck import *  # noqa: F401,F403
+from zunft.pipeline.kp_prep import *  # noqa: F401,F403
+from zunft.pipeline.kp_design import *  # noqa: F401,F403
+from zunft.pipeline.kp_precheck import *  # noqa: F401,F403
 
 def check_post_drift(folder):
     """第 4 站事後對帳：比對 Code Builder 寫完的實際簡單分數 vs Architect 的 compare紀錄.json，並檢查超線。

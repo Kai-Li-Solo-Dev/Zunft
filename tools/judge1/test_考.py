@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import 考 as K   # noqa: E402
+from zunft.pipeline import exam as K   # noqa: E402
 
 
 def _bwrap_available() -> bool:

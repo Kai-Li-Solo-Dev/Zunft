@@ -26,12 +26,12 @@ for _p in (str(THIS_DIR), str(CORE_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import case_contract_check   # noqa: E402
+from zunft.pipeline import case_contract_check   # noqa: E402
 from zunft import paths as zunft_paths   # noqa: E402
-import 函式清單   # noqa: E402
-import 已有的函式   # noqa: E402
+from zunft.pipeline import function_list as 函式清單   # noqa: E402
+from zunft.pipeline import passed_functions as 已有的函式   # noqa: E402
 from zunft import data_dir as 外面   # noqa: E402
-import 考   # noqa: E402
+from zunft.pipeline import exam as 考   # noqa: E402
 from zunft.metrics import complexity as 簡單分數   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
@@ -44,8 +44,8 @@ CHEAT_LINE_RE = re.compile(
 )
 
 
-from kp_prep import *  # noqa: F401,F403
-from kp_design import *  # noqa: F401,F403
+from zunft.pipeline.kp_prep import *  # noqa: F401,F403
+from zunft.pipeline.kp_design import *  # noqa: F401,F403
 
 def _parse_prompt_sections(text):
     """檢查標準 4 段式 prompt_<fn>.txt：task / must_do / terms / # job:，回 (info_dict, errors)。"""
@@ -136,7 +136,7 @@ def precheck_all(folder):
         raise ValueError("precheck 失敗：\n- " + "\n- ".join(errors))
 
     if lang == "rust":
-        hcore = THIS_DIR / "harness_core"
+        hcore = next((p for p in (THIS_DIR / "harness_core", THIS_DIR.parents[1] / "tools" / "judge1" / "harness_core") if p.is_file()), THIS_DIR / "harness_core")   # #15：舊位置也找
         if hcore.is_file():
             done = subprocess.run([str(hcore), "precheck", str(folder)], capture_output=True, text=True)
             out = (done.stdout + done.stderr).strip()

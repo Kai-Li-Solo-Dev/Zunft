@@ -37,6 +37,7 @@ packages = [
     "zunft",
     "zunft.sandbox",
     "zunft.metrics",
+    "zunft.pipeline",
     "zunft_runtime.cli",
     "zunft_runtime.cli.bin",
     "zunft_runtime.judge1",

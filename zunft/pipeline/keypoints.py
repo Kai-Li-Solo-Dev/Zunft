@@ -6,25 +6,25 @@ THIS_DIR = Path(__file__).resolve().parent
 if str(THIS_DIR) not in sys.path:
     sys.path.insert(0, str(THIS_DIR))
 
-from kp_prep import *  # noqa: F401,F403
-from kp_prep import 外面, 函式清單, 已有的函式, 考, 簡單分數  # noqa: F401
-from kp_design import *  # noqa: F401,F403
-from kp_precheck import *  # noqa: F401,F403
-from kp_build import *  # noqa: F401,F403
+from zunft.pipeline.kp_prep import *  # noqa: F401,F403
+from zunft.pipeline.kp_prep import 外面, 函式清單, 已有的函式, 考, 簡單分數  # noqa: F401
+from zunft.pipeline.kp_design import *  # noqa: F401,F403
+from zunft.pipeline.kp_precheck import *  # noqa: F401,F403
+from zunft.pipeline.kp_build import *  # noqa: F401,F403
 
 
 def main():
     if len(sys.argv) < 3:
         sys.exit(
             "用法：\n"
-            "  python3 關鍵點.py check-prep <資料夾>\n"
-            "  python3 關鍵點.py compare-save <資料夾> <函式名> <草稿A> <草稿B>\n"
-            "  python3 關鍵點.py scaffold-prompts <資料夾>\n"
-            "  python3 關鍵點.py check-design <資料夾>\n"
-            "  python3 關鍵點.py check-send <prompt檔> <cases檔>\n"
-            "  python3 關鍵點.py check-build <資料夾>\n"
-            "  python3 關鍵點.py precheck-all <資料夾>\n"
-            "  python3 關鍵點.py post-check <資料夾>"
+            "  python3 -m zunft.pipeline.keypoints check-prep <資料夾>\n"
+            "  python3 -m zunft.pipeline.keypoints compare-save <資料夾> <函式名> <草稿A> <草稿B>\n"
+            "  python3 -m zunft.pipeline.keypoints scaffold-prompts <資料夾>\n"
+            "  python3 -m zunft.pipeline.keypoints check-design <資料夾>\n"
+            "  python3 -m zunft.pipeline.keypoints check-send <prompt檔> <cases檔>\n"
+            "  python3 -m zunft.pipeline.keypoints check-build <資料夾>\n"
+            "  python3 -m zunft.pipeline.keypoints precheck-all <資料夾>\n"
+            "  python3 -m zunft.pipeline.keypoints post-check <資料夾>"
         )
     cmd = sys.argv[1]
     try:
@@ -32,7 +32,7 @@ def main():
             print(check_prep(sys.argv[2]))
         elif cmd == "compare-save":
             if len(sys.argv) != 6:
-                sys.exit("用法：python3 關鍵點.py compare-save <資料夾> <函式名> <草稿A> <草稿B>")
+                sys.exit("用法：python3 -m zunft.pipeline.keypoints compare-save <資料夾> <函式名> <草稿A> <草稿B>")
             print(compare_save(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]))
         elif cmd == "scaffold-prompts":
             print(scaffold_prompts(sys.argv[2]))
@@ -40,7 +40,7 @@ def main():
             print(check_design(sys.argv[2]))
         elif cmd == "check-send":
             if len(sys.argv) != 4:
-                sys.exit("用法：python3 關鍵點.py check-send <prompt檔> <cases檔>")
+                sys.exit("用法：python3 -m zunft.pipeline.keypoints check-send <prompt檔> <cases檔>")
             print(check_single_send(sys.argv[2], sys.argv[3]))
         elif cmd == "check-build":
             print(check_ready_to_build(sys.argv[2]))

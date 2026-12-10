@@ -10,7 +10,7 @@
   （11/23 rl9：prompt 說系統會給、環境沒給，本機 AI 挖了六輪；「怎麼進來的」「是不是我定義的」被問了一百多次）。
 不做什麼：不改 agent 寫的 prompt 檔和假例子檔；沒過的函式不給；agent 的 prompt 裡沒提到名字的函式不給（用不到的不塞給本機 AI）。
 誰用：送.sh。
-用法：python3 已有的函式.py <py 的資料夾> <要送的函式> <prompt 檔>
+用法：python3 -m zunft.pipeline.passed_functions <py 的資料夾> <要送的函式> <prompt 檔>
 """
 import ast
 import json
@@ -142,7 +142,7 @@ def first_time(folder):
 def _unit_order_from_structure_map(folder):
     """若本層、上一層或 模式.txt 指過去有標準 結構圖.md，依第 4 段拆成的單元順序回傳 [單元名, ...]；沒有或讀不到回 []。"""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import 關鍵點
+    from zunft.pipeline import keypoints as 關鍵點
     smap = 關鍵點.find_structure_map(folder)
     if smap is None or not smap.is_file():
         return []
@@ -185,7 +185,7 @@ def engine_c_parts(folder):
     if not (folder.parent / "型別.rs").exists():
         return []
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import 考
+    from zunft.pipeline import exam as 考
     found = []
     for other in folder.parent.iterdir():
         if not other.is_dir() or other == folder or 考.language_of(other) != "c":
@@ -218,7 +218,7 @@ def everything_in_front(folder, sending, prompt_path):
     ready = ready_functions(folder, sending, prompt_path)
     in_front = ready
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import 考
+    from zunft.pipeline import exam as 考
     mine = 考.language_of(folder)
     in_front = whole_and_no_callers(part_functions(folder), [name for name, _, _ in ready], sending)
     included_code = [code for _, code, _ in in_front]
@@ -321,7 +321,7 @@ def prepare(folder, sending, prompt_path):
 
 def main():
     if len(sys.argv) != 4:
-        sys.exit("用法：python3 已有的函式.py <py 的資料夾> <要送的函式> <prompt 檔>")
+        sys.exit("用法：python3 -m zunft.pipeline.passed_functions <py 的資料夾> <要送的函式> <prompt 檔>")
     front, sent = prepare(sys.argv[1], sys.argv[2], sys.argv[3])
     if front:
         print(front)

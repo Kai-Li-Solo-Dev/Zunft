@@ -12,14 +12,14 @@
 不做什麼：不說過或不過、不擋任何東西、不改任何檔、不記函式清單（清單照舊在第一次送本機 AI 時才記）。
   不判斷設計好不好、那個函式負責得對不對；只印讀到的事實和原話的字。
 誰用：設計 py 的 agent，寫完 設計.md 以後打 harness design <這支 py 的資料夾>；改了再打一次。
-用法：python3 看設計.py <py 的資料夾>
+用法：python3 -m zunft.pipeline.design_mirror <py 的資料夾>
 """
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import 函式清單   # noqa: E402
+from zunft.pipeline import function_list as 函式清單   # noqa: E402
 
 COVER = "要求對到哪個函式"
 QUESTIONS = [
@@ -162,7 +162,7 @@ def look(folder_text):
 
 def main():
     if len(sys.argv) != 2:
-        sys.exit("用法：python3 看設計.py <py 的資料夾>")
+        sys.exit("用法：python3 -m zunft.pipeline.design_mirror <py 的資料夾>")
     print(look(sys.argv[1]))
 
 

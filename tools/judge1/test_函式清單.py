@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import 函式清單 as L   # noqa: E402
+from zunft.pipeline import function_list as L   # noqa: E402
 
 import pytest
 

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import 已有的函式 as H   # noqa: E402
+from zunft.pipeline import passed_functions as H   # noqa: E402
 
 PROMPT_A = 'task = {\n    "def": \'make_a\',\n    "gets": \'x: int\',\n    "returns": \'an int\',\n    "example": \'1 -> 2\',\n}\n\n# job: write the function in task.\n'
 

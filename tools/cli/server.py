@@ -76,7 +76,7 @@ def design_section(folder, name):
     path = zunft_paths.find_design(Path(folder))
     if not path.exists():
         return ""
-    import 關鍵點
+    from zunft.pipeline import keypoints as 關鍵點
     parsed = 關鍵點.parse_design_md(path.read_text(encoding="utf-8"), strict=False)
     for fn in parsed["functions"]:
         if fn["name"] == name:
@@ -185,8 +185,8 @@ def run_try(arguments):
         if not Path(value).exists():
             raise ValueError("找不到這個檔：{}".format(value))
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    import 已有的函式
-    import 考
+    from zunft.pipeline import passed_functions as 已有的函式
+    from zunft.pipeline import exam as 考
     name = json.loads(Path(cases).read_text(encoding="utf-8"))["函式"]
     front, ready = 已有的函式.everything_in_front(Path(cases).resolve().parent, name, prompt)   # 只讀；不寫 送出的/；跟 send 同一批
     fakes_path = Path(cases).resolve().parent / "假的.py"
@@ -229,10 +229,10 @@ def build_rust(folder_path, start):
     """Rust 的那一支：型別.rs → 每個函式最後一場全過的程式（照第一次送的順序）→ 開始跑的那一段（例 fn main() {...}）接成 <名字>.rs，
     再用 rustc -O 編成 <名字>（一個執行檔）。最後一場沒過的函式不放。交回一行事實，樣子跟 Python 那一支一樣，多一格編譯器說的話。"""
     import subprocess
-    import 已有的函式
+    from zunft.pipeline import passed_functions as 已有的函式
     from zunft import data_dir as 外面
     stages = 外面.where() / "stages"
-    import 考
+    from zunft.pipeline import exam as 考
     if (folder_path / "場.jsonl").exists():   # 一支
         parts = [考.types_text(folder_path)]
         folders = [folder_path]
@@ -310,14 +310,14 @@ def run_build(arguments):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1" / "core"))
     from zunft import data_dir as 外面
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    import 考
+    from zunft.pipeline import exam as 考
     lang = 考.language_of(folder_path)
     if lang == "rust":
         return build_rust(folder_path, start)
     if lang in ("typescript", "go"):
         import hashlib
         import time
-        import 已有的函式
+        from zunft.pipeline import passed_functions as 已有的函式
         ext, shared_name = (".ts", "types.ts") if lang == "typescript" else (".go", "types.go")
         shared_path = folder_path / shared_name
         parts = [shared_path.read_text(encoding="utf-8").rstrip()] if shared_path.is_file() else []
@@ -365,7 +365,7 @@ def run_build(arguments):
     # 自動補齊跨單元 Python import（支援 import <unit> 與 from <unit> import <fn/const>）
     import ast
     import re
-    import 已有的函式
+    from zunft.pipeline import passed_functions as 已有的函式
     body_txt = out_path.read_text(encoding="utf-8")
     auto_imports = []
     for up_dir in 已有的函式.earlier_parts(folder_path):
@@ -417,7 +417,7 @@ def run_design(arguments):
     if not isinstance(folder, str) or folder == "":
         raise ValueError("folder 要給這支 py 的資料夾（裡面有 原話.md 和 設計.md）")
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judge1"))
-    import 看設計
+    from zunft.pipeline import design_mirror as 看設計
     return 看設計.look(folder)
 
 
@@ -425,7 +425,7 @@ def _kp_mod():
     j1_dir = str(Path(__file__).resolve().parent.parent / "judge1")
     if j1_dir not in sys.path:
         sys.path.insert(0, j1_dir)
-    import 關鍵點
+    from zunft.pipeline import keypoints as 關鍵點
     return 關鍵點
 
 
@@ -493,7 +493,7 @@ def run_build_unit(arguments):
         raise ValueError("folder 要給這支單元的資料夾")
     folder = Path(folder_str).expanduser().resolve()
     kp = _kp_mod()
-    import 函式清單
+    from zunft.pipeline import function_list as 函式清單
 
     # 1. 第 2 站放行門檻（KP2a 靜態預檢 + KP2b 審查指紋鎖）
     gate_msg = kp.check_design(folder)

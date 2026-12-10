@@ -24,7 +24,7 @@ C（11/29 kai：Rust 留安全的部分，要硬體能力的小部分——寬�
   在工作箱裡用 gcc 編（-O1 -mavx2 -mfma，開 UBSan：整數爆掉、位移錯、大小寫死的陣列讀到外面會當場停）。工作箱的記憶體上限讓 AddressSanitizer 跑不起來（11/29 試過），
   所以交給函式的陣列用 JUDGE1_ARRAY／JUDGE1_ZEROS 做：陣列放在一頁的尾端、下一頁不准碰，多讀多寫一格就當場停。
   比法：整數、小數用 ==；有「差多少以內」就比差多少以內（NaN 對 NaN 算對）。
-用法：python3 考.py <程式檔> <假例子檔> [--前面=<py 檔>] [--假的=<py 檔>]      印一份 JSON：{"過了", "題數", "題": [{"名字", "對", "給了", "參數", "預期"}]}
+用法：python3 -m zunft.pipeline.exam <程式檔> <假例子檔> [--前面=<py 檔>] [--假的=<py 檔>]      印一份 JSON：{"過了", "題數", "題": [{"名字", "對", "給了", "參數", "預期"}]}
 """
 import json
 import sys
@@ -224,7 +224,7 @@ def rust_program(name, types, front, code, cases):
 def types_text(folder):
     """放在最前面的型別：引擎共用的那一份（上一層資料夾的 型別.rs，有的話）→ 引擎裡前面幾支自己的 型別.rs → 這一支自己的 型別.rs（有的話）。"""
     folder = Path(folder).resolve()
-    import 已有的函式
+    from zunft.pipeline import passed_functions as 已有的函式
     paths = [folder.parent / "型別.rs"]
     for other in 已有的函式.engine_c_parts(folder):   # 11/29：C 的支的 型別.rs（extern "C" 的宣告），不管早晚都放
         if language_of(folder) == "rust":
@@ -265,7 +265,7 @@ def crate_flags(place, names, where):
 def c_parts_source(folder_of_py):
     """引擎裡前面幾支是 C 的（11/29）：[(那一支的名字, 一個 .c 的字)]——那一支的 型別.h ＋ 它每個函式最後一場全過的程式。
     考 Rust 的函式、接成執行檔的時候，把它們各編成一個小的程式庫連進來（C 的程式不能貼進 Rust 檔）。"""
-    import 已有的函式
+    from zunft.pipeline import passed_functions as 已有的函式
     found = []
     for other in 已有的函式.engine_c_parts(folder_of_py):   # 11/29：C 的支不管早晚都連（cpu_c 比 matvec 晚開始）
         rows = 已有的函式.part_functions(other)
@@ -679,7 +679,7 @@ def check_text(cases_path, result):
 def main():
     paths = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(paths) != 2:
-        sys.exit("用法：python3 考.py <程式檔> <假例子檔> [--前面=<py 檔>] [--假的=<py 檔>]")
+        sys.exit("用法：python3 -m zunft.pipeline.exam <程式檔> <假例子檔> [--前面=<py 檔>] [--假的=<py 檔>]")
     extra = {"前面": "", "假的": ""}
     for a in sys.argv[1:]:
         for key in extra:

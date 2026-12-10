@@ -24,10 +24,10 @@ sys.path.insert(0, str(HERE / "core"))
 
 from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402
-import direct_code_pack  # noqa: E402
+from zunft.pipeline import direct_code_pack  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import data_dir as 外面  # noqa: E402
-import 考  # noqa: E402
+from zunft.pipeline import exam as 考  # noqa: E402
 
 BACKENDS = {
     "deepseek": ("http://127.0.0.1:8789/api/v1/chat/completions", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek 1017 (direct)"),

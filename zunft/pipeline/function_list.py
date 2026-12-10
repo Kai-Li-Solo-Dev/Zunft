@@ -7,7 +7,7 @@
 原意：kai 11/23——agent 的 prompt 一失敗就想把函式拆成兩個，但那是表示法錯了。擋在 agent 拆得成的那一個點（改函式清單），當成法、印出來。
 不做什麼：不看函式的定義寫得好不好；拿到、交出、要做的事、例子怎麼改都不管（那正是重新定義）。法的字只在 做一支py.md，這支從那裡讀。
 誰用：送.sh 每次送之前叫；一支 py 的報告（harness py）讀它記的清單。
-用法：python3 函式清單.py <py 的資料夾> [要送的函式]      收：結束碼 0；不收：印原因和法，結束碼 1
+用法：python3 -m zunft.pipeline.function_list <py 的資料夾> [要送的函式]      收：結束碼 0；不收：印原因和法，結束碼 1
 """
 import hashlib
 import json
@@ -49,7 +49,7 @@ def law():
 
 def records():
     """記下來的函式清單放在哪：外面的 紀錄/judge1函式清單/，不放在 agent 工作的那個 py 資料夾裡。
-    11/23：DeepSeek 做設計時把自己資料夾裡的 函式清單.json 刪掉重記（rm -f … && python3 函式清單.py …）。清單放在它手邊，法就擋不住。"""
+    11/23：DeepSeek 做設計時把自己資料夾裡的 函式清單.json 刪掉重記（rm -f … && python3 -m zunft.pipeline.function_list …）。清單放在它手邊，法就擋不住。"""
     return 外面.where() / "紀錄" / "judge1函式清單"
 
 
@@ -110,7 +110,7 @@ def check(folder, sending=None):
 
 def main():
     if len(sys.argv) not in (2, 3):
-        sys.exit("用法：python3 函式清單.py <py 的資料夾> [要送的函式]")
+        sys.exit("用法：python3 -m zunft.pipeline.function_list <py 的資料夾> [要送的函式]")
     ok, said = check(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else None)
     print(said)
     if not ok:

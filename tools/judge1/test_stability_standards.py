@@ -28,14 +28,14 @@ for _p in (str(HERE), str(HERE / "core")):
 from zunft import config as zunft_config  # noqa: E402
 BIN = Path(zunft_config.find_cli_bin())
 
-import 關鍵點 as KP  # noqa: E402
+from zunft.pipeline import keypoints as KP  # noqa: E402
 import audit_kp  # noqa: E402
-import case_contract_check  # noqa: E402
-import design_patcher  # noqa: E402
-import direct_code_pack  # noqa: E402
-import kp_audit_pack  # noqa: E402
-import kp_design  # noqa: E402
-import kp_prep  # noqa: E402
+from zunft.pipeline import case_contract_check  # noqa: E402
+from zunft.pipeline import design_patcher  # noqa: E402
+from zunft.pipeline import direct_code_pack  # noqa: E402
+from zunft.pipeline import kp_audit_pack  # noqa: E402
+from zunft.pipeline import kp_design  # noqa: E402
+from zunft.pipeline import kp_prep  # noqa: E402
 import 寫_architect_direct  # noqa: E402
 import 寫_code_direct  # noqa: E402
 
