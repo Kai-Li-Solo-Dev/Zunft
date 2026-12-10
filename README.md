@@ -8,6 +8,13 @@
 
 You and your AI agent (the *Maintainer*) agree on *what* the product is: a `structure_map.md` and short specs. Zunft then walks every unit through four fail-closed gates — design, cold audit, blind build, verified assembly. When the structure turns out to be wrong, you fix the map, throw the generated code away, and rebuild.
 
+**Four things to know first:**
+
+- **License:** free for individuals and small companies (fewer than 100 people and under US$1M revenue), including for commercial products; larger companies pay US$299 once. Not open source. [Details](#license)
+- **It sits under your existing tools.** Lock existing code with `zunft scope` and run KP1–KP4 only on the load-bearing core; it does not replace your whole workflow.
+- **The shape is not free.** In the unattended benchmark run the Maintainer used about 360k tokens and 29 minutes, more than asking a model directly. What Zunft wins is the shape of the code, not the cost.
+- **The harness has not passed its own gate yet.** `zunft/` still has functions over CC 10; so far only `precheck_all` has been rebuilt, into functions of CC ≤ 6.
+
 Works with Claude Code, Cursor, Codex, Antigravity, OpenCode or any agent that can run a CLI. Runs fully in the cloud (no GPU) or with small local models fine-tuned for it — the author's own [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA), not stock Gemma.
 
 <!-- TODO: add a 20–30s GIF of `zunft board` walking one unit from KP1 to KP4 -->
@@ -80,7 +87,7 @@ How this differs from Spec Kit, Kiro and Tessl: [`docs/comparison.md`](docs/comp
 
 **The structure is cut by the person; Zunft holds the cut.** When Zunft rebuilt its own most complex function (`precheck_all`, CC 59), the AI Maintainer's first move was to split it and lock the old behaviour in as done. The human stopped it and asked what the function was really for, until the answer changed from "this function is too long" to "language knowledge does not belong in the harness". No gate asked that question. Once the cut was made, the gates held it: the cold audit found three problems in the specs (one an old bug the old behaviour would have locked in), the simplicity gate refused versions that passed their tests but were too complex, and the core came out at CC ≤ 6 (`precheck_all` itself: 59 → 4). Full record: [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md).
 
-**The pipeline alone**, with no human in the loop, keeps code small: on an app-sized benchmark it scored 152–154 of 154 hard checks (plain agents: 153–154) with roughly a quarter to a third of their code and no function over CC 10. That measures the gates, not the part Zunft is for. Tables, including runs where Zunft lost: [`benchmarks/`](benchmarks/).
+**The pipeline alone**, with no human in the loop, keeps code small: on an app-sized benchmark it scored 152–154 of 154 hard checks (plain agents: 153–154) with roughly a quarter to a third of their code and no function over CC 10, at a higher cost (its Maintainer used ~360k tokens and 29 min; the plain agents 108k–140k and 6–8 min). That measures the gates, not the part Zunft is for. Tables, including runs where Zunft lost: [`benchmarks/`](benchmarks/).
 
 **Not shown yet:** that other people get the same results, that it is faster than working by hand, or that rebuilding from the map keeps a product maintainable over many changes.
 

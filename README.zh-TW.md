@@ -8,6 +8,13 @@
 
 你和你的 AI 代理（*Maintainer*）先講定產品「是什麼」：一份 `structure_map.md` 和幾份簡短的 spec。接著 Zunft 讓每個單元依序通過四道失敗即停（Fail-Closed）的關卡：設計、冷審核、盲建、驗證組裝。如果發現結構錯了，就修改結構圖，把生成的程式碼丟掉，重新建一次。
 
+**先知道這四件事：**
+
+- **授權：** 個人與小公司（少於 100 人且營收低於 100 萬美元）免費，可以用來做商業產品；更大的公司 299 美元一次買斷。不是開源。[詳情](#授權條款)
+- **它站在現有工具下面。** 現有程式用 `zunft scope` 鎖住，KP1–KP4 只跑承重的核心，不取代你整個流程。
+- **形狀不是免費的。** 在沒有人參與的 benchmark 那一輪，Maintainer 用了約 36 萬 token、29 分鐘，比直接叫模型寫還貴。Zunft 贏的是程式碼的形狀，不是成本。
+- **Harness 自己還沒過關。** `zunft/` 裡仍有函式超過 CC 10；目前只有 `precheck_all` 重建過，拆成每個函式 CC ≤ 6。
+
 Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI 的代理都能用。可以全雲端執行（不需要 GPU），也可以搭配為它微調過的小型本機模型：作者自己訓練的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，不是原版 Gemma。
 
 <!-- TODO: 放一段 20–30 秒的 GIF，展示 `zunft board` 帶一個單元從 KP1 走到 KP4 -->
@@ -75,7 +82,7 @@ flowchart LR
 
 **結構由人來切，Zunft 負責守住。**Zunft 重建它自己最複雜的函式（`precheck_all`，複雜度 59）時，AI Maintainer 的第一步是把它拆開，並把舊行為鎖成完成標準。人把它停下來，一直追問這個函式到底是做什麼的，直到答案從「這個函式太長」變成「語言知識不該放在 harness 裡」。沒有任何關卡問過這個問題。切法決定之後，關卡負責守住：冷審核在 spec 裡找到三個問題（其中一個是舊行為原本會被鎖進去的舊 bug），簡化關卡擋下測試已經通過、但太複雜的版本，最後核心全部在複雜度 6 以內（`precheck_all` 本身：59 → 4）。完整紀錄：[`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md)。
 
-**只有產線、沒有人類參與時**，它能讓程式碼保持精簡：在一個 app 等級的 benchmark 上，硬性檢查通過 152–154／154（單純代理：153–154），程式碼大約只有它們的四分之一到三分之一，而且沒有任何函式的複雜度超過 10。這測到的是關卡，不是 Zunft 真正為之而生的部分。完整表格（包括 Zunft 輸掉的場次）：[`benchmarks/`](benchmarks/README.zh-TW.md)。
+**只有產線、沒有人類參與時**，它能讓程式碼保持精簡：在一個 app 等級的 benchmark 上，硬性檢查通過 152–154／154（單純代理：153–154），程式碼大約只有它們的四分之一到三分之一，而且沒有任何函式的複雜度超過 10，但代價比較高（Maintainer 用了約 36 萬 token、29 分鐘；單純代理是 10.8–14 萬 token、6–8 分鐘）。這測到的是關卡，不是 Zunft 真正為之而生的部分。完整表格（包括 Zunft 輸掉的場次）：[`benchmarks/`](benchmarks/README.zh-TW.md)。
 
 **還沒有證明的：**別人能得到同樣的結果、比手動做更快，或從結構圖重建能讓產品在多次修改後依然好維護。
 
