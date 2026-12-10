@@ -44,7 +44,7 @@ EN_HELP = {
     "build": "KP4: Assemble and verify a unit into its final product module",
     "scout": "Scout slot: Scan codebase for a question and return concise pointers",
     "compress": "Scout slot: Produce <=3KB handoff card from AST & cross-file hotspots",
-    "gate": "Gatekeeper: Filter large test failure logs or audit git diff",
+    "gate": "Gatekeeper: Filter failure logs (log), audit structure_map.md (map), or audit git diff (diff)",
     "product-status": "Show product Git guard status and pending working-tree changes",
     "product-review": "Record real-run & structural verification for the staged product version",
     "py": "Show summary report for a unit folder (all functions & latest runs)",

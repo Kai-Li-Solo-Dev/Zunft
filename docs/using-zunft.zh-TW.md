@@ -22,7 +22,9 @@ Zunft 的定位是**墊在你現有 AI 工具與專案底下的護欄＋核心�
 
 - **保留你原本的 80% 快速通道**（原型實驗、UI、薄 I/O 外殼、既有舊系統）——用 **`zunft scope`** 在既有大系統上鎖單次任務白名單／禁碰清單（越界或拆鎖留 `FLAG` 紀錄、越界 commit 直接 `BLOCK`＋彈桌面通知），防止 AI 順手改壞鄰居檔案。
 - **把 20% 關鍵純核心送進 KP1–KP4**（計費、解析、狀態機、權限與守門規則），讓這 20% 永遠維持低複雜度、可單獨替換。
-- **需要跨檔案 PR 總審查時**，用 **`zunft gate diff`**（可接 `[models.gate]`，例如唯讀 `command` 模式的 Claude），對整份 `git diff` 對照 `structure_map.md` 與 `scope` 邊界做系統級審查。
+- **在兩個高槓桿節點加上唯讀無狀態的系統級總審查（Overall Auditor）**，透過 `[models.gate]`（例如唯讀 `command` 模式的 Claude，只回 `PASS / FLAG / BLOCK`、不給改寫方案）：
+  - **`zunft gate map <產品資料夾>`**：進 KP1 前冷審 `structure_map.md`，攔截局部切碎、偷降 baseline 或重複事實來源。
+  - **`zunft gate diff <產品資料夾>`**：收尾／開 PR 前冷審跨檔 `git diff`，對照 `structure_map.md`、`[guard]`（`strict`／`shell`）邊界與 `scope` 規則，抓薄殼膨脹與行為漂移。
 
 ## 其他工具
 
