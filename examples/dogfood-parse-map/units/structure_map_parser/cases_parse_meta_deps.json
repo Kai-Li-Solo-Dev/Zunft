@@ -1,0 +1,227 @@
+{
+ "函式": "parse_meta_deps",
+ "題": [
+  {
+   "名字": "empty meta",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": []
+  },
+  {
+   "名字": "no dep segment at all",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "lang: python"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "deps none filtered",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "lang: python | deps: none"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "full-width pipe, 依賴 key, full-width colon, mixed separators, backticks stripped",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "lang: python｜依賴：`a`、b, c"
+   ],
+   "預期": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "名字": "multiple dep segments split on full-width semicolon, case-insensitive key",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "Deps: a；deps: b"
+   ],
+   "預期": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "名字": "ASCII semicolon separator",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "lang: go;deps: x"
+   ],
+   "預期": [
+    "x"
+   ]
+  },
+  {
+   "名字": "dep segment without colon yields nothing",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps a"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "依賴 無 filtered",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "依賴：無"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "dash token filtered, others kept",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps: -, x"
+   ],
+   "預期": [
+    "x"
+   ]
+  },
+  {
+   "名字": "None and 沒有 filtered after lowercasing",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "DEPS: None, 沒有, y"
+   ],
+   "預期": [
+    "y"
+   ]
+  },
+  {
+   "名字": "all none-tokens filtered",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps: 無, 沒有, -, NONE"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "duplicates kept",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps: a, a"
+   ],
+   "預期": [
+    "a",
+    "a"
+   ]
+  },
+  {
+   "名字": "empty rhs after colon",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps:"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "only first colon splits; later colon kept in token",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps: a:b"
+   ],
+   "預期": [
+    "a:b"
+   ]
+  },
+  {
+   "名字": "whitespace-separated deps",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps: a b\tc"
+   ],
+   "預期": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "名字": "consecutive separators collapse, no empty tokens",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps: a,,b，、c"
+   ],
+   "預期": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "名字": "backtick-only token dropped as empty",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "deps: ``, `z`"
+   ],
+   "預期": [
+    "z"
+   ]
+  },
+  {
+   "名字": "key matched as substring (dependency)",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "dependency: x"
+   ],
+   "預期": [
+    "x"
+   ]
+  },
+  {
+   "名字": "non-dep segment with colon ignored, dep segment collected",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "lang: python | owner: bob | deps: core"
+   ],
+   "預期": [
+    "core"
+   ]
+  }
+ ]
+}

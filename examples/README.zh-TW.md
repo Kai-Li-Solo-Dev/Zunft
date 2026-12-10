@@ -14,5 +14,7 @@
 | [`bill-split`](../examples/bill-split/) — 分帳工具 | TS | Splitwise / Spliit |
 | [`env-lint`](../examples/env-lint/) — `.env` 檢查工具 | Go | dotenv-linter |
 | [`semver-check`](../examples/semver-check/) — caret 範圍比對 | Rust | dtolnay/semver |
+| [`dogfood-precheck`](../examples/dogfood-precheck/) — Zunft 重建 `precheck_all`（CC 59 → 4，5 單元） | Python | Exercism / pre-commit / lizard |
+| [`dogfood-parse-map`](../examples/dogfood-parse-map/) — Zunft 用兩關唯讀系統審查重建 `parse_structure_map`（CC 30 → 1） | Python | Python stdlib（`configparser`、`graphlib`） |
 
 `sub-ledger`、`log-pulse` 和 `mini-tokei` 是 benchmark 的受測對象，見 [`benchmarks/`](../benchmarks/)。支援的單元語言：Python、TypeScript、Go、Rust、C。

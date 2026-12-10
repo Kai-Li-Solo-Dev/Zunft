@@ -1,0 +1,221 @@
+{
+ "函式": "validate_unit_deps",
+ "題": [
+  {
+   "名字": "empty units list yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "design example: duplicate plus unknown, later duplicate removes cycle",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "a",
+       "q"
+      ]
+     },
+     {
+      "name": "a",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元名稱重複：「a」",
+    "結構圖.md 單元「a」依賴未知的單元「q」"
+   ]
+  },
+  {
+   "名字": "clean DAG yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "delegates to duplicate_name_errors only",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元名稱重複：「a」"
+   ]
+  },
+  {
+   "名字": "delegates to unknown_dep_errors only",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "x",
+       "b"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元「a」依賴未知的單元「x」"
+   ]
+  },
+  {
+   "名字": "delegates to cycle_errors only",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "b"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元依賴出現循環（涉及「a」）"
+   ]
+  },
+  {
+   "名字": "all three error kinds in order duplicate, unknown, cycle",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": [
+       "z"
+      ]
+     },
+     {
+      "name": "b",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元名稱重複：「b」",
+    "結構圖.md 單元「b」依賴未知的單元「z」",
+    "結構圖.md 單元依賴出現循環（涉及「a」）"
+   ]
+  },
+  {
+   "名字": "unknown before cycle ordering",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": [
+       "a",
+       "ghost"
+      ]
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元「a」依賴未知的單元「ghost」",
+    "結構圖.md 單元依賴出現循環（涉及「a」）"
+   ]
+  },
+  {
+   "名字": "multiple duplicate names reported in first-occurrence order",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "b",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元名稱重複：「b」",
+    "結構圖.md 單元名稱重複：「a」"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+task = {
+    "def": 'def parse_units_section(body)',
+    "gets": 'body: str',
+    "returns": 'list[dict]',
+    "example": r'`parse_units_section("")` → `[]`; `parse_units_section("intro\n\n1. a (deps: none): A\n2. b (deps: a): B")` → `[{"name": "a", "meta": "deps: none", "deps": [], "desc": "A"}, {"name": "b", "meta": "deps: a", "deps": ["a"], "desc": "B"}]`.',
+    "called_by": 'duplicate_name_errors',
+}
+
+must_do = [
+    {"what": r'use a comprehension: for each `line in body.split("\n")` with `line.strip()` non-empty, call `parse_unit_line(line)` and keep results that are not `None`; preserve line order; return the list.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re; import graphlib; # Unedited init-product template markers, checked in this exact order (Req 1, Req 5).; PLACEHOLDER_SMAP_MARKERS = (; "Describe a well-built peer product\'s layering",; "請填寫一個成熟同類產品的結構拆法",; ); # Required bilingual sections in this exact order (Req 3): (key, lowercase keywords, label).; REQUIRED_SECTIONS = (; ("參考", ("參考", "reference"), "1. Reference Structure / 參考的結構"),; ("現在", ("現在", "current"), "2. Current Structure / 現在的結構"),; ("合我們需要", ("合我們需要", "target", "desired"), "3. Target Structure / 合我們需要的結構"),; ("拆成的單元", ("拆成的單元", "units", "modules"), "4. Units / 拆成的單元"),; ); # Section keys that must not contain unread markers (Req 4), in this order.; UNREAD_CHECK_KEYS = ("參考", "現在"); UNREAD_MARKERS = ("沒讀", "TODO: unread"); # Unit-row pattern (Req 6). Groups: 1=name, 2=meta, 3=desc. Use with UNIT_ROW_RE.match(line.strip()).; UNIT_ROW_RE = re.compile(; r"^(?:\\d+[.、]|[-*])?\\s*`?([A-Za-z0-9_\\u4e00-\\u9fff-]+)`?\\s*[(（]([^)）]*)[)）]\\s*[:：]\\s*(.+)$"; ); # Dependency tokens meaning "no dependency" (compared against token.lower()).; NONE_DEP_TOKENS = ("無", "沒有", "none", "-"); # Exact error text when the units section has no parsable unit rows (Req 6).; EMPTY_UNITS_ERROR = "結構圖.md / structure_map.md「拆成的單元 / Units」沒有讀到任何標準單元列（格式：`1. <unit> (lang: python | deps: none): responsibility`）". Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def parse_unit_line(line)',
+}
+
+# not in your file; the system gives these when your code runs (do not write them; use them by these names):
+#   parse_unit_line(line): gets line: str; returns dict | None
+#     e.g. `parse_unit_line("")` → `None`; `parse_unit_line("just prose")` → `None`; `parse_unit_line("1. `parser` (lang: python | deps: none): parse things")` → `{"name": "parser", "meta": "lang: python | deps: none", "deps": [], "desc": "parse things"}`; `parse_unit_line("- cli（lang: python；依賴：parser）：入口")` → `{"name": "cli", "meta": "lang: python；依賴：parser", "deps": ["parser"], "desc": "入口"}`; `parse_unit_line("2、核心 (deps: a, b): core")` → `{"name": "核心", "meta": "deps: a, b", "deps": ["a", "b"], "desc": "core"}`; `parse_unit_line("x (lang: py):")` → `None`.
+
+# job: write the Python function in task. Do each item in must_do.

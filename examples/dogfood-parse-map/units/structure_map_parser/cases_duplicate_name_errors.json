@@ -1,0 +1,197 @@
+{
+ "函式": "duplicate_name_errors",
+ "題": [
+  {
+   "名字": "empty unit list yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    []
+   ],
+   "預期": []
+  },
+  {
+   "名字": "name repeated three times reported once",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元名稱重複：「a」"
+   ]
+  },
+  {
+   "名字": "all unique names yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": [
+       "a"
+      ]
+     },
+     {
+      "name": "c",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "single unit yields no errors",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "solo",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "multiple duplicated names reported in first-occurrence order",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "b",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元名稱重複：「b」",
+    "結構圖.md 單元名稱重複：「a」"
+   ]
+  },
+  {
+   "名字": "name comparison is case-sensitive",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "CJK duplicate name with full unit dicts",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "核心",
+      "meta": "deps: none",
+      "deps": [],
+      "desc": "x"
+     },
+     {
+      "name": "核心",
+      "meta": "lang: python",
+      "deps": [],
+      "desc": "y"
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元名稱重複：「核心」"
+   ]
+  },
+  {
+   "名字": "three duplicated names interleaved keep first-occurrence order",
+   "reqs": [
+    7
+   ],
+   "參數": [
+    [
+     {
+      "name": "c",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "a",
+      "deps": []
+     },
+     {
+      "name": "c",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": []
+     },
+     {
+      "name": "b",
+      "deps": []
+     }
+    ]
+   ],
+   "預期": [
+    "結構圖.md 單元名稱重複：「c」",
+    "結構圖.md 單元名稱重複：「a」",
+    "結構圖.md 單元名稱重複：「b」"
+   ]
+  }
+ ]
+}

@@ -14,6 +14,8 @@ Every function in each `core/` was written by the blind Builder with zero hand e
 | [`bill-split`](../examples/bill-split/) — group expense splitter | TS | Splitwise / Spliit |
 | [`env-lint`](../examples/env-lint/) — `.env` linter | Go | dotenv-linter |
 | [`semver-check`](../examples/semver-check/) — caret range matcher | Rust | dtolnay/semver |
+| [`dogfood-precheck`](../examples/dogfood-precheck/) — Zunft rebuilding `precheck_all` (CC 59 → 4, 5 units) | Python | Exercism / pre-commit / lizard |
+| [`dogfood-parse-map`](../examples/dogfood-parse-map/) — Zunft rebuilding `parse_structure_map` (CC 30 → 1) with two-checkpoint Overall Auditor | Python | Python stdlib (`configparser`, `graphlib`) |
 
 `sub-ledger`, `log-pulse` and `mini-tokei` are benchmark subjects; see [`benchmarks/`](../benchmarks/). Supported unit languages: Python, TypeScript, Go, Rust and C.
 

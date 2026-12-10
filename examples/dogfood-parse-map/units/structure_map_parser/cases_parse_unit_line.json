@@ -1,0 +1,402 @@
+{
+ "函式": "parse_unit_line",
+ "題": [
+  {
+   "名字": "empty_string_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": null
+  },
+  {
+   "名字": "whitespace_only_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "   "
+   ],
+   "預期": null
+  },
+  {
+   "名字": "plain_prose_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "just prose"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "prose_with_paren_colon_no_marker_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "Note (x): y"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "unit_like_without_list_marker_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "x (lang: py): z"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "digit_without_dot_is_not_marker",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1 a (deps: none): A"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "missing_parenthesized_meta_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. x: desc"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "missing_colon_after_meta_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. x (deps: a) desc"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "invalid_name_char_dot_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. a.b (deps: none): A"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "nested_paren_in_meta_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. a (x (y)): A"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "empty_description_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. x (lang: py):"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "whitespace_only_description_returns_none",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. x (deps: a):    "
+   ],
+   "預期": null
+  },
+  {
+   "名字": "chinese_marker_fullwidth_parens_colon_no_space",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1、核心（語言：python｜依賴：無）：純規則"
+   ],
+   "預期": {
+    "name": "核心",
+    "meta": "語言：python｜依賴：無",
+    "deps": [],
+    "desc": "純規則"
+   }
+  },
+  {
+   "名字": "ascii_marker_no_space_after_dot",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1.parser (deps: none): p"
+   ],
+   "預期": {
+    "name": "parser",
+    "meta": "deps: none",
+    "deps": [],
+    "desc": "p"
+   }
+  },
+  {
+   "名字": "backticked_name_pipe_meta",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. `parser` (lang: python | deps: none): parse things"
+   ],
+   "預期": {
+    "name": "parser",
+    "meta": "lang: python | deps: none",
+    "deps": [],
+    "desc": "parse things"
+   }
+  },
+  {
+   "名字": "dash_marker_fullwidth_semicolon_dep_delegation",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "- cli（lang: python；依賴：parser）：入口"
+   ],
+   "預期": {
+    "name": "cli",
+    "meta": "lang: python；依賴：parser",
+    "deps": [
+     "parser"
+    ],
+    "desc": "入口"
+   }
+  },
+  {
+   "名字": "chinese_marker_with_space_multiple_deps",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "2、 核心 (deps: a, b): core"
+   ],
+   "預期": {
+    "name": "核心",
+    "meta": "deps: a, b",
+    "deps": [
+     "a",
+     "b"
+    ],
+    "desc": "core"
+   }
+  },
+  {
+   "名字": "star_marker_line_is_stripped",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "  * b (deps: a): B  "
+   ],
+   "預期": {
+    "name": "b",
+    "meta": "deps: a",
+    "deps": [
+     "a"
+    ],
+    "desc": "B"
+   }
+  },
+  {
+   "名字": "multi_digit_marker_hyphen_underscore_name",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "12. my-unit_2 (deps: core-lib): does X"
+   ],
+   "預期": {
+    "name": "my-unit_2",
+    "meta": "deps: core-lib",
+    "deps": [
+     "core-lib"
+    ],
+    "desc": "does X"
+   }
+  },
+  {
+   "名字": "empty_meta_allowed",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. a (): A"
+   ],
+   "預期": {
+    "name": "a",
+    "meta": "",
+    "deps": [],
+    "desc": "A"
+   }
+  },
+  {
+   "名字": "mixed_ascii_open_fullwidth_close_paren",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. a (deps: b）: A"
+   ],
+   "預期": {
+    "name": "a",
+    "meta": "deps: b",
+    "deps": [
+     "b"
+    ],
+    "desc": "A"
+   }
+  },
+  {
+   "名字": "description_containing_colon_kept_whole",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. a (deps: none): x: y"
+   ],
+   "預期": {
+    "name": "a",
+    "meta": "deps: none",
+    "deps": [],
+    "desc": "x: y"
+   }
+  },
+  {
+   "名字": "description_internal_spaces_preserved_outer_stripped",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. a (deps: none):   A  B  "
+   ],
+   "預期": {
+    "name": "a",
+    "meta": "deps: none",
+    "deps": [],
+    "desc": "A  B"
+   }
+  },
+  {
+   "名字": "meta_whitespace_stripped",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. a (  deps: none  ): A"
+   ],
+   "預期": {
+    "name": "a",
+    "meta": "deps: none",
+    "deps": [],
+    "desc": "A"
+   }
+  },
+  {
+   "名字": "multiple_dep_segments_case_insensitive",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. c (Deps: a；deps: b): C"
+   ],
+   "預期": {
+    "name": "c",
+    "meta": "Deps: a；deps: b",
+    "deps": [
+     "a",
+     "b"
+    ],
+    "desc": "C"
+   }
+  },
+  {
+   "名字": "backticked_dep_tokens_stripped",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. b (deps: `a`, `c`): B"
+   ],
+   "預期": {
+    "name": "b",
+    "meta": "deps: `a`, `c`",
+    "deps": [
+     "a",
+     "c"
+    ],
+    "desc": "B"
+   }
+  },
+  {
+   "名字": "dep_segment_without_colon_yields_no_deps",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. a (deps a | lang: py): A"
+   ],
+   "預期": {
+    "name": "a",
+    "meta": "deps a | lang: py",
+    "deps": [],
+    "desc": "A"
+   }
+  },
+  {
+   "名字": "none_like_dep_tokens_filtered",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "- a (DEPS: None, 沒有, -, y): A"
+   ],
+   "預期": {
+    "name": "a",
+    "meta": "DEPS: None, 沒有, -, y",
+    "deps": [
+     "y"
+    ],
+    "desc": "A"
+   }
+  },
+  {
+   "名字": "duplicate_deps_kept",
+   "reqs": [
+    6
+   ],
+   "參數": [
+    "1. z (deps: a, a): Z"
+   ],
+   "預期": {
+    "name": "z",
+    "meta": "deps: a, a",
+    "deps": [
+     "a",
+     "a"
+    ],
+    "desc": "Z"
+   }
+  }
+ ]
+}
