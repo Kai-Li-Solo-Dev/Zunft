@@ -204,3 +204,32 @@ def test_every_zunft_subpackage_is_packaged() -> None:
     }
     missing = sorted(on_disk - listed)
     assert not missing, f"Add to [tool.setuptools] packages in pyproject.toml: {missing}"
+
+
+# Modules that are scripts by design and run work at import time.
+IMPORT_SKIP = {"zunft.sandbox.box_inner"}   # reads a JSON job from stdin (run inside bwrap via `python -c`)
+
+
+def test_every_zunft_module_imports(tmp_path: Path) -> None:
+    """Catch load-time crashes (e.g. a missing `import os`): `--help` never imports most modules."""
+    modules = sorted(
+        ".".join(p.relative_to(REPO_ROOT).with_suffix("").parts).removesuffix(".__init__")
+        for p in PACKAGE.rglob("*.py")
+        if "__pycache__" not in p.parts
+    )
+    modules = [m for m in modules if m not in IMPORT_SKIP]
+    script = (
+        "import importlib, sys, traceback\n"
+        "bad = []\n"
+        "for m in sys.argv[1:]:\n"
+        "    try:\n"
+        "        importlib.import_module(m)\n"
+        "    except BaseException:\n"
+        "        bad.append(m + ': ' + traceback.format_exc().strip().splitlines()[-1])\n"
+        "print('\\n'.join(bad))\n"
+        "sys.exit(1 if bad else 0)\n"
+    )
+    env = {**_clean_env(tmp_path), "PYTHONPATH": str(REPO_ROOT)}
+    res = subprocess.run([sys.executable, "-c", script, *modules], env=env, capture_output=True, text=True,
+                         encoding="utf-8", stdin=subprocess.DEVNULL, timeout=120, cwd=tmp_path)
+    assert res.returncode == 0, "Modules that fail to import:\n" + res.stdout + res.stderr
