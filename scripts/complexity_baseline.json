@@ -36,8 +36,6 @@
   "zunft/scout/cases.py::grade_response": [21],
   "zunft/scout/compressor.py::build_product_facts": [26],
   "zunft/scout/gate.py::_load_product_rules": [11],
-  "zunft/scout/gate.py::run_gate_diff": [11],
-  "zunft/scout/gate.py::run_gate_map": [14],
   "zunft/scout/scout.py::run_scout": [12],
   "zunft/status_io.py::_scan_unit": [13]
 }

@@ -1103,7 +1103,7 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
         "name": "gate",
         "參數": ["mode", "target"],
         "一句": "系統級冷血初審（支援 [models.gate] 或本機 12B）：log 濾大失敗輸出；diff 審 git diff；map 進 KP1 前審 structure_map.md",
-        "description": "系統級 Overall Auditor / Gatekeeper：mode=log 過濾測試失敗大 log；mode=diff 依紅線、結構圖與 [guard] 邊界審 git diff；mode=map 在進 KP1 前唯讀冷審 structure_map.md（只給 PASS/FLAG/BLOCK，不給改寫方案）。",
+        "description": "系統級 Overall Auditor / Gatekeeper：mode=log 過濾測試失敗大 log；mode=diff 依紅線、結構圖與 [guard] 邊界審變更與新檔（PASS/FAIL/UNSURE）；mode=map 在進 KP1 前唯讀檢查 structure_map.md 整體合不合與有無重大問題（PASS/BLOCK，次要提醒不擋，不給改寫方案）。",
         "inputSchema": {
             "type": "object",
             "properties": {

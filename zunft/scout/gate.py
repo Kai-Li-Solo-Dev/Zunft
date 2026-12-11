@@ -16,6 +16,7 @@ from typing import Any
 from zunft import command_backend  # noqa: E402
 from zunft import config as zunft_config  # noqa: E402
 from zunft import paths as zunft_paths  # noqa: E402
+from zunft.scout import gate_core  # noqa: E402
 from zunft.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT, MAP_GATE_SYSTEM_PROMPT  # noqa: E402
 from zunft.scout.run_bench import call_chat, extract_json  # noqa: E402
 from zunft.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
@@ -103,7 +104,7 @@ def _call_gate_model(sys_prompt: str, user_prompt: str, start_dir: Path | None =
             "model": model_name,
             "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
             "temperature": 0.0,
-            "max_tokens": 1024,
+            "max_tokens": 2048,
         }
         t0 = time.time()
         req = urllib.request.Request(chat_url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
@@ -116,7 +117,7 @@ def _call_gate_model(sys_prompt: str, user_prompt: str, start_dir: Path | None =
     if not ok:
         return None, mode_or_err
     try:
-        resp = call_chat(CHAT_URL, sys_prompt, user_prompt, 0.0, 1024, 120, json_mode=True)
+        resp = call_chat(CHAT_URL, sys_prompt, user_prompt, 0.0, 2048, 120, json_mode=True)
     finally:
         _touch()
     return resp, mode_or_err
@@ -134,11 +135,7 @@ def _load_product_rules(product_dir: Path) -> str:
                 numbered = [f"- R{i}: {b.lstrip('- ').strip()}" for i, b in enumerate(bullets, start=1)]
                 sections.append("RULES:\n" + "\n".join(numbered))
     if not sections:
-        sections.append(
-            "RULES:\n"
-            "- R1 (零破壞契約): 不得移除既有防呆、熔斷、或錯誤處理邏輯。\n"
-            "- R2 (零硬寫敏感/特定環境資料): 不得在核心程式碼硬寫金鑰、個人帳號或單一店家專屬字樣。"
-        )
+        sections.append(gate_core.default_rules_block(zunft_config.get_lang(product_dir)))
     smap = zunft_paths.find_structure_map(product_dir)
     if smap.is_file():
         smap_txt = smap.read_text(encoding="utf-8", errors="ignore").strip()[:12000]
@@ -169,7 +166,7 @@ def _load_product_rules(product_dir: Path) -> str:
 
 
 def run_gate_map(target_str: str) -> str:
-    """進 KP1 前對 structure_map.md / 結構圖.md 做冷血系統架構審查（只給 PASS/FLAG/BLOCK，不給改寫方案）。"""
+    """進 KP1 前對 structure_map.md / 結構圖.md 做冷血系統架構審查（只抓重大問題，沒重大問題就 PASS）。"""
     target = Path(target_str).expanduser().resolve()
     if target.is_dir():
         smap = zunft_paths.find_structure_map(target)
@@ -186,7 +183,8 @@ def run_gate_map(target_str: str) -> str:
     if not map_text:
         return f"VERDICT: BLOCK\n- [BLOCK] B4: {smap.name} is empty"
     map_bytes = len(map_text.encode("utf-8"))
-    if map_bytes > MAX_INPUT_BYTES:
+    truncated = map_bytes > MAX_INPUT_BYTES
+    if truncated:
         map_text = map_text[:MAX_INPUT_BYTES] + f"\n[MAP TRUNCATED: total {map_bytes} bytes > {MAX_INPUT_BYTES} limit]"
 
     parts = [f"STRUCTURE MAP ({smap.name}):\n{map_text}"]
@@ -205,24 +203,25 @@ def run_gate_map(target_str: str) -> str:
         return f"VERDICT: UNSURE (gate_parse_error:{note})\n{(resp['content'] or '')[:500]}"
 
     findings: list[Any] = parsed.get("findings") if isinstance(parsed.get("findings"), list) else []
-    sevs = [str(f.get("severity", "FLAG")).upper() for f in findings if isinstance(f, dict)]
-    if "BLOCK" in sevs:
-        verdict = "BLOCK"
-    elif "FLAG" in sevs:
-        verdict = "FLAG"
-    else:
-        verdict = "PASS"
-
-    out = [f"VERDICT: {verdict}"]
-    for f in findings:
-        if not isinstance(f, dict):
-            continue
-        sev = str(f.get("severity", "FLAG")).upper()
-        rid = f.get("rule_id", "?")
-        ev = str(f.get("evidence") or "").strip()
-        out.append(f"- [{sev}] {rid}" + (f": {ev}" if ev else ""))
+    out = gate_core.format_map_verdict(findings, truncated)["lines"]
     out.append(f"[gate-map:{mode_or_err}] map {map_bytes/1024:.1f}KB" + msg(" | ", "｜") + f"{resp['elapsed_s']}s")
     return "\n".join(out)
+
+
+def _collect_diff_with_untracked(pdir: Path) -> str:
+    """Collect git diff HEAD (or git diff) plus untracked non-ignored files so new files are not silently skipped."""
+    proc = subprocess.run(["git", "-C", str(pdir), "diff", "HEAD"], capture_output=True, text=True)
+    if proc.returncode != 0:
+        proc = subprocess.run(["git", "-C", str(pdir), "diff"], capture_output=True, text=True)
+    chunks = [(proc.stdout or "").strip()]
+    untracked = subprocess.run(["git", "-C", str(pdir), "ls-files", "--others", "--exclude-standard"], capture_output=True, text=True)
+    for rel in (untracked.stdout or "").splitlines():
+        fpath = pdir / rel
+        if not fpath.is_file():
+            continue
+        body = fpath.read_text(encoding="utf-8", errors="ignore")
+        chunks.append(gate_core.format_untracked_diff(rel, body, 8000))
+    return "\n\n".join(c for c in chunks if c)
 
 
 def run_gate_diff(product_dir_str: str) -> str:
@@ -231,10 +230,7 @@ def run_gate_diff(product_dir_str: str) -> str:
     if not pdir.is_dir():
         raise ValueError(msg("Product folder not found: {}", "找不到產品資料夾：{}").format(pdir))
 
-    proc = subprocess.run(["git", "-C", str(pdir), "diff", "HEAD"], capture_output=True, text=True)
-    if proc.returncode != 0:
-        proc = subprocess.run(["git", "-C", str(pdir), "diff"], capture_output=True, text=True)
-    diff_text = (proc.stdout or "").strip()
+    diff_text = _collect_diff_with_untracked(pdir)
     if not diff_text:
         return msg("VERDICT: PASS ({}: no uncommitted changes, 0s GPU)", "VERDICT: PASS（{} 無未提交變更，0s GPU）").format(pdir.name)
 
@@ -253,23 +249,7 @@ def run_gate_diff(product_dir_str: str) -> str:
         return f"VERDICT: UNSURE (gate_parse_error:{note})\n{(resp['content'] or '')[:500]}"
 
     checks: list[Any] = parsed.get("checks") if isinstance(parsed.get("checks"), list) else []
-    results = [str(c.get("result", "UNSURE")).upper() for c in checks if isinstance(c, dict)]
-    # 確定性彙總 verdict：任一 FAIL -> FAIL；否則任一 UNSURE -> UNSURE；全 PASS 才 PASS
-    if "FAIL" in results:
-        verdict = "FAIL"
-    elif not results or "UNSURE" in results:
-        verdict = "UNSURE"
-    else:
-        verdict = "PASS"
-
-    out = [f"VERDICT: {verdict}"]
-    for c in checks:
-        if not isinstance(c, dict):
-            continue
-        rid = c.get("rule_id", "?")
-        res = c.get("result", "?")
-        ev = str(c.get("evidence") or "").strip()
-        out.append(f"- [{res}] {rid}" + (f": {ev}" if ev else ""))
+    out = gate_core.format_diff_verdict(checks)["lines"]
     out.append(f"[gate-diff:{mode_or_err}] diff {diff_bytes/1024:.1f}KB" + msg(" | ", "｜") + f"{resp['elapsed_s']}s")
     return "\n".join(out)
 
@@ -281,12 +261,13 @@ def main() -> int:
     ap.add_argument("target", help="log 模式為測試指令；diff 為產品資料夾；map 為產品資料夾或 structure_map.md")
     args = ap.parse_args()
     if args.mode == "log":
-        print(run_gate_log(args.target))
+        out = run_gate_log(args.target)
     elif args.mode == "map":
-        print(run_gate_map(args.target))
+        out = run_gate_map(args.target)
     else:
-        print(run_gate_diff(args.target))
-    return 0
+        out = run_gate_diff(args.target)
+    print(out)
+    return gate_core.verdict_exit_code(out)
 
 
 if __name__ == "__main__":

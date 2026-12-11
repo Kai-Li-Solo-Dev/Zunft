@@ -131,9 +131,10 @@ MCP_EN = {
         {"folder": "Product folder: e.g. ~/products/my-app"},
     ),
     "gate": (
-        "System-level Overall Auditor / Gatekeeper: mode=log filters a large failing test log; mode=diff reviews "
-        "git diff against the red lines, the structure map and the [guard] boundaries; mode=map reviews "
-        "structure_map.md read-only before KP1 (PASS/FLAG/BLOCK only, no rewrite proposals).",
+        "System-level Overall Auditor / Gatekeeper: mode=log filters a large failing test log; mode=diff checks "
+        "uncommitted changes (including untracked files) against red lines, the structure map and [guard] boundaries "
+        "(PASS/FAIL/UNSURE); mode=map checks structure_map.md read-only before KP1 for overall fit and major problems "
+        "(PASS/BLOCK, optional non-blocking notes, no rewrite proposals).",
         {"mode": "Mode: log, diff or map",
          "target": "Target: a test command for log, a product folder for diff, a product folder or structure_map.md for map"},
     ),

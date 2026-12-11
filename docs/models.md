@@ -88,7 +88,7 @@ If it prints `OK` cleanly with exit code 0 and does not touch disk, drop that ex
 | **Architect** | High-value reasoning API (e.g. DeepSeek) | Needs clean decomposition and JSON test-case design, not long chat history. |
 | **Auditor (KP2b)** | Local Gemma 4 12B CPT-LoRA, or a separate cloud model | Must be cold and independent (no chat history). No flagship needed. See [12B Base vs. CPT A/B note](../benchmarks/cpt-auditor-ab/README.md). |
 | **Builder (KP3)** | Local Gemma 4 E4B CPT-LoRA, or DeepSeek fallback | Narrow, single-function, blind execution. No flagship needed. |
-| **Overall Auditor (`[models.gate]`)** | Stateless read-only frontier CLI (e.g. `claude -p --tools ""`) | Runs `zunft gate map` (before KP1) and `zunft gate diff` (before PR) with no chat history; returns `PASS / FLAG / BLOCK` only (never rewrite proposals) to catch architectural drift and thin-shell bloat. |
+| **Overall Auditor (`[models.gate]`)** | Stateless read-only frontier CLI (e.g. `claude -p --tools ""`) | Runs `zunft gate map` (before KP1, `PASS / BLOCK` with optional notes) and `zunft gate diff` (before PR, `PASS / FAIL / UNSURE`) with no chat history and no rewrite proposals — checks overall fit and major problems only. |
 | **Scout / Log Gate** | Local 12B or a cheap fast cloud model | Mechanical AST compression and failure-log filtering (`zunft gate log`); keeps the Maintainer's context lean. |
 
 ## Author's Daily Setup
