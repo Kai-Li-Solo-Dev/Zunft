@@ -7,7 +7,7 @@
   "zunft/cli/server.py::run_build": [24],
   "zunft/cli/server.py::run_build_unit": [13],
   "zunft/cli/server.py::run_scope_tool": [13],
-  "zunft/doctor.py::run_doctor": [24],
+  "zunft/doctor.py::run_doctor": [19],
   "zunft/guard/guard.py::evaluate": [19],
   "zunft/guard/guard.py::main": [18],
   "zunft/guard/guard.py::verify_harness_provenance": [11],

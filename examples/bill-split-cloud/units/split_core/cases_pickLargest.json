@@ -1,0 +1,239 @@
+{
+ "函式": "pickLargest",
+ "題": [
+  {
+   "名字": "debtor tie broken by earliest name",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": -50
+     },
+     {
+      "name": "B",
+      "cents": -50
+     },
+     {
+      "name": "C",
+      "cents": 100
+     }
+    ],
+    -1
+   ],
+   "預期": {
+    "name": "A",
+    "cents": -50
+   }
+  },
+  {
+   "名字": "largest creditor picked with sign 1",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": -50
+     },
+     {
+      "name": "B",
+      "cents": -50
+     },
+     {
+      "name": "C",
+      "cents": 100
+     }
+    ],
+    1
+   ],
+   "預期": {
+    "name": "C",
+    "cents": 100
+   }
+  },
+  {
+   "name_note": "",
+   "名字": "larger debt later in list replaces earlier best",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": -10
+     },
+     {
+      "name": "B",
+      "cents": -30
+     },
+     {
+      "name": "C",
+      "cents": 40
+     }
+    ],
+    -1
+   ],
+   "預期": {
+    "name": "B",
+    "cents": -30
+   }
+  },
+  {
+   "名字": "creditor tie broken by earliest name",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": 5
+     },
+     {
+      "name": "B",
+      "cents": 5
+     },
+     {
+      "name": "C",
+      "cents": -10
+     }
+    ],
+    1
+   ],
+   "預期": {
+    "name": "A",
+    "cents": 5
+   }
+  },
+  {
+   "名字": "larger credit later in list wins",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": 5
+     },
+     {
+      "name": "B",
+      "cents": 7
+     },
+     {
+      "name": "C",
+      "cents": -12
+     }
+    ],
+    1
+   ],
+   "預期": {
+    "name": "B",
+    "cents": 7
+   }
+  },
+  {
+   "名字": "zero entry is never picked",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": 0
+     }
+    ],
+    1
+   ],
+   "預期": null
+  },
+  {
+   "名字": "empty list returns null",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [],
+    -1
+   ],
+   "預期": null
+  },
+  {
+   "名字": "only wrong-sign entries returns null for debtor",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": 10
+     },
+     {
+      "name": "B",
+      "cents": 0
+     }
+    ],
+    -1
+   ],
+   "預期": null
+  },
+  {
+   "名字": "only wrong-sign entries returns null for creditor",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": -10
+     },
+     {
+      "name": "B",
+      "cents": 0
+     }
+    ],
+    1
+   ],
+   "預期": null
+  },
+  {
+   "名字": "zeros skipped, single qualifying debtor picked",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    [
+     {
+      "name": "A",
+      "cents": 0
+     },
+     {
+      "name": "B",
+      "cents": -1
+     },
+     {
+      "name": "C",
+      "cents": 0
+     },
+     {
+      "name": "D",
+      "cents": 1
+     }
+    ],
+    -1
+   ],
+   "預期": {
+    "name": "B",
+    "cents": -1
+   }
+  }
+ ]
+}

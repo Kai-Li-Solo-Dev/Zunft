@@ -232,7 +232,7 @@ def main() -> None:
     if wanted == "scout" and len(given) >= 2:
         given = [given[0], " ".join(given[1:])]
     elif wanted == "architect":
-        given = [given[0], " ".join(given[1:])] if len(given) >= 1 else []
+        given = [given[0], shlex.join(given[1:])] if len(given) >= 1 else []   # quoted, so notes like "it's" survive
     elif wanted == "build" and len(given) == 1:
         given = [given[0], ""]
     elif wanted in OPTIONAL_ARG_CMDS:

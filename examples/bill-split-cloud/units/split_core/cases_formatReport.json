@@ -1,0 +1,122 @@
+{
+ "函式": "formatReport",
+ "題": [
+  {
+   "名字": "dry-run trip report",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "Amy": -40000,
+     "Ben": -100000,
+     "Xia": 100000,
+     "Yan": 40000
+    },
+    [
+     {
+      "from": "Ben",
+      "to": "Xia",
+      "amountCents": 100000
+     },
+     {
+      "from": "Amy",
+      "to": "Yan",
+      "amountCents": 40000
+     }
+    ]
+   ],
+   "預期": "Balances:\nAmy -400.00\nBen -1000.00\nXia +1000.00\nYan +400.00\nTransfers (2):\nBen -> Xia 1000.00\nAmy -> Yan 400.00\n"
+  },
+  {
+   "名字": "zero balance, no transfers",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "A": 0
+    },
+    []
+   ],
+   "預期": "Balances:\nA 0.00\nTransfers (0):\n"
+  },
+  {
+   "名字": "both empty",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {},
+    []
+   ],
+   "預期": "Balances:\nTransfers (0):\n"
+  },
+  {
+   "名字": "small cents padded",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "A": 5,
+     "B": -5
+    },
+    [
+     {
+      "from": "B",
+      "to": "A",
+      "amountCents": 5
+     }
+    ]
+   ],
+   "預期": "Balances:\nA +0.05\nB -0.05\nTransfers (1):\nB -> A 0.05\n"
+  },
+  {
+   "名字": "keeps object key order, no re-sort",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "B": 1,
+     "A": -1
+    },
+    [
+     {
+      "from": "A",
+      "to": "B",
+      "amountCents": 1
+     }
+    ]
+   ],
+   "預期": "Balances:\nB +0.01\nA -0.01\nTransfers (1):\nA -> B 0.01\n"
+  },
+  {
+   "名字": "transfers listed in given order",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    {
+     "A": -50,
+     "B": -50,
+     "C": 100
+    },
+    [
+     {
+      "from": "B",
+      "to": "C",
+      "amountCents": 50
+     },
+     {
+      "from": "A",
+      "to": "C",
+      "amountCents": 50
+     }
+    ]
+   ],
+   "預期": "Balances:\nA -0.50\nB -0.50\nC +1.00\nTransfers (2):\nB -> C 0.50\nA -> C 0.50\n"
+  }
+ ]
+}

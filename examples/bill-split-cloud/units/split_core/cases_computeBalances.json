@@ -1,0 +1,307 @@
+{
+ "函式": "computeBalances",
+ "題": [
+  {
+   "名字": "dry-run trip balances",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "Xia",
+      "amountCents": 120000,
+      "participants": [
+       "Amy",
+       "Ben",
+       "Xia"
+      ]
+     },
+     {
+      "payer": "Yan",
+      "amountCents": 80000,
+      "participants": [
+       "Ben",
+       "Yan"
+      ]
+     },
+     {
+      "payer": "Xia",
+      "amountCents": 20000,
+      "participants": [
+       "Ben"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "Amy": -40000,
+    "Ben": -100000,
+    "Xia": 100000,
+    "Yan": 40000
+   }
+  },
+  {
+   "名字": "remainder 1: first sorted participant owes extra cent",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "A",
+      "amountCents": 100,
+      "participants": [
+       "A",
+       "B",
+       "C"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": 66,
+    "B": -33,
+    "C": -33
+   }
+  },
+  {
+   "名字": "remainder 2: first two participants owe base+1",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "A",
+      "amountCents": 5,
+      "participants": [
+       "A",
+       "B",
+       "C"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": 3,
+    "B": -2,
+    "C": -1
+   }
+  },
+  {
+   "名字": "payer not a participant, odd split",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "Z",
+      "amountCents": 5,
+      "participants": [
+       "A",
+       "B"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": -3,
+    "B": -2,
+    "Z": 5
+   }
+  },
+  {
+   "名字": "base 0: amount smaller than participant count",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "X",
+      "amountCents": 1,
+      "participants": [
+       "A",
+       "B",
+       "C"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": -1,
+    "B": 0,
+    "C": 0,
+    "X": 1
+   }
+  },
+  {
+   "名字": "payer is sole participant -> 0",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "A",
+      "amountCents": 7,
+      "participants": [
+       "A"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": 0
+   }
+  },
+  {
+   "名字": "empty expense list -> empty object",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    []
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "people ending at 0 are still included",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "A",
+      "amountCents": 100,
+      "participants": [
+       "B"
+      ]
+     },
+     {
+      "payer": "B",
+      "amountCents": 100,
+      "participants": [
+       "A"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": 0,
+    "B": 0
+   }
+  },
+  {
+   "名字": "case-sensitive names are distinct people",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "b",
+      "amountCents": 5,
+      "participants": [
+       "B",
+       "a",
+       "b"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "B": -2,
+    "a": -2,
+    "b": 4
+   }
+  },
+  {
+   "名字": "__proto__ is an own key holding its cents",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "__proto__",
+      "amountCents": 100,
+      "participants": [
+       "A",
+       "__proto__"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": -50,
+    "__proto__": 50
+   }
+  },
+  {
+   "名字": "MAX_AMOUNT_CENTS split across 3 with remainder",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "A",
+      "amountCents": 100000000,
+      "participants": [
+       "A",
+       "B",
+       "C"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": 66666666,
+    "B": -33333333,
+    "C": -33333333
+   }
+  },
+  {
+   "名字": "multiple expenses accumulate per person",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     {
+      "payer": "A",
+      "amountCents": 10,
+      "participants": [
+       "A",
+       "B"
+      ]
+     },
+     {
+      "payer": "A",
+      "amountCents": 10,
+      "participants": [
+       "A",
+       "B"
+      ]
+     },
+     {
+      "payer": "B",
+      "amountCents": 3,
+      "participants": [
+       "A",
+       "B"
+      ]
+     }
+    ]
+   ],
+   "預期": {
+    "A": 8,
+    "B": -8
+   }
+  }
+ ]
+}

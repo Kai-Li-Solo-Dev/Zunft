@@ -122,7 +122,7 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
         f'[models.architect]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
         f'[models.auditor]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
         f'[models.builder]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
-        f'[models.scout]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n',
+        f'[models.gate]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n',
         encoding="utf-8",
     )
     monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
@@ -140,7 +140,7 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     doc = zunft_doctor.run_doctor([str(tmp_path)])
     assert doc["ok"] is True, doc
     slot_statuses = {c["name"]: c["status"] for c in doc["checks"] if c["name"].startswith("slot:")}
-    assert slot_statuses == {"slot:architect": "OK", "slot:auditor": "OK", "slot:builder": "OK", "slot:scout": "OK"}
+    assert slot_statuses == {"slot:architect": "OK", "slot:auditor": "OK", "slot:builder": "OK", "slot:gate": "OK"}
 
     # 2. Builder command slot works
     raw, _, cost = builder_direct._call_direct("deepseek", "sys", "write add_one")

@@ -1,0 +1,173 @@
+{
+ "函式": "normalizeName",
+ "題": [
+  {
+   "名字": "trims surrounding spaces",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "  Amy ",
+    "expense 0: payer"
+   ],
+   "預期": "Amy"
+  },
+  {
+   "名字": "keeps lowercase name unchanged (no case folding)",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "amy",
+    "expense 0: payer"
+   ],
+   "預期": "amy"
+  },
+  {
+   "名字": "keeps uppercase name unchanged (no case folding)",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "AMY",
+    "expense 0: payer"
+   ],
+   "預期": "AMY"
+  },
+  {
+   "名字": "trims tabs and newlines",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "\t Ben\n",
+    "expense 2: participant"
+   ],
+   "預期": "Ben"
+  },
+  {
+   "名字": "keeps inner spaces",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    " Mary Ann ",
+    "expense 0: participant"
+   ],
+   "預期": "Mary Ann"
+  },
+  {
+   "名字": "already trimmed name returned as is",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "Xia",
+    "expense 5: payer"
+   ],
+   "預期": "Xia"
+  },
+  {
+   "名字": "whitespace-only string rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "   ",
+    "expense 1: payer"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 1: payer must not be empty"
+   }
+  },
+  {
+   "名字": "empty string rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "",
+    "expense 0: participant"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: participant must not be empty"
+   }
+  },
+  {
+   "名字": "number rejected as non-string",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    42,
+    "expense 2: participant"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 2: participant must be a string"
+   }
+  },
+  {
+   "名字": "null rejected as non-string",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    null,
+    "expense 0: payer"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: payer must be a string"
+   }
+  },
+  {
+   "名字": "boolean rejected as non-string",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    true,
+    "expense 3: payer"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 3: payer must be a string"
+   }
+  },
+  {
+   "名字": "array rejected as non-string",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "Amy"
+    ],
+    "expense 0: participant"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: participant must be a string"
+   }
+  },
+  {
+   "名字": "object rejected as non-string",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "name": "Amy"
+    },
+    "expense 1: payer"
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 1: payer must be a string"
+   }
+  }
+ ]
+}

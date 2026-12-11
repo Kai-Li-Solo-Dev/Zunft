@@ -1,0 +1,18 @@
+task = {
+    "def": 'export function normalizeRecord(item: unknown, index: number): Expense',
+    "gets": 'item: unknown, index: number',
+    "returns": 'Expense',
+    "example": 'normalizeRecord({payer:" Xia ", amountCents:120000, participants:["Xia","Amy"," Ben","Amy"], note:"hotel"}, 0) → {payer:"Xia", amountCents:120000, participants:["Amy","Ben","Xia"]}; normalizeRecord({payer:"b", amountCents:5, participants:["b","B","a"]}, 0) → {payer:"b", amountCents:5, participants:["B","a","b"]}; normalizeRecord(null, 3) → throws "expense 3: must be an object"; normalizeRecord([1], 0) → throws "expense 0: must be an object"; normalizeRecord({payer:7, amountCents:1, participants:["a"]}, 1) → throws "expense 1: payer must be a string"; normalizeRecord({payer:"a", amountCents:1.5, participants:["a"]}, 0) → throws "expense 0: amountCents must be an integer in 1..100000000"; normalizeRecord({payer:"a", amountCents:0, participants:["a"]}, 0) → throws "expense 0: amountCents must be an integer in 1..100000000"; normalizeRecord({payer:"a", amountCents:100000001, participants:["a"]}, 0) → throws "expense 0: amountCents must be an integer in 1..100000000"; normalizeRecord({payer:"a", amountCents:"100", participants:["a"]}, 0) → throws "expense 0: amountCents must be an integer in 1..100000000"; normalizeRecord({payer:"a", amountCents:100, participants:[]}, 2) → throws "expense 2: participants must be a non-empty array"; normalizeRecord({payer:"a", amountCents:100}, 2) → throws "expense 2: participants must be a non-empty array"; normalizeRecord({payer:"a", amountCents:100, participants:["a", 5]}, 0) → throws "expense 0: participant must be a string"; normalizeRecord({payer:"a", amountCents:100, participants:["a"," "]}, 4) → throws "expense 4: participant must not be empty"',
+    "called_by": 'normalizeExpenses',
+}
+
+must_do = [
+    {"what": r'''`item` is one element of the raw array and may be null or any JSON value. Let `prefix = \`expense ${index}\``; if `typeof item !== 'object' || item === null || Array.isArray(item)` throw Error(`${prefix}: must be an object`); cast to `rec = item as Record<string, unknown>` and read only `rec.payer`, `rec.amountCents` and `rec.participants`, ignoring any other keys; `payer = normalizeName(rec.payer, \`${prefix}: payer\`)` (call the sibling, do not re-implement); `amount = rec.amountCents`; if `!Number.isInteger(amount) || amount < 1 || amount > MAX_AMOUNT_CENTS` throw Error(`${prefix}: amountCents must be an integer in 1..${MAX_AMOUNT_CENTS}`); if `!Array.isArray(rec.participants) || rec.participants.length === 0` throw Error(`${prefix}: participants must be a non-empty array`); `names = rec.participants.map(p => normalizeName(p, \`${prefix}: participant\`))`, which validates in array order so the first bad element throws; deduplicate and sort with `[...new Set(names)].sort()` (JavaScript default UTF-16 `.sort()`, no comparator, no localeCompare); return `{ payer, amountCents: amount, participants }` with exactly these 3 keys; check in this order: object, payer, amountCents, participants.'''},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'export function normalizeName(value: unknown, field: string): string',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

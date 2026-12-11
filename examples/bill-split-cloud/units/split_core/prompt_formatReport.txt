@@ -1,0 +1,18 @@
+task = {
+    "def": 'export function formatReport(balances: Record<string, number>, transfers: Transfer[]): string',
+    "gets": 'balances: Record<string, number>, transfers: Transfer[]',
+    "returns": 'string',
+    "example": r'formatReport({Amy:-40000, Ben:-100000, Xia:100000, Yan:40000}, [{from:"Ben", to:"Xia", amountCents:100000}, {from:"Amy", to:"Yan", amountCents:40000}]) → "Balances:\nAmy -400.00\nBen -1000.00\nXia +1000.00\nYan +400.00\nTransfers (2):\nBen -> Xia 1000.00\nAmy -> Yan 400.00\n"; formatReport({A:0}, []) → "Balances:\nA 0.00\nTransfers (0):\n"; formatReport({}, []) → "Balances:\nTransfers (0):\n"; formatReport({A:5, B:-5}, [{from:"B", to:"A", amountCents:5}]) → "Balances:\nA +0.05\nB -0.05\nTransfers (1):\nB -> A 0.05\n"',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": r'''either `balances` or `transfers` may be empty. `lines: string[] = ['Balances:']`; for each `name` of `Object.keys(balances)`, keeping the object's own key order and not re-sorting, push `\`${name} ${formatCents(balances[name], true)}\``; push `\`Transfers (${transfers.length}):\``; for each `t` of `transfers` in order, push `\`${t.from} -> ${t.to} ${formatCents(t.amountCents, false)}\``; return `lines.join('\n') + '\n'`; call the sibling `formatCents` instead of re-implementing it; there is no extra blank line and no trailing spaces.'''},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'export function formatCents(cents: number, signed: boolean): string',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

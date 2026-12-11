@@ -1,0 +1,18 @@
+task = {
+    "def": 'export function normalizeExpenses(raw: unknown): Expense[]',
+    "gets": 'raw: unknown',
+    "returns": 'Expense[]',
+    "example": 'normalizeExpenses([{payer:"Xia", amountCents:120000, participants:["Xia","Amy","Ben"]}, {payer:"Yan", amountCents:80000, participants:["Yan","Ben"]}]) → [{payer:"Xia", amountCents:120000, participants:["Amy","Ben","Xia"]}, {payer:"Yan", amountCents:80000, participants:["Ben","Yan"]}]; normalizeExpenses(null) → throws "expenses must be an array"; normalizeExpenses(undefined) → throws "expenses must be an array"; normalizeExpenses({}) → throws "expenses must be an array"; normalizeExpenses([]) → throws "expenses must contain 1..10000 items"; normalizeExpenses(an array of 10000 copies of {payer:"a", amountCents:1, participants:["a"]}) → an array of 10000 copies of {payer:"a", amountCents:1, participants:["a"]}; normalizeExpenses(an array of 10001 copies of {payer:"a", amountCents:1, participants:["a"]}) → throws "expenses must contain 1..10000 items"; normalizeExpenses([{payer:"a", amountCents:1, participants:["a"]}, 5]) → throws "expense 1: must be an object"; normalizeExpenses([{payer:" __proto__ ", amountCents:100, participants:["__proto__","A"]}]) → [{payer:"__proto__", amountCents:100, participants:["A","__proto__"]}]; normalizeExpenses([{payer:"p0", amountCents:1, participants:["p1",…,"p99"]}]) (100 distinct names) → [{payer:"p0", amountCents:1, participants:["p1",…,"p99"] in default .sort() order}]; normalizeExpenses([{payer:"p0", amountCents:1, participants:["p1",…,"p100"]}]) (101 distinct names) → throws "too many people: 101 > 100"',
+    "called_by": 'computeBalances',
+}
+
+must_do = [
+    {"what": '`raw` is the JSON.parse result and may be null, an object, or an array. If `!Array.isArray(raw)` throw Error("expenses must be an array"); if `raw.length === 0 || raw.length > MAX_EXPENSES` throw Error(`expenses must contain 1..${MAX_EXPENSES} items`), so exactly `MAX_EXPENSES` items is accepted and `MAX_EXPENSES + 1` is refused; `result = raw.map((item, i) => normalizeRecord(item, i))`, calling the sibling (do not re-implement record checks) so the first invalid record throws and the output keeps input order; then count distinct names across the whole input with one `Set<string>` (a Set, not a plain object, so a name like `__proto__` is counted like any other): for each expense of `result`, add `payer` and every participant; if `people.size > MAX_PEOPLE` throw Error(`too many people: ${people.size} > ${MAX_PEOPLE}`); return `result`; check in this order: array, length, records, people count.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'export function normalizeRecord(item: unknown, index: number): Expense',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

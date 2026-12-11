@@ -302,3 +302,25 @@ def test_functional_rules_customize_guard_enforcement_and_factory_reset(tmp_path
     d_reset = json.loads(r_reset.stdout)
     assert d_reset["profile"] == "factory" and d_reset["guarded_limit"] == 3 and d_reset["strict"] == []
     assert 'mode = "cloud"' in (prod / "zunft.toml").read_text(encoding="utf-8")
+
+
+def test_architect_notes_with_an_apostrophe_reach_the_architect(monkeypatch, tmp_path):
+    """`zunft architect <unit> --only f "the audit's note"` used to die with "No closing quotation"."""
+    import shlex
+    import subprocess as sp
+    from zunft.cli import main as cli_main, server
+
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen["cmd"] = cmd
+        return sp.CompletedProcess(cmd, 0, "ok", "")
+
+    monkeypatch.setattr(sp, "run", fake_run)
+    monkeypatch.setattr(sys, "argv", ["zunft", "architect", str(tmp_path), "--only", "f", "the audit's note"])
+    cli_main.main()
+    assert seen["cmd"][-3:] == ["--only", "f", "the audit's note"]
+    # an MCP client sends free text: an unmatched apostrophe falls back to plain words instead of failing
+    server.run_architect({"folder": str(tmp_path), "options": "--only f the audit's note"})
+    assert seen["cmd"][-5:] == ["--only", "f", "the", "audit's", "note"]
+    assert shlex.split(shlex.join(["a", "it's"])) == ["a", "it's"]

@@ -1,0 +1,685 @@
+{
+ "函式": "normalizeRecord",
+ "題": [
+  {
+   "名字": "trims, dedupes, sorts participants and drops extra keys",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": " Xia ",
+     "amountCents": 120000,
+     "participants": [
+      "Xia",
+      "Amy",
+      " Ben",
+      "Amy"
+     ],
+     "note": "hotel"
+    },
+    0
+   ],
+   "預期": {
+    "payer": "Xia",
+    "amountCents": 120000,
+    "participants": [
+     "Amy",
+     "Ben",
+     "Xia"
+    ]
+   }
+  },
+  {
+   "名字": "default UTF-16 sort puts uppercase before lowercase, case kept distinct",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "b",
+     "amountCents": 5,
+     "participants": [
+      "b",
+      "B",
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "payer": "b",
+    "amountCents": 5,
+    "participants": [
+     "B",
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "名字": "dedupe happens after trimming",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "Amy",
+     "amountCents": 10,
+     "participants": [
+      "Amy",
+      " Amy ",
+      "Amy\t"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "payer": "Amy",
+    "amountCents": 10,
+    "participants": [
+     "Amy"
+    ]
+   }
+  },
+  {
+   "名字": "payer need not be a participant",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "Zed",
+     "amountCents": 300,
+     "participants": [
+      "Amy"
+     ]
+    },
+    1
+   ],
+   "預期": {
+    "payer": "Zed",
+    "amountCents": 300,
+    "participants": [
+     "Amy"
+    ]
+   }
+  },
+  {
+   "名字": "amountCents minimum 1 accepted",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 1,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "payer": "a",
+    "amountCents": 1,
+    "participants": [
+     "a"
+    ]
+   }
+  },
+  {
+   "名字": "amountCents maximum MAX_AMOUNT_CENTS accepted",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100000000,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "payer": "a",
+    "amountCents": 100000000,
+    "participants": [
+     "a"
+    ]
+   }
+  },
+  {
+   "名字": "default sort is not numeric",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "p1",
+     "amountCents": 9,
+     "participants": [
+      "p2",
+      "p10",
+      "p1"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "payer": "p1",
+    "amountCents": 9,
+    "participants": [
+     "p1",
+     "p10",
+     "p2"
+    ]
+   }
+  },
+  {
+   "名字": "null item rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    null,
+    3
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 3: must be an object"
+   }
+  },
+  {
+   "名字": "array item rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     1
+    ],
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: must be an object"
+   }
+  },
+  {
+   "名字": "number item rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    5,
+    1
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 1: must be an object"
+   }
+  },
+  {
+   "名字": "string item rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "Amy",
+    2
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 2: must be an object"
+   }
+  },
+  {
+   "名字": "boolean item rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    true,
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: must be an object"
+   }
+  },
+  {
+   "名字": "non-string payer rejected via normalizeName",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": 7,
+     "amountCents": 1,
+     "participants": [
+      "a"
+     ]
+    },
+    1
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 1: payer must be a string"
+   }
+  },
+  {
+   "名字": "missing payer rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "amountCents": 1,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: payer must be a string"
+   }
+  },
+  {
+   "名字": "boolean payer rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": false,
+     "amountCents": 1,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: payer must be a string"
+   }
+  },
+  {
+   "名字": "blank payer rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "  ",
+     "amountCents": 1,
+     "participants": [
+      "a"
+     ]
+    },
+    2
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 2: payer must not be empty"
+   }
+  },
+  {
+   "名字": "fractional amountCents rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 1.5,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: amountCents must be an integer in 1..100000000"
+   }
+  },
+  {
+   "名字": "zero amountCents rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 0,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: amountCents must be an integer in 1..100000000"
+   }
+  },
+  {
+   "名字": "negative amountCents rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": -100,
+     "participants": [
+      "a"
+     ]
+    },
+    1
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 1: amountCents must be an integer in 1..100000000"
+   }
+  },
+  {
+   "名字": "amountCents above MAX_AMOUNT_CENTS rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100000001,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: amountCents must be an integer in 1..100000000"
+   }
+  },
+  {
+   "名字": "string amountCents rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": "100",
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: amountCents must be an integer in 1..100000000"
+   }
+  },
+  {
+   "名字": "boolean amountCents rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": true,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: amountCents must be an integer in 1..100000000"
+   }
+  },
+  {
+   "名字": "null amountCents rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": null,
+     "participants": [
+      "a"
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: amountCents must be an integer in 1..100000000"
+   }
+  },
+  {
+   "名字": "missing amountCents rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "participants": [
+      "a"
+     ]
+    },
+    3
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 3: amountCents must be an integer in 1..100000000"
+   }
+  },
+  {
+   "名字": "empty participants rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100,
+     "participants": []
+    },
+    2
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 2: participants must be a non-empty array"
+   }
+  },
+  {
+   "名字": "missing participants rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100
+    },
+    2
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 2: participants must be a non-empty array"
+   }
+  },
+  {
+   "名字": "string participants rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100,
+     "participants": "a"
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: participants must be a non-empty array"
+   }
+  },
+  {
+   "名字": "object participants rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100,
+     "participants": {
+      "0": "a"
+     }
+    },
+    1
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 1: participants must be a non-empty array"
+   }
+  },
+  {
+   "名字": "non-string participant rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100,
+     "participants": [
+      "a",
+      5
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: participant must be a string"
+   }
+  },
+  {
+   "名字": "null participant rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100,
+     "participants": [
+      null
+     ]
+    },
+    1
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 1: participant must be a string"
+   }
+  },
+  {
+   "名字": "blank participant rejected",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100,
+     "participants": [
+      "a",
+      " "
+     ]
+    },
+    4
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 4: participant must not be empty"
+   }
+  },
+  {
+   "名字": "first bad participant in array order throws",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 100,
+     "participants": [
+      "a",
+      " ",
+      5
+     ]
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: participant must not be empty"
+   }
+  },
+  {
+   "名字": "check order: payer before amountCents and participants",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": 7,
+     "amountCents": 0,
+     "participants": []
+    },
+    0
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 0: payer must be a string"
+   }
+  },
+  {
+   "名字": "check order: amountCents before participants",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "payer": "a",
+     "amountCents": 0,
+     "participants": []
+    },
+    1
+   ],
+   "預期": {
+    "丟出": "Error",
+    "訊息": "expense 1: amountCents must be an integer in 1..100000000"
+   }
+  }
+ ]
+}

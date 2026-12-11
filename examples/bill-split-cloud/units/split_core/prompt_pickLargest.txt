@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function pickLargest(entries: BalanceEntry[], sign: number): BalanceEntry | null',
+    "gets": 'entries: BalanceEntry[], sign: number',
+    "returns": 'BalanceEntry | null',
+    "example": 'pickLargest([{name:"A",cents:-50},{name:"B",cents:-50},{name:"C",cents:100}], -1) → {name:"A",cents:-50}; pickLargest([{name:"A",cents:-50},{name:"B",cents:-50},{name:"C",cents:100}], 1) → {name:"C",cents:100}; pickLargest([{name:"A",cents:-10},{name:"B",cents:-30},{name:"C",cents:40}], -1) → {name:"B",cents:-30}; pickLargest([{name:"A",cents:0}], 1) → null; pickLargest([], -1) → null',
+    "called_by": 'settleDebts',
+}
+
+must_do = [
+    {"what": '`entries` is already sorted by name with default `.sort()` and may be empty; `sign` is 1 to pick the largest creditor and -1 to pick the largest debtor. `best: BalanceEntry | null = null`; scan `entries` in order with one `for…of`: let `s = e.cents * sign`; if `s > 0 && (best === null || s > best.cents * sign)` set `best = e`; the strict `>` keeps the earliest name on ties (the name-order tie break); entries at 0 or with the wrong sign are never picked; return `best` (the same object reference, not a copy), or `null` if none qualifies.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

@@ -114,7 +114,7 @@ zunft doctor                            # 檢查環境
 | 想看什麼 | 直接點這裡 |
 |---|---|
 | **為什麼做 Zunft**（真實起源故事與誠實複雜度盤點） | [`docs/origin-story.zh-TW.md`](docs/origin-story.zh-TW.md) |
-| **人機協作實戰案例與操作手冊**（Claude Code vs. Antigravity 並排對照、真實喊停與成本） | [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md) · [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) |
+| **人機協作實戰案例與操作手冊**（Claude Code vs. Antigravity 並排對照、真實喊停與成本） | [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md) · [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) · [全雲端重建 `bill-split`](docs/case-studies/cloud-run-bill-split.zh-TW.md) |
 | **公開基準測試**（完整收錄 Zunft 輸掉的場次） | [`benchmarks/`](benchmarks/) |
 | **四關管線規格與各語言複雜度上限** | [`docs/pipeline-spec.zh-TW.md`](docs/pipeline-spec.zh-TW.md) |
 | **模型槽位設定**（雲端 API、訂閱 CLI `claude -p`、本機 LoRA、`[models.gate]`） | [`docs/models.zh-TW.md`](docs/models.zh-TW.md) |

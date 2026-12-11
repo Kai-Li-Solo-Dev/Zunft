@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function formatCents(cents: number, signed: boolean): string',
+    "gets": 'cents: number, signed: boolean',
+    "returns": 'string',
+    "example": 'formatCents(1234, true) → "+12.34"; formatCents(-1234, true) → "-12.34"; formatCents(0, true) → "0.00"; formatCents(-5, true) → "-0.05"; formatCents(100000, true) → "+1000.00"; formatCents(100000, false) → "1000.00"; formatCents(7, false) → "0.07"; formatCents(-1234, false) → "12.34"; formatCents(1000000000000, false) → "10000000000.00"',
+    "called_by": 'formatReport',
+}
+
+must_do = [
+    {"what": r'''`cents` is an integer. `abs = Math.abs(cents)`; `whole = Math.floor(abs / 100)`; `frac = String(abs % 100).padStart(2, '0')`; `body = \`${whole}.${frac}\``; if `!signed || cents === 0` return `body`; otherwise return `(cents > 0 ? '+' : '-') + body`; use integer math only, never `toFixed` and never divide cents into a float for display.'''},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

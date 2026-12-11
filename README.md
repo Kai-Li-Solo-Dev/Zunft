@@ -118,7 +118,7 @@ First unit, upgrade notes and tests: [`docs/quickstart.md`](docs/quickstart.md).
 | Looking for… | Read |
 |---|---|
 | **Why Zunft exists** (real origin story & honest complexity disclosure) | [`docs/origin-story.md`](docs/origin-story.md) |
-| **Human-in-the-loop case studies & playbook** (Claude Code vs. Antigravity side-by-side, real stops & costs) | [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md) · [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) |
+| **Human-in-the-loop case studies & playbook** (Claude Code vs. Antigravity side-by-side, real stops & costs) | [`docs/case-studies/two-maintainers.md`](docs/case-studies/two-maintainers.md) · [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) · [all-cloud `bill-split` rebuild](docs/case-studies/cloud-run-bill-split.md) |
 | **Controlled benchmarks** (including runs where Zunft lost) | [`benchmarks/`](benchmarks/) |
 | **4-Keypoint spec & per-language complexity caps** | [`docs/pipeline-spec.md`](docs/pipeline-spec.md) |
 | **Model slots** (Cloud API, subscription CLI `claude -p`, local LoRA, `[models.gate]`) | [`docs/models.md`](docs/models.md) |

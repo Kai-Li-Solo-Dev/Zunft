@@ -12,6 +12,7 @@ Every function in each `core/` was written by the blind Builder with zero hand e
 | [`local-vault`](../examples/local-vault/) — Markdown notes engine | Rust + TS | Obsidian-style vaults |
 | [`focus-log`](../examples/focus-log/) — focus timer & worklog (local models) | Python | Timewarrior |
 | [`bill-split`](../examples/bill-split/) — group expense splitter | TS | Splitwise / Spliit |
+| [`bill-split-cloud`](../examples/bill-split-cloud/) — the same, rebuilt all-cloud with a Usage map ([case study](../docs/case-studies/cloud-run-bill-split.md)) | TS | Splitwise / Spliit |
 | [`env-lint`](../examples/env-lint/) — `.env` linter | Go | dotenv-linter |
 | [`semver-check`](../examples/semver-check/) — caret range matcher | Rust | dtolnay/semver |
 | [`dogfood-precheck`](../examples/dogfood-precheck/) — Zunft rebuilding `precheck_all` (CC 59 → 4, 5 units) | Python | Exercism / pre-commit / lizard |
@@ -32,6 +33,7 @@ All examples below are everyday tools built from a clean clone of this repositor
 |---|---|---|---|---|---|---|
 | **[`focus-log/`](focus-log/)** (Developer Local Focus Timer & Markdown Worklog) | **[Timewarrior](https://github.com/GothenburgBitFactory/timewarrior)** | **Python · Hybrid Local** | Local **Gemma 4 12B CPT-LoRA** (\$0) | Local **Gemma 4 E4B CPT-LoRA** (\$0) | **5/5 functions** (`core/timeline_core.py`) | **\$0.0041** |
 | **[`bill-split/`](bill-split/)** (Group Expense Splitter & Debt Settlement) | **Splitwise / Spliit** | **TypeScript · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, Node.js `bwrap`) | **3/3 functions** (`core/split_core.ts`) | **~\$0.006** |
+| **[`bill-split-cloud/`](bill-split-cloud/)** (same product, map with §0 Usage + §3a Deliberately accepted; [case study](../docs/case-studies/cloud-run-bill-split.md)) | **Splitwise / Spliit** | **TypeScript · All-Cloud, CLI on every role** | `claude -p` (cloud container) | `claude -p` (blind, Node.js `bwrap`) | **9/9 functions** (`core/split_core.ts`) | **\$0 metered** (subscription CLI) |
 | **[`env-lint/`](env-lint/)** (`.env` Duplicate & `.env.example` Diff Linter) | **[dotenv-linter](https://github.com/dotenv-linter/dotenv-linter)** | **Go · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `go run` `bwrap`) | **3/3 functions** (`core/env_core.go`) | **~\$0.006** |
 | **[`semver-check/`](semver-check/)** (SemVer Caret Range Matcher) | **[dtolnay/semver](https://github.com/dtolnay/semver)** | **Rust · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `rustc` `bwrap`) | **3/3 functions** (`core/semver_core.rs`) | **~\$0.006** |
 
@@ -51,6 +53,7 @@ Run all 4 test suites:
 ```bash
 pytest -q examples/focus-log
 node examples/bill-split/test_bill_split.ts
+node examples/bill-split-cloud/test_bill_split_cloud.ts
 (cd examples/env-lint && go test ./...)
 rustc --edition 2021 --test examples/semver-check/main.rs -o /tmp/test_semver_check && /tmp/test_semver_check
 ```

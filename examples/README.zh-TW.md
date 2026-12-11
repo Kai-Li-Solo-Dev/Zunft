@@ -12,6 +12,7 @@
 | [`local-vault`](../examples/local-vault/) — Markdown 筆記引擎 | Rust + TS | Obsidian 式筆記庫 |
 | [`focus-log`](../examples/focus-log/) — 專注計時與工作日誌（本機模型） | Python | Timewarrior |
 | [`bill-split`](../examples/bill-split/) — 分帳工具 | TS | Splitwise / Spliit |
+| [`bill-split-cloud`](../examples/bill-split-cloud/) — 同一個工具，全雲端、用有使用情境的 map 重建（[案例研究](../docs/case-studies/cloud-run-bill-split.zh-TW.md)） | TS | Splitwise / Spliit |
 | [`env-lint`](../examples/env-lint/) — `.env` 檢查工具 | Go | dotenv-linter |
 | [`semver-check`](../examples/semver-check/) — caret 範圍比對 | Rust | dtolnay/semver |
 | [`dogfood-precheck`](../examples/dogfood-precheck/) — Zunft 重建 `precheck_all`（CC 59 → 4，5 單元） | Python | Exercism / pre-commit / lizard |

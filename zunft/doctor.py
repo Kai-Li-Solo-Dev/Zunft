@@ -34,15 +34,86 @@ def _t(lang: str, en: str, zh: str) -> str:
     return zh if lang == "zh-TW" else en
 
 
+NODE_MIN_MAJOR = 24   # Node 22 cannot strip TypeScript types under the sandbox's 2 GB memory limit (WebAssembly OOM)
+
+
+def _node_major() -> int | None:
+    """Major version of `node` on PATH, or None when it is missing or does not answer."""
+    import subprocess
+    node = shutil.which("node")
+    if node is None:
+        return None
+    try:
+        out = subprocess.run([node, "--version"], capture_output=True, text=True, timeout=10).stdout
+        return int(out.strip().lstrip("v").split(".")[0])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def _old_node() -> list[str]:
+    """['Node 24+ for TypeScript (found v22)'] when the node on PATH is too old, else []."""
+    major = _node_major()
+    return [] if major is None or major >= NODE_MIN_MAJOR else [f"Node {NODE_MIN_MAJOR}+ for TypeScript (found v{major})"]
+
+
 def _language_tools_check(lang: str) -> dict[str, str]:
     from zunft.pipeline import kp_precheck
     missing = [f"{entry['label']} ({tool})" for entry in kp_precheck.LANGUAGES.values() for tool in entry["tools"] if shutil.which(tool) is None]
+    missing += _old_node()
     if not missing:
         return _check("language_tools", "OK", _t(lang, "rustc, gcc, node, tsc, go found", "rustc、gcc、node、tsc、go 都找得到"))
     return _check(
         "language_tools", "WARN",
         _t(lang, f"Missing for units in these languages: {', '.join(missing)}", f"這些語言的單元會無法預檢與考試：{', '.join(missing)}"),
-        _t(lang, "Install only what your units use (TypeScript type checker: `npm install -g typescript`)", "只需安裝你的單元用到的（TypeScript 型別檢查器：`npm install -g typescript`）"),
+        _t(lang, f"Install only what your units use (TypeScript: Node {NODE_MIN_MAJOR}+, then `npm install -g typescript`; older Node runs out of memory under the sandbox limit)",
+           f"只需安裝你的單元用到的（TypeScript：Node {NODE_MIN_MAJOR} 以上，再 `npm install -g typescript`；舊版 Node 在沙盒記憶體限制下會不夠用）"),
+    )
+
+
+_USERNS_FIX = (
+    "Allow unprivileged user namespaces (Ubuntu 24.04+: add a bwrap AppArmor profile or set "
+    "kernel.apparmor_restrict_unprivileged_userns=0); inside a container run it with --cap-add=SYS_ADMIN, "
+    "or run Zunft on host Linux/WSL2",
+    "允許一般使用者建立 user namespace（Ubuntu 24.04+：加 bwrap 的 AppArmor profile，或設 "
+    "kernel.apparmor_restrict_unprivileged_userns=0）；在容器裡請加 --cap-add=SYS_ADMIN 啟動，"
+    "或改在主機 Linux/WSL2 上跑 Zunft",
+)
+
+
+def _bwrap_probe(bwrap_bin: str) -> str | None:
+    """Start the smallest possible sandbox. None if it ran, else the reason it did not."""
+    try:
+        probe = subprocess.run([bwrap_bin, "--ro-bind", "/", "/", "--unshare-all", "--", "/bin/true"],
+                               capture_output=True, text=True, timeout=3)
+    except Exception as exc:  # any failure to start means no sandbox
+        return str(exc)
+    if probe.returncode == 0:
+        return None
+    return (probe.stderr or probe.stdout or f"exit {probe.returncode}").strip().splitlines()[-1]
+
+
+def _sandbox_check(lang: str) -> dict[str, str]:
+    """KP2a/KP3/KP4 run every case inside bwrap and never outside it, so a bwrap that cannot start is a FAIL."""
+    if not sys.platform.startswith("linux"):
+        return _check(
+            "bwrap_sandbox", "INFO",
+            _t(lang, f"Platform {sys.platform}: bwrap sandbox is Linux-only (KP1/KP2/Board work cross-platform; KP3 sandbox requires Linux)", f"平台 {sys.platform}：bwrap 沙盒僅支援 Linux（KP1/KP2/Board 跨平台可用，KP3 沙盒需 Linux）"),
+        )
+    bwrap_bin = shutil.which("bwrap")
+    if not bwrap_bin:
+        return _check(
+            "bwrap_sandbox", "FAIL",
+            _t(lang, "bwrap (bubblewrap) not found — required for sandboxed KP2a/KP3/KP4 execution on Linux", "找不到 bwrap（bubblewrap）— Linux 執行 KP2a/KP3/KP4 沙盒測試需要此工具"),
+            _t(lang, "Install bubblewrap (e.g. `sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`)", "請安裝 bubblewrap（如 `sudo apt install bubblewrap` 或 `sudo pacman -S bubblewrap`）"),
+        )
+    reason = _bwrap_probe(bwrap_bin)
+    if reason is None:
+        return _check("bwrap_sandbox", "OK", bwrap_bin)
+    return _check(
+        "bwrap_sandbox", "FAIL",
+        _t(lang, f"{bwrap_bin} found, but it cannot start a sandbox ({reason}); KP2a/KP3/KP4 will stop",
+           f"找到 {bwrap_bin}，但開不了沙盒（{reason}）；KP2a/KP3/KP4 會停下"),
+        _t(lang, *_USERNS_FIX),
     )
 
 
@@ -95,7 +166,7 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
         checks.append(_check("data_dir", "FAIL", str(exc), _t(lang, "Create a directory and set ZUNFT_DATA_DIR or [zunft].data_dir", "請建立目錄並設定 ZUNFT_DATA_DIR 或 zunft.toml [zunft].data_dir")))
 
     # 6. Model slots
-    for slot_name in ("architect", "auditor", "builder", "scout"):
+    for slot_name in ("architect", "auditor", "builder", "gate"):   # the roles the pipeline reads; Scout runs its own local helper
         slot = zunft_config.get_slot(slot_name)
         if command_backend.is_command_slot(slot):
             try:
@@ -141,10 +212,8 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
                            "未於 zunft.toml 指定，且預設改用的本機 local_zone 12B 不在這台機器上（缺少：" + "、".join(missing) + "）"),
                         _t(lang, "Set [models.auditor]: zunft models use <preset> --slot auditor (see: zunft models)",
                            "請設定 [models.auditor]：zunft models use <預設> --slot auditor（清單：zunft models）")))
-            elif key_present and slot_name == "scout":   # only Scout still has a built-in endpoint; the pipeline roles stop without a slot
-                checks.append(_check(f"slot:{slot_name}", "OK", _t(lang, "Built-in default endpoint (API key detected)", "使用內建預設端點（已偵測到 API Key）")))
             else:
-                sev = "FAIL" if slot_name in ("architect", "builder") else "WARN"
+                sev = {"architect": "FAIL", "builder": "FAIL", "gate": "INFO"}.get(slot_name, "WARN")   # gate (Overall Auditor) is optional
                 checks.append(_check(f"slot:{slot_name}", sev, _t(lang, f"Not set: [models.{slot_name}] is missing in zunft.toml", f"未設定：zunft.toml 裡沒有 [models.{slot_name}]"), _t(lang, f"Pick a model: zunft models use <preset> --slot {slot_name} (see: zunft models)", f"請選模型：zunft models use <預設> --slot {slot_name}（清單：zunft models）")))
 
     # 7. Product repos guard hooks
@@ -160,36 +229,7 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
     checks.append(_language_tools_check(lang))
 
     # 8. Sandbox (bwrap, Linux only)
-    if sys.platform.startswith("linux"):
-        bwrap_bin = shutil.which("bwrap")
-        if bwrap_bin:
-            try:
-                probe = subprocess.run(
-                    [bwrap_bin, "--ro-bind", "/", "/", "--unshare-all", "--", "/bin/true"],
-                    capture_output=True, text=True, timeout=3,
-                )
-                if probe.returncode == 0:
-                    checks.append(_check("bwrap_sandbox", "OK", bwrap_bin))
-                else:
-                    err_line = (probe.stderr or probe.stdout or f"exit {probe.returncode}").strip().splitlines()[-1]
-                    checks.append(_check(
-                        "bwrap_sandbox", "WARN",
-                        _t(lang, f"{bwrap_bin} found, but user namespaces are blocked ({err_line})", f"找到 {bwrap_bin}，但 user namespace 被系統阻擋（{err_line}）"),
-                        _t(lang, "On Ubuntu 24.04+ allow unprivileged userns or add a bwrap AppArmor profile; inside containers run with --cap-add=SYS_ADMIN or on host Linux/WSL2", "Ubuntu 24.04+ 請允許 bwrap AppArmor profile；容器內請在主機 Linux/WSL2 執行"),
-                    ))
-            except Exception as exc:
-                checks.append(_check("bwrap_sandbox", "WARN", f"{bwrap_bin} probe failed: {exc}"))
-        else:
-            checks.append(_check(
-                "bwrap_sandbox", "FAIL",
-                _t(lang, "bwrap (bubblewrap) not found — required for sandboxed KP2a/KP3/KP4 execution on Linux", "找不到 bwrap（bubblewrap）— Linux 執行 KP2a/KP3/KP4 沙盒測試需要此工具"),
-                _t(lang, "Install bubblewrap (e.g. `sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`)", "請安裝 bubblewrap（如 `sudo apt install bubblewrap` 或 `sudo pacman -S bubblewrap`）"),
-            ))
-    else:
-        checks.append(_check(
-            "bwrap_sandbox", "INFO",
-            _t(lang, f"Platform {sys.platform}: bwrap sandbox is Linux-only (KP1/KP2/Board work cross-platform; KP3 sandbox requires Linux)", f"平台 {sys.platform}：bwrap 沙盒僅支援 Linux（KP1/KP2/Board 跨平台可用，KP3 沙盒需 Linux）"),
-        ))
+    checks.append(_sandbox_check(lang))
 
     # 9. Optional local acceleration (GPU)
     gpu_info = _t(lang, "No NVIDIA GPU detected (not required in cloud mode)", "無 NVIDIA GPU（全雲端模式不受影響）")

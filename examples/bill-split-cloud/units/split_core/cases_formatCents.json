@@ -1,0 +1,137 @@
+{
+ "函式": "formatCents",
+ "題": [
+  {
+   "名字": "positive signed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    1234,
+    true
+   ],
+   "預期": "+12.34"
+  },
+  {
+   "名字": "negative signed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    -1234,
+    true
+   ],
+   "預期": "-12.34"
+  },
+  {
+   "名字": "zero signed has no sign",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    0,
+    true
+   ],
+   "預期": "0.00"
+  },
+  {
+   "名字": "zero unsigned",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    0,
+    false
+   ],
+   "預期": "0.00"
+  },
+  {
+   "名字": "small negative pads cents",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    -5,
+    true
+   ],
+   "預期": "-0.05"
+  },
+  {
+   "名字": "whole amount signed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    100000,
+    true
+   ],
+   "預期": "+1000.00"
+  },
+  {
+   "名字": "whole amount unsigned",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    100000,
+    false
+   ],
+   "預期": "1000.00"
+  },
+  {
+   "名字": "single-digit cents unsigned",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    7,
+    false
+   ],
+   "預期": "0.07"
+  },
+  {
+   "名字": "negative unsigned drops sign",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    -1234,
+    false
+   ],
+   "預期": "12.34"
+  },
+  {
+   "名字": "MAX_BALANCE_CENTS unsigned",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    1000000000000,
+    false
+   ],
+   "預期": "10000000000.00"
+  },
+  {
+   "名字": "one cent signed",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    1,
+    true
+   ],
+   "預期": "+0.01"
+  },
+  {
+   "名字": "two-digit cents no padding",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    99,
+    false
+   ],
+   "預期": "0.99"
+  }
+ ]
+}
