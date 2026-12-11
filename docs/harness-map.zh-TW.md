@@ -78,6 +78,7 @@ zunft (cli/main.py) ─► cli/server.py ─┬─ check-prep   ─► pipeline/
 | `harness_status.py` | `harness_status.py` | 純邏輯：單元階段、錯誤歸屬、焦點單元 | `status_io.py` | support |
 | `status_io.py` | `status_io.py` | 讀產品與單元檔案，交給 `harness_status.py` | `cli/server.py`、`board/server.py`、`doctor.py` | support |
 | `doctor.py` | `zunft_doctor.py` | `zunft doctor` | `cli/server.py` | support |
+| `models.py` |（新）| `zunft models`：看各角色用哪個模型，用預設切換 `[models.*]` | `cli/server.py` | support |
 | `init_product.py` | `zunft_init.py` | `zunft init-product` / `init-unit` | `cli/server.py` | support |
 | `rules.py` | `zunft_rules.py` | `zunft rules`：`zunft.toml` 裡的 `[guard]` 各層 | `cli/server.py` | support |
 

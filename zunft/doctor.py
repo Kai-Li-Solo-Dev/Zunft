@@ -127,7 +127,7 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
                 checks.append(_check(f"slot:{slot_name}", "OK", f"{slot.get('model') or '(default)'} @ {url}"))
             else:
                 key_var = slot.get("api_key_env") or "DEEPSEEK_API_KEY"
-                checks.append(_check(f"slot:{slot_name}", "WARN", _t(lang, f"{url} missing API key", f"{url} 未偵測到 API Key"), _t(lang, f"Set {key_var}", f"請設定 {key_var}")))
+                checks.append(_check(f"slot:{slot_name}", "WARN", _t(lang, f"{url} missing API key", f"{url} 未偵測到 API Key"), _t(lang, f"Set {key_var}, or switch models: zunft models", f"請設定 {key_var}，或換模型：zunft models")))
         else:
             if slot_name == "auditor" and slot_mode != "cloud" and mode == "hybrid":
                 from zunft.pipeline import gemma12b_zone
@@ -139,13 +139,13 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
                         f"slot:{slot_name}", "WARN",
                         _t(lang, "Not set in zunft.toml, and the local_zone 12B it would fall back to is not installed here (missing: " + ", ".join(missing) + ")",
                            "未於 zunft.toml 指定，且預設改用的本機 local_zone 12B 不在這台機器上（缺少：" + "、".join(missing) + "）"),
-                        _t(lang, "Set [models.auditor] in zunft.toml (mode = \"cloud\" + url + model, or mode = \"command\")",
-                           "請在 zunft.toml 設定 [models.auditor]（mode = \"cloud\" + url + model，或 mode = \"command\"）")))
-            elif key_present:
+                        _t(lang, "Set [models.auditor]: zunft models use <preset> --slot auditor (see: zunft models)",
+                           "請設定 [models.auditor]：zunft models use <預設> --slot auditor（清單：zunft models）")))
+            elif key_present and slot_name == "scout":   # only Scout still has a built-in endpoint; the pipeline roles stop without a slot
                 checks.append(_check(f"slot:{slot_name}", "OK", _t(lang, "Built-in default endpoint (API key detected)", "使用內建預設端點（已偵測到 API Key）")))
             else:
                 sev = "FAIL" if slot_name in ("architect", "builder") else "WARN"
-                checks.append(_check(f"slot:{slot_name}", sev, _t(lang, "No endpoint configured and no API key detected", "未設定端點且未偵測到 API Key"), _t(lang, "Set DEEPSEEK_API_KEY or configure zunft.toml", "請設定 DEEPSEEK_API_KEY 或建立 zunft.toml")))
+                checks.append(_check(f"slot:{slot_name}", sev, _t(lang, f"Not set: [models.{slot_name}] is missing in zunft.toml", f"未設定：zunft.toml 裡沒有 [models.{slot_name}]"), _t(lang, f"Pick a model: zunft models use <preset> --slot {slot_name} (see: zunft models)", f"請選模型：zunft models use <預設> --slot {slot_name}（清單：zunft models）")))
 
     # 7. Product repos guard hooks
     repos = status_io.discover_repos(paths)

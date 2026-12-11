@@ -1,7 +1,8 @@
 """寫_architect_direct.py：零工具迴圈的 Prompt-to-Prompt Architect（系統打包 → 2 次直接呼叫 → 系統驗 KP2）。
 
 使用 `===FILE: <檔名>===` 分段輸出（避免多行 Rust/Python 程式碼塞進 JSON 造成跳脫字元錯誤）。
-支援後端（JUDGE1_ARCH_BACKEND）：deepseek（預設）、gemma4。其他 OpenAI 相容端點或訂閱制 CLI：在 zunft.toml 的 architect slot 設定。
+模型來自 zunft.toml 的 [models.architect]（`zunft models use <預設>`；OpenAI 相容端點或訂閱制 CLI）；沒設定就報錯停下。
+作者本機的內建後端只在明確設 JUDGE1_ARCH_BACKEND=deepseek / gemma4 時使用。
 """
 from __future__ import annotations
 
@@ -45,7 +46,8 @@ def _backend_cfg() -> tuple[str, str, str, str]:
             key = zunft_config.resolve_api_key(slot, "architect") or "none"
             label = str(slot.get("label") or f"{model} (zunft.toml)")
             return url, model, key, label
-    name = explicit or "deepseek"
+        raise ValueError(zunft_config.no_model_set("architect"))   # built-in backends only on explicit JUDGE1_ARCH_BACKEND
+    name = explicit
     if name not in BACKENDS:
         raise ValueError(msg("Unsupported backend: {} (choose from: {})", "不支援的後端：{}（可選：{}）").format(name, ", ".join(BACKENDS)))
     url, model, label = BACKENDS[name]

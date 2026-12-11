@@ -3,6 +3,7 @@
 # Standard Mode (Full Cloud, 0 GPU):
 #   Fill in your OpenAI-compatible endpoints & set DEEPSEEK_API_KEY (or OPENAI_API_KEY).
 #   Run `zunft doctor` to verify all slots before starting.
+#   Easiest: don't edit [models.*] by hand, run `zunft models use <preset>` (list: `zunft models`).
 
 [zunft]
 lang = "en"                     # "en" (English) or "zh-TW" (繁體中文)

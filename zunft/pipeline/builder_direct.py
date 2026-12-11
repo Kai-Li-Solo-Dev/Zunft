@@ -2,7 +2,8 @@
 
 用法：python3 -m zunft.pipeline.builder_direct <標籤> <prompt 檔> <假例子檔> [已有的函式的檔]
 環境變數：
-  JUDGE1_DIRECT_BACKEND：deepseek（預設）、gemma4、gemma4-e4b、gemma4-base
+  模型：zunft.toml 的 [models.builder]（`zunft models use <預設>`）；沒設定就報錯停下。
+  JUDGE1_DIRECT_BACKEND（明確指定才用作者本機的內建後端）：deepseek、gemma4、gemma4-e4b、gemma4-base
   JUDGE1_WRITER：顯示在報告與 寫_設定.json 的模型名稱
 其他 OpenAI 相容端點或訂閱制 CLI：在 zunft.toml 的 builder slot 設定。
 """
@@ -66,6 +67,22 @@ def _extract_front_sigs(front_code: str, language: str) -> list[str]:
     return [m.group(0).rstrip("{").strip() for m in re.finditer(pat, front_code, re.M)]
 
 
+def _endpoint(backend: str, slot: dict, explicit: str) -> tuple[str, str, str]:
+    """(url, model, key) for an HTTP Builder: the [models.builder] slot, or a built-in backend.
+    With no slot and no explicit JUDGE1_DIRECT_BACKEND, the cloud path ("deepseek") stops with a message instead
+    of calling the author's local proxy (127.0.0.1:8789), which no one else has. Local presets (gemma4…) are
+    always explicit choices, so they keep their built-in endpoints."""
+    if slot.get("url") and slot.get("model"):
+        url = zunft_config.validate_http_url(str(slot["url"]), "models.builder.url")
+        return url, str(slot["model"]).strip(), zunft_config.resolve_api_key(slot, "builder") or "none"
+    if backend == "deepseek" and not explicit:
+        raise ValueError(zunft_config.no_model_set("builder"))
+    url, model, _ = BACKENDS[backend]
+    url = zunft_config.validate_http_url(url, f"builder backend {backend}")
+    key = zunft_config.resolve_api_key({}, "builder") if backend == "deepseek" else "none"
+    return url, model, key
+
+
 def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = None, fn_name: str = "") -> tuple[str, int, float]:
     explicit = os.environ.get("JUDGE1_DIRECT_BACKEND", "").strip().lower()
     slot = zunft_config.get_slot("builder", start_dir) if not explicit else {}
@@ -74,16 +91,7 @@ def _call_direct(backend: str, sys_p: str, usr_p: str, start_dir: Path | None = 
         if start_dir is not None:
             cost_log.record_usage(start_dir, role="builder", model=f"command:{slot['command'][0]}", elapsed_s=elapsed, detail=fn_name)
         return content, round(elapsed), 0.0
-    if slot.get("url") and slot.get("model"):
-        url = zunft_config.validate_http_url(str(slot["url"]), "models.builder.url")
-        model = str(slot["model"]).strip()
-        key = zunft_config.resolve_api_key(slot, "builder") or "none"
-    else:
-        url, model, _ = BACKENDS[backend]
-        url = zunft_config.validate_http_url(url, f"builder backend {backend}")
-        key = "none"
-        if backend == "deepseek":
-            key = zunft_config.resolve_api_key({}, "builder")
+    url, model, key = _endpoint(backend, slot, explicit)
     payload = {
         "model": model,
         "messages": [

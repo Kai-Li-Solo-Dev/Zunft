@@ -14,6 +14,34 @@
 
 產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。本機 adapters 的訓練筆記見 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。
 
+## 切換模型（`zunft models`）
+
+不用手動編輯 `[models.*]` 表格：
+
+```bash
+zunft models                                        # 每個角色用什麼、能不能用
+zunft models use claude-cli                         # architect、auditor、builder -> `claude -p`
+zunft models use openai --model <模型名>             # 三個都換成 OpenAI（再 export OPENAI_API_KEY）
+zunft models use ollama --model <模型名> --slot builder   # 只把 Builder 換成本機 Ollama
+zunft models use custom --url <https://.../v1/chat/completions> --model <模型名> --key-env MY_KEY
+zunft models use claude-cli --slot gate             # 選用的整體稽核（Overall Auditor）
+```
+
+每個角色都可以用不同家。用 `--slot` 一個一個設，或用 `角色=預設[:模型]` 一行設完：
+
+```bash
+zunft models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
+```
+
+角色：`architect`（Architect）、`builder`（Code Builder）、`auditor`（KP2b 規格稽核）、`gate`（整體稽核 Overall Auditor）。
+寫入前會先檢查每一個角色，任何一項有錯就什麼都不改。要用 `--url` / `--key-env` 請用單一角色寫法。
+slot 有指定 key（`api_key_env`）時，只會用那個 key，不會拿別家的 key。
+
+預設：`claude-cli`、`codex-cli`、`gemini-cli`（不需 API Key）、`deepseek`、`openai`、`openrouter`、`ollama`、
+`custom`。`--slot` 可填以逗號分隔的 `architect,auditor,builder,gate`（預設為前三個）。只會改寫要切換的表格，
+其他設定和註解都保留，舊檔留成 `zunft.toml.bak`。這樣設定的 Builder，會被 `mode.txt` 寫
+`writer: deepseek` 或 `writer: config` 的單元使用。本頁其餘部分說明這些預設實際寫入什麼。
+
 ## Slot 模式
 
 `zunft.toml` 裡的每個模型 slot 都支援以下三種模式之一：
@@ -25,7 +53,7 @@
 `zunft build-unit` 送出函式時，由單元 `mode.txt` 裡的 `writer` 決定用哪個 Builder：
 - `writer: config`：只用 `[models.builder]` slot（上面任一種模式都可以：訂閱制 CLI、OpenAI 相容 url、本機 server）。slot 沒設定時，送出會直接報錯停下，不會改用別的模型。不是下面這些預設的 Builder，都用這個。
 - `gemma4` / `gemma4-e4b` / `gemma4-base`：作者的本機預設。
-- `deepseek`：雲端路徑：有設 `[models.builder]` slot 就用它，否則用 DeepSeek。本機預設拿不到 GPU 時，會退回這條路徑。
+- `deepseek`：雲端路徑（名字是歷史留下的，任何模型都可以）：用 `[models.builder]` slot。slot 沒設定時，送出會停下並提示 `zunft models`，不再退回內建端點。本機預設拿不到 GPU 時，會退回這條路徑。`init-unit` 預設寫的就是這個值。
 
 執行紀錄（`場.jsonl`）會記下實際用的是哪個模型。
 

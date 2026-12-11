@@ -14,6 +14,37 @@ Each pipeline role is a slot in `zunft.toml`. Any slot can use:
 
 Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Training notes for the local adapters are in [`lora-data-concept.md`](lora-data-concept.md).
 
+## Switching Models (`zunft models`)
+
+You do not need to edit the `[models.*]` tables by hand:
+
+```bash
+zunft models                                        # each role, what it uses, ready or not
+zunft models use claude-cli                         # architect, auditor, builder -> `claude -p`
+zunft models use openai --model <name>              # all three -> OpenAI (then export OPENAI_API_KEY)
+zunft models use ollama --model <name> --slot builder   # only the Builder -> local Ollama
+zunft models use custom --url <https://.../v1/chat/completions> --model <name> --key-env MY_KEY
+zunft models use claude-cli --slot gate             # the optional Overall Auditor
+```
+
+Each role can use a different provider. Set them one by one with `--slot`, or all in one line with
+`role=preset[:model]`:
+
+```bash
+zunft models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
+```
+
+Roles: `architect` (Architect), `builder` (Code Builder), `auditor` (KP2b spec audit), `gate` (Overall Auditor).
+Every role is checked before anything is written, so one wrong item changes nothing. For `--url` / `--key-env`,
+use the one-role form. A slot that names its key (`api_key_env`) only ever gets that key, never another
+provider's.
+
+Presets: `claude-cli`, `codex-cli`, `gemini-cli` (no API key), `deepseek`, `openai`, `openrouter`, `ollama`,
+`custom`. `--slot` takes a comma list of `architect,auditor,builder,gate` (default: the first three).
+Only the tables being switched are rewritten; other settings and comments stay, and the old file is kept as
+`zunft.toml.bak`. A Builder set this way is used by units whose `mode.txt` says `writer: deepseek` or
+`writer: config`. The rest of this page explains what the presets write.
+
 ## Slot Modes
 
 Every model slot in `zunft.toml` supports one of three modes:
@@ -25,7 +56,7 @@ Every model slot in `zunft.toml` supports one of three modes:
 When `zunft build-unit` sends a function, the unit's `mode.txt` `writer` picks the Builder:
 - `writer: config` — use exactly the `[models.builder]` slot (any mode above: a subscription CLI, an OpenAI-compatible url, a local server). If the slot is missing, the send stops with an error instead of using another model. Use this for any Builder that is not one of the presets below.
 - `gemma4` / `gemma4-e4b` / `gemma4-base` — the author's local presets.
-- `deepseek` — the cloud path: the `[models.builder]` slot if set, else DeepSeek. A local preset that cannot get its GPU falls back to this path.
+- `deepseek` — the cloud path (the name is historical; any model works): the `[models.builder]` slot. If the slot is missing, the send stops and points at `zunft models`; it no longer falls back to a built-in endpoint. A local preset that cannot get its GPU falls back to this path. `init-unit` writes this value.
 
 The run record (`場.jsonl`) names the model that was actually used.
 

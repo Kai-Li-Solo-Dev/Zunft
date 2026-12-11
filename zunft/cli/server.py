@@ -702,6 +702,12 @@ def run_lang_tool(arguments):
     return f"Switched language to {canonical} (English). Saved to: {cfg_path}"
 
 
+def run_models_tool(arguments):
+    """查看各角色目前用哪個模型，或一行切換預設（claude-cli / openai / ollama …）。"""
+    from zunft import models as zunft_models  # noqa: E402
+    return zunft_models.run(str(arguments.get("options") or ""))
+
+
 def run_rules_tool(arguments):
     """查看、調整或一鍵回復專案的紀律層級規則（strict / guarded_limit / shell / sandbox）。"""
     import shlex
@@ -1175,6 +1181,18 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
             "required": [],
         },
         "function": run_lang_tool,
+    },
+    {
+        "name": "models",
+        "參數": ["options"],
+        "一句": "查看各角色（architect / auditor / builder / gate）用哪個模型，或一行切換預設：use claude-cli / openai / ollama …",
+        "description": "Show which model each role uses, or switch with a preset: `use <preset> [--model M] [--url U] [--key-env VAR] [--slot a,b]`.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"options": {"type": "string", "description": "選填：留空列出現況與預設 | use <預設> [--model M] [--url U] [--key-env VAR] [--slot a,b] [--timeout 秒]"}},
+            "required": [],
+        },
+        "function": run_models_tool,
     },
     {
         "name": "rules",

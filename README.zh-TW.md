@@ -93,11 +93,17 @@ pip install -e ".[dev]"
 
 mkdir -p ~/.config/zunft ~/.local/share/zunft
 cp zunft.toml.example ~/.config/zunft/zunft.toml
-export DEEPSEEK_API_KEY="sk-your-key"   # 或任何 OpenAI 相容端點
-
-zunft doctor                            # 檢查環境
 zunft lang zh-TW                        # 切換為繁體中文
+
+zunft models                            # 看每個角色用哪個模型，以及可用預設
+zunft models use claude-cli             # 選一個；CLI 預設不需要 API Key
+zunft doctor                            # 檢查環境
 ```
+
+其他預設：`codex-cli`、`gemini-cli`、`deepseek`、`openai --model <模型名>`、`openrouter --model <模型名>`、
+`ollama --model <模型名>`、`custom --url <網址> --model <模型名>`。選 API 預設時會告訴你要 export 哪個 key
+（例如 `DEEPSEEK_API_KEY`）。加 `--slot builder` 只換一個角色；也可以一行讓每個角色用不同家：
+`zunft models use architect=deepseek builder=ollama:<模型名> auditor=gemini-cli gate=claude-cli`。
 
 第一個單元、升級說明與測試：[`docs/quickstart.zh-TW.md`](docs/quickstart.zh-TW.md)。模型與成本：[`docs/models.zh-TW.md`](docs/models.zh-TW.md)。範例：[`examples/`](examples/README.zh-TW.md)。
 

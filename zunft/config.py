@@ -77,10 +77,21 @@ def model_call_failed(slot: str, url: str, exc: BaseException) -> str:
     reason = f"HTTP {code}" if code else str(getattr(exc, "reason", "") or exc)
     return msg(
         f"[ENV] Cannot reach the {slot} model at {url} ({reason}). "
-        f"Set [models.{slot}] in zunft.toml (url + model, or mode = \"command\"; see zunft.toml.example), "
+        f"Set [models.{slot}] with `zunft models use <preset> --slot {slot}` (list: `zunft models`), "
         f"then check with: zunft doctor",
         f"[ENV] 連不到 {slot} 模型 {url}（{reason}）。"
-        f"請在 zunft.toml 設定 [models.{slot}]（url + model，或 mode = \"command\"；見 zunft.toml.example），再用 zunft doctor 檢查",
+        f"請用 `zunft models use <預設> --slot {slot}` 設定 [models.{slot}]（清單：`zunft models`），再用 zunft doctor 檢查",
+    )
+
+
+def no_model_set(slot: str) -> str:
+    """The [models.<slot>] table is missing: say so and name the command that sets it.
+    Zunft used to fall back to the author's local proxy here, which only exists on the author's machine."""
+    return msg(
+        f"[ENV] No {slot} model is set: [models.{slot}] is missing in zunft.toml. "
+        f"Pick one with `zunft models use <preset> --slot {slot}` (list: `zunft models`), then check with: zunft doctor",
+        f"[ENV] 尚未設定 {slot} 模型：zunft.toml 裡沒有 [models.{slot}]。"
+        f"請用 `zunft models use <預設> --slot {slot}` 選一個（清單：`zunft models`），再用 zunft doctor 檢查",
     )
 
 
@@ -183,7 +194,7 @@ def load_config(start_dir: Path | str | None = None) -> tuple[dict[str, Any], Pa
 
 
 def resolve_api_key(slot_cfg: dict[str, Any], slot: str = "") -> str:
-    """解析模型槽 API Key：ZUNFT_<SLOT>_API_KEY -> api_key_env -> api_key_file -> 常見雲端 key。"""
+    """解析模型槽 API Key：ZUNFT_<SLOT>_API_KEY -> api_key_env -> api_key_file；slot 沒指定 key 時才退回常見雲端 key。"""
     if slot:
         direct = os.environ.get(f"ZUNFT_{slot.upper()}_API_KEY", "").strip()
         if direct:
@@ -198,6 +209,12 @@ def resolve_api_key(slot_cfg: dict[str, Any], slot: str = "") -> str:
         p = Path(key_file).expanduser()
         if p.is_file():
             return p.read_text(encoding="utf-8").strip()
+    # The slot names its own key: never send another provider's key to this endpoint.
+    return "" if (key_env or key_file) else _shared_cloud_key()
+
+
+def _shared_cloud_key() -> str:
+    """For a slot that names no key: the first common cloud key that is set (older setups rely on this)."""
     for fallback_env in ("DEEPSEEK_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY"):
         val = os.environ.get(fallback_env, "").strip()
         if val:
