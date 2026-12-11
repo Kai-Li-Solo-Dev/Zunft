@@ -54,7 +54,7 @@ Zunft 不提供判斷力，它的關卡也只檢查量得到的東西：綠燈�
 
 ## 運作方式
 
-<p align="center"><img src="docs/images/pipeline.zh-TW.png" width="400" alt="Zunft 產線：你和你的代理寫 structure_map.md 和 spec.md；KP1 準備檢查；Architect 寫設計和測試案例；KP2 設計檢查與冷審核；Builder 一次寫一個函式，看不到測試；KP3 在沙箱中跑測試；KP4 組裝並經過 Git 防護；產出驗證完成的單元。選用的 Overall Auditor 在 KP1 之前執行 zunft gate map，開 PR 之前執行 zunft gate diff；FLAG 或 BLOCK 回到你。KP1、KP2 失敗回到你；KP3 失敗回到 Architect。"></p>
+<p align="center"><img src="docs/images/pipeline.zh-TW.png" width="400" alt="Zunft 產線：你和你的代理寫 structure_map.md 和 spec.md；KP1 準備檢查；Architect 寫設計和測試案例；KP2 設計檢查與冷審核；Builder 一次寫一個函式，看不到測試；KP3 在沙箱中跑測試；KP4 組裝並經過 Git 防護；產出驗證完成的單元。選用的 Overall Auditor 在 KP1 之前執行 zunft gate map，開 PR 之前執行 zunft gate diff；只有重大問題（BLOCK 或 FAIL）才退回給你。KP1、KP2 失敗回到你；KP3 失敗回到 Architect。"></p>
 
 <!-- Source: docs/images/pipeline.zh-TW.mmd. Regenerate: npx @mermaid-js/mermaid-cli -i docs/images/pipeline.zh-TW.mmd -o docs/images/pipeline.zh-TW.png -s 2 -b white -->
 
@@ -65,7 +65,7 @@ Zunft 不提供判斷力，它的關卡也只檢查量得到的東西：綠燈�
 3. **失敗即停的關卡。**任何一個關鍵點（KP）沒過，產線就停下，並把問題退回給造成問題的角色，下游不會自己打補丁繞過去。
 4. **Git 防護與單次任務邊界鎖。**`product_guard` 會擋下對嚴格路徑的未驗證修改；`zunft scope` 則為既有大系統提供 worktree 隔離的單次任務白名單／禁碰清單（越界或拆鎖留 `FLAG` 稽核紀錄，越界 commit 直接 `BLOCK` 並彈出桌面通知）。
 
-你的代理扮演 **Maintainer**：負責操作 `zunft` CLI，但從不親手寫產品程式碼。你也可以加一個無狀態的 **Overall Auditor**（`[models.gate]`，例如唯讀的 Claude），在兩個時間點看整體：KP1 之前用 `zunft gate map` 審 `structure_map.md`，開 PR 之前用 `zunft gate diff` 審跨檔案的 diff。它只回答 `PASS / FLAG / BLOCK`，不會改寫任何東西；設定方式見 [`docs/models.zh-TW.md`](docs/models.zh-TW.md)。完整產線規格見 [`docs/pipeline-spec.zh-TW.md`](docs/pipeline-spec.zh-TW.md)。
+你的代理扮演 **Maintainer**：負責操作 `zunft` CLI，但從不親手寫產品程式碼。你也可以加一個無狀態的 **Overall Auditor**（`[models.gate]`，例如唯讀的 Claude），在兩個時間點幫你看整體合不合與有沒有重大問題：KP1 之前用 `zunft gate map` 審 `structure_map.md`（`PASS / BLOCK`，次要提醒不擋），開 PR 之前用 `zunft gate diff` 審跨檔案變更（`PASS / FAIL / UNSURE`）。它不會改寫任何東西；設定方式見 [`docs/models.zh-TW.md`](docs/models.zh-TW.md)。完整產線規格見 [`docs/pipeline-spec.zh-TW.md`](docs/pipeline-spec.zh-TW.md)。
 
 和 Spec Kit、Kiro、Tessl 有什麼不同：[`docs/comparison.zh-TW.md`](docs/comparison.zh-TW.md)。
 

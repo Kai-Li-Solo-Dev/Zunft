@@ -44,11 +44,12 @@ invent extra steps.
   formats handed across each seam. If a requirement still permits two different
   product outcomes, stop and list both choices in `acceptance.json`
   (`pending_decision`) for the human owner to decide.
-- Write `structure_map.md` using the 4 standard `## ` sections parsed by
-  `zunft check-prep`:
+- Write `structure_map.md` using the standard `## ` sections (the 4 numbered sections are parsed by `zunft check-prep`; `## 0. Usage` and `## 3a. Deliberately accepted` give the Overall Auditor its fit yardstick):
+  - `## 0. Usage` (recommended: who uses it, when/why, with what, scale & bounds, ranked values, out of scope)
   - `## 1. Reference Structure` (non-empty, no `TODO: unread`)
   - `## 2. Current Structure` (non-empty, no `TODO: unread`)
   - `## 3. Target Structure` (non-empty, includes seam dry-run)
+  - `## 3a. Deliberately accepted` (optional: cases considered and accepted as-is because they stay visible and do not silently break results within Usage)
   - `## 4. Units` (standard lines: `1. <unit_name> (lang: python | deps: none): responsibility`; DAG only, no cycles or undefined dependencies)
 - Update `acceptance.json` alongside `structure_map.md`, then run
   `zunft check-prep <unit_dir>`.

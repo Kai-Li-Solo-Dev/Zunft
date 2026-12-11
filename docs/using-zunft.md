@@ -22,9 +22,9 @@ Zunft is designed to sit **underneath** your existing AI tools and repositories,
 
 - **Keep your fast 80% lane** (prototypes, UI, thin I/O shells, live ops) moving fast — lock existing codebases with **`zunft scope`** (per-worktree allow/forbid boundary, `FLAG` audit log, `BLOCK` commit rejection + desktop alert) so agents cannot silently modify neighbor files.
 - **Run KP1–KP4 on the 20% load-bearing core** (pure business logic, parsers, pricing, state machines, guards) so those units stay permanently low-complexity and replaceable.
-- **Add a stateless system-level Overall Auditor at two high-leverage checkpoints** via `[models.gate]` (e.g. read-only Claude in `command` mode, `PASS / FLAG / BLOCK` only — never rewrite proposals):
-  - **`zunft gate map <product_dir>`** before KP1 to audit `structure_map.md` for local patchwork, dropped baselines, or duplicated sources of truth.
-  - **`zunft gate diff <product_dir>`** before PR/wrap-up to audit cross-file `git diff` against `structure_map.md`, `[guard]` (`strict`/`shell`) layers, and active `scope` rules.
+- **Add a stateless system-level Overall Auditor at two high-leverage checkpoints** via `[models.gate]` (e.g. read-only Claude in `command` mode — checks overall fit and major problems, never rewrite proposals):
+  - **`zunft gate map <product_dir>`** before KP1 (`PASS / BLOCK`, optional non-blocking notes) to check whether `structure_map.md` fits its Usage without major structural problems.
+  - **`zunft gate diff <product_dir>`** before PR/wrap-up (`PASS / FAIL / UNSURE`) to check cross-file changes against `structure_map.md`, `[guard]` (`strict`/`shell`) layers, and active `scope` rules.
 
 ## More Tools
 

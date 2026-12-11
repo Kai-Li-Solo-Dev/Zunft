@@ -144,3 +144,82 @@ def test_gate_map_dispatches_and_aggregates_block_flag_pass(tmp_path: Path, monk
     )
     out_pass = gate.run_gate_map(str(smap))
     assert out_pass.startswith("VERDICT: PASS")
+
+    # Minor NOTE / FLAG observations do not block PASS (overall fit, no major problems)
+    monkeypatch.setattr(
+        gate.command_backend,
+        "run_command_slot",
+        lambda slot, sys_p, usr_p, label="gate": (
+            json.dumps({
+                "verdict": "FLAG",
+                "findings": [
+                    {"severity": "NOTE", "rule_id": "N1", "evidence": "minor optional suggestion"},
+                    {"severity": "FLAG", "rule_id": "F1", "evidence": "non-blocking observation"},
+                ],
+            }),
+            0.7,
+        ),
+    )
+    out_note = gate.run_gate_map(str(smap))
+    assert out_note.startswith("VERDICT: PASS")
+    assert "[NOTE] N1: minor optional suggestion" in out_note
+    assert "[FLAG] F1: non-blocking observation" in out_note
+    assert "HELP, DO NOT FORCE" in captured["sys_p"]
+    assert "JUDGE AGAINST USAGE" in captured["sys_p"]
+    assert "DELIBERATELY ACCEPTED" in captured["sys_p"]
+
+
+def test_gate_map_truncated_returns_unsure_when_no_block(tmp_path: Path, monkeypatch):
+    repo = tmp_path / "huge_map"
+    repo.mkdir()
+    smap = repo / "structure_map.md"
+    smap.write_text("# huge\n" + ("x" * (gate.MAX_INPUT_BYTES + 100)), encoding="utf-8")
+
+    cfg = tmp_path / "zunft.toml"
+    cfg.write_text(
+        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    monkeypatch.setattr(gate.command_backend, "validate_command_slot", lambda slot, label="gate": None)
+    monkeypatch.setattr(
+        gate.command_backend,
+        "run_command_slot",
+        lambda slot, sys_p, usr_p, label="gate": (json.dumps({"verdict": "PASS", "findings": []}), 0.4),
+    )
+
+    out = gate.run_gate_map(str(smap))
+    assert out.startswith("VERDICT: UNSURE")
+
+
+def test_gate_diff_includes_untracked_new_files(tmp_path: Path, monkeypatch):
+    repo = tmp_path / "new_file_app"
+    repo.mkdir()
+    _git(repo, "init")
+    (repo / "app.py").write_text("x = 1\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "init")
+    # Add an untracked new file without git add
+    (repo / "brand_new.py").write_text("SECRET = 'abc'\n", encoding="utf-8")
+
+    cfg = tmp_path / "zunft.toml"
+    cfg.write_text(
+        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    captured: dict[str, str] = {}
+
+    def _fake_cmd(slot, sys_p, usr_p, label="gate"):
+        captured["usr_p"] = usr_p
+        return json.dumps({"checks": [{"rule_id": "R2", "result": "FAIL", "evidence": "SECRET in brand_new.py"}]}), 0.4
+
+    monkeypatch.setattr(gate.command_backend, "validate_command_slot", lambda slot, label="gate": None)
+    monkeypatch.setattr(gate.command_backend, "run_command_slot", _fake_cmd)
+
+    out = gate.run_gate_diff(str(repo))
+    assert out.startswith("VERDICT: FAIL")
+    assert "brand_new.py" in captured["usr_p"]
+    assert "+SECRET = 'abc'" in captured["usr_p"]
