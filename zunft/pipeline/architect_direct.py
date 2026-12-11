@@ -70,11 +70,14 @@ def _step_down_effort(cur: str | None) -> str | None:
         return None
 
 
-def _chat_text(url: str, model: str, api_key: str, system: str, user: str, max_tokens: int = DEFAULT_MAX_TOKENS, effort: str | None = "medium", response_format: dict | None = None) -> tuple[str, dict]:
+def _chat_text(url: str, model: str, api_key: str, system: str, user: str, max_tokens: int = DEFAULT_MAX_TOKENS, effort: str | None = "medium", response_format: dict | None = None, on_usage=None) -> tuple[str, dict]:
     url = zunft_config.validate_http_url(url, "architect chat url")
     cur_effort = effort
     data = {}
+    acc_in = 0
+    acc_out = 0
     for _try in range(3):
+        call_t0 = time.time()
         payload = {
             "model": model,
             "messages": [
@@ -99,11 +102,18 @@ def _chat_text(url: str, model: str, api_key: str, system: str, user: str, max_t
                 data = json.loads(resp.read().decode("utf-8"))
         except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
             raise ValueError(zunft_config.model_call_failed("architect", url, exc)) from exc
+        raw_u = data.get("usage") or {}
+        in_tok = int(raw_u.get("prompt_tokens") or 0)
+        out_tok = int(raw_u.get("completion_tokens") or 0)
+        acc_in += in_tok
+        acc_out += out_tok
+        finish = data["choices"][0].get("finish_reason")
+        if on_usage is not None:
+            on_usage(in_tok, out_tok, round(time.time() - call_t0, 1), finish)
         message = data["choices"][0]["message"]
         content = (message.get("content") or "").strip()
         if content:
-            return content, (data.get("usage") or {})
-        finish = data["choices"][0].get("finish_reason")
+            return content, {"prompt_tokens": acc_in, "completion_tokens": acc_out, "_finish_reason": finish}
         if finish == "length":
             cur_effort = _step_down_effort(cur_effort)
         time.sleep(1)
@@ -249,6 +259,11 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
     spec_path = zunft_paths.find_spec(folder)
     design_fname = _design_name(folder)
     design_path = folder / design_fname
+    if only_list and not design_path.is_file():
+        raise ValueError(msg(
+            "Cannot use --only before {} exists; run `zunft architect <folder>` first.",
+            "尚未產生 {} 前不可使用 --only；請先執行 `zunft architect <資料夾>`。",
+        ).format(design_fname))
     orig_design = design_path.read_text(encoding="utf-8") if (only_list and design_path.is_file()) else ""
     explicit_arch = os.environ.get("JUDGE1_ARCH_BACKEND", "").strip().lower()
     arch_slot = zunft_config.get_slot("architect", folder) if not explicit_arch else {}
@@ -266,24 +281,58 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
     t0 = time.time()
     tot_in = tot_out = calls = 0
 
-    def _call(sys_p: str, usr_p: str, effort: str = "medium") -> dict[str, str]:
-        nonlocal tot_in, tot_out, calls
+    def _log_usage(in_tok: int, out_tok: int, elapsed_s: float, stage: str, finish: str | None = None) -> None:
+        nonlocal tot_in, tot_out
+        tot_in += in_tok
+        tot_out += out_tok
+        call_est = cost_log.estimate_cost_usd(label if not use_command else "command", in_tok, out_tok)
+        detail = f"stage={stage}" + (f",finish={finish}" if finish else "") + (f",only={','.join(only_list)}" if orig_design else "")
+        cost_log.record_usage(
+            folder,
+            role="architect",
+            model=label,
+            prompt_tokens=in_tok,
+            completion_tokens=out_tok,
+            cost_usd=call_est,
+            elapsed_s=elapsed_s,
+            detail=detail,
+        )
+
+    def _call(sys_p: str, usr_p: str, effort: str = "medium", stage: str = "call", reject_truncated: bool = False) -> dict[str, str]:
+        nonlocal calls
         calls += 1
         if use_command:
+            ct0 = time.time()
             txt, _ = command_backend.run_command_slot(arch_slot, sys_p, usr_p, label="architect")
+            _log_usage(0, 0, round(time.time() - ct0, 1), stage)
             return _parse_files(txt)
-        txt, u = _chat_text(url, model, key, sys_p, usr_p, effort=effort)
-        tot_in += int(u.get("prompt_tokens") or 0)
-        tot_out += int(u.get("completion_tokens") or 0)
+        txt, u = _chat_text(
+            url, model, key, sys_p, usr_p, effort=effort,
+            on_usage=lambda i, o, dt_s, fin: _log_usage(i, o, dt_s, stage, fin),
+        )
+        if u.get("_finish_reason") == "length":
+            warn_msg = msg(
+                "[ARCHITECT WARNING] Output truncated (finish_reason=length, out_tokens={}) — split this unit into smaller units (<= 12 functions).",
+                "[ARCHITECT 警告] 輸出因達 token 上限被截斷（finish_reason=length, out_tokens={}）——請將此單元拆小（≤ 12 函式）。",
+            ).format(int(u.get("completion_tokens") or 0))
+            print(warn_msg, flush=True)
+            if reject_truncated:
+                raise ValueError(warn_msg)
         return _parse_files(txt)
 
-    def _call_json(sys_p: str, usr_p: str, schema_obj: dict) -> dict:
-        nonlocal tot_in, tot_out, calls
+    def _call_json(sys_p: str, usr_p: str, schema_obj: dict, stage: str = "json") -> dict:
+        nonlocal calls
         rf = {"type": "json_schema", "json_schema": schema_obj}
         calls += 1
-        txt, u = _chat_text(url, model, key, sys_p, usr_p, effort="low", response_format=rf)
-        tot_in += int(u.get("prompt_tokens") or 0)
-        tot_out += int(u.get("completion_tokens") or 0)
+        txt, u = _chat_text(
+            url, model, key, sys_p, usr_p, effort="low", response_format=rf,
+            on_usage=lambda i, o, dt_s, fin: _log_usage(i, o, dt_s, stage, fin),
+        )
+        if u.get("_finish_reason") == "length":
+            print(msg(
+                "[ARCHITECT WARNING] JSON output truncated (finish_reason=length, out_tokens={}).",
+                "[ARCHITECT 警告] JSON 輸出因達 token 上限被截斷（finish_reason=length, out_tokens={}）。",
+            ).format(int(u.get("completion_tokens") or 0)), flush=True)
         return json.loads(txt)
 
     def _valid_case_fns(fns: list[str]) -> list[str]:
@@ -346,11 +395,17 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             else ""
         )
         usr1 = f"{ctx}{law_note}{only_note}\n\n{feedback}\n\nOutput `===FILE: {shared_file}===` and `===FILE: {design_fname}===` now."
-        blocks1 = _call(sys1, usr1, effort="medium")
+        step1_effort = "low" if orig_design else "medium"
+        blocks1 = _call(sys1, usr1, effort=step1_effort, stage="design", reject_truncated=True)
         design_block_key = design_fname if design_fname in blocks1 else ("設計.md" if "設計.md" in blocks1 else "design.md")
         if orig_design and design_block_key in blocks1:
             blocks1[design_block_key] = design_patcher.merge_design_sections(orig_design, blocks1[design_block_key], only_list)
         _write_blocks(folder, blocks1, shared_file, design_fname=design_fname)
+        if not design_path.is_file():
+            raise ValueError(msg(
+                "Architect output did not produce {} (got blocks: {}).",
+                "Architect 輸出未產出 {}（實際區塊：{}）。",
+            ).format(design_fname, sorted(blocks1)))
 
     # Step 2: Cases (gemma4 走單函式 JSON Schema 多段續跑；DeepSeek 等維持 3 函式一批)
     design_txt = design_path.read_text(encoding="utf-8")
@@ -389,7 +444,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             for i in range(0, len(fn_list), 3):
                 batch = fn_list[i:i + 3]
                 usr2 = f"## {spec_path.name}\n{spec_txt}\n\n## {shared_file}\n{shared_txt}\n\n## 設計.md\n{design_txt}\n\nOutput `cases_<fn>.json` blocks ONLY for these functions: {batch}"
-                _write_blocks(folder, _call(sys2, usr2, effort="low"), shared_file, design_fname=design_fname)
+                _write_blocks(folder, _call(sys2, usr2, effort="low", stage="cases"), shared_file, design_fname=design_fname)
 
     _emit_cases(target_fns, resume=not orig_design)
 
@@ -416,7 +471,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
                 f"Error:\n{err}\n\n{spec_path.name}:\n{spec_txt}\n\nCurrent {shared_file}:\n{shared_txt}\n\nCurrent {design_fname}:\n{design_txt}\n\n"
                 f"Existing case files: {sorted(p.name for p in folder.glob('cases_*.json'))}"
             )
-            rep_blocks = _call(rep_sys, rep_usr)
+            rep_blocks = _call(rep_sys, rep_usr, effort="low", stage="repair")
             rep_dkey = design_fname if design_fname in rep_blocks else ("設計.md" if "設計.md" in rep_blocks else "design.md")
             if orig_design and rep_dkey in rep_blocks:
                 rep_blocks[rep_dkey] = design_patcher.merge_design_sections(orig_design, rep_blocks[rep_dkey], only_list)
@@ -426,16 +481,6 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
 
     dt = round(time.time() - t0, 1)
     est = cost_log.estimate_cost_usd(label if not use_command else "command", tot_in, tot_out)
-    cost_log.record_usage(
-        folder,
-        role="architect",
-        model=label,
-        prompt_tokens=tot_in,
-        completion_tokens=tot_out,
-        cost_usd=est,
-        elapsed_s=dt,
-        detail=f"calls={calls}" + (f",only={','.join(only_list)}" if orig_design else ""),
-    )
     mode_tag = zunft_config.msg(" | only=", "｜only=") + ",".join(only_list) if orig_design else ""
     return (
         f"{scaf_msg}\n{gate_msg}\n"
