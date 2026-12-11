@@ -75,6 +75,13 @@ def init_product(folder_str: str) -> dict[str, Any]:
         smap_name, accept_name, units_dir_name = "結構圖.md", "產品驗收.json", "py工作"
         smap_tpl = f"""# {repo.name} 結構圖
 
+## 0. Usage
+- **誰用／何時用**：<誰會跑這個工具、在什麼情境下用>
+- **用什麼跑**：<指令／入口、輸入與輸出格式>
+- **規模與上限**：<常見規模與最大輸入範圍>
+- **重視順序**：1. <最重要> 2. <次要>
+- **不做什麼（Out of scope）**：<刻意不處理的範圍>
+
 ## 1. 好的參考結構
 - 參考對象：請填寫一個成熟同類產品的結構拆法（可用 structure-map skill 產出）。
 
@@ -83,6 +90,9 @@ def init_product(folder_str: str) -> dict[str, Any]:
 
 ## 3. 合我們需要的結構
 - 核心純函式（放在 py工作/ 經 Zunft 管線產出）與薄 I/O 外殼分離。
+
+## 3a. Deliberately accepted（刻意接受的邊界）
+- <考慮過且在 Usage 內可被使用者看見、刻意不額外加規則的案例>
 
 ## 4. 拆成的單元
 1. core_unit（語言：python｜依賴：無）：核心純函式單元（零外部 I/O）
@@ -106,6 +116,13 @@ def init_product(folder_str: str) -> dict[str, Any]:
         smap_name, accept_name, units_dir_name = "structure_map.md", "acceptance.json", "units"
         smap_tpl = f"""# {repo.name} Structure Map
 
+## 0. Usage
+- **Who / when**: <who uses this and in what situation>
+- **With what**: <entry point, input/output format, environment>
+- **Scale and bounds**: <typical and maximum input sizes / ranges>
+- **What they value (ranked)**: 1. <top priority> 2. <second>
+- **Out of scope**: <what this deliberately does not handle>
+
 ## 1. Reference Structure
 - Reference: Describe a well-built peer product's layering (see templates/structure-map/).
 
@@ -114,6 +131,9 @@ def init_product(folder_str: str) -> dict[str, Any]:
 
 ## 3. Target Structure
 - Separate pure core logic (under `units/`, produced via Zunft KP1-KP4) from thin I/O shell adapters.
+
+## 3a. Deliberately accepted (wide on purpose)
+- <Cases considered and accepted as-is because they stay visible within Usage and do not warrant extra rules>
 
 ## 4. Units
 1. core_unit (lang: python | deps: none): Pure core logic unit (zero external I/O)

@@ -165,8 +165,9 @@ def test_gate_map_dispatches_and_aggregates_block_flag_pass(tmp_path: Path, monk
     assert "[NOTE] N1: minor optional suggestion" in out_note
     assert "[FLAG] F1: non-blocking observation" in out_note
     assert "HELP, DO NOT FORCE" in captured["sys_p"]
+    assert "NOT THE COLD AUDITOR (KP2b)" in captured["sys_p"]
     assert "JUDGE AGAINST USAGE" in captured["sys_p"]
-    assert "DELIBERATELY ACCEPTED" in captured["sys_p"]
+    assert "Deliberately accepted" in captured["sys_p"]
 
 
 def test_gate_map_truncated_returns_unsure_when_no_block(tmp_path: Path, monkeypatch):
