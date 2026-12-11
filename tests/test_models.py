@@ -229,3 +229,15 @@ def test_doctor_warns_when_node_is_too_old_for_typescript(monkeypatch):
     assert doctor._language_tools_check("en")["status"] == "OK"
     monkeypatch.setattr(doctor, "_node_major", lambda: None)   # no node: reported as missing by the tool list instead
     assert doctor._language_tools_check("en")["status"] == "OK"
+
+
+def test_doctor_fails_when_bwrap_cannot_start_a_sandbox(monkeypatch):
+    from zunft import doctor
+    monkeypatch.setattr(doctor.sys, "platform", "linux")
+    monkeypatch.setattr(doctor.shutil, "which", lambda tool: "/usr/bin/bwrap")
+    monkeypatch.setattr(doctor, "_bwrap_probe", lambda _bin: "bwrap: setting up uid map: Permission denied")
+    check = doctor._sandbox_check("en")
+    assert check["status"] == "FAIL" and "Permission denied" in check["detail"]
+    assert "--cap-add=SYS_ADMIN" in doctor._sandbox_check("zh")["fix"]   # both languages name the container fix
+    monkeypatch.setattr(doctor, "_bwrap_probe", lambda _bin: None)
+    assert doctor._sandbox_check("en")["status"] == "OK"
