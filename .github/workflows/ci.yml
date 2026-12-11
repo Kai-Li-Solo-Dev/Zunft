@@ -208,8 +208,12 @@ jobs:
               data_dir.mkdir()
               app_dir = Path(td) / "demo_app"
               unit_dir = app_dir / "units" / "core_unit"
-              env = {**os.environ, "ZUNFT_DATA_DIR": str(data_dir), "ZUNFT_LANG": "en", "DEEPSEEK_API_KEY": "sk-ci-smoke"}
+              cfg = Path(td) / "zunft.toml"   # an API key alone is not a model: pick one with `zunft models`
+              cfg.write_text("", encoding="utf-8")
+              env = {**os.environ, "ZUNFT_DATA_DIR": str(data_dir), "ZUNFT_LANG": "en", "DEEPSEEK_API_KEY": "sk-ci-smoke",
+                     "ZUNFT_CONFIG": str(cfg)}
               for cmd in (
+                  ["zunft", "models", "use", "deepseek"],
                   ["zunft", "init-product", str(app_dir)],
                   ["zunft", "init-unit", str(unit_dir)],
                   ["zunft", "check-prep", str(unit_dir)],
