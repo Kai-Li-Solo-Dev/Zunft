@@ -1,0 +1,18 @@
+{
+  "verdict": "PASS",
+  "time": "2026-12-11 10:15:32",
+  "model": "command:claude",
+  "hashes": {
+    "spec.md": "77e750c5ba84e3c33874ab177b0a2c025b4f51af3ee2197e16ea7587a04f2f37",
+    "design.md": "38bb5bcc8010403cb1a84d71cf65a1a4f87c64fb4090a743b7a85eee9540c0f8",
+    "cases_computeBalances.json": "dd8bdba7a0ddbd8131cba92ae6e2d753a8e1f02d7dda7d5754cf7c95e3fa1bf8",
+    "cases_formatCents.json": "fb250b698223b0c2485b15ac14aaa881c785db9ef8e1d9baf03b19a9428e90ad",
+    "cases_formatReport.json": "96a229ca221293d32bea22ee2863fd37beb903f0550c5cc755eab8193cbba0a9",
+    "cases_normalizeExpenses.json": "53bbfcf2d6609fc52097c2b8090963616d13a2dd4f8f1d3b2f5ba3a51d8be278",
+    "cases_normalizeName.json": "3de651d7985eb17ad54e613f40628fbcddeb9ba50f0e3d2f536474fe48625bff",
+    "cases_normalizeRecord.json": "7e5d900a35990eb910c449060398dcdde3df82b3ab65042047afeab678183a1e",
+    "cases_pickLargest.json": "9a8b05e1cb22b959e638345b06bd9b8d0bcf1a62ecb4181263003ffb9d74c78f",
+    "cases_settleDebts.json": "0c79841f8843124716ea048b3d4db38fa4c7d5852834dfac8400fd12ef07b4fb",
+    "cases_validateBalances.json": "93ea83d619037da4f7cf6a6bc632f060a5d7884db290dfd0deab0550131cc2d8"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "case": "bill-split trip: 4 people, 3 expenses, largest-first settlement (node cli.ts trip.json)",
+  "method": "real_run",
+  "expected": {
+    "balances": {
+      "Amy": -40000,
+      "Ben": -100000,
+      "Xia": 100000,
+      "Yan": 40000
+    },
+    "transfers": [
+      {
+        "from": "Ben",
+        "to": "Xia",
+        "amountCents": 100000
+      },
+      {
+        "from": "Amy",
+        "to": "Yan",
+        "amountCents": 40000
+      }
+    ],
+    "transfer_count": 2,
+    "report": "Balances:\nAmy -400.00\nBen -1000.00\nXia +1000.00\nYan +400.00\nTransfers (2):\nBen -> Xia 1000.00\nAmy -> Yan 400.00\n",
+    "exit_code": 0
+  },
+  "actual": {
+    "balances": {
+      "Amy": -40000,
+      "Ben": -100000,
+      "Xia": 100000,
+      "Yan": 40000
+    },
+    "transfers": [
+      {
+        "from": "Ben",
+        "to": "Xia",
+        "amountCents": 100000
+      },
+      {
+        "from": "Amy",
+        "to": "Yan",
+        "amountCents": 40000
+      }
+    ],
+    "transfer_count": 2,
+    "report": "Balances:\nAmy -400.00\nBen -1000.00\nXia +1000.00\nYan +400.00\nTransfers (2):\nBen -> Xia 1000.00\nAmy -> Yan 400.00\n",
+    "exit_code": 0
+  }
+}

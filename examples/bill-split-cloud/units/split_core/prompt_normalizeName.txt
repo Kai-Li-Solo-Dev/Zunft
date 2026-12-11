@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function normalizeName(value: unknown, field: string): string',
+    "gets": 'value: unknown, field: string',
+    "returns": 'string',
+    "example": 'normalizeName("  Amy ", "expense 0: payer") → "Amy"; normalizeName("amy", "expense 0: payer") → "amy"; normalizeName("   ", "expense 1: payer") → throws "expense 1: payer must not be empty"; normalizeName(42, "expense 2: participant") → throws "expense 2: participant must be a string"; normalizeName(null, "expense 0: payer") → throws "expense 0: payer must be a string"; normalizeName(undefined, "expense 3: payer") → throws "expense 3: payer must be a string"',
+    "called_by": 'normalizeRecord',
+}
+
+must_do = [
+    {"what": "`field` is a message prefix such as `expense 0: payer` or `expense 2: participant`; the return value is the trimmed name. If `typeof value !== 'string'` throw Error(`${field} must be a string`); let `trimmed = value.trim()`; if `trimmed === ''` throw Error(`${field} must not be empty`); otherwise return `trimmed` unchanged (no case folding and no other normalization, so `Amy` and `amy` stay different); use 2 plain `if` statements, with no regex."},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

@@ -1,0 +1,5 @@
+[
+  {"payer": "Xia", "amountCents": 120000, "participants": ["Amy", "Ben", "Xia"]},
+  {"payer": "Yan", "amountCents": 80000, "participants": ["Ben", "Yan"]},
+  {"payer": "Xia", "amountCents": 20000, "participants": ["Ben"]}
+]

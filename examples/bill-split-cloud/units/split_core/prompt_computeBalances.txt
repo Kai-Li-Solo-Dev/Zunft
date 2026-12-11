@@ -1,0 +1,17 @@
+task = {
+    "def": 'export function computeBalances(expenses: Expense[]): Record<string, number>',
+    "gets": 'expenses: Expense[]',
+    "returns": 'Record<string, number>',
+    "example": 'computeBalances([{payer:"Xia", amountCents:120000, participants:["Amy","Ben","Xia"]}, {payer:"Yan", amountCents:80000, participants:["Ben","Yan"]}, {payer:"Xia", amountCents:20000, participants:["Ben"]}]) → {Amy:-40000, Ben:-100000, Xia:100000, Yan:40000}; computeBalances([{payer:"A", amountCents:100, participants:["A","B","C"]}]) → {A:66, B:-33, C:-33}; computeBalances([{payer:"Z", amountCents:5, participants:["A","B"]}]) → {A:-3, B:-2, Z:5}; computeBalances([{payer:"A", amountCents:7, participants:["A"]}]) → {A:0}; computeBalances([{payer:"__proto__", amountCents:100, participants:["A","__proto__"]}]) → Object.fromEntries([["A",-50],["__proto__",50]]) (own key "__proto__" with value 50; Object.keys gives ["A","__proto__"]); computeBalances([]) → {}',
+    "called_by": 'validateBalances',
+}
+
+must_do = [
+    {"what": '`expenses` is already normalized and may be an empty array. Collect every payer and every participant into a `Set<string>`; `names = [...set].sort()` (default `.sort()`, no comparator); build the result with `Object.fromEntries(names.map(n => [n, 0]))` (not `{}` plus assignment) so every person starts at 0, keys are inserted in sorted order, and a name like `__proto__` becomes an own key that keeps its cents instead of touching the prototype; for each expense with one `for…of`: `result[e.payer] += e.amountCents`; `n = e.participants.length`; `base = Math.floor(e.amountCents / n)`; `rem = e.amountCents % n`; `e.participants.forEach((p, i) => { result[p] -= base + (i < rem ? 1 : 0) })`, so the first `rem` participants in their already-sorted order owe one extra cent and the rest owe `base`; return `result`; integer arithmetic only, never store an unfloored division result.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

@@ -1,0 +1,18 @@
+task = {
+    "def": 'export function settleDebts(balances: Record<string, number>): Transfer[]',
+    "gets": 'balances: Record<string, number>',
+    "returns": 'Transfer[]',
+    "example": 'settleDebts({Amy:-40000, Ben:-100000, Xia:100000, Yan:40000}) → [{from:"Ben", to:"Xia", amountCents:100000}, {from:"Amy", to:"Yan", amountCents:40000}]; settleDebts({A:-50, B:-50, C:100}) → [{from:"A", to:"C", amountCents:50}, {from:"B", to:"C", amountCents:50}]; settleDebts({A:66, B:-33, C:-33}) → [{from:"B", to:"A", amountCents:33}, {from:"C", to:"A", amountCents:33}]; settleDebts({A:-70, B:30, C:40}) → [{from:"A", to:"C", amountCents:40}, {from:"A", to:"B", amountCents:30}]; settleDebts(Object.fromEntries([["A",-50],["__proto__",50]])) → [{from:"A", to:"__proto__", amountCents:50}]; settleDebts({A:0, B:0}) → []; settleDebts({}) → []; settleDebts({A:3, B:-2}) → throws "balances must sum to 0, got 1"; settleDebts({A:0.5, B:-0.5}) → throws "balance of A must be an integer"; settleDebts({A:1000000000001, B:-1000000000001}) → throws "balance of A is out of range"; settleDebts(an object with 101 keys) → throws "too many people: 101 > 100"; with x = {A:-50, B:-50, C:100}, after settleDebts(x) returns, x still equals {A:-50, B:-50, C:100} with keys in the order A, B, C',
+    "called_by": 'formatCents',
+}
+
+must_do = [
+    {"what": 'call `validateBalances(balances)` first (it throws on more than MAX_PEOPLE keys, non-integer values, |v| > MAX_BALANCE_CENTS, or a nonzero sum; do not re-implement these checks); build a separate working array so the input is never mutated: `work: BalanceEntry[] = Object.keys(balances).sort().map(name => ({ name, cents: balances[name] }))` (default `.sort()`, new objects, never write to `balances`); `transfers: Transfer[] = []`; loop `while (true)`: `d = pickLargest(work, -1)` (largest debtor, earliest name on ties); if `d === null` break (every balance is 0); `c = pickLargest(work, 1)` (largest creditor, earliest name on ties); if `c === null` break defensively (cannot happen when the sum is 0); `amount = Math.min(-d.cents, c.cents)`; push `{ from: d.name, to: c.name, amountCents: amount }`; `d.cents += amount`; `c.cents -= amount`; after the loop return `transfers`; people at 0 are never picked by pickLargest, so they produce no transfer; each step zeroes at least one entry, so the loop runs at most `work.length - 1` times.'},
+]
+
+terms = {
+    "scope": 'Write ONLY `export function <name>(...)` in clean TypeScript (strictly Node.js native strip-types compatible: NO enums, NO namespaces, NO parameter properties, NO external npm imports) | Shared types.ts is already in scope (do NOT re-import or redefine types). Do NOT run code at top level; NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'export function validateBalances(balances: Record<string, number>); export function pickLargest(entries: BalanceEntry[], sign: number): BalanceEntry | null',
+}
+
+# job: write the TypeScript function in task. Do each item in must_do.

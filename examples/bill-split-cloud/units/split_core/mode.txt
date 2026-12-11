@@ -1,0 +1,4 @@
+language: typescript
+mode: direct
+writer: deepseek
+structure_map: ../../structure_map.md
