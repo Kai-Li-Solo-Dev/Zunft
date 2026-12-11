@@ -223,3 +223,24 @@ def test_gate_diff_includes_untracked_new_files(tmp_path: Path, monkeypatch):
     assert out.startswith("VERDICT: FAIL")
     assert "brand_new.py" in captured["usr_p"]
     assert "+SECRET = 'abc'" in captured["usr_p"]
+
+
+def test_gate_core_three_way_verdicts_and_padding():
+    from zunft.scout import gate_core
+
+    # Map: padded BLOCK still blocks; NOTE/FLAG never blocks
+    assert gate_core.format_map_verdict([{"severity": " BLOCK ", "rule_id": "B1", "evidence": "bad"}], False)["verdict"] == "BLOCK"
+    assert gate_core.format_map_verdict([{"severity": "NOTE", "rule_id": "N1", "evidence": "ok"}], False)["verdict"] == "PASS"
+    assert gate_core.format_map_verdict([{"severity": "NOTE", "rule_id": "N1", "evidence": "ok"}], True)["verdict"] == "UNSURE"
+
+    # Diff: 3-way Yes/No/Not-sure — null/unknown never fail-open to PASS; padded pass/fail recognized
+    assert gate_core.format_diff_verdict([{"rule_id": "R1", "result": " pass "}])["verdict"] == "PASS"
+    assert gate_core.format_diff_verdict([{"rule_id": "R1", "result": None}])["verdict"] == "UNSURE"
+    assert gate_core.format_diff_verdict([{"rule_id": "R1", "result": "SKIP"}])["verdict"] == "UNSURE"
+    assert gate_core.format_diff_verdict([{"rule_id": "R1", "result": " fail "}])["verdict"] == "FAIL"
+
+    # Exit codes: BLOCK/FAIL -> 1, PASS/UNSURE -> 0
+    assert gate_core.verdict_exit_code("VERDICT: BLOCK\n- [BLOCK] B1") == 1
+    assert gate_core.verdict_exit_code("VERDICT: FAIL\n- [FAIL] R1") == 1
+    assert gate_core.verdict_exit_code("VERDICT: UNSURE\n- [None] R1") == 0
+    assert gate_core.verdict_exit_code("VERDICT: PASS") == 0
