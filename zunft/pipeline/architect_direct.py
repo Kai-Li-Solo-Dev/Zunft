@@ -446,7 +446,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         try:
             scaf_msg = KP.scaffold_prompts(folder, overwrite=True, only_fns=only_list if orig_design else None)
             all_now = [f["name"] for f in KP.parse_design_md(design_path.read_text(encoding="utf-8"), strict=False)["functions"]]
-            missing_cases = arch_structured.pending_case_fns(all_now, _valid_case_fns(all_now))
+            missing_cases = arch_structured.pending_case_fns(all_now, _valid_case_fns(folder, all_now))
             if missing_cases:
                 design_txt = design_path.read_text(encoding="utf-8")
                 shared_txt = (folder / shared_file).read_text(encoding="utf-8") if (folder / shared_file).is_file() else ""
