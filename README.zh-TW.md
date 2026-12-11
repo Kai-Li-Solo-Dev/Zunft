@@ -88,6 +88,7 @@ Zunft 不提供判斷力，它的關卡也只檢查量得到的東西：綠燈�
 | 產品 | 簡介 | 規模 / 測試 / 成本 | 連結 |
 |---|---|---|---|
 | **Zunftlink** | 零 LLM、決定性的規格 ↔ 程式碼漂移檢查工具（Apache-2.0） | 10 單元 · 129 函式 · 1,737 測試 · HTTP API $0.20 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
+| **Zunenv** | 零 LLM、決定性、分界感知的環境變數與部署設定檢查工具（Apache-2.0） | 9 單元 · 166 函式 · 1,549 測試 · DeepSeek ZDR $3.04 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) |
 
 ---
 

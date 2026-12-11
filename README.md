@@ -93,6 +93,7 @@ Standalone products built end-to-end through the Zunft pipeline:
 | Product | What it is | Units / Functions / Tests | Links |
 |---|---|---|---|
 | **Zunftlink** | Deterministic, zero-LLM Spec ↔ Code drift checker (Apache-2.0) | 10 units · 129 functions · 1,737 tests · $0.20 HTTP API | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
+| **Zunenv** | Deterministic, zero-LLM, boundary-aware env & deployment config auditor (Apache-2.0) | 9 units · 166 functions · 1,549 tests · $3.04 DeepSeek ZDR | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) |
 
 ---
 
