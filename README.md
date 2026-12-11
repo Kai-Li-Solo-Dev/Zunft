@@ -86,6 +86,16 @@ How this differs from Spec Kit, Kiro and Tessl: [`docs/comparison.md`](docs/comp
 
 ---
 
+## Built with Zunft
+
+Standalone products built end-to-end through the Zunft pipeline:
+
+| Product | What it is | Units / Functions / Tests | Links |
+|---|---|---|---|
+| **Zunftlink** | Deterministic, zero-LLM Spec ↔ Code drift checker (Apache-2.0) | 10 units · 129 functions · 1,737 tests · $0.20 HTTP API | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
+
+---
+
 ## Quickstart
 
 
@@ -126,6 +136,7 @@ First unit, upgrade notes and tests: [`docs/quickstart.md`](docs/quickstart.md).
 | **Commercial license** (USD $299 one-time company-wide buyout) | [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) |
 | **Using Zunft day to day** (signals, fixing upstream, 80/20 mode, more tools) | [`docs/using-zunft.md`](docs/using-zunft.md) |
 | **Quickstart in full** (first unit, upgrading, tests) | [`docs/quickstart.md`](docs/quickstart.md) |
+| **Full product built with Zunft** (10 units, 129 functions, 1,737 tests, Apache-2.0) | [`Zunftlink`](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
 | **Examples** | [`examples/`](examples/) |
 | **Comparison with Spec Kit, Kiro, Tessl** | [`docs/comparison.md`](docs/comparison.md) |
 

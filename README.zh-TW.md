@@ -81,6 +81,16 @@ Zunft 不提供判斷力，它的關卡也只檢查量得到的東西：綠燈�
 
 ---
 
+## 用 Zunft 做的產品
+
+全程透過 Zunft 產線建置出來的獨立產品：
+
+| 產品 | 簡介 | 規模 / 測試 / 成本 | 連結 |
+|---|---|---|---|
+| **Zunftlink** | 零 LLM、決定性的規格 ↔ 程式碼漂移檢查工具（Apache-2.0） | 10 單元 · 129 函式 · 1,737 測試 · HTTP API $0.20 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
+
+---
+
 ## 快速上手
 
 
@@ -122,6 +132,7 @@ zunft doctor                            # 檢查環境
 | **商業授權**（USD $299 單次全公司買斷） | [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) |
 | **日常使用 Zunft**（訊號、往上游修、80/20 定位、其他工具） | [`docs/using-zunft.zh-TW.md`](docs/using-zunft.zh-TW.md) |
 | **完整的快速上手**（第一個單元、升級、測試） | [`docs/quickstart.zh-TW.md`](docs/quickstart.zh-TW.md) |
+| **用 Zunft 做出來的完整公開產品**（10 單元、129 函式、1,737 測試、Apache-2.0） | [`Zunftlink`](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
 | **範例** | [`examples/`](examples/README.zh-TW.md) |
 | **和 Spec Kit、Kiro、Tessl 的比較** | [`docs/comparison.zh-TW.md`](docs/comparison.zh-TW.md) |
 
