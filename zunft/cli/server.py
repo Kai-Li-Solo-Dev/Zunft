@@ -568,7 +568,11 @@ def run_architect(arguments):
         raise ValueError(msg("architect needs a unit folder", "architect 需要單元資料夾"))
     import shlex
     import subprocess
-    cmd = [sys.executable, "-m", "zunft.pipeline.architect_direct", folder] + (shlex.split(extra) if extra else [])
+    try:
+        extra_args = shlex.split(extra)
+    except ValueError:   # free-text notes from an MCP client, e.g. an unmatched apostrophe in "the audit's"
+        extra_args = extra.split()
+    cmd = [sys.executable, "-m", "zunft.pipeline.architect_direct", folder] + extra_args
     done = subprocess.run(cmd, capture_output=True, text=True)
     out = (done.stdout + done.stderr).rstrip("\n")
     if done.returncode != 0:
