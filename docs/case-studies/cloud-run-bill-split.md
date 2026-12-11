@@ -15,7 +15,7 @@ Setup was where most of the friction was, and none of it came from the pipeline 
 | No `bwrap`, so the KP2a/KP3/KP4 sandbox could not run | `apt-get install bubblewrap`; it works in this container |
 | DeepSeek host blocked by the network policy | Used the `claude` CLI that the container already has |
 | Choosing a model meant hand-editing `[models.*]`; the default was the author's local proxy | `zunft models use claude-cli` (added in #103) |
-| Node 22 cannot run TypeScript under the sandbox's 2 GB memory limit | Installed Node 24 (CI already uses 24). `zunft doctor` does not check this yet |
+| Node 22 cannot run TypeScript under the sandbox's 2 GB memory limit | Installed Node 24 (CI already uses 24). `zunft doctor` now warns about it |
 
 ## 2. First attempt on the original map
 
@@ -91,8 +91,8 @@ The settlement rule, the bounds (one owner in `types.ts`), the CLI and a real ac
 | A slot that named its own key could be sent another provider's key | Fixed in #103 |
 | zh-TW `init-unit` wrote `writer: gemma4` (the author's GPU preset) | Fixed in #103 |
 | `zunft architect` notes containing an apostrophe failed ("No closing quotation") | Fixed in the same change as this case study |
-| Node 22 cannot run TypeScript under the sandbox memory limit; `doctor` does not say so | Open |
-| `doctor` suggests `--slot scout`, which `zunft models` does not accept | Open |
+| Node 22 cannot run TypeScript under the sandbox memory limit; `doctor` does not say so | Fixed: `doctor` warns when Node is older than 24 |
+| `doctor` suggests `--slot scout`, which `zunft models` does not accept | Fixed: `doctor` checks the optional `gate` slot instead; Scout runs its own local helper |
 | Maps have no Usage section and no "accepted on purpose" list; auditors push toward perfect | [#104](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/104) |
 
 ## What this run showed

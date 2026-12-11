@@ -202,3 +202,30 @@ def test_a_slot_that_names_its_key_never_gets_another_providers_key(monkeypatch,
     assert config.resolve_api_key({}, "gate") == "sk-deepseek"            # no key named: old shared fallback
     monkeypatch.setenv("OPENAI_API_KEY", "sk-openai")
     assert config.resolve_api_key({"api_key_env": "OPENAI_API_KEY"}, "gate") == "sk-openai"
+
+
+# ---------------------------------------------------------------- doctor checks what the pipeline reads
+
+def test_doctor_checks_gate_not_scout_and_gate_is_optional(cfg, monkeypatch, tmp_path):
+    from zunft import doctor
+    cfg.write_text(f'[zunft]\nmode = "cloud"\ndata_dir = "{tmp_path}"\n', encoding="utf-8")
+    M.write_slots(cfg, {r: {"mode": "command", "command": [sys.executable], "timeout": 5} for r in M.ROLES})
+    report = doctor.run_doctor([])
+    checks = {c["name"]: c for c in report["checks"]}
+    assert "slot:scout" not in checks
+    assert checks["slot:gate"]["status"] == "INFO" and "--slot gate" in checks["slot:gate"]["fix"]   # optional, and a valid hint
+    assert M.pick_roles("gate") == ["gate"]                                                         # the hint works
+    assert report["ok"] is True
+
+
+def test_doctor_warns_when_node_is_too_old_for_typescript(monkeypatch):
+    from zunft import doctor
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setattr(doctor.shutil, "which", lambda tool: f"/usr/bin/{tool}")   # every tool present
+    monkeypatch.setattr(doctor, "_node_major", lambda: 22)
+    check = doctor._language_tools_check("en")
+    assert check["status"] == "WARN" and "Node 24+ for TypeScript (found v22)" in check["detail"]
+    monkeypatch.setattr(doctor, "_node_major", lambda: 24)
+    assert doctor._language_tools_check("en")["status"] == "OK"
+    monkeypatch.setattr(doctor, "_node_major", lambda: None)   # no node: reported as missing by the tool list instead
+    assert doctor._language_tools_check("en")["status"] == "OK"

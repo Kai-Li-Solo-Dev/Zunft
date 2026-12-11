@@ -52,11 +52,13 @@ api_key_env = "DEEPSEEK_API_KEY"
 # command = ["codex", "exec", "--sandbox", "read-only", "-a", "never", "-"]  # Codex CLI
 # command = ["gemini", "-p", "", "--approval-mode", "plan"]         # Gemini CLI
 
+# Not read yet: when the local GPU is busy, send.sh falls back to [models.builder].
 [models.builder_fallback]
 url = "https://api.deepseek.com/v1/chat/completions"
 model = "deepseek-chat"
 api_key_env = "DEEPSEEK_API_KEY"
 
+# Not read yet: `zunft scout` runs its own local helper (llama-server on 127.0.0.1:8015).
 [models.scout]
 url = "https://api.deepseek.com/v1/chat/completions"
 model = "deepseek-chat"

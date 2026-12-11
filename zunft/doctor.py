@@ -34,15 +34,39 @@ def _t(lang: str, en: str, zh: str) -> str:
     return zh if lang == "zh-TW" else en
 
 
+NODE_MIN_MAJOR = 24   # Node 22 cannot strip TypeScript types under the sandbox's 2 GB memory limit (WebAssembly OOM)
+
+
+def _node_major() -> int | None:
+    """Major version of `node` on PATH, or None when it is missing or does not answer."""
+    import subprocess
+    node = shutil.which("node")
+    if node is None:
+        return None
+    try:
+        out = subprocess.run([node, "--version"], capture_output=True, text=True, timeout=10).stdout
+        return int(out.strip().lstrip("v").split(".")[0])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def _old_node() -> list[str]:
+    """['Node 24+ for TypeScript (found v22)'] when the node on PATH is too old, else []."""
+    major = _node_major()
+    return [] if major is None or major >= NODE_MIN_MAJOR else [f"Node {NODE_MIN_MAJOR}+ for TypeScript (found v{major})"]
+
+
 def _language_tools_check(lang: str) -> dict[str, str]:
     from zunft.pipeline import kp_precheck
     missing = [f"{entry['label']} ({tool})" for entry in kp_precheck.LANGUAGES.values() for tool in entry["tools"] if shutil.which(tool) is None]
+    missing += _old_node()
     if not missing:
         return _check("language_tools", "OK", _t(lang, "rustc, gcc, node, tsc, go found", "rustc、gcc、node、tsc、go 都找得到"))
     return _check(
         "language_tools", "WARN",
         _t(lang, f"Missing for units in these languages: {', '.join(missing)}", f"這些語言的單元會無法預檢與考試：{', '.join(missing)}"),
-        _t(lang, "Install only what your units use (TypeScript type checker: `npm install -g typescript`)", "只需安裝你的單元用到的（TypeScript 型別檢查器：`npm install -g typescript`）"),
+        _t(lang, f"Install only what your units use (TypeScript: Node {NODE_MIN_MAJOR}+, then `npm install -g typescript`; older Node runs out of memory under the sandbox limit)",
+           f"只需安裝你的單元用到的（TypeScript：Node {NODE_MIN_MAJOR} 以上，再 `npm install -g typescript`；舊版 Node 在沙盒記憶體限制下會不夠用）"),
     )
 
 
@@ -95,7 +119,7 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
         checks.append(_check("data_dir", "FAIL", str(exc), _t(lang, "Create a directory and set ZUNFT_DATA_DIR or [zunft].data_dir", "請建立目錄並設定 ZUNFT_DATA_DIR 或 zunft.toml [zunft].data_dir")))
 
     # 6. Model slots
-    for slot_name in ("architect", "auditor", "builder", "scout"):
+    for slot_name in ("architect", "auditor", "builder", "gate"):   # the roles the pipeline reads; Scout runs its own local helper
         slot = zunft_config.get_slot(slot_name)
         if command_backend.is_command_slot(slot):
             try:
@@ -141,10 +165,8 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
                            "未於 zunft.toml 指定，且預設改用的本機 local_zone 12B 不在這台機器上（缺少：" + "、".join(missing) + "）"),
                         _t(lang, "Set [models.auditor]: zunft models use <preset> --slot auditor (see: zunft models)",
                            "請設定 [models.auditor]：zunft models use <預設> --slot auditor（清單：zunft models）")))
-            elif key_present and slot_name == "scout":   # only Scout still has a built-in endpoint; the pipeline roles stop without a slot
-                checks.append(_check(f"slot:{slot_name}", "OK", _t(lang, "Built-in default endpoint (API key detected)", "使用內建預設端點（已偵測到 API Key）")))
             else:
-                sev = "FAIL" if slot_name in ("architect", "builder") else "WARN"
+                sev = {"architect": "FAIL", "builder": "FAIL", "gate": "INFO"}.get(slot_name, "WARN")   # gate (Overall Auditor) is optional
                 checks.append(_check(f"slot:{slot_name}", sev, _t(lang, f"Not set: [models.{slot_name}] is missing in zunft.toml", f"未設定：zunft.toml 裡沒有 [models.{slot_name}]"), _t(lang, f"Pick a model: zunft models use <preset> --slot {slot_name} (see: zunft models)", f"請選模型：zunft models use <預設> --slot {slot_name}（清單：zunft models）")))
 
     # 7. Product repos guard hooks

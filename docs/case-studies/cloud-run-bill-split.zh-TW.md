@@ -15,7 +15,7 @@
 | 沒有 `bwrap`，KP2a、KP3、KP4 的沙盒跑不起來 | `apt-get install bubblewrap`，這個容器裝了就能用 |
 | 網路政策擋住 DeepSeek | 改用容器裡本來就有的 `claude` CLI |
 | 選模型要手改 `[models.*]`，而且預設指向作者本機的代理 | `zunft models use claude-cli`（#103 新增） |
-| Node 22 在沙盒 2GB 記憶體限制下跑不動 TypeScript | 改裝 Node 24（CI 本來就用 24）。`zunft doctor` 目前還不會檢查這點 |
+| Node 22 在沙盒 2GB 記憶體限制下跑不動 TypeScript | 改裝 Node 24（CI 本來就用 24）。`zunft doctor` 現在會提醒 |
 
 ## 2. 第一次嘗試：用原本的 map
 
@@ -91,8 +91,8 @@ Architect 設計了 4 個函式、83 個測試案例。冷審（KP2b）接著給
 | 指定了自己 key 的 slot，可能被送出別家的 key | 已在 #103 修好 |
 | 繁中版 `init-unit` 寫入 `writer: gemma4`（作者的 GPU 預設） | 已在 #103 修好 |
 | `zunft architect` 的說明文字只要有英文撇號就會失敗（「No closing quotation」） | 跟這份案例研究在同一次修改中修好 |
-| Node 22 在沙盒記憶體限制下跑不動 TypeScript，`doctor` 不會提醒 | 未處理 |
-| `doctor` 建議用 `--slot scout`，但 `zunft models` 不接受這個角色 | 未處理 |
+| Node 22 在沙盒記憶體限制下跑不動 TypeScript，`doctor` 不會提醒 | 已修：Node 低於 24 時 `doctor` 會提醒 |
+| `doctor` 建議用 `--slot scout`，但 `zunft models` 不接受這個角色 | 已修：`doctor` 改檢查選用的 `gate`；Scout 用自己的本機小模型 |
 | map 沒有使用情境，也沒有「刻意接受」清單；稽核會一路推向完美 | [#104](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/104) |
 
 ## 這次實跑看到的
