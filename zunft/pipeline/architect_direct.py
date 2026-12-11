@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 from zunft.pipeline import arch_structured  # noqa: E402
+from zunft.pipeline import architect_guards  # noqa: E402
 from zunft import command_backend  # noqa: E402
 from zunft import cost_log  # noqa: E402
 from zunft.pipeline import design_patcher  # noqa: E402
@@ -239,6 +240,27 @@ def _pack_context(folder: Path) -> str:
     return "\n\n".join(parts)
 
 
+def _valid_case_fns(folder: Path, fns: list[str]) -> list[str]:
+    ok = []
+    for fn_name in fns:
+        p = folder / f"cases_{fn_name}.json"
+        if p.is_file():
+            try:
+                if architect_guards.is_valid_cases_payload(json.loads(p.read_text(encoding="utf-8"))):
+                    ok.append(fn_name)
+            except Exception:
+                pass
+    return ok
+
+
+def _handle_truncation(u: dict, reject: bool = False, is_json: bool = False) -> None:
+    warn_msg = architect_guards.check_truncation(u.get("_finish_reason"), u.get("completion_tokens"), is_json)
+    if warn_msg:
+        print(warn_msg, flush=True)
+        if reject:
+            raise ValueError(warn_msg)
+
+
 def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None = None) -> str:
     folder = Path(folder_str).expanduser().resolve()
     # check-prep's own "Next: zunft architect ..." line would tell you to run what is already running
@@ -259,11 +281,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
     spec_path = zunft_paths.find_spec(folder)
     design_fname = _design_name(folder)
     design_path = folder / design_fname
-    if only_list and not design_path.is_file():
-        raise ValueError(msg(
-            "Cannot use --only before {} exists; run `zunft architect <folder>` first.",
-            "尚未產生 {} 前不可使用 --only；請先執行 `zunft architect <資料夾>`。",
-        ).format(design_fname))
+    architect_guards.validate_only_preflight(only_list, design_path.is_file(), design_fname)
     orig_design = design_path.read_text(encoding="utf-8") if (only_list and design_path.is_file()) else ""
     explicit_arch = os.environ.get("JUDGE1_ARCH_BACKEND", "").strip().lower()
     arch_slot = zunft_config.get_slot("architect", folder) if not explicit_arch else {}
@@ -285,8 +303,8 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
         nonlocal tot_in, tot_out
         tot_in += in_tok
         tot_out += out_tok
-        call_est = cost_log.estimate_cost_usd(label if not use_command else "command", in_tok, out_tok)
-        detail = f"stage={stage}" + (f",finish={finish}" if finish else "") + (f",only={','.join(only_list)}" if orig_design else "")
+        call_est = cost_log.estimate_cost_usd("command" if use_command else label, in_tok, out_tok)
+        detail = architect_guards.build_usage_detail(stage, finish, only_list, bool(orig_design))
         cost_log.record_usage(
             folder,
             role="architect",
@@ -310,14 +328,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             url, model, key, sys_p, usr_p, effort=effort,
             on_usage=lambda i, o, dt_s, fin: _log_usage(i, o, dt_s, stage, fin),
         )
-        if u.get("_finish_reason") == "length":
-            warn_msg = msg(
-                "[ARCHITECT WARNING] Output truncated (finish_reason=length, out_tokens={}) — split this unit into smaller units (<= 12 functions).",
-                "[ARCHITECT 警告] 輸出因達 token 上限被截斷（finish_reason=length, out_tokens={}）——請將此單元拆小（≤ 12 函式）。",
-            ).format(int(u.get("completion_tokens") or 0))
-            print(warn_msg, flush=True)
-            if reject_truncated:
-                raise ValueError(warn_msg)
+        _handle_truncation(u, reject=reject_truncated, is_json=False)
         return _parse_files(txt)
 
     def _call_json(sys_p: str, usr_p: str, schema_obj: dict, stage: str = "json") -> dict:
@@ -328,26 +339,8 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             url, model, key, sys_p, usr_p, effort="low", response_format=rf,
             on_usage=lambda i, o, dt_s, fin: _log_usage(i, o, dt_s, stage, fin),
         )
-        if u.get("_finish_reason") == "length":
-            print(msg(
-                "[ARCHITECT WARNING] JSON output truncated (finish_reason=length, out_tokens={}).",
-                "[ARCHITECT 警告] JSON 輸出因達 token 上限被截斷（finish_reason=length, out_tokens={}）。",
-            ).format(int(u.get("completion_tokens") or 0)), flush=True)
+        _handle_truncation(u, reject=False, is_json=True)
         return json.loads(txt)
-
-    def _valid_case_fns(fns: list[str]) -> list[str]:
-        ok = []
-        for fn_name in fns:
-            p = folder / f"cases_{fn_name}.json"
-            if not p.is_file():
-                continue
-            try:
-                obj = json.loads(p.read_text(encoding="utf-8"))
-                if isinstance(obj.get("題"), list) and len(obj["題"]) >= 2:
-                    ok.append(fn_name)
-            except Exception:
-                pass
-        return ok
 
     # Step 1: Design (shared_file + design_fname)
     if use_structured_spec and not orig_design:
@@ -429,7 +422,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
 
     def _emit_cases(fn_list: list[str], resume: bool) -> None:
         if use_structured_cases:
-            todo = arch_structured.pending_case_fns(fn_list, _valid_case_fns(fn_list) if resume else [])
+            todo = arch_structured.pending_case_fns(fn_list, _valid_case_fns(folder, fn_list) if resume else [])
             sys2_one = (
                 f"You are the judge1.0 Architect writing test cases for ONE function in `{folder.name}` ({lang}).\n"
                 "Output ONLY valid JSON matching the schema (>= 2 cases). Match exact parameter count and types from `設計.md`, "

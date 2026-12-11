@@ -14,7 +14,7 @@
   "zunft/guard/guard.py::verify_thin_shells": [15],
   "zunft/metrics/strip_comments.py::strip_comments": [11],
   "zunft/pipeline/architect_direct.py::_pack_context": [11],
-  "zunft/pipeline/architect_direct.py::run_direct": [22],
+  "zunft/pipeline/architect_direct.py::run_direct": [19],
   "zunft/pipeline/audit_kp.py::run_audit": [12],
   "zunft/pipeline/design_mirror.py::look": [15],
   "zunft/pipeline/keypoints.py::main": [17],
