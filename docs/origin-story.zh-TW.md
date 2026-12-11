@@ -31,8 +31,9 @@ Zunft 是對這種形狀的機械式禁令，套用在產品單元上：
 之後：
 
 - **套件重構完成**（[Issue #15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)）：`tools/` 變成 `zunft/` 套件，有標準進入點，測試移到 `tests/`。
-- **`precheck_all` 用 Zunft 自己的產線重建**（[`examples/dogfood-precheck/`](../examples/dogfood-precheck/)）。以 ruff C901 計，從 59 降到 4；各語言的檢查現在是分開的單元。
+- **`precheck_all`、`parse_structure_map`、`parse_design_md`、`scope_core` 與 `gate_core` 都已用 Zunft 自己的 KP1–KP4 產線重建**（[`examples/dogfood-precheck/`](../examples/dogfood-precheck/)、[`examples/dogfood-parse-map/`](../examples/dogfood-parse-map/)、PR #107、PR #108）。以 ruff C901 計，原本三隻破 30 的核心大函式（`precheck_all` 59、`parse_design_md` 41、`parse_structure_map` 30）已經全部歸零。
+- **CI 複雜度棘輪已上線**（`scripts/complexity_ratchet.py`）：任何新函式不得超過 CC 10，既有函式也只能降、不能變複雜。
 
-今天（2026-12-10）用 ruff C901 量 `zunft/`：64 個 Python 檔、10,933 行非空行、489 個函式，**40 個超過 CC 10**（8%），8 個超過 CC 20。最糟的是 `parse_design_md`（41）、`parse_structure_map`（30）、`build_product_facts`（26）、`run_build`（24）和 `run_direct`（22）。
+今天（2026-12-12）用 ruff C901 量 `zunft/`：69 個 Python 檔、12,234 行非空行、583 個函式，**38 個超過 CC 10**（6.5%），5 個超過 CC 20，**0 個超過 CC 30**。最高的是 `build_product_facts`（26）、`run_build`（24）、`parse_words_md`（22）、`run_direct`（22）和 `grade_response`（21）。
 
-所以 harness 仍站在自己規則的錯誤那一邊，只是比以前少。剩下的工作，包括讓任何函式都不能變得更複雜的 CI 棘輪，記在 [Issue #30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)。
+我們刻意停在這裡（[Issue #30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30) 已結案）。Zunft 自己的原則本來就是「20% 承載規則的純核心走 KP1–KP4、80% 流程外殼與支援工具維持可管」。剩下的多半是線性 CLI 指揮外殼或穩定的輔助腳本，交給 CI 棘輪守住不退步，日後真的要改到那個檔時再順手拆，不為了刷數字把穩定的流程硬切碎。

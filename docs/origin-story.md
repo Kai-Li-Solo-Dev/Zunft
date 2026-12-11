@@ -37,15 +37,18 @@ Since then:
 - **The package refactor is done** ([Issue #15](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/15)):
   `tools/` became the `zunft/` package with a standard entry point and tests
   in `tests/`.
-- **`precheck_all` was rebuilt through Zunft's own pipeline**
-  ([`examples/dogfood-precheck/`](../examples/dogfood-precheck/)). By ruff C901
-  it went from 59 to 4; the per-language checks now live in separate units.
+- **`precheck_all`, `parse_structure_map`, `parse_design_md`, `scope_core` and `gate_core` were rebuilt through Zunft's own KP1–KP4 pipeline**
+  ([`examples/dogfood-precheck/`](../examples/dogfood-precheck/), [`examples/dogfood-parse-map/`](../examples/dogfood-parse-map/), PR #107, PR #108). By ruff C901, all three core functions over 30 (`precheck_all` 59, `parse_design_md` 41, `parse_structure_map` 30) are gone.
+- **A CI complexity ratchet is active** (`scripts/complexity_ratchet.py`): no new function may exceed CC 10, and no existing function may grow more complex than its committed baseline.
 
-Measured with ruff C901 on `zunft/` today (2026-12-10): 10,933 non-empty
-lines in 64 Python files, 489 functions, **40 over CC 10** (8%), 8 over CC 20.
-The worst are `parse_design_md` (41), `parse_structure_map` (30),
-`build_product_facts` (26), `run_build` (24) and `run_direct` (22).
+Measured with ruff C901 on `zunft/` today (2026-12-12): 12,234 non-empty
+lines in 69 Python files, 583 functions, **38 over CC 10** (6.5%), 5 over CC 20,
+**0 over CC 30**. The highest remaining are `build_product_facts` (26),
+`run_build` (24), `parse_words_md` (22), `run_direct` (22) and `grade_response` (21).
 
-So the harness is still on the wrong side of its own rule, by less than
-before. The remaining work, including a CI ratchet so no function can get more
-complex, is tracked in [Issue #30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30).
+We stopped splitting there on purpose ([Issue #30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)
+closed). Zunft's own rule is 20% load-bearing pure core through KP1–KP4 and 80%
+thin orchestration/support kept manageable. The remaining functions are mostly
+linear CLI/orchestration shells or stable helper scripts; the CI ratchet keeps
+them from ever getting worse, and they will be split opportunistically when
+touched for real work rather than rewritten purely for a metric.
