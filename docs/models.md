@@ -27,6 +27,18 @@ zunft models use custom --url <https://.../v1/chat/completions> --model <name> -
 zunft models use claude-cli --slot gate             # the optional Overall Auditor
 ```
 
+Each role can use a different provider. Set them one by one with `--slot`, or all in one line with
+`role=preset[:model]`:
+
+```bash
+zunft models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
+```
+
+Roles: `architect` (Architect), `builder` (Code Builder), `auditor` (KP2b spec audit), `gate` (Overall Auditor).
+Every role is checked before anything is written, so one wrong item changes nothing. For `--url` / `--key-env`,
+use the one-role form. A slot that names its key (`api_key_env`) only ever gets that key, never another
+provider's.
+
 Presets: `claude-cli`, `codex-cli`, `gemini-cli` (no API key), `deepseek`, `openai`, `openrouter`, `ollama`,
 `custom`. `--slot` takes a comma list of `architect,auditor,builder,gate` (default: the first three).
 Only the tables being switched are rewritten; other settings and comments stay, and the old file is kept as

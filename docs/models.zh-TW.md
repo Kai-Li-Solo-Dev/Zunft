@@ -27,6 +27,16 @@ zunft models use custom --url <https://.../v1/chat/completions> --model <模型�
 zunft models use claude-cli --slot gate             # 選用的整體稽核（Overall Auditor）
 ```
 
+每個角色都可以用不同家。用 `--slot` 一個一個設，或用 `角色=預設[:模型]` 一行設完：
+
+```bash
+zunft models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
+```
+
+角色：`architect`（Architect）、`builder`（Code Builder）、`auditor`（KP2b 規格稽核）、`gate`（整體稽核 Overall Auditor）。
+寫入前會先檢查每一個角色，任何一項有錯就什麼都不改。要用 `--url` / `--key-env` 請用單一角色寫法。
+slot 有指定 key（`api_key_env`）時，只會用那個 key，不會拿別家的 key。
+
 預設：`claude-cli`、`codex-cli`、`gemini-cli`（不需 API Key）、`deepseek`、`openai`、`openrouter`、`ollama`、
 `custom`。`--slot` 可填以逗號分隔的 `architect,auditor,builder,gate`（預設為前三個）。只會改寫要切換的表格，
 其他設定和註解都保留，舊檔留成 `zunft.toml.bak`。這樣設定的 Builder，會被 `mode.txt` 寫

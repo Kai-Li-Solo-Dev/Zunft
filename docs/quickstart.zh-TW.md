@@ -22,7 +22,8 @@ zunft doctor                            # 檢查環境
 
 其他預設：`codex-cli`、`gemini-cli`、`deepseek`、`openai --model <模型名>`、`openrouter --model <模型名>`、
 `ollama --model <模型名>`、`custom --url <網址> --model <模型名>`。選 API 預設時會告訴你要 export 哪個 key
-（例如 `DEEPSEEK_API_KEY`）。加 `--slot builder` 只換一個角色。
+（例如 `DEEPSEEK_API_KEY`）。加 `--slot builder` 只換一個角色；也可以一行讓每個角色用不同家：
+`zunft models use architect=deepseek builder=ollama:<模型名> auditor=gemini-cli gate=claude-cli`。
 
 <details>
 <summary>從套件重構（#15）之前的版本升級</summary>

@@ -236,28 +236,72 @@ def show() -> str:
               "  zunft models use openai --model <model-name>",
               "  zunft models use ollama --model <model-name> --slot builder",
               "  zunft models use custom --url <https://.../v1/chat/completions> --model <name> --key-env MY_KEY",
+              "  zunft models use architect=deepseek builder=ollama:<model> auditor=gemini-cli gate=claude-cli",
               _m("  --slot defaults to architect,auditor,builder; add gate with --slot gate.",
                  "  --slot 預設為 architect,auditor,builder；要設 gate 請加 --slot gate。")]
     return "\n".join(lines)
 
 
-def use(parts: list[str]) -> str:
-    """`zunft models use ...`: write the preset into zunft.toml and say what is left to do."""
+def parse_assignments(parts: list[str]) -> dict[str, dict[str, Any]]:
+    """`architect=deepseek builder=ollama:qwen3 ...` -> {role: options}. The model goes after the first colon
+    (preset names have none, so `ollama:qwen3:8b` is preset ollama, model qwen3:8b)."""
+    plan: dict[str, dict[str, Any]] = {}
+    for item in parts:
+        role, sep, value = item.partition("=")
+        preset, _, model = value.partition(":")
+        if not sep or not role.strip() or not preset.strip() or item.startswith("--"):
+            raise ValueError(_m(f"Expected role=preset[:model], got {item!r}. For --url / --key-env use the one-role form: "
+                                f"zunft models use <preset> --url ... --slot <role>",
+                                f"格式應為 角色=預設[:模型]，收到 {item!r}。要用 --url / --key-env 請用單一角色寫法："
+                                f"zunft models use <預設> --url ... --slot <角色>"))
+        roles = pick_roles(role)   # validates the name
+        if len(roles) != 1:
+            raise ValueError(_m(f"One role per item: {item!r}", f"每一項只能一個角色：{item!r}"))
+        role = roles[0]
+        if role in plan:
+            raise ValueError(_m(f"{role} is given twice", f"{role} 重複指定了兩次"))
+        plan[role] = {"preset": preset.strip().lower(), **({"model": model} if model else {})}
+    return plan
+
+
+def _plan(parts: list[str]) -> dict[str, dict[str, Any]]:
+    """Which roles get which options: the per-role form, or one preset for --slot (default: the three roles)."""
+    if parts and "=" in parts[0]:
+        return parse_assignments(parts)
     opts = parse_use_args(parts)
-    roles = pick_roles(opts.get("slot"))
-    slot = build_slot(opts)
-    cfg_path = target_config_path()
-    backup = write_slots(cfg_path, {role: dict(slot) for role in roles})
-    lines = [_m(f"Set {', '.join(roles)} -> {opts['preset']}. Saved to: {cfg_path}",
-                f"已將 {', '.join(roles)} 設為 {opts['preset']}。已寫入：{cfg_path}")]
-    if backup:
-        lines.append(_m(f"Previous file kept as: {backup}", f"舊檔保留為：{backup}"))
-    state, _, todo = slot_status(roles[0], slot)
-    if state != "ready":
-        lines.append(_m(f"Still to do: {todo}", f"還差一步：{todo}"))
-    if "builder" in roles:
+    return {role: opts for role in pick_roles(opts.get("slot"))}
+
+
+def _report(plan: dict[str, dict[str, Any]], slots: dict[str, dict[str, Any]]) -> list[str]:
+    presets = {o["preset"] for o in plan.values()}
+    if len(presets) == 1:
+        name = presets.pop()
+        lines = [_m(f"Set {', '.join(plan)} -> {name}.", f"已將 {', '.join(plan)} 設為 {name}。")]
+    else:
+        lines = [_m("Set:", "已設定：")] + [f"  {role:<10} -> {o['preset']}" + (f" ({o['model']})" if o.get("model") else "")
+                                             for role, o in plan.items()]
+    todos = []
+    for role, slot in slots.items():
+        state, _, todo = slot_status(role, slot)
+        if state != "ready" and todo not in todos:
+            todos.append(todo)
+    lines += [_m(f"Still to do: {t}", f"還差一步：{t}") for t in todos]
+    if "builder" in plan:
         lines.append(_m("Units whose mode.txt says `writer: deepseek` or `writer: config` use this Builder.",
                         "mode.txt 寫 `writer: deepseek` 或 `writer: config` 的單元會用這個 Builder。"))
+    return lines
+
+
+def use(parts: list[str]) -> str:
+    """`zunft models use ...`: check every role's preset first, then write them all at once."""
+    plan = _plan(parts)
+    slots = {role: build_slot(opts) for role, opts in plan.items()}
+    cfg_path = target_config_path()
+    backup = write_slots(cfg_path, slots)
+    lines = _report(plan, slots)
+    lines.append(_m(f"Saved to: {cfg_path}", f"已寫入：{cfg_path}"))
+    if backup:
+        lines.append(_m(f"Previous file kept as: {backup}", f"舊檔保留為：{backup}"))
     lines.append(_m("Check with: zunft doctor", "檢查：zunft doctor"))
     return "\n".join(lines)
 

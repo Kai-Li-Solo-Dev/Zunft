@@ -21,7 +21,8 @@ zunft doctor                            # check your setup
 
 Other presets: `codex-cli`, `gemini-cli`, `deepseek`, `openai --model <name>`, `openrouter --model <name>`,
 `ollama --model <name>`, `custom --url <url> --model <name>`. An API preset tells you which key to export
-(e.g. `DEEPSEEK_API_KEY`). Add `--slot builder` to change one role only.
+(e.g. `DEEPSEEK_API_KEY`). Add `--slot builder` to change one role only, or give each role its own provider
+in one line: `zunft models use architect=deepseek builder=ollama:<model> auditor=gemini-cli gate=claude-cli`.
 
 <details>
 <summary>Upgrading from a checkout before the package refactor (#15)</summary>

@@ -194,7 +194,7 @@ def load_config(start_dir: Path | str | None = None) -> tuple[dict[str, Any], Pa
 
 
 def resolve_api_key(slot_cfg: dict[str, Any], slot: str = "") -> str:
-    """解析模型槽 API Key：ZUNFT_<SLOT>_API_KEY -> api_key_env -> api_key_file -> 常見雲端 key。"""
+    """解析模型槽 API Key：ZUNFT_<SLOT>_API_KEY -> api_key_env -> api_key_file；slot 沒指定 key 時才退回常見雲端 key。"""
     if slot:
         direct = os.environ.get(f"ZUNFT_{slot.upper()}_API_KEY", "").strip()
         if direct:
@@ -209,6 +209,12 @@ def resolve_api_key(slot_cfg: dict[str, Any], slot: str = "") -> str:
         p = Path(key_file).expanduser()
         if p.is_file():
             return p.read_text(encoding="utf-8").strip()
+    # The slot names its own key: never send another provider's key to this endpoint.
+    return "" if (key_env or key_file) else _shared_cloud_key()
+
+
+def _shared_cloud_key() -> str:
+    """For a slot that names no key: the first common cloud key that is set (older setups rely on this)."""
     for fallback_env in ("DEEPSEEK_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY"):
         val = os.environ.get(fallback_env, "").strip()
         if val:

@@ -158,3 +158,47 @@ def test_zh_init_unit_uses_the_configured_builder(tmp_path, monkeypatch):
     init_product.init_unit(str(unit))
     mode = next(p for p in (unit / "模式.txt", unit / "mode.txt") if p.exists()).read_text(encoding="utf-8")
     assert "writer: deepseek" in mode and "gemma4" not in mode
+
+
+# ---------------------------------------------------------------- a different provider per role in one line
+
+def test_per_role_form_sets_each_role_in_one_write(cfg, monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
+    out = M.run("use architect=deepseek builder=ollama:qwen3:8b auditor=gemini-cli gate=openai:some-model")
+    assert "architect  -> deepseek" in out and "builder    -> ollama (qwen3:8b)" in out
+    assert "Still to do: export OPENAI_API_KEY" in out and "DEEPSEEK" not in out.split("Still to do")[1]
+    models = _models(cfg)
+    assert models["architect"]["url"].startswith("https://api.deepseek.com")
+    assert models["builder"]["model"] == "qwen3:8b" and models["builder"]["url"].startswith("http://127.0.0.1:11434")
+    assert models["auditor"]["command"][0] == "gemini"
+    assert models["gate"]["model"] == "some-model"
+    assert "# Subscription CLI Mode" in cfg.read_text(encoding="utf-8")
+
+
+def test_per_role_form_checks_everything_before_writing(cfg):
+    before = cfg.read_text(encoding="utf-8")
+    for bad, match in [
+        ("use architect=claude-cli builder=openai", "needs --model"),     # one bad role -> nothing written
+        ("use architect=claude-cli architect=deepseek", "given twice"),
+        ("use planner=claude-cli", "Unknown role"),
+        ("use architect,builder=claude-cli", "One role per item"),
+        ("use =claude-cli", "role=preset"),
+        ("use architect=", "role=preset"),
+        ("use architect=claude-cli --slot gate", "role=preset"),
+        ("use architect=nosuch", "Unknown preset"),
+    ]:
+        with pytest.raises(ValueError, match=match):
+            M.run(bad)
+    assert cfg.read_text(encoding="utf-8") == before
+
+
+def test_a_slot_that_names_its_key_never_gets_another_providers_key(monkeypatch, tmp_path):
+    from zunft import config
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-deepseek")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("ZUNFT_GATE_API_KEY", raising=False)
+    assert config.resolve_api_key({"api_key_env": "OPENAI_API_KEY"}, "gate") == ""
+    assert config.resolve_api_key({}, "gate") == "sk-deepseek"            # no key named: old shared fallback
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai")
+    assert config.resolve_api_key({"api_key_env": "OPENAI_API_KEY"}, "gate") == "sk-openai"
