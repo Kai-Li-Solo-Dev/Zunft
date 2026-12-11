@@ -325,30 +325,13 @@ def check_prep(folder):
 
 
 def _strip_outer_paren_notes(s):
-    """去掉反引號外層的補充括號說明（例：`` `x: int`（當 `x` > 0）`` -> `` `x: int` ``），保留反引號內的括號型別（如 `tuple(int, str)`）。"""
-    out = []
-    in_bt = False
-    depth = 0
-    for ch in s:
-        if depth == 0 and ch == "`":
-            in_bt = not in_bt
-            out.append(ch)
-        elif not in_bt and ch in ("（", "("):
-            depth += 1
-        elif not in_bt and ch in ("）", ")") and depth > 0:
-            depth -= 1
-        elif depth == 0:
-            out.append(ch)
-    return "".join(out).strip()
+    """去掉反引號外層的補充括號說明（共用 Zunft 建置的 design_parser.strip_outer_paren_notes）。"""
+    from zunft.pipeline import design_parser
+    return design_parser.strip_outer_paren_notes(s)
 
 
 def _extract_backticks(s):
-    parts = s.split("`")
-    out = []
-    for i in range(1, len(parts), 2):
-        tok = parts[i].strip()
-        if tok:
-            out.append(tok)
-    return out
+    from zunft.pipeline import design_parser
+    return design_parser.extract_backticks(s)
 
 __all__ = ['CHEAT_LINE_RE', 'COMPARE_FILE', 'CORE_DIR', 'THIS_DIR', 'VALID_LANGS', 'VALID_WRITERS', '_extract_backticks', '_strip_outer_paren_notes', 'check_prep', 'find_structure_map', 'parse_mode', 'parse_structure_map', 'parse_words_md', 'product_result']

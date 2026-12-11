@@ -24,7 +24,6 @@
   "zunft/pipeline/kp_build.py::check_single_send": [12],
   "zunft/pipeline/kp_design.py::auto_sort_design_functions": [13],
   "zunft/pipeline/kp_design.py::compare_save": [12],
-  "zunft/pipeline/kp_design.py::parse_design_md": [41],
   "zunft/pipeline/kp_design.py::scaffold_prompts": [15],
   "zunft/pipeline/kp_precheck.py::_check_requirement_traceability": [13],
   "zunft/pipeline/kp_precheck.py::_parse_prompt_sections": [15],

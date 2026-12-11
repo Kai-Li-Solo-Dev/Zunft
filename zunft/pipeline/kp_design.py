@@ -26,7 +26,9 @@ from zunft.pipeline import passed_functions   # noqa: E402
 from zunft import data_dir   # noqa: E402
 from zunft.pipeline import exam   # noqa: E402
 from zunft.metrics import complexity   # noqa: E402
+from zunft import config as zunft_config   # noqa: E402
 from zunft.config import msg   # noqa: E402
+from zunft.pipeline import design_parser   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 _METRIC_EN = {"路數": "paths", "巢狀": "nesting", "行數": "lines"}   # simplicity-score names in English messages
@@ -61,179 +63,12 @@ DESIGN_ZERO_ARG_RULE = (
 
 def _is_no_param_marker(raw: str) -> bool:
     """Return True when a `- 拿到：` or `- 交出：` string means zero parameters / void."""
-    s = (raw or "").strip()
-    while len(s) >= 2 and (
-        (s[0] == "(" and s[-1] == ")")
-        or (s[0] == "（" and s[-1] == "）")
-        or (s[0] == "`" and s[-1] == "`")
-    ):
-        s = s[1:-1].strip()
-    return s.lower() in NO_PARAM_TOKENS
+    return design_parser.is_no_param_marker(raw)
 
 
 def parse_design_md(text, strict=False):
-    """全系統唯一一套 設計.md 解析器。
-    回 {"declared_count": int|None, "functions": [...], "covered": {req_id: [fn_names]}, "errors": [...]}。
-    """
-    lines = text.splitlines()
-    said = re.search(r"函式（\s*(\d+)\s*個", text)
-    declared_count = int(said.group(1)) if said else None
-
-    # 切出每個函式段落
-    fn_starts = []
-    for i, raw in enumerate(lines):
-        s = raw.strip()
-        if s.startswith("### "):
-            name = re.sub(r"^(?:\d+[.、]\s*)?", "", s[4:].strip()).strip("`")
-            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
-                fn_starts.append((i, name, True))
-        elif s and re.fullmatch(r"(?:\d+[.、]\s*)?`?[A-Za-z_][A-Za-z0-9_]*`?", s):
-            cand = re.sub(r"^(?:\d+[.、]\s*)?", "", s).strip("`")
-            nxt = next((lines[j].strip() for j in range(i + 1, len(lines)) if lines[j].strip()), "")
-            if nxt.startswith("- 拿到"):
-                fn_starts.append((i, cand, False))
-
-    functions = []
-    errors = []
-    for idx, (start_i, name, has_h3) in enumerate(fn_starts):
-        end_i = len(lines)
-        for j in range(start_i + 1, len(lines)):
-            if idx + 1 < len(fn_starts) and j == fn_starts[idx + 1][0]:
-                end_i = j
-                break
-            if lines[j].startswith("## "):
-                end_i = j
-                break
-        block = lines[start_i:end_i]
-        fields = {"拿到": [], "交出": [], "要做的事": [], "例子": [], "compare": []}
-        cur_field = None
-        for bline in block[1:]:
-            stripped = bline.strip()
-            matched_key = None
-            for k in ("拿到", "交出", "要做的事", "例子", "compare"):
-                for prefix in (f"- {k}：", f"- {k}:"):
-                    if stripped.startswith(prefix):
-                        matched_key = k
-                        rest = stripped[len(prefix):].strip()
-                        fields[k].append(rest)
-                        break
-                if matched_key:
-                    break
-            if matched_key:
-                cur_field = matched_key
-            elif stripped in ("範例：", "範例:", "- 範例：", "- 範例:"):
-                cur_field = "例子"
-            elif stripped.startswith(("範例：", "範例:")):
-                cur_field = "例子"
-                rest = stripped.split("：", 1)[-1] if "：" in stripped else stripped.split(":", 1)[-1]
-                if rest.strip():
-                    fields["例子"].append(rest.strip())
-            elif stripped.startswith(("task =", "must_do =", "terms =", "task=", "must_do=", "terms=")):
-                cur_field = None
-            elif cur_field == "例子" and stripped.startswith("- "):
-                fields["例子"].append(stripped[2:].strip())
-            elif cur_field in ("要做的事", "例子") and (bline.startswith("  ") or bline.startswith("\t")):
-                if stripped:
-                    fields[cur_field].append(stripped)
-            elif stripped.startswith("- "):
-                cur_field = None
-
-        gets_raw = " ".join(x for x in fields["拿到"] if x).strip()
-        returns_raw = " ".join(x for x in fields["交出"] if x).strip()
-        todo_raw = "\n".join(x for x in fields["要做的事"] if x).strip()
-        example_raw = "\n".join(x for x in fields["例子"] if x).strip()
-        compare_raw = " ".join(x for x in fields["compare"] if x).strip()
-
-        gets_sig_part = re.split(r"(?:，\s*(?:包含|含|其中|說明)|,\s*(?:containing|with\s+keys?|where)\b|；)", gets_raw, maxsplit=1, flags=re.IGNORECASE)[0]
-        bt_params = _extract_backticks(_strip_outer_paren_notes(gets_sig_part))
-        if _is_no_param_marker(gets_raw):
-            params = ""
-        elif bt_params:
-            params = ", ".join(bt_params)
-        else:
-            params = gets_raw
-
-        bt_ret = _extract_backticks(returns_raw)
-        if _is_no_param_marker(returns_raw):
-            ret = ""
-        elif bt_ret:
-            ret = bt_ret[0]
-        else:
-            ret = returns_raw
-
-        if strict:
-            if not gets_raw:
-                errors.append(msg(f"Function {name} is missing `- 拿到：` (its parameters)",
-                                  f"函式 {name} 缺少 `- 拿到：`"))
-            if not returns_raw:
-                errors.append(msg(f"Function {name} is missing `- 交出：` (its return value)",
-                                  f"函式 {name} 缺少 `- 交出：`"))
-            if not todo_raw:
-                errors.append(msg(f"Function {name} is missing `- 要做的事：` (what it does)",
-                                  f"函式 {name} 缺少 `- 要做的事：`"))
-
-        functions.append({
-            "name": name,
-            "params": params,
-            "ret": ret,
-            "gets_raw": gets_raw,
-            "returns_raw": returns_raw,
-            "todo": todo_raw,
-            "example": example_raw,
-            "compare": compare_raw,
-            "raw_section": "\n".join(block).rstrip("\n"),
-        })
-
-    if strict and not functions:
-        errors.append(msg("design.md has no `### <function name>` section",
-                          "設計.md 沒有讀到任何 `### <函式名>` 段落"))
-
-    # 解析「要求對到哪個函式」/「Requirement Coverage」
-    covered = None
-    cov_headers = (
-        "要求對到哪個函式",
-        "requirement coverage",
-        "requirements coverage",
-        "requirement mapping",
-        "requirements mapping",
-        "requirement map",
-        "requirements map",
-    )
-    if any(h in text.lower() for h in cov_headers):
-        covered = {}
-        inside = False
-        for line in lines:
-            if line.startswith("#"):
-                low_line = line.lower()
-                inside = any(h in low_line for h in cov_headers)
-                continue
-            m = re.match(
-                r"\s*(?:[-*]\s*)?(?:\[?REQ-?(\d+)\]?|(\d+))\s*(?:（[^）]*）|\([^)]*\))?\s*[：:.、\]]\s*(.*)",
-                line,
-                re.IGNORECASE,
-            )
-            if inside and m and m.group(3).strip():
-                req_id = str(int(m.group(1) or m.group(2)))
-                covered[req_id] = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(3))
-
-    # 解析「## 函式」之前的所有說明與流過這支的東西（共用資料結構與常數說明，編譯進每個函式的 terms['data_flow']）
-    data_flow_lines = []
-    for line in lines:
-        if line.startswith("## ") and "函式" in line:
-            break
-        if line.startswith("# "):
-            continue
-        if line.strip():
-            data_flow_lines.append(line.strip())
-    data_flow = "\n".join(data_flow_lines).strip()
-
-    return {
-        "declared_count": declared_count,
-        "data_flow": data_flow,
-        "functions": functions,
-        "covered": covered,
-        "errors": errors,
-    }
+    """全系統唯一一套 設計.md 解析器（由 Zunft KP1–KP4 建置的 design_parser 接手）。"""
+    return design_parser.parse_design_md(text, strict=strict, lang=zunft_config.get_lang())
 
 
 def _comfort_for_lang(lang):
