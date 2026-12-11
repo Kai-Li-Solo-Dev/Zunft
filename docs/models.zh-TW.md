@@ -14,6 +14,24 @@
 
 產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。本機 adapters 的訓練筆記見 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。
 
+## 切換模型（`zunft models`）
+
+不用手動編輯 `[models.*]` 表格：
+
+```bash
+zunft models                                        # 每個角色用什麼、能不能用
+zunft models use claude-cli                         # architect、auditor、builder -> `claude -p`
+zunft models use openai --model <模型名>             # 三個都換成 OpenAI（再 export OPENAI_API_KEY）
+zunft models use ollama --model <模型名> --slot builder   # 只把 Builder 換成本機 Ollama
+zunft models use custom --url <https://.../v1/chat/completions> --model <模型名> --key-env MY_KEY
+zunft models use claude-cli --slot gate             # 選用的整體稽核（Overall Auditor）
+```
+
+預設：`claude-cli`、`codex-cli`、`gemini-cli`（不需 API Key）、`deepseek`、`openai`、`openrouter`、`ollama`、
+`custom`。`--slot` 可填以逗號分隔的 `architect,auditor,builder,gate`（預設為前三個）。只會改寫要切換的表格，
+其他設定和註解都保留，舊檔留成 `zunft.toml.bak`。這樣設定的 Builder，會被 `mode.txt` 寫
+`writer: deepseek` 或 `writer: config` 的單元使用。本頁其餘部分說明這些預設實際寫入什麼。
+
 ## Slot 模式
 
 `zunft.toml` 裡的每個模型 slot 都支援以下三種模式之一：

@@ -1,0 +1,115 @@
+"""`zunft models`: show each role's model, switch with a preset, keep the rest of zunft.toml."""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from zunft import models as M
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def cfg(tmp_path, monkeypatch):
+    path = tmp_path / "zunft.toml"
+    shutil.copyfile(REPO / "zunft.toml.example", path)
+    monkeypatch.setenv("ZUNFT_CONFIG", str(path))
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY",
+                "ZUNFT_ARCHITECT_API_KEY", "ZUNFT_AUDITOR_API_KEY", "ZUNFT_BUILDER_API_KEY", "ZUNFT_GATE_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))   # no ~/.config/openrouter/key fallback
+    return path
+
+
+def _models(path: Path) -> dict:
+    return tomllib.loads(path.read_text(encoding="utf-8"))["models"]
+
+
+def test_use_cli_preset_switches_the_three_roles_and_keeps_the_rest(cfg):
+    out = M.run("use claude-cli")
+    assert "architect, auditor, builder -> claude-cli" in out
+    models = _models(cfg)
+    for role in M.ROLES:
+        assert models[role]["mode"] == "command"
+        assert models[role]["command"][:2] == ["claude", "-p"]
+        assert "url" not in models[role]
+    assert models["scout"]["url"].startswith("https://api.deepseek.com")   # untouched
+    assert "gate" not in models
+    text = cfg.read_text(encoding="utf-8")
+    assert "# Subscription CLI Mode" in text and 'lang = "en"' in text   # comments and other tables kept
+    assert cfg.with_name("zunft.toml.bak").read_text(encoding="utf-8") == (REPO / "zunft.toml.example").read_text(encoding="utf-8")
+
+
+def test_use_api_preset_with_model_slot_and_key_hint(cfg):
+    out = M.run("use openai --model some-model --slot builder,gate")
+    assert "Still to do: export OPENAI_API_KEY" in out
+    models = _models(cfg)
+    for role in ("builder", "gate"):
+        assert models[role] == {"mode": "cloud", "url": "https://api.openai.com/v1/chat/completions",
+                                "model": "some-model", "api_key_env": "OPENAI_API_KEY"}
+    assert models["architect"]["model"] == "deepseek-chat"
+
+
+def test_custom_and_ollama_need_their_values_and_fail_closed(cfg):
+    before = cfg.read_text(encoding="utf-8")
+    for bad, match in [
+        ("use openai", "needs --model"),
+        ("use custom --model m", "needs --url"),
+        ("use custom --url file:///x --model m", "http:// or https://"),
+        ("use nosuch", "Unknown preset"),
+        ("use claude-cli --slot scoutx", "Unknown role"),
+        ("use claude-cli --timeout 0", "positive number"),
+        ("use claude-cli --model", "incomplete option"),
+        ("frobnicate", "Unknown subcommand"),
+    ]:
+        with pytest.raises(ValueError, match=match):
+            M.run(bad)
+    assert cfg.read_text(encoding="utf-8") == before   # nothing written on a refusal
+    M.run("use ollama --model qwen3 --slot builder")
+    assert _models(cfg)["builder"] == {"mode": "cloud", "url": "http://127.0.0.1:11434/v1/chat/completions", "model": "qwen3"}
+
+
+def test_show_reports_each_role_state(cfg, monkeypatch):
+    text = M.run("")
+    assert "architect  [needs key]" in text and "export DEEPSEEK_API_KEY" in text
+    assert "gate       [not set]" in text and "claude-cli" in text
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
+    assert "architect  [ready]" in M.run("")
+    M.run("use custom --url http://127.0.0.1:9/v1/chat/completions --model m --slot auditor")
+    M.write_slots(cfg, {"builder": {"mode": "command", "command": ["no-such-cli-xyz"], "timeout": 5}})
+    shown = M.run("show")
+    assert "auditor    [ready] m @ http://127.0.0.1:9" in shown
+    assert "builder    [CLI missing]" in shown and "install `no-such-cli-xyz`" in shown
+
+
+def test_replace_slots_appends_new_tables_and_quotes_values():
+    text = '[zunft]\nlang = "en"\n'
+    out = M.replace_slots(text, {"gate": M.render_slot("gate", {"command": ["a\"b", ""], "timeout": 5})})
+    assert tomllib.loads(out)["models"]["gate"] == {"command": ['a"b', ""], "timeout": 5}
+    assert out.startswith('[zunft]\nlang = "en"\n\n[models.gate]')
+
+
+def test_first_setup_creates_the_file(tmp_path, monkeypatch):
+    target = tmp_path / "new" / "zunft.toml"
+    monkeypatch.delenv("ZUNFT_CONFIG", raising=False)
+    monkeypatch.setattr(M, "target_config_path", lambda: target)
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    out = M.run("use claude-cli")
+    assert str(target) in out and "kept as" not in out
+    data = tomllib.loads(target.read_text(encoding="utf-8"))
+    assert data["zunft"]["mode"] == "cloud" and data["models"]["builder"]["mode"] == "command"
+
+
+def test_cli_entry_point(cfg):
+    done = subprocess.run([sys.executable, "-m", "zunft", "models", "use", "codex-cli", "--slot", "auditor"],
+                          capture_output=True, text=True, cwd=REPO)
+    assert done.returncode == 0, done.stderr
+    assert _models(cfg)["auditor"]["command"][0] == "codex"
+    listing = subprocess.run([sys.executable, "-m", "zunft", "--help"], capture_output=True, text=True, cwd=REPO).stdout
+    assert "  models " in listing

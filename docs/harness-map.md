@@ -86,6 +86,7 @@ Tests live in `tests/` (Chinese-named ones renamed: `test_考` → `test_exam`, 
 | `harness_status.py` | `harness_status.py` | Pure logic: unit stages, error ownership, focus unit | `status_io.py` | support |
 | `status_io.py` | `status_io.py` | Reads product and unit files and feeds `harness_status.py` | `cli/server.py`, `board/server.py`, `doctor.py` | support |
 | `doctor.py` | `zunft_doctor.py` | `zunft doctor` | `cli/server.py` | support |
+| `models.py` | (new) | `zunft models`: show each role's model, switch `[models.*]` with a preset | `cli/server.py` | support |
 | `init_product.py` | `zunft_init.py` | `zunft init-product` / `init-unit` | `cli/server.py` | support |
 | `rules.py` | `zunft_rules.py` | `zunft rules`: the `[guard]` layers in `zunft.toml` | `cli/server.py` | support |
 

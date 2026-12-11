@@ -77,10 +77,10 @@ def model_call_failed(slot: str, url: str, exc: BaseException) -> str:
     reason = f"HTTP {code}" if code else str(getattr(exc, "reason", "") or exc)
     return msg(
         f"[ENV] Cannot reach the {slot} model at {url} ({reason}). "
-        f"Set [models.{slot}] in zunft.toml (url + model, or mode = \"command\"; see zunft.toml.example), "
+        f"Set [models.{slot}] with `zunft models use <preset> --slot {slot}` (list: `zunft models`), "
         f"then check with: zunft doctor",
         f"[ENV] 連不到 {slot} 模型 {url}（{reason}）。"
-        f"請在 zunft.toml 設定 [models.{slot}]（url + model，或 mode = \"command\"；見 zunft.toml.example），再用 zunft doctor 檢查",
+        f"請用 `zunft models use <預設> --slot {slot}` 設定 [models.{slot}]（清單：`zunft models`），再用 zunft doctor 檢查",
     )
 
 

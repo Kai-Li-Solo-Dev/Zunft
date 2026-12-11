@@ -14,6 +14,25 @@ Each pipeline role is a slot in `zunft.toml`. Any slot can use:
 
 Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Training notes for the local adapters are in [`lora-data-concept.md`](lora-data-concept.md).
 
+## Switching Models (`zunft models`)
+
+You do not need to edit the `[models.*]` tables by hand:
+
+```bash
+zunft models                                        # each role, what it uses, ready or not
+zunft models use claude-cli                         # architect, auditor, builder -> `claude -p`
+zunft models use openai --model <name>              # all three -> OpenAI (then export OPENAI_API_KEY)
+zunft models use ollama --model <name> --slot builder   # only the Builder -> local Ollama
+zunft models use custom --url <https://.../v1/chat/completions> --model <name> --key-env MY_KEY
+zunft models use claude-cli --slot gate             # the optional Overall Auditor
+```
+
+Presets: `claude-cli`, `codex-cli`, `gemini-cli` (no API key), `deepseek`, `openai`, `openrouter`, `ollama`,
+`custom`. `--slot` takes a comma list of `architect,auditor,builder,gate` (default: the first three).
+Only the tables being switched are rewritten; other settings and comments stay, and the old file is kept as
+`zunft.toml.bak`. A Builder set this way is used by units whose `mode.txt` says `writer: deepseek` or
+`writer: config`. The rest of this page explains what the presets write.
+
 ## Slot Modes
 
 Every model slot in `zunft.toml` supports one of three modes:

@@ -160,6 +160,11 @@ MCP_EN = {
         "Initialise a py工作/<unit> folder (idempotent); existing files are not overwritten.",
         {"folder": "Unit folder: e.g. ~/products/my-app/py工作/core_unit"},
     ),
+    "models": (
+        "Show which model each role (architect, auditor, builder, gate) uses and whether it is ready, or switch "
+        "roles to a preset in zunft.toml: `use <preset> [--model M] [--url U] [--key-env VAR] [--slot a,b]`.",
+        {"options": "Optional: empty to show | use <preset> [--model M] [--url U] [--key-env VAR] [--slot a,b] [--timeout s]"},
+    ),
     "lang": (
         "List available languages or switch default CLI & Board language (en / zh-TW) in zunft.toml.",
         {"lang": "Language code: empty to list, or en / zh-TW"},
