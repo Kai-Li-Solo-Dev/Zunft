@@ -178,7 +178,7 @@ def init_unit(folder_str: str, language: str = "python") -> dict[str, Any]:
         mode_tpl = (
             f"語言: {language}\n"
             "寫法: direct\n"
-            "writer: gemma4\n"
+            "writer: deepseek\n"
             "結構圖: ../../結構圖.md\n"
         )
     else:

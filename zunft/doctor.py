@@ -141,11 +141,11 @@ def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:
                            "未於 zunft.toml 指定，且預設改用的本機 local_zone 12B 不在這台機器上（缺少：" + "、".join(missing) + "）"),
                         _t(lang, "Set [models.auditor]: zunft models use <preset> --slot auditor (see: zunft models)",
                            "請設定 [models.auditor]：zunft models use <預設> --slot auditor（清單：zunft models）")))
-            elif key_present:
+            elif key_present and slot_name == "scout":   # only Scout still has a built-in endpoint; the pipeline roles stop without a slot
                 checks.append(_check(f"slot:{slot_name}", "OK", _t(lang, "Built-in default endpoint (API key detected)", "使用內建預設端點（已偵測到 API Key）")))
             else:
                 sev = "FAIL" if slot_name in ("architect", "builder") else "WARN"
-                checks.append(_check(f"slot:{slot_name}", sev, _t(lang, "No endpoint configured and no API key detected", "未設定端點且未偵測到 API Key"), _t(lang, "Pick a model: zunft models use <preset> (see: zunft models)", "請選模型：zunft models use <預設>（清單：zunft models）")))
+                checks.append(_check(f"slot:{slot_name}", sev, _t(lang, f"Not set: [models.{slot_name}] is missing in zunft.toml", f"未設定：zunft.toml 裡沒有 [models.{slot_name}]"), _t(lang, f"Pick a model: zunft models use <preset> --slot {slot_name} (see: zunft models)", f"請選模型：zunft models use <預設> --slot {slot_name}（清單：zunft models）")))
 
     # 7. Product repos guard hooks
     repos = status_io.discover_repos(paths)

@@ -218,10 +218,21 @@ def _has_guard_hook(repo: Path) -> bool:
     return False
 
 
+def _model_issues() -> list[dict]:
+    """Architect and Builder must be usable: a CLI that is installed, or an endpoint with its key (not just "a key")."""
+    from zunft import models as zunft_models
+    issues = []
+    for role in ("architect", "builder"):
+        state, _, todo = zunft_models.slot_status(role, zunft_config.get_slot(role))
+        if state != "ready":
+            issues.append(HS.classify_error("doctor_env", zunft_config.msg(f"{role} model not ready ({state}): {todo}",
+                                                                           f"{role} 模型還不能用（{state}）：{todo}"), "zunft.toml"))
+    return issues
+
+
 def _doctor_check(repos: list[Path]) -> dict:
     issues = []
-    if not zunft_config.resolve_api_key(zunft_config.get_slot("architect"), "architect"):
-        issues.append(HS.classify_error("doctor_env", zunft_config.msg("No API key set (set DEEPSEEK_API_KEY or create zunft.toml)", "尚未設定 API Key（請設 DEEPSEEK_API_KEY 或建立 zunft.toml）"), "zunft.toml"))
+    issues += _model_issues()
     if not shutil.which("git"):
         issues.append(HS.classify_error("doctor_env", zunft_config.msg("git command not found", "系統找不到 git 指令"), "PATH"))
     ruff_bin = zunft_config.find_ruff()

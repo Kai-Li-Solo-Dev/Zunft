@@ -113,3 +113,48 @@ def test_cli_entry_point(cfg):
     assert _models(cfg)["auditor"]["command"][0] == "codex"
     listing = subprocess.run([sys.executable, "-m", "zunft", "--help"], capture_output=True, text=True, cwd=REPO).stdout
     assert "  models " in listing
+
+
+# ---------------------------------------------------------------- no silent fallback to the author's proxy
+
+def test_no_slot_stops_with_a_pointer_instead_of_calling_a_local_proxy(cfg, monkeypatch):
+    from zunft.pipeline import architect_direct, builder_direct
+    cfg.write_text('[zunft]\nmode = "cloud"\n', encoding="utf-8")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")   # a key alone is not a model
+    for var in ("JUDGE1_ARCH_BACKEND", "JUDGE1_DIRECT_BACKEND"):
+        monkeypatch.delenv(var, raising=False)
+    with pytest.raises(ValueError, match=r"No architect model is set.*zunft models use <preset> --slot architect"):
+        architect_direct._backend_cfg()
+    with pytest.raises(ValueError, match=r"No builder model is set.*--slot builder"):
+        builder_direct._endpoint("deepseek", {}, "")
+    # explicit built-in backends and local presets still work as before
+    monkeypatch.setenv("JUDGE1_ARCH_BACKEND", "deepseek")
+    assert architect_direct._backend_cfg()[0].startswith("http://127.0.0.1:8789")
+    assert builder_direct._endpoint("deepseek", {}, "deepseek")[0].startswith("http://127.0.0.1:8789")
+    assert builder_direct._endpoint("gemma4", {}, "")[0].startswith("http://127.0.0.1:8019")
+    # a configured slot wins
+    slot = {"url": "https://api.example.com/v1/chat/completions", "model": "m", "api_key_env": "DEEPSEEK_API_KEY"}
+    assert builder_direct._endpoint("deepseek", slot, "") == ("https://api.example.com/v1/chat/completions", "m", "sk-test")
+
+
+def test_doctor_and_board_need_a_model_not_just_a_key(cfg, monkeypatch, tmp_path):
+    from zunft import doctor, status_io
+    cfg.write_text(f'[zunft]\nmode = "cloud"\ndata_dir = "{tmp_path}"\n', encoding="utf-8")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
+    checks = {c["name"]: c for c in doctor.run_doctor([])["checks"]}
+    for role in ("architect", "builder"):
+        assert checks[f"slot:{role}"]["status"] == "FAIL" and "zunft models use" in checks[f"slot:{role}"]["fix"]
+    assert len(status_io._model_issues()) == 2
+    M.write_slots(cfg, {r: {"mode": "command", "command": [sys.executable], "timeout": 5} for r in ("architect", "builder")})
+    checks = {c["name"]: c for c in doctor.run_doctor([])["checks"]}
+    assert checks["slot:architect"]["status"] == "OK" and checks["slot:builder"]["status"] == "OK"
+    assert status_io._model_issues() == []   # a CLI slot needs no API key
+
+
+def test_zh_init_unit_uses_the_configured_builder(tmp_path, monkeypatch):
+    from zunft import init_product
+    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    unit = tmp_path / "prod" / "py工作" / "core_unit"
+    init_product.init_unit(str(unit))
+    mode = next(p for p in (unit / "模式.txt", unit / "mode.txt") if p.exists()).read_text(encoding="utf-8")
+    assert "writer: deepseek" in mode and "gemma4" not in mode

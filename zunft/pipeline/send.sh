@@ -112,8 +112,8 @@ case "$MODEL" in
         SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_INKLING_BIN"
                -m "${ZUNFT_GEMMA4_MODEL:-$HOME/models-gemma4e4b/gguf/gemma-4-E4B_q4_0-it.gguf}"
                --host 127.0.0.1 --port "$PORT" -c 12288 -ngl 99 -fa on -np 1 --jinja) ;;
-    deepseek)   # 不是本機模型：雲端 DeepSeek（或 zunft.toml builder slot 設定的端點），不用顯卡、不登記使用表
-        PORT=0; LABEL="DeepSeek 1017"; CARDS=""; BORROW=""; RUNNER=deepseek; SERVER=() ;;
+    deepseek)   # 不是本機模型：zunft.toml [models.builder] 設定的端點或 CLI（沒設定會報錯），不用顯卡、不登記使用表
+        PORT=0; LABEL="[models.builder]"; CARDS=""; BORROW=""; RUNNER=deepseek; SERVER=() ;;
     config)   # 照 zunft.toml 的 [models.builder]（任何 command CLI 或 OpenAI 相容 url）；沒設就停，不默默改用別的模型
         LABEL=$(_slot_label)
         if [ -z "$LABEL" ]; then
@@ -177,9 +177,9 @@ ALLOW_FALLBACK=${ALLOW_FALLBACK:-1}
 can_fallback() { [ "$RUNNER" = gemma4 ] && [ "$ALLOW_FALLBACK" = 1 ]; }
 
 fallback_cloud() {
-    say "GPU busy / overloaded ($1); falling back to DeepSeek 1017." "顯卡忙線／過載（$1），自動改用 DeepSeek 1017。"
+    say "GPU busy / overloaded ($1); falling back to the cloud Builder ([models.builder])." "顯卡忙線／過載（$1），自動改用雲端 Builder（[models.builder]）。"
     RUNNER=deepseek
-    LABEL="DeepSeek 1017（顯卡忙線備援）"
+    LABEL="[models.builder]（顯卡忙線備援）"
 }
 
 started=0
@@ -262,7 +262,7 @@ fi
 status=0
 direct_backend="$MODEL"
 if [ "$RUNNER" = deepseek ]; then
-    # 雲端這條路：不指定後端，讓 builder_direct 讀 zunft.toml 的 [models.builder]（command 或 url）；沒設定才是 DeepSeek 1017。
+    # 雲端這條路：不指定後端，讓 builder_direct 讀 zunft.toml 的 [models.builder]（command 或 url）；沒設定就報錯（請用 zunft models）。
     # （12/10 之前這裡寫死 deepseek，[models.builder] 在 build-unit 永遠不會生效。）紀錄上的模型名也照設定寫。
     direct_backend=""
     slot_label=$(_slot_label)

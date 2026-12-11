@@ -44,7 +44,7 @@ Every model slot in `zunft.toml` supports one of three modes:
 When `zunft build-unit` sends a function, the unit's `mode.txt` `writer` picks the Builder:
 - `writer: config` — use exactly the `[models.builder]` slot (any mode above: a subscription CLI, an OpenAI-compatible url, a local server). If the slot is missing, the send stops with an error instead of using another model. Use this for any Builder that is not one of the presets below.
 - `gemma4` / `gemma4-e4b` / `gemma4-base` — the author's local presets.
-- `deepseek` — the cloud path: the `[models.builder]` slot if set, else DeepSeek. A local preset that cannot get its GPU falls back to this path.
+- `deepseek` — the cloud path (the name is historical; any model works): the `[models.builder]` slot. If the slot is missing, the send stops and points at `zunft models`; it no longer falls back to a built-in endpoint. A local preset that cannot get its GPU falls back to this path. `init-unit` writes this value.
 
 The run record (`場.jsonl`) names the model that was actually used.
 

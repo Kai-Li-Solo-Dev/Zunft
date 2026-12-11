@@ -43,7 +43,7 @@ zunft models use claude-cli --slot gate             # 選用的整體稽核（Ov
 `zunft build-unit` 送出函式時，由單元 `mode.txt` 裡的 `writer` 決定用哪個 Builder：
 - `writer: config`：只用 `[models.builder]` slot（上面任一種模式都可以：訂閱制 CLI、OpenAI 相容 url、本機 server）。slot 沒設定時，送出會直接報錯停下，不會改用別的模型。不是下面這些預設的 Builder，都用這個。
 - `gemma4` / `gemma4-e4b` / `gemma4-base`：作者的本機預設。
-- `deepseek`：雲端路徑：有設 `[models.builder]` slot 就用它，否則用 DeepSeek。本機預設拿不到 GPU 時，會退回這條路徑。
+- `deepseek`：雲端路徑（名字是歷史留下的，任何模型都可以）：用 `[models.builder]` slot。slot 沒設定時，送出會停下並提示 `zunft models`，不再退回內建端點。本機預設拿不到 GPU 時，會退回這條路徑。`init-unit` 預設寫的就是這個值。
 
 執行紀錄（`場.jsonl`）會記下實際用的是哪個模型。
 

@@ -84,6 +84,17 @@ def model_call_failed(slot: str, url: str, exc: BaseException) -> str:
     )
 
 
+def no_model_set(slot: str) -> str:
+    """The [models.<slot>] table is missing: say so and name the command that sets it.
+    Zunft used to fall back to the author's local proxy here, which only exists on the author's machine."""
+    return msg(
+        f"[ENV] No {slot} model is set: [models.{slot}] is missing in zunft.toml. "
+        f"Pick one with `zunft models use <preset> --slot {slot}` (list: `zunft models`), then check with: zunft doctor",
+        f"[ENV] 尚未設定 {slot} 模型：zunft.toml 裡沒有 [models.{slot}]。"
+        f"請用 `zunft models use <預設> --slot {slot}` 選一個（清單：`zunft models`），再用 zunft doctor 檢查",
+    )
+
+
 def set_lang(lang: str, target_path: Path | None = None) -> tuple[str, Path]:
     """驗證並持久化 [zunft].lang 至 zunft.toml（保留其餘設定不覆寫）。"""
     canonical = normalize_lang(lang)

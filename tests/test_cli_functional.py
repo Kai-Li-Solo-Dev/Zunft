@@ -127,7 +127,7 @@ def test_functional_lang_persistence_and_switch(tmp_path):
 
 
 def test_functional_init_prep_doctor_status_and_spaces_in_path(tmp_path):
-    env = _clean_env(tmp_path, lang="en", extra={"DEEPSEEK_API_KEY": "sk-functional-test"})
+    env = _clean_env(tmp_path, lang="en", extra={"DEEPSEEK_API_KEY": "sk-functional-test", "ZUNFT_ARCHITECT_URL": "https://api.example.com/v1/chat/completions", "ZUNFT_ARCHITECT_MODEL": "m", "ZUNFT_BUILDER_URL": "https://api.example.com/v1/chat/completions", "ZUNFT_BUILDER_MODEL": "m"})
     # 刻意包含空白＋中文路徑，驗證跨平台路徑安全
     prod = tmp_path / "my app"
     unit = prod / "py工作" / "core_unit"

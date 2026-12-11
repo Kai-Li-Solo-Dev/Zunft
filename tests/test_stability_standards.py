@@ -309,6 +309,11 @@ def test_init_product_and_unit_idempotent_and_pass_kp1(tmp_path, monkeypatch):
     data_dir.mkdir()
     monkeypatch.setenv("ZUNFT_DATA_DIR", str(data_dir))
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
+    # a key alone is not a model: architect and builder need a [models.*] slot (here via ZUNFT_<ROLE>_URL/_MODEL)
+    monkeypatch.setenv("ZUNFT_ARCHITECT_URL", "https://api.example.com/v1/chat/completions")
+    monkeypatch.setenv("ZUNFT_ARCHITECT_MODEL", "m")
+    monkeypatch.setenv("ZUNFT_BUILDER_URL", "https://api.example.com/v1/chat/completions")
+    monkeypatch.setenv("ZUNFT_BUILDER_MODEL", "m")
     monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
 
     prod = tmp_path / "demo_prod"
@@ -370,6 +375,11 @@ def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
     data_dir.mkdir()
     monkeypatch.setenv("ZUNFT_DATA_DIR", str(data_dir))
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
+    # a key alone is not a model: architect and builder need a [models.*] slot (here via ZUNFT_<ROLE>_URL/_MODEL)
+    monkeypatch.setenv("ZUNFT_ARCHITECT_URL", "https://api.example.com/v1/chat/completions")
+    monkeypatch.setenv("ZUNFT_ARCHITECT_MODEL", "m")
+    monkeypatch.setenv("ZUNFT_BUILDER_URL", "https://api.example.com/v1/chat/completions")
+    monkeypatch.setenv("ZUNFT_BUILDER_MODEL", "m")
     rep = zunft_doctor.run_doctor([str(tmp_path)])
     assert rep["lang"] == "en" and rep["ok"] is True
     assert "all guarded" in zunft_doctor.format_doctor(rep)
