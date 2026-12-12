@@ -751,3 +751,24 @@ def test_remote_synced_worktree_allows_origin_master(tmp_path):
     assert res.returncode == 0, res.stdout + res.stderr
     assert (wt / "main.rs").exists()
 
+
+def test_docs_and_ci_files_are_ignored_by_default(tmp_path):
+    """Non-product docs, CI workflows, and tool configs must not accumulate unverified edit blocks."""
+    repo = tmp_path / "product"
+    repo.mkdir()
+    for args in (["init", "-q"], ["config", "user.name", "test"], ["config", "user.email", "test@localhost"]):
+        subprocess.run(["git", *args], cwd=repo, check=True)
+    _install_ref_tx_hook(repo)
+
+    (repo / ".github" / "workflows").mkdir(parents=True)
+    for i in range(5):
+        (repo / "README.md").write_text(f"# v{i}\n")
+        (repo / ".github" / "workflows" / "ci.yml").write_text(f"name: CI {i}\n")
+        (repo / "zunftlink.toml").write_text(f"[scope]\nmax_depth = {i + 1}\n")
+        subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+        res = subprocess.run(["git", "commit", "--no-verify", "-qm", f"docs/ci {i}"], cwd=repo, capture_output=True, text=True)
+        assert res.returncode == 0, res.stdout + res.stderr
+        assert "[FLAG]" not in (res.stdout + res.stderr)
+        assert "[BLOCK]" not in (res.stdout + res.stderr)
+
+

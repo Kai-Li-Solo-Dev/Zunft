@@ -55,7 +55,21 @@ def acceptance_key(parent, tree):
     return parent + ":" + tree
 
 
-DEFAULT_IGNORES = ("摘要_*.md", "舊摘要/*", "步驟.txt")
+DEFAULT_IGNORES = (
+    "摘要_*.md",
+    "舊摘要/*",
+    "步驟.txt",
+    "README.md",
+    "README.*.md",
+    "AGENTS.md",
+    ".github/workflows/*",
+    "action.yml",
+    "action.yaml",
+    "zunftlink.toml",
+    ".zunftlink.json",
+    "zunenv.toml",
+    ".zunenv/*",
+)
 DEFAULT_GUARDED_LIMIT = 3
 
 
