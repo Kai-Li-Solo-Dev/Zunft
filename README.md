@@ -51,6 +51,11 @@ wrong map very neatly: every test green, cut in the wrong place.
 Zunft does not supply judgment, and its gates only check what they measure: a green run means it passed these
 gates, not that nothing is wrong.
 
+**Meant to be your own version, not the same for everyone.** In Zunft the human makes sure; the AI is a tool that
+helps, not a replacement. Because the judgment comes from you, your Zunft should fit how you work and what you are
+good at: your rules, your map, your choice of models, which gates you keep and how strict they are. Fork it and change
+it to fit you, within the [license](#license).
+
 > **About the author:** I started learning programming in September 2026. What I bring is cutting problems apart and a sense for program structure; the code comes from the models and the gates, and I stop the AI when it drifts rather than reading every generated line. That is one person's experience, not evidence that anyone can do the same.
 
 In short: **a weak map produces a well-tested but weak product; a strong map — and a human who stops the agent at the right moment — produces a strong product that stays maintainable.**
@@ -82,7 +87,7 @@ How this differs from Spec Kit, Kiro and Tessl: [`docs/comparison.md`](docs/comp
 
 **The pipeline alone**, with no human in the loop, keeps code small: on an app-sized benchmark it scored 152–154 of 154 hard checks (plain agents: 153–154) with roughly a quarter to a third of their code and no function over CC 10, at a higher cost (its Maintainer used ~360k tokens and 29 min; the plain agents 108k–140k and 6–8 min). That measures the gates, not the part Zunft is for. Tables, including runs where Zunft lost: [`benchmarks/`](benchmarks/).
 
-**Not shown yet:** that other people get the same results, that it is faster than working by hand, or that rebuilding from the map keeps a product maintainable over many changes.
+**Not shown yet:** that it helps other people working their own way (it is meant to be forked and made your own, not to give everyone the same result), that it is faster than working by hand, or that rebuilding from the map keeps a product maintainable over many changes.
 
 ---
 
