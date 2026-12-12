@@ -42,7 +42,7 @@ def run_py_report(arguments):
     sent = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
     keep = []
     for line in full.split("\n"):
-        if line.startswith(("-- ", "第幾：", "{'def'", "函式清單", "[compare 對照]", "[compare vs actual]", "⚠ compare", "- ")):
+        if line.startswith(("-- ", "第幾：", "{'def'", "函式清單", "Unit size:", "⚠ Unit size:", "⚠ 函式清單", "[compare 對照]", "[compare vs actual]", "⚠ compare", "- ")):
             keep.append(line.split("｜結構")[0].split(" | structure:")[0])
         if line.startswith("-- ") and ("：" in line or ":" in line):
             name = line[3:].split("：")[0].split(":")[0]
@@ -470,6 +470,20 @@ def run_cost(arguments):
     return cost_log.format_cost_report(summary)
 
 
+def run_check_repo(arguments):
+    """Step 0 deterministic repo checks: complexity_ratchet, zunenv, and zunftlink."""
+    from zunft.guard import repo_checks
+    repo = str(arguments.get("repo") or ".").strip() or "."
+    as_json = bool(arguments.get("json")) or repo == "--json"
+    if repo == "--json":
+        repo = "."
+    report = repo_checks.run_repo_checks(repo)
+    rendered = repo_checks.format_repo_checks(report, as_json=as_json)
+    if not report["passed"]:
+        raise ValueError(rendered)
+    return rendered
+
+
 def run_check_design(arguments):
     """第 2 站檢查點：檢查 設計.md 單一格式、法、需求覆蓋、compare 門檻、標準 Prompt 與三語言 precheck，過關才放行給 Code Builder。"""
     return _kp_mod().check_design(arguments.get("folder", ""))
@@ -846,6 +860,13 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
         "inputSchema": {"type": "object", "properties": {"repo": {"type": "string", "description": "產品 repo"},
                         "unit": {"type": "string", "description": "結構驗證單元資料夾"}}, "required": ["repo", "unit"]},
         "function": lambda args: product_guard(args, "review"),
+    },
+    {
+        "name": "check-repo", "參數": ["repo"], "一句": "執行整包 repo 的 0-LLM 確定性檢查（complexity_ratchet / zunenv / zunftlink）",
+        "description": "在本地或 PR 前跑完所有已啟用的 repo 層級確定性工具（complexity_ratchet、zunenv、zunftlink）；任一失敗即擋下。",
+        "inputSchema": {"type": "object", "properties": {"repo": {"type": "string", "description": "repo 路徑（預設當前目錄）"},
+                        "json": {"type": "boolean", "description": "是否輸出 JSON"}}, "required": []},
+        "function": run_check_repo,
     },
     {
         "name": "report",

@@ -12,6 +12,7 @@
 """
 import ast
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -375,6 +376,45 @@ def engine_report(folder):
     return "\n".join(lines)
 
 
+def _unit_max_functions():
+    """Return the configured per-unit function cap (default 20; <= 0 disables)."""
+    from zunft.pipeline import kp_precheck
+    fn = getattr(kp_precheck, "max_functions_per_unit", None)
+    if callable(fn):
+        return fn()
+    env_val = os.environ.get("ZUNFT_MAX_FUNCTIONS_PER_UNIT")
+    if env_val is not None and env_val.strip() != "":
+        try:
+            return int(env_val.strip())
+        except ValueError:
+            pass
+    try:
+        from zunft import config as zunft_config
+        val = (zunft_config.load_config().get("zunft") or {}).get("max_functions_per_unit")
+        if val is not None:
+            return int(val)
+    except Exception:
+        pass
+    return 20
+
+
+def _unit_size_line(listed, by_name):
+    """Format the unit-level Simple Core function-count ceiling line for py_report."""
+    count = len(listed["函式"]) if listed is not None else len(by_name)
+    cap = _unit_max_functions()
+    if cap <= 0:
+        return msg(f"Unit size: {count} functions (cap disabled)", f"函式清單上限：{count} 個（上限已停用）")
+    if count > cap:
+        return msg(
+            f"⚠ Unit size: {count}/{cap} functions (OVER LIMIT; sweet spot 5-15)",
+            f"⚠ 函式清單超線：{count}/{cap} 個（建議 5–15 個，請拆單元或移除無意義 wrapper）",
+        )
+    return msg(
+        f"Unit size: {count}/{cap} functions (PASS; sweet spot 5-15)",
+        f"函式清單上限：{count}/{cap} 個（PASS，建議 5–15 個）",
+    )
+
+
 def py_report(folder_text):
     """一支 py 的報告（judge1.0 那一頁的第 6 步，kai 11/23 Y）：kai 的原話和要求｜每個函式的結果和本機 AI 寫的程式｜整支。
     都是貼的：原話.md 整份、每個函式最後送的那一場在 report 裡的那幾行。只有「送了幾次」是這支自己數的。"""
@@ -412,6 +452,7 @@ def py_report(folder_text):
         lines.append(msg("函式清單 (function list, recorded {}, {} functions): {} | not sent yet: {}",
                          "函式清單（{} 記的，{} 個）：{}｜還沒送：{}").format(
             listed["時間"], len(listed["函式"]), joined(listed["函式"]), joined(not_sent) or msg("none", "沒有")))
+    lines.append(_unit_size_line(listed, by_name))
     if not by_name:
         lines.append(none() + msg(" (no function has been sent yet)", "（還沒有函式送過）"))
     whole = []
