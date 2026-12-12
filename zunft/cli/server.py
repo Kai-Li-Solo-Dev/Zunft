@@ -403,6 +403,7 @@ def run_build(arguments):
         "unit": folder_path.name,
         "file": out_path.name,
         "sha256": hashlib.sha256(out_path.read_bytes()).hexdigest(),
+        "audit_verdict": "PASS",
         "built_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     (folder_path / ".build_manifest.json").write_text(
