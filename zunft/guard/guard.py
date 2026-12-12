@@ -281,10 +281,7 @@ def connect():
 
 def _effective_parents(commit, tip, old, parents):
     from zunft.guard import guard_proof_core
-    tip_in_remote = subprocess.run(
-        ["git", "merge-base", "--is-ancestor", tip, "origin/main"],
-        capture_output=True,
-    ).returncode == 0
+    tip_in_remote = _is_ancestor_of_remote_default(tip)
     if guard_proof_core.is_remote_sync_update(commit == tip, tip_in_remote, False):
         return parents
     if commit == tip and old and old not in parents and subprocess.run(
@@ -313,7 +310,7 @@ def guard(updates):
                 tree = metadata("%T", commit)
                 is_remote_ancestor = (
                     commit != tip
-                    and subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], capture_output=True).returncode == 0
+                    and _is_ancestor_of_remote_default(commit)
                 )
                 state, lines, touched = evaluate(db, parents, tree, core, commit, ignores, limit=limit, enforce_limit=not is_remote_ancestor)
                 summary = {"變更": touched, "判定": lines, "作者": metadata("%an <%ae>", commit)}
@@ -666,10 +663,17 @@ def summarize_flags(raw_state, limit=None):
     return flagged
 
 
+def _is_ancestor_of_remote_default(commit):
+    for ref in ("origin/HEAD", "origin/main", "origin/master"):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", commit, ref], check=False, capture_output=True).returncode == 0:
+            return True
+    return False
+
+
 def _is_remote_synced_new_branch(old, new, ref):
-    if not (ref.startswith("refs/heads/") and not old.strip("0")):
+    if not ((ref.startswith("refs/heads/") or ref == "HEAD") and (not old.strip("0") or old == new)):
         return False
-    return subprocess.run(["git", "merge-base", "--is-ancestor", new, "origin/main"], capture_output=True).returncode == 0
+    return _is_ancestor_of_remote_default(new)
 
 
 def main():

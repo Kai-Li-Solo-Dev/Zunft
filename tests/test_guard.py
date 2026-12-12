@@ -709,3 +709,45 @@ def test_review_accepts_english_keys(tmp_path, monkeypatch):
         G.verify_acceptance_gates(repo, smap, {**good, "real_model_run": {"model": "m", "not_mocked": False, "result": "ok"}})
     with pytest.raises(ValueError, match="blind_test"):
         G.verify_acceptance_gates(repo, smap, {**good, "blind_test": {"cases": 0, "scenes": ["x"], "fallback_check": "y"}})
+
+
+def test_remote_synced_worktree_allows_origin_master(tmp_path):
+    """Repos whose default branch is origin/master (not origin/main) must not block
+    creating a new branch or worktree from origin/master even when an old ancestor exceeded the edit limit."""
+    origin = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "--bare", "-b", "master", "-q", str(origin)], check=True)
+
+    seed = tmp_path / "seed"
+    subprocess.run(["git", "clone", "-q", str(origin), str(seed)], check=True)
+    for args in (["config", "user.name", "test"], ["config", "user.email", "test@localhost"]):
+        subprocess.run(["git", *args], cwd=seed, check=True)
+
+    # Create >3 edits on cli.py on origin/master, then delete cli.py in a rewrite commit
+    for i in range(5):
+        (seed / "cli.py").write_text(f"v{i}\n")
+        subprocess.run(["git", "add", "-A"], cwd=seed, check=True)
+        subprocess.run(["git", "commit", "-qm", f"edit {i}"], cwd=seed, check=True)
+    (seed / "cli.py").unlink()
+    (seed / "main.rs").write_text("fn main() {}\n")
+    subprocess.run(["git", "add", "-A"], cwd=seed, check=True)
+    subprocess.run(["git", "commit", "-qm", "rewrite in rust"], cwd=seed, check=True)
+    subprocess.run(["git", "push", "-q", "origin", "master"], cwd=seed, check=True)
+
+    # Local clone starts at an earlier commit, has product_guard installed, fetches origin/master,
+    # and creates a new worktree directly from origin/master.
+    repo = tmp_path / "local"
+    subprocess.run(["git", "clone", "-q", str(origin), str(repo)], check=True)
+    for args in (["config", "user.name", "test"], ["config", "user.email", "test@localhost"]):
+        subprocess.run(["git", *args], cwd=repo, check=True)
+    _install_ref_tx_hook(repo)
+
+    wt = tmp_path / "wt-action"
+    res = subprocess.run(
+        ["git", "worktree", "add", "-B", "feat/action", str(wt), "origin/master"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert (wt / "main.rs").exists()
+
