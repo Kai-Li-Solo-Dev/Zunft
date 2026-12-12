@@ -110,3 +110,18 @@ def test_py_report_shows_unit_size_ceiling(monkeypatch):
     assert "12/20" in ok_line and "PASS" in ok_line
     over_line = fact_report._unit_size_line({"函式": [f"f{i}" for i in range(25)]}, {})
     assert "25/20" in over_line and "⚠" in over_line
+
+
+def test_zunftlink_missing_baseline_skips_in_auto_and_fails_in_required(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(repo_checks.shutil, "which", lambda name: "/usr/bin/zunftlink" if name == "zunftlink" else None)
+    rep_auto = repo_checks.run_repo_checks(tmp_path, modes={"zunftlink": "auto"})
+    zl_auto = next(c for c in rep_auto["checks"] if c["name"] == "zunftlink")
+    assert rep_auto["passed"] is True
+    assert zl_auto["status"] == "skipped"
+    assert "no .zunftlink.json baseline" in zl_auto["summary"]
+
+    rep_req = repo_checks.run_repo_checks(tmp_path, modes={"zunftlink": "required"})
+    zl_req = next(c for c in rep_req["checks"] if c["name"] == "zunftlink")
+    assert rep_req["passed"] is False
+    assert zl_req["status"] == "failed"
+

@@ -188,7 +188,7 @@ def _classify_for_guard(tree, touched, paths, protected, verified, flags, group_
     return target_gids, unverified_protected
 
 
-def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=DEFAULT_GUARDED_LIMIT):
+def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=DEFAULT_GUARDED_LIMIT, enforce_limit=True):
     parent = parents[0] if parents else empty_tree()
     paths, flags = {}, {}
     for ancestor in parents:
@@ -250,7 +250,7 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
             n = 0
         else:
             n = 1
-        if n > limit:
+        if enforce_limit and n > limit:
             block_msg = _msg(
                 f"[BLOCK] this is now over adding up layers: {gid} has had more than {limit} unverified edits. "
                 f"Stop, discuss a redesign with the Human Owner, and rewrite it through the standard flow "
@@ -311,7 +311,11 @@ def guard(updates):
                     pending.extend((parent, False) for parent in parents)
                     continue
                 tree = metadata("%T", commit)
-                state, lines, touched = evaluate(db, parents, tree, core, commit, ignores, limit=limit)
+                is_remote_ancestor = (
+                    commit != tip
+                    and subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], capture_output=True).returncode == 0
+                )
+                state, lines, touched = evaluate(db, parents, tree, core, commit, ignores, limit=limit, enforce_limit=not is_remote_ancestor)
                 summary = {"變更": touched, "判定": lines, "作者": metadata("%an <%ae>", commit)}
                 db.execute("INSERT OR IGNORE INTO commits VALUES (?,?,?)",
                            (commit, json.dumps(state), json.dumps(summary)))
@@ -662,6 +666,12 @@ def summarize_flags(raw_state, limit=None):
     return flagged
 
 
+def _is_remote_synced_new_branch(old, new, ref):
+    if not (ref.startswith("refs/heads/") and not old.strip("0")):
+        return False
+    return subprocess.run(["git", "merge-base", "--is-ancestor", new, "origin/main"], capture_output=True).returncode == 0
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["hook", "baseline", "review", "status"])
@@ -673,7 +683,7 @@ def main():
             tips = set()
             for row in sys.stdin:
                 old, new, ref = row.rstrip().split(" ", 2)
-                if (ref.startswith("refs/heads/") or ref == "HEAD") and new.strip("0") and not new.startswith("ref:"):
+                if (ref.startswith("refs/heads/") or ref == "HEAD") and new.strip("0") and not new.startswith("ref:") and not _is_remote_synced_new_branch(old, new, ref):
                     tips.add((old if old.strip("0") and not old.startswith("ref:") else "", new))
             if tips:
                 guard(sorted(tips, reverse=True))

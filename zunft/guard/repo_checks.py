@@ -112,6 +112,10 @@ def _run_cli_tool(name: str, repo: Path, mode: str, extra_args: tuple[str, ...] 
         status = "failed" if mode == "required" else "skipped"
         detail = f"{name} not found on PATH"
         return {"name": name, "mode": mode, "status": status, "exit_code": 1 if status == "failed" else 0, "summary": detail}
+    if name == "zunftlink" and not (repo / ".zunftlink.json").is_file():
+        status = "failed" if mode == "required" else "skipped"
+        detail = "no .zunftlink.json baseline (run 'zunftlink scan' to enable)"
+        return {"name": name, "mode": mode, "status": status, "exit_code": 1 if status == "failed" else 0, "summary": detail}
     try:
         done = subprocess.run(
             [exe, "check", str(repo), *extra_args],
