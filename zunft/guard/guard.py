@@ -145,6 +145,33 @@ def load_state(raw):
     return old_paths, old_flags
 
 
+def _read_tree_manifests(tree):
+    res = subprocess.run(["git", "ls-tree", "-r", "--name-only", tree, "units"], capture_output=True)
+    if res.returncode != 0:
+        return []
+    manifests = []
+    for raw_line in res.stdout.decode("utf-8", errors="replace").splitlines():
+        p = raw_line.strip()
+        if not p.endswith("/.build_manifest.json"):
+            continue
+        blob = subprocess.run(["git", "show", f"{tree}:{p}"], capture_output=True)
+        if blob.returncode == 0:
+            try:
+                manifests.append(json.loads(blob.stdout.decode("utf-8")))
+            except Exception:
+                pass
+    return manifests
+
+
+def _tree_file_hashes(tree, paths_list):
+    hashes = {}
+    for p in paths_list:
+        blob = subprocess.run(["git", "show", f"{tree}:{p}"], capture_output=True)
+        if blob.returncode == 0:
+            hashes[p] = hashlib.sha256(blob.stdout).hexdigest()
+    return hashes
+
+
 def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=DEFAULT_GUARDED_LIMIT):
     parent = parents[0] if parents else empty_tree()
     paths, flags = {}, {}
@@ -191,13 +218,24 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
                 paths[dst] = {gid}
                 newly_created.add(gid)
         group_ids.update(paths[dst])
-    if protected and not verified:
+    from zunft.guard import guard_proof_core
+    verified_hashes = guard_proof_core.collect_verified_hashes(_read_tree_manifests(tree))
+    file_hashes = _tree_file_hashes(tree, [p for p in touched if not guard_proof_core.is_exempt_from_addon_limit(p)])
+    classified = guard_proof_core.classify_touched_files(touched, file_hashes, verified_hashes)
+    verified_set = set(classified["verified"])
+    exempt_set = set(classified["exempt"])
+    unverified_set = set(classified["unverified"])
+    verified_gids = set().union(*(paths.get(p, set()) for p in verified_set))
+    unverified_gids = set().union(*(paths.get(p, set()) for p in unverified_set))
+    if protected and not verified and any(p in unverified_set for p in protected):
         raise ValueError(_msg("Core changes need a structure review first: " + ", ".join(protected),
                               "核心變更需先做結構驗證：" + "、".join(protected)))
     messages = []
     for gid in sorted(group_ids):
-        if verified:
+        if verified or (gid in verified_gids and gid not in unverified_gids):
             flags.pop(gid, None)
+            continue
+        if gid not in unverified_gids:
             continue
         was_flagged = gid in flags
         if was_flagged:
@@ -248,7 +286,13 @@ def guard(updates):
                 if db.execute("SELECT 1 FROM commits WHERE id=?", (commit,)).fetchone():
                     continue
                 parents = metadata("%P", commit).split()
-                if commit == tip and old and old not in parents and subprocess.run(
+                from zunft.guard import guard_proof_core
+                tip_in_remote = subprocess.run(
+                    ["git", "merge-base", "--is-ancestor", tip, "origin/main"],
+                    capture_output=True,
+                ).returncode == 0
+                is_sync = guard_proof_core.is_remote_sync_update(commit == tip, tip_in_remote, False)
+                if not is_sync and commit == tip and old and old not in parents and subprocess.run(
                         ["git", "merge-base", "--is-ancestor", old, tip]).returncode == 1:
                     # Amend/rebase accepts a new snapshot over the previous branch tip.
                     parents = [old]

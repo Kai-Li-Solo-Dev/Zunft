@@ -35,3 +35,4 @@
 1. scope_core (lang: python | deps: none): Pure POSIX path glob matching, allow/forbid boundary evaluation, git name-status -z parsing, alert extraction, and violation message formatting
 2. architect_guards (lang: python | deps: none): Pure preflight, truncation, usage-detail, and case-file validation helpers for `architect_direct.py`
 3. product_audit_core (lang: python | deps: none): Pure cross-unit contract drift, classification end-to-end flow, E2E coverage/isolation audit, and audit summary formatting for `zunft/pipeline/product_audit.py`
+4. guard_proof_core (lang: python | deps: none): Pure single-source-of-proof manifest hash verification, test/meta exemption, touched-file classification, and remote-sync detection for `zunft/guard/guard.py`
