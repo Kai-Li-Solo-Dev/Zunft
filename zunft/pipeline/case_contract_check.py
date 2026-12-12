@@ -1,5 +1,6 @@
 import re
 from zunft.config import msg   # noqa: E402
+from zunft.pipeline import property_core   # noqa: E402
 
 
 def _dict_keys(d):
@@ -10,7 +11,9 @@ def collect_expected_dict_keys(cases):
     keys = []
     for case in cases:
         want = case.get("預期")
-        if isinstance(want, dict) and "丟出" not in want:
+        if isinstance(want, dict) and property_core.KEY in want:
+            keys.extend(property_core.referenced_keys(want.get(property_core.KEY)))
+        elif isinstance(want, dict) and "丟出" not in want:
             keys.extend(_collect_keys_from_dict(want))
         elif isinstance(want, list) and want:
             keys.extend(k for e in want if isinstance(e, dict) for k in _dict_keys(e))

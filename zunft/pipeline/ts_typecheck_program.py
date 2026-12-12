@@ -1,6 +1,8 @@
 import json
 from typing import Any
 
+from zunft.pipeline import property_core
+
 
 def is_throw_case(case):
     want = case.get("預期")
@@ -18,6 +20,29 @@ def has_typed_return(ret):
     return stripped not in {"", "void"}
 
 
+def _ts_path_expr(root, path):
+    expr = root
+    for seg in [] if path == "" else path.split("."):
+        if seg == "*":
+            expr = f"({expr})![0]"
+        elif seg.isdigit():
+            expr = f"({expr})![{seg}]"
+        else:
+            expr = f"({expr})!.{seg}"
+    return expr
+
+
+def _property_typecheck_lines(k, checks):
+    if not isinstance(checks, list):
+        return []
+    lines = []
+    for i, check in enumerate(checks, 1):
+        if isinstance(check, list) and len(check) == 3 and property_core.path_ok(check[0]):
+            expr = _ts_path_expr(f"__zunft_got_{k}", check[0])
+            lines.append(f"const __zunft_prop_{k}_{i} = {expr};")
+    return lines
+
+
 def case_lines(name, k, case, typed):
     if is_throw_case(case):
         return []
@@ -25,7 +50,10 @@ def case_lines(name, k, case, typed):
     lines = [got]
     want = case.get("預期")
     if typed and want is not None:
-        lines.append("const __zunft_want_" + str(k) + ": Awaited<ReturnType<typeof " + name + ">> = " + json.dumps(want, ensure_ascii=False) + ";")
+        if isinstance(want, dict) and property_core.KEY in want:
+            lines.extend(_property_typecheck_lines(k, want.get(property_core.KEY)))
+        else:
+            lines.append("const __zunft_want_" + str(k) + ": Awaited<ReturnType<typeof " + name + ">> = " + json.dumps(want, ensure_ascii=False) + ";")
     return lines
 
 

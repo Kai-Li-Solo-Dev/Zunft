@@ -21,6 +21,7 @@ from pathlib import Path
 THIS_DIR = Path(__file__).resolve().parent
 CORE_DIR = THIS_DIR / "core"
 from zunft.pipeline import case_contract_check   # noqa: E402
+from zunft.pipeline import property_core   # noqa: E402
 from zunft.pipeline import precheck_core, python_param_types   # noqa: E402  built with Zunft (#30)
 from zunft import paths as zunft_paths   # noqa: E402
 from zunft.pipeline import function_list   # noqa: E402
@@ -200,8 +201,9 @@ def _language_of(lang):
     return entry
 
 
-def _contract_problems(fn, items, file):
+def _contract_problems(fn, items, file, lang):
     said = case_contract_check.check_exception_format(fn["name"], items)
+    said += property_core.cases_problems(fn["name"], items, lang)
     said += case_contract_check.check_spec_key_coverage(fn["name"], fn.get("raw_section") or "", items)
     return [{"file": "", "case": None, "name": None, "reason": "case_contract", "detail": line} for line in said]   # 訊息裡已經有檔名
 
@@ -214,7 +216,7 @@ def _function_problems(folder, fn, lang, entry):
     fakes = fakes_path.read_text(encoding="utf-8") if fakes_path.is_file() else ""
     result = exam.check(stub, str(folder / file), fakes=fakes)
     design_check = entry.get("design_check")
-    problems = (design_check(fn, file) if design_check else []) + _contract_problems(fn, items, file)
+    problems = (design_check(fn, file) if design_check else []) + _contract_problems(fn, items, file, lang)
     return problems + precheck_core.runner_problems(file, result, STUB_MARKER)
 
 
