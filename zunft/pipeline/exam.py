@@ -34,7 +34,7 @@ from pathlib import Path
 
 from zunft.config import get_lang, msg   # noqa: E402
 from zunft.sandbox import agent_entry   # noqa: E402
-from zunft.pipeline import c_case_program, go_case_program, ts_typecheck_program   # noqa: E402  built with Zunft (#30)
+from zunft.pipeline import c_case_program, go_case_program, property_core, ts_typecheck_program   # noqa: E402  built with Zunft (#30)
 
 INNER = r'''
 import json, sys
@@ -438,14 +438,28 @@ function deepEq(a: unknown, b: unknown): boolean {
   return util.isDeepStrictEqual(a, b);
 }
 
+// Property cases are evaluated in Python (property_core.evaluate_rows) so the rules stay language-agnostic.
+// Capture non-finite numbers before JSON.stringify turns NaN/Infinity into null.
+function hasNonFinite(v: unknown): boolean {
+  if (typeof v === "number") return !Number.isFinite(v);
+  if (Array.isArray(v)) return v.some(hasNonFinite);
+  if (v !== null && typeof v === "object") return Object.values(v as Record<string, unknown>).some(hasNonFinite);
+  return false;
+}
+
 for (const item of job.cases) {
   const want = item["預期"];
   const raises = want !== null && typeof want === "object" && !Array.isArray(want) && Object.prototype.hasOwnProperty.call(want, "丟出");
   try {
     const got = targetFn(...item["參數"]);
     const plain = got === undefined ? null : JSON.parse(JSON.stringify(got));
-    const ok = !raises && deepEq(plain, want);
-    rows.push({ "名字": item["名字"], "對": ok, "給了": JSON.stringify(plain), "參數": item["參數"], "預期": want });
+    const props = want !== null && typeof want === "object" && !Array.isArray(want) && Object.prototype.hasOwnProperty.call(want, "性質");
+    if (props && !raises) {
+      rows.push({ "名字": item["名字"], "對": false, "給了": JSON.stringify(plain), "參數": item["參數"], "預期": want, "_raw": plain, "_non_finite": hasNonFinite(got) });
+    } else {
+      const ok = !raises && deepEq(plain, want);
+      rows.push({ "名字": item["名字"], "對": ok, "給了": JSON.stringify(plain), "參數": item["參數"], "預期": want });
+    }
   } catch (e: unknown) {
     const err = e as { name?: string; message?: string };
     const ename = err?.name || "Error";
@@ -536,6 +550,7 @@ def check_typescript(code, data, cases, folder_of_unit, front):
     if "load" in out:
         return _all_failed(cases, "（程式載不進來）", out["load"])
     rows = out["rows"]
+    property_core.evaluate_rows(rows)
     return {"過了": sum(1 for r in rows if r["對"]), "題數": len(rows), "題": rows}
 
 
@@ -608,6 +623,7 @@ def check(code, cases_path, front="", fakes=""):
         rows = [{"名字": c["名字"], "對": False, "給了": "（程式載不進來）", "參數": c["參數"], "預期": c["預期"]} for c in job["cases"]]
         return {"過了": 0, "題數": len(rows), "題": rows, "載入": out["load"]}
     rows = out["rows"]
+    property_core.evaluate_rows(rows)
     return {"過了": sum(1 for r in rows if r["對"]), "題數": len(rows), "題": rows}
 
 

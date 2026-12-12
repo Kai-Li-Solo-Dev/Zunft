@@ -24,7 +24,7 @@ zunft models use claude-cli                         # architect、auditor、buil
 zunft models use openai --model <模型名>             # 三個都換成 OpenAI（再 export OPENAI_API_KEY）
 zunft models use ollama --model <模型名> --slot builder   # 只把 Builder 換成本機 Ollama
 zunft models use custom --url <https://.../v1/chat/completions> --model <模型名> --key-env MY_KEY
-zunft models use claude-cli --slot gate             # 選用的整體稽核（Overall Auditor）
+zunft models use claude-cli --slot gate             # 選用的 Overall Auditor（整體審查）
 ```
 
 每個角色都可以用不同家。用 `--slot` 一個一個設，或用 `角色=預設[:模型]` 一行設完：
@@ -33,7 +33,7 @@ zunft models use claude-cli --slot gate             # 選用的整體稽核（Ov
 zunft models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
 ```
 
-角色：`architect`（Architect）、`builder`（Code Builder）、`auditor`（KP2b 規格稽核）、`gate`（整體稽核 Overall Auditor）。
+角色：`architect`（Architect）、`builder`（Code Builder）、`auditor`（KP2b 規格稽核）、`gate`（Overall Auditor 整體審查）。
 寫入前會先檢查每一個角色，任何一項有錯就什麼都不改。要用 `--url` / `--key-env` 請用單一角色寫法。
 slot 有指定 key（`api_key_env`）時，只會用那個 key，不會拿別家的 key。
 
@@ -85,7 +85,7 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 | **Architect** | 高性價比推理 API（例如 DeepSeek） | 需要乾淨的拆解能力與 JSON 測試案例設計，不需要長對話紀錄。 |
 | **Auditor（KP2b）** | 本機 Gemma 4 12B CPT-LoRA，或另一個雲端模型 | 必須冷啟動且獨立（沒有對話紀錄），不需要旗艦模型。見 [12B 原版 vs CPT 實測筆記](../benchmarks/cpt-auditor-ab/README.zh-TW.md)。 |
 | **Builder（KP3）** | 本機 Gemma 4 E4B CPT-LoRA，或 DeepSeek 備援 | 範圍很窄的單一函式盲建，不需要旗艦模型。 |
-| **系統級總審查（`[models.gate]`）** | 唯讀無狀態前沿 CLI（例如 `claude -p --tools ""`） | 在進 KP1 前跑 `zunft gate map`（`PASS / BLOCK`，次要提醒不擋）、開 PR 前跑 `zunft gate diff`（`PASS / FAIL / UNSURE`）；無對話紀錄、不給改寫方案，只看整體合不合與重大問題。 |
+| **Overall Auditor（整體審查，`[models.gate]`）** | 唯讀無狀態前沿 CLI（例如 `claude -p --tools ""`） | 在進 KP1 前跑 `zunft gate map`（`PASS / BLOCK`，次要提醒不擋）、開 PR 前跑 `zunft gate diff`（`PASS / FAIL / UNSURE`）；無對話紀錄、不給改寫方案，只看整體合不合與重大問題。 |
 | **Scout / Log 濾網** | 本機 12B 或便宜快速的雲端模型 | 機械式 AST 壓縮與失敗日誌過濾（`zunft gate log`），讓 Maintainer 的上下文保持精簡。 |
 
 ## 作者日常配置
@@ -97,9 +97,9 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 | Lead / Maintainer | Gemini 4 Neon（Antigravity CLI） | 雲端訂閱 | 訂閱費 |
 | Architect | DeepSeek V4.1（`deepseek/deepseek-v4.1-flash-1017`） | OpenRouter | 每單元約 $0.004–$0.01 |
 | Cold Auditor | Gemma 4 12B CPT-LoRA（`Q4_K_M`） | RTX 3060，透過 `llama-server`（按需載入，閒置 5 分鐘卸載） | $0 |
-| Builder | Gemma 4 E4B CPT-LoRA（`Q4_K_M`） | RTX 2060，透過 `llama-server` | $0 |
-| Builder 備援 | DeepSeek V4.1 | OpenRouter | 每次幾美分 |
-| Scout / Gate | Gemma 4 12B（或 DeepSeek） | 本機 / 雲端 | $0 |
+| Builder | DeepSeek V4.1（或本機 RTX 2060 Gemma 4 E4B CPT-LoRA `Q4_K_M`） | OpenRouter／本機 `llama-server` | 每次幾美分／$0 |
+| Overall Auditor（`[models.gate]`） | Claude CLI（`claude -p --tools "" --setting-sources project`） | 雲端訂閱 | 訂閱費 |
+| Scout / Log 濾網 | Gemma 4 12B（或 DeepSeek） | 本機／雲端 | $0 |
 
 ### 也實測過：用 Claude Code 當 Maintainer（2026-12-10）
 
@@ -118,6 +118,25 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 - **看不到花費。** 產線 64 次呼叫裡有 51 次走訂閱，所以 `zunft cost` 顯示 `sub (n/a)`，不是價格。API slot 可以算到美分。
 - **Maintainer 仍然需要人喊停。** Claude Code 一開始沒討論就一口氣寫完結構圖、spec 和 golden 案例，接著想把舊行為鎖起來當證明。在呼叫任何模型之前，人喊停了大約十次。同一個下午，Antigravity（Gemini）走的是另一種捷徑：自己手寫功能、跳過 KP1–KP4。並排比較：[兩個 Maintainer](case-studies/two-maintainers.md)。
 - **新路徑會找到 harness 的 bug。** 用訂閱制 CLI 當 Builder，碰到以前沒人碰過的 bug：`writer:` 被忽略（現在有 `writer: config`，PR #50），`build-unit` 忽略 `[models.builder]`（PR #49）。
+
+### 也實測過：每個角色都用 Claude，TypeScript 小遊戲（2026-12-12）
+
+把一個給幼兒玩的 canvas 遊戲（原本是一個 HTML 檔）重做成 6 個 TypeScript 單元，**每個角色**都用
+Claude：Maintainer（Claude Code）、Architect、冷審核、Builder、Overall Auditor（都是
+`claude -p --tools "" --setting-sources project`）。完整做完 2 個單元（5 個和 19 個函式，Builder
+每次都一次過）之後，由 owner 喊停。
+
+結論：角色合不合比模型強不強更重要。
+- **檢查的角色很適合 Claude。** 冷審核和 Overall Auditor 抓到真正的設計缺口：事件少了結構圖規定的
+  顏色、Architect 自己發明的鍵盤規則、沒有任何案例測得到的 spec 條文、只測了一邊的碰撞範圍。
+- **產出的角色不適合。** Maintainer 把 spec 寫得太重（每個函式都檢查輸入、視覺效果也用精確值），
+  每次審核都找到新的缺口，4 個單元跑了大約 12 輪。Architect 被要求不要拆函式還是拆了，也算錯
+  一個參考值。
+- **Builder：** 沒有證據顯示 Claude 不好，但也沒有額外好處；command 模式無法計算費用。
+- **找到的 harness bug：** 同名函式會把前面的 TypeScript 單元整個帶進來，卻不帶它的型別；函式清單
+  鎖住後無法改名；`init-unit` 不能選語言。
+
+這跟上面那張表一致：檢查的角色用強模型，產出的角色用快的模型。
 
 全雲端的範例與 benchmark（`bill-split`、`env-lint`、`semver-check`、`local-vault`）刻意不使用本機 GPU，讓任何人只要有 API key 就能重現。
 
