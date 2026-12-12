@@ -12,21 +12,27 @@ from zunft.pipeline import product_audit_core as core
 
 def _extract_named_dicts(obj, parent_key: str | None, out: dict[str, list[set[str]]]):
     if isinstance(obj, dict):
-        if "丟出" in obj and set(obj.keys()) <= {"丟出", "訊息"}:
-            return
-        if parent_key:
-            out[parent_key].append(set(obj.keys()))
-        for k, v in obj.items():
-            if isinstance(v, dict):
-                _extract_named_dicts(v, k, out)
-            elif isinstance(v, list):
-                for item in v:
-                    if isinstance(item, dict):
-                        _extract_named_dicts(item, f"{k}[]", out)
+        _extract_from_dict(obj, parent_key, out)
     elif isinstance(obj, list):
-        for item in obj:
-            if isinstance(item, dict):
-                _extract_named_dicts(item, f"{parent_key}[]" if parent_key else None, out)
+        _extract_from_items(obj, f"{parent_key}[]" if parent_key else None, out)
+
+
+def _extract_from_items(items: list, key: str | None, out: dict[str, list[set[str]]]):
+    for item in items:
+        if isinstance(item, dict):
+            _extract_named_dicts(item, key, out)
+
+
+def _extract_from_dict(obj: dict, parent_key: str | None, out: dict[str, list[set[str]]]):
+    if "丟出" in obj and set(obj.keys()) <= {"丟出", "訊息"}:
+        return
+    if parent_key:
+        out[parent_key].append(set(obj.keys()))
+    for k, v in obj.items():
+        if isinstance(v, dict):
+            _extract_named_dicts(v, k, out)
+        elif isinstance(v, list):
+            _extract_from_items(v, f"{k}[]", out)
 
 
 def _collect_field_values(obj, out: dict[str, set[str]], boundary_roles: dict[str, set[str]]):
@@ -74,6 +80,61 @@ def _extract_const_set(py_file: Path, name_substr: str) -> set[str]:
     return found
 
 
+_PRODUCT_SUFFIXES = ("decision", "fact", "verdict", "undecided", "coverage", "provenance")
+_UNREADABLE = object()
+
+
+def _load_cases_file(cp: Path):
+    try:
+        return json.loads(cp.read_text(encoding="utf-8"))
+    except Exception:
+        return _UNREADABLE
+
+
+def _record_case_output(exp, fn_name: str, prod_raw, vals, b_roles):
+    if isinstance(exp, dict) and "丟出" not in exp:
+        for suffix in _PRODUCT_SUFFIXES:
+            if suffix in fn_name.lower():
+                prod_raw[suffix].append(set(exp.keys()))
+    _extract_named_dicts(exp, None, prod_raw)
+    _collect_field_values(exp, vals, b_roles)
+
+
+def _case_input_keysets(args) -> dict[str, list[set[str]]]:
+    tmp_in: dict[str, list[set[str]]] = defaultdict(list)
+    if isinstance(args, list):
+        for a in args:
+            _extract_named_dicts(a, None, tmp_in)
+    elif isinstance(args, dict):
+        for k, v in args.items():
+            _extract_named_dicts(v, k, tmp_in)
+    return tmp_in
+
+
+def _record_case_input(args, loc: str, cons_raw):
+    for field, keysets in _case_input_keysets(args).items():
+        for ks in keysets:
+            cons_raw[field].append({"loc": loc, "keys": sorted(ks)})
+
+
+def _scan_one_unit(unit_dir: Path):
+    prod_raw: dict[str, list[set[str]]] = defaultdict(list)
+    cons_raw: dict[str, list[dict]] = defaultdict(list)
+    vals: dict[str, set[str]] = defaultdict(set)
+    b_roles: dict[str, set[str]] = defaultdict(set)
+    for cp in sorted(unit_dir.glob("cases_*.json")):
+        data = _load_cases_file(cp)
+        if data is _UNREADABLE:
+            continue
+        fn_name = data.get("函式") or cp.stem.removeprefix("cases_")
+        for idx, case in enumerate(data.get("題") or [], 1):
+            if not isinstance(case, dict):
+                continue
+            _record_case_output(case.get("預期"), fn_name, prod_raw, vals, b_roles)
+            _record_case_input(case.get("參數"), f"{cp.name}#{idx}", cons_raw)
+    return prod_raw, cons_raw, vals, b_roles
+
+
 def _scan_unit_cases(repo_dir: Path, unit_names: list[str]):
     units_dir = repo_dir / "units"
     unit_produced: dict[str, dict[str, list[str]]] = {}
@@ -82,40 +143,7 @@ def _scan_unit_cases(repo_dir: Path, unit_names: list[str]):
     reader_roles: dict[str, set[str]] = defaultdict(set)
 
     for u in unit_names:
-        prod_raw: dict[str, list[set[str]]] = defaultdict(list)
-        cons_raw: dict[str, list[dict]] = defaultdict(list)
-        vals: dict[str, set[str]] = defaultdict(set)
-        b_roles: dict[str, set[str]] = defaultdict(set)
-        for cp in sorted((units_dir / u).glob("cases_*.json")):
-            try:
-                data = json.loads(cp.read_text(encoding="utf-8"))
-            except Exception:
-                continue
-            fn_name = data.get("函式") or cp.stem.removeprefix("cases_")
-            for idx, case in enumerate(data.get("題") or [], 1):
-                if not isinstance(case, dict):
-                    continue
-                exp = case.get("預期")
-                if isinstance(exp, dict) and "丟出" not in exp:
-                    for suffix in ("decision", "fact", "verdict", "undecided", "coverage", "provenance"):
-                        if suffix in fn_name.lower():
-                            prod_raw[suffix].append(set(exp.keys()))
-                _extract_named_dicts(exp, None, prod_raw)
-                _collect_field_values(exp, vals, b_roles)
-
-                args = case.get("參數")
-                tmp_in: dict[str, list[set[str]]] = defaultdict(list)
-                if isinstance(args, list):
-                    for a in args:
-                        _extract_named_dicts(a, None, tmp_in)
-                elif isinstance(args, dict):
-                    for k, v in args.items():
-                        _extract_named_dicts(v, k, tmp_in)
-                loc = f"{cp.name}#{idx}"
-                for field, keysets in tmp_in.items():
-                    for ks in keysets:
-                        cons_raw[field].append({"loc": loc, "keys": sorted(ks)})
-
+        prod_raw, cons_raw, vals, b_roles = _scan_one_unit(units_dir / u)
         unit_produced[u] = {f: sorted(set().union(*kss)) for f, kss in prod_raw.items() if kss}
         unit_consumed[u] = dict(cons_raw)
         for f, vs in vals.items():
@@ -128,6 +156,92 @@ def _scan_unit_cases(repo_dir: Path, unit_names: list[str]):
     return unit_produced, unit_consumed, producers, reader_roles
 
 
+def _allowed_fields(u: str, ancestors, unit_produced: dict[str, dict[str, list[str]]]) -> dict[str, tuple[list[str], set[str]]]:
+    allowed: dict[str, tuple[list[str], set[str]]] = {}
+    for anc in sorted(ancestors):
+        for field, ks in unit_produced.get(anc, {}).items():
+            if not ks:
+                continue
+            srcs, uks = allowed.get(field, ([], set()))
+            if anc not in srcs:
+                srcs.append(anc)
+            uks.update(ks)
+            allowed[field] = (srcs, uks)
+    for field, ks in unit_produced.get(u, {}).items():
+        if field in allowed:
+            allowed[field][1].update(ks)
+    return allowed
+
+
+def _str_const(node) -> str | None:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    return None
+
+
+def _is_get_call(node) -> bool:
+    return isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get"
+
+
+def _assigned_key(val) -> str | None:
+    """`x = <expr>.get("k")` or `x = <expr>["k"]` -> "k"."""
+    if _is_get_call(val) and val.args:
+        return _str_const(val.args[0])
+    if isinstance(val, ast.Subscript):
+        return _str_const(val.slice)
+    return None
+
+
+def _var_to_field(fn, allowed) -> dict[str, str]:
+    var_to_field: dict[str, str] = {}
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            key = _assigned_key(node.value)
+            if key and key in allowed:
+                var_to_field[node.targets[0].id] = key
+    return var_to_field
+
+
+def _key_access(node) -> tuple[str | None, str | None]:
+    """`name.get("k")` or `name["k"]` -> ("name", "k")."""
+    if _is_get_call(node):
+        if isinstance(node.func.value, ast.Name) and node.args and _str_const(node.args[0]) is not None:
+            return node.func.value.id, node.args[0].value
+    elif isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and _str_const(node.slice) is not None:
+        return node.value.id, node.slice.value
+    return None, None
+
+
+def _fn_ghosts(fn, file_name: str, allowed) -> list[dict]:
+    var_to_field = _var_to_field(fn, allowed)
+    found: list[dict] = []
+    for node in ast.walk(fn):
+        av, ak = _key_access(node)
+        if not (av in var_to_field and ak):
+            continue
+        field = var_to_field[av]
+        srcs, valid = allowed[field]
+        if valid and ak not in valid:
+            found.append({
+                "kind": "AST_GHOST_KEY_ACCESS",
+                "file": file_name,
+                "function": fn.name,
+                "line": node.lineno,
+                "field": field,
+                "accessed_key": ak,
+                "upstream": srcs,
+                "allowed_keys": sorted(valid),
+            })
+    return found
+
+
+def _parse_py(py_file: Path):
+    try:
+        return ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+    except SyntaxError:
+        return None
+
+
 def _scan_ast_ghosts(repo_dir: Path, unit_names: list[str], deps: dict[str, list[str]], unit_produced: dict[str, dict[str, list[str]]]) -> list[dict]:
     ast_findings: list[dict] = []
     for u in unit_names:
@@ -137,58 +251,12 @@ def _scan_ast_ghosts(repo_dir: Path, unit_names: list[str], deps: dict[str, list
         ancestors = core.transitive_ancestors(u, deps)
         if not ancestors:
             continue
-        allowed: dict[str, tuple[list[str], set[str]]] = {}
-        for anc in sorted(ancestors):
-            for field, ks in unit_produced.get(anc, {}).items():
-                if not ks:
-                    continue
-                srcs, uks = allowed.get(field, ([], set()))
-                if anc not in srcs:
-                    srcs.append(anc)
-                uks.update(ks)
-                allowed[field] = (srcs, uks)
-        for field, ks in unit_produced.get(u, {}).items():
-            if field in allowed:
-                allowed[field][1].update(ks)
-
-        try:
-            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
-        except SyntaxError:
+        allowed = _allowed_fields(u, ancestors, unit_produced)
+        tree = _parse_py(py_file)
+        if tree is None:
             continue
         for fn in [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]:
-            var_to_field: dict[str, str] = {}
-            for node in ast.walk(fn):
-                if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-                    val = node.value
-                    key = None
-                    if isinstance(val, ast.Call) and isinstance(val.func, ast.Attribute) and val.func.attr == "get" and val.args:
-                        if isinstance(val.args[0], ast.Constant) and isinstance(val.args[0].value, str):
-                            key = val.args[0].value
-                    elif isinstance(val, ast.Subscript) and isinstance(val.slice, ast.Constant) and isinstance(val.slice.value, str):
-                        key = val.slice.value
-                    if key and key in allowed:
-                        var_to_field[node.targets[0].id] = key
-            for node in ast.walk(fn):
-                av = ak = None
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get":
-                    if isinstance(node.func.value, ast.Name) and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
-                        av, ak = node.func.value.id, node.args[0].value
-                elif isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and isinstance(node.slice, ast.Constant) and isinstance(node.slice.value, str):
-                    av, ak = node.value.id, node.slice.value
-                if av in var_to_field and ak:
-                    field = var_to_field[av]
-                    srcs, valid = allowed[field]
-                    if valid and ak not in valid:
-                        ast_findings.append({
-                            "kind": "AST_GHOST_KEY_ACCESS",
-                            "file": py_file.name,
-                            "function": fn.name,
-                            "line": node.lineno,
-                            "field": field,
-                            "accessed_key": ak,
-                            "upstream": srcs,
-                            "allowed_keys": sorted(valid),
-                        })
+            ast_findings.extend(_fn_ghosts(fn, py_file.name, allowed))
     return ast_findings
 
 

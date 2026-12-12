@@ -106,6 +106,12 @@ MCP_EN = {
         "map, the spec and the design file, writes 審查報告.md and reports PASS or FLAG.",
         {"folder": "Unit folder: the judge1.0 unit to audit"},
     ),
+    "audit-product": (
+        "Zero-LLM static audit of a whole product: cross-unit contract drift between cases_*.json and the AST, "
+        "core-engine classification flow (dead classes, one-sided boundaries), and E2E test isolation and "
+        "lifecycle gaps.",
+        {"repo": "Product folder (default: the current directory)"},
+    ),
     "cost": (
         "Sum the calls, input/output tokens, time and estimated USD cost of Architect / Auditor / Builder from the "
         "usage.jsonl records.",
