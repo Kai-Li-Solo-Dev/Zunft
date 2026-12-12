@@ -21,7 +21,7 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 
 | 產品 | 簡介 | 規模與產線 API 費用 | 連結 |
 |---|---|---|---|
-| **Zunftlink**（`v0.2.2`） | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Rust，Apache-2.0） | 7 單元 · 106 函式 · 約 3.4k 行 · 4 Cargo 依賴 · 約 $2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
+| **Zunftlink**（`v0.2.2`） | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Rust，Apache-2.0） | 7 單元 · 105 函式 · 約 3.4k 行 · 4 Cargo 依賴 · 約 $2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
 | **Zunenv**（`v0.2.2`） | 零 LLM、失敗即停的環境變數與部署設定檢查工具（Python，Apache-2.0） | 9 單元 · 327 函式 · 約 4.2k 行 · 0 執行期依賴 · 1,572 案例 · 約 $3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) · [PyPI](https://pypi.org/project/zunenv/) |
 
 - **兩個獨立工具，在同一套 harness 上並行建置與迭代。**兩者都在 1–2 個重疊天內完成（產線 API 合計約 $6.35，加上 Maintainer 週額度約 $19［Google $100/月約 40% + Claude $200/月約 20%］，AI 總支出約 $25，不含人類時間）。Zunftlink 從 Python v0.1.0 重建為 v0.2.0 單一 Rust 執行檔；Zunenv 經外部實測抓出 4 個漏報後，修完 4 個問題並將 1,572 個單元案例接進 `pytest`，核心程式碼只淨增約 39 行、0 新增依賴。過程中暴露的成本飆升與流程摩擦，也直接回饋修正回 Zunft 本身。
