@@ -559,6 +559,8 @@ def review(unit):
     verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths)
     verify_core_purity(repo, paths)
     verify_acceptance_gates(repo, map_path, report)
+    from zunft.guard import repo_checks
+    repo_checks.verify_repo_checks(repo)
     kai_note = _field(expected_review, "kai討論決議", "owner_decision")
     limit = guarded_limit(repo)
     with connect() as db:

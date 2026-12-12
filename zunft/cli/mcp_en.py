@@ -15,6 +15,10 @@ MCP_EN = {
         "version is allowed to commit.",
         {"repo": "Product repo", "unit": "Unit folder whose structure was reviewed"},
     ),
+    "check-repo": (
+        "Run deterministic zero-LLM repo checks (complexity_ratchet, zunenv, zunftlink) before PR or review; fails closed on any error.",
+        {"repo": "Repository path (defaults to current directory)", "json": "Return structured JSON output"},
+    ),
     "report": (
         "The fact report of one Builder run (local or cloud model). To see how a run went, call this instead of "
         "opening the json under stages yourself. Returns fixed fields: number of self-questions, which def and "

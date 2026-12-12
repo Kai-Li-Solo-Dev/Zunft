@@ -49,6 +49,7 @@ EN_HELP = {
     "gate": "Gatekeeper: Filter failure logs (log), audit structure_map.md (map), or audit git diff (diff)",
     "product-status": "Show product Git guard status and pending working-tree changes",
     "product-review": "Record real-run & structural verification for the staged product version",
+    "check-repo": "Run zero-LLM repo checks (complexity_ratchet, zunenv, zunftlink) before PR or review",
     "py": "Show summary report for a unit folder (all functions & latest runs)",
     "cost": "Summarize verifiable token usage and estimated USD cost from usage.jsonl",
     "report": "Show factual report for a single code-builder run",
@@ -64,12 +65,12 @@ EN_HELP = {
 GROUPS = [
     ("Setup & Overview", "初始化與檢視", ["doctor", "models", "lang", "rules", "scope", "init-product", "init-unit", "board", "status"]),
     ("Core Pipeline (KP1 -> KP4)", "核心開發管線（KP1 -> KP4）", ["check-prep", "architect", "check-design", "audit", "build-unit", "build", "audit-product"]),
-    ("Scout, Gate & Reports", "探路、門禁與報告", ["scout", "compress", "gate", "product-status", "product-review", "py", "cost", "report"]),
+    ("Scout, Gate & Reports", "探路、門禁與報告", ["scout", "compress", "gate", "check-repo", "product-status", "product-review", "py", "cost", "report"]),
 ]
 
 LOW_LEVEL = ["compare", "compare-save", "design", "precheck", "scaffold-prompts", "send", "try"]
 
-OPTIONAL_ARG_CMDS = {"status", "board", "doctor", "models", "lang", "rules", "scope", "cost", "audit-product"}
+OPTIONAL_ARG_CMDS = {"status", "board", "doctor", "models", "lang", "rules", "scope", "cost", "audit-product", "check-repo"}
 
 
 def _prog() -> str:
