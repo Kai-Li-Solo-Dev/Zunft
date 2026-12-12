@@ -129,6 +129,26 @@ What it was like:
 - **A new path finds harness bugs.** Using a subscription CLI as Builder hit bugs no earlier run had: `writer:` was
   ignored (now `writer: config`, PR #50) and `build-unit` ignored `[models.builder]` (PR #49).
 
+### Also tested: Claude on every role, a TypeScript game (2026-12-12)
+
+A canvas game for young children (one legacy HTML file) was rebuilt as 6 TypeScript units with
+Claude on **every** role: Maintainer (Claude Code), Architect, cold Auditor, Builder and Overall
+Auditor (all `claude -p --tools "" --setting-sources project`). The owner stopped the run after
+2 of 6 units were fully built (5 and 19 functions, every Builder call passed in one shot).
+
+What it showed — role fit matters more than model strength:
+- **Checking roles fit Claude well.** The cold audit and the Overall Auditor caught real design
+  gaps: an event without the colour the map requires, a keyboard rule the Architect invented,
+  a spec clause no case could detect, a hit window tested on one side only.
+- **Producing roles did not.** The Maintainer over-specified (input checks in every function,
+  exact values for visual effects), so each audit found new gaps: about 12 rounds for 4 units.
+  The Architect still split functions when told not to and miscomputed one reference value.
+- **Builder:** no evidence against Claude, but nothing gained either; command mode cannot meter cost.
+- **Harness bugs found:** a same-named function pulled in an earlier TypeScript unit without its
+  types; a locked function list blocks renaming; `init-unit` has no language option.
+
+This matches the table above: a frontier model on the checking roles, fast models on the producing ones.
+
 All-cloud examples and benchmarks (`bill-split`, `env-lint`, `semver-check`, `local-vault`) deliberately skip local GPUs so anyone can reproduce them with an API key alone.
 
 ## Choosing a Maintainer Model (Author's Experience, YMMV)

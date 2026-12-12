@@ -119,6 +119,25 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 - **Maintainer 仍然需要人喊停。** Claude Code 一開始沒討論就一口氣寫完結構圖、spec 和 golden 案例，接著想把舊行為鎖起來當證明。在呼叫任何模型之前，人喊停了大約十次。同一個下午，Antigravity（Gemini）走的是另一種捷徑：自己手寫功能、跳過 KP1–KP4。並排比較：[兩個 Maintainer](case-studies/two-maintainers.md)。
 - **新路徑會找到 harness 的 bug。** 用訂閱制 CLI 當 Builder，碰到以前沒人碰過的 bug：`writer:` 被忽略（現在有 `writer: config`，PR #50），`build-unit` 忽略 `[models.builder]`（PR #49）。
 
+### 也實測過：每個角色都用 Claude，TypeScript 小遊戲（2026-12-12）
+
+把一個給幼兒玩的 canvas 遊戲（原本是一個 HTML 檔）重做成 6 個 TypeScript 單元，**每個角色**都用
+Claude：Maintainer（Claude Code）、Architect、冷審核、Builder、Overall Auditor（都是
+`claude -p --tools "" --setting-sources project`）。完整做完 2 個單元（5 個和 19 個函式，Builder
+每次都一次過）之後，由 owner 喊停。
+
+結論：角色合不合比模型強不強更重要。
+- **檢查的角色很適合 Claude。** 冷審核和 Overall Auditor 抓到真正的設計缺口：事件少了結構圖規定的
+  顏色、Architect 自己發明的鍵盤規則、沒有任何案例測得到的 spec 條文、只測了一邊的碰撞範圍。
+- **產出的角色不適合。** Maintainer 把 spec 寫得太重（每個函式都檢查輸入、視覺效果也用精確值），
+  每次審核都找到新的缺口，4 個單元跑了大約 12 輪。Architect 被要求不要拆函式還是拆了，也算錯
+  一個參考值。
+- **Builder：** 沒有證據顯示 Claude 不好，但也沒有額外好處；command 模式無法計算費用。
+- **找到的 harness bug：** 同名函式會把前面的 TypeScript 單元整個帶進來，卻不帶它的型別；函式清單
+  鎖住後無法改名；`init-unit` 不能選語言。
+
+這跟上面那張表一致：檢查的角色用強模型，產出的角色用快的模型。
+
 全雲端的範例與 benchmark（`bill-split`、`env-lint`、`semver-check`、`local-vault`）刻意不使用本機 GPU，讓任何人只要有 API key 就能重現。
 
 ## 如何挑選 Maintainer 模型（作者個人經驗，僅供參考）
