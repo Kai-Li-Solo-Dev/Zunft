@@ -2,6 +2,29 @@
 
 > **English** | [繁體中文](using-zunft.zh-TW.md)
 
+## Prototype first, then hand it to Zunft
+
+Zunft is not for trying ideas quickly. Build the first version as a prototype, the way you normally work, and bring Zunft in once you know where you are going.
+
+1. **Use the prototype to answer "should this exist, and what should it be?"** Ask an AI to write it, edit it by hand, whatever is fastest. Ignore structure. The goal at this stage is to understand the requirements, not to ship.
+2. **Once the prototype runs, stop.** Unless you are rushing a demo, there is no need to turn it into the real thing right away. You are building a product or a tool, so take the time to slow down and think through what you want: what problem it really solves, which behaviours must be right, and which cases you can ignore. This matters more than speed, because it sets the quality of the structure map.
+3. **Bring what the prototype taught you into Zunft:**
+   - the inputs and outputs it actually handled are the best source of test cases;
+   - the edge cases it ran into belong in the spec;
+   - the way the work naturally split up is a starting point for the units in the structure map, but review it rather than copy it.
+4. **Do not move the prototype's code across.** Let Zunft rebuild from the structure map, and keep the prototype as a reference, for example by running both on the same input and comparing the results.
+5. **Leave the parts that do not need structure in the fast lane** (see "Where Zunft Fits" below).
+
+**What to expect on speed:**
+
+| Stage | Speed | Why |
+|---|---|---|
+| Prototype | Fast | No structure, only finding out what is needed |
+| First Zunft build | Slow | Writing the structure map, specs and test cases is the time spent thinking it through |
+| Later fixes and features | Neither fast nor slow | A problem traces to one function in one unit, a fix only needs that unit's tests rerun, and discussing details has a shared vocabulary |
+
+**Example:** Zunftlink v0.1 was written in Python and then rebuilt with Zunft from its structure map as 7 Rust units (v0.2). When v0.2.2 found that brace matching in Rust functions was wrong, the problem traced straight to the `readers_rust` unit. Adding one function, `rust_line_braces`, and its test cases fixed it, and no other unit had to change.
+
 ## The right way to use it
 
 1. **Go back and forth with the Maintainer on the map before any code exists.** Ask why different reference products are structured differently, which parts actually fit your needs, and what each unit must and must not do. The quality of this conversation sets the ceiling of the product.
