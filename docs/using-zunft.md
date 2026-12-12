@@ -23,7 +23,7 @@ Zunft is not for trying ideas quickly. Build the first version as a prototype, t
 | First Zunft build | Slow | Writing the structure map, specs and test cases is the time spent thinking it through |
 | Later fixes and features | Neither fast nor slow | A problem traces to one function in one unit, a fix only needs that unit's tests rerun, and discussing details has a shared vocabulary |
 
-**Example:** Zunftlink v0.1 was written in Python and then rebuilt with Zunft from its structure map as 7 Rust units (v0.2). When v0.2.2 found that brace matching in Rust functions was wrong, the problem traced straight to the `readers_rust` unit. Adding one function, `rust_line_braces`, and its test cases fixed it, and no other unit had to change.
+**Example:** Zunftlink started as a small, rough Python prototype (v0.1). Once the direction was clear, it was thought through and written up as a structure map, then rebuilt with Zunft as 7 Rust units (v0.2). When v0.2.2 found that brace matching in Rust functions was wrong, the problem traced straight to the `readers_rust` unit. Adding one function, `rust_line_braces`, and its test cases fixed it, and no other unit had to change.
 
 ## The right way to use it
 
