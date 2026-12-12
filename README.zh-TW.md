@@ -24,11 +24,11 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | **Zunftlink**（`v0.2.3`） | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Rust，Apache-2.0） | 7 單元 · 105 函式 · 約 3.4k 行 · 4 Cargo 依賴 · 約 $2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
 | **Zunenv**（`v0.3.0`） | 零 LLM、失敗即停的環境變數與部署設定檢查工具（Python，Apache-2.0） | 9 單元 · 327 函式 · 約 4.2k 行 · 0 執行期依賴 · 1,584 案例 · 約 $3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) · [PyPI](https://pypi.org/project/zunenv/) |
 
-- **兩個獨立工具，在同一套 harness 上並行建置與迭代。**兩者都在 1–2 個重疊天內完成（產線 API 合計約 $6.35，加上 Maintainer 週額度約 $19［Google $100/月約 40% + Claude $200/月約 20%］，AI 總支出約 $25，不含人類時間）。Zunftlink 從 Python v0.1.0 重建為 v0.2.0 單一 Rust 執行檔；Zunenv 經外部實測抓出 4 個漏報後，修完 4 個問題並將 1,572 個單元案例接進 `pytest`，核心程式碼只淨增約 39 行、0 新增依賴。過程中暴露的成本飆升與流程摩擦，也直接回饋修正回 Zunft 本身。
-- **人來切，關卡來守。**重建自己最複雜的函式（`precheck_all`，複雜度 59）時，AI Maintainer 先想把它拆開、鎖住舊行為。人把它停下來（「語言知識不該放在 harness 裡」），之後關卡守住了這個切法：冷審核抓到三個 spec 問題（含一個舊 bug），最後降到複雜度 4。[完整紀錄](docs/case-studies/two-maintainers.md)
-- **只有產線也能讓程式碼精簡。**無人介入的 app 等級 benchmark：檢查通過 152–154／154（單純代理：153–154），程式碼只有它們的四分之一到三分之一，代價約 3 倍 token 與 4 倍時間。[完整表格，含輸掉的場次](benchmarks/README.zh-TW.md)
-- **角色合不合，比模型強不強更重要。**每個角色都用 Claude 重做一個幼兒 TypeScript 小遊戲（做完 6 個單元中的 2 個後喊停）：檢查的角色抓到真正的設計缺口；產出的角色（Maintainer、Architect）把規格寫得太重，4 個單元跑了大約 12 輪。[詳細](docs/models.zh-TW.md)
-- **還沒有證明的：**十萬行以上的大型專案、別人能得到同樣結果、比手動更快，或多次修改後的長期可維護性。
+- **兩個工具，各 1–2 天，AI 總支出約 $25**（產線 API 約 $6.35 + Maintainer 額度約 $19，不含人類時間）。修掉 Zunenv 4 個漏報只淨增約 39 行、0 新依賴。
+- **人來切，關卡來守。**重建最複雜的函式（複雜度 59）時，人擋下 AI 鎖住舊行為；關卡守住這一刀，最後降到 4。[紀錄](docs/case-studies/two-maintainers.md)
+- **程式碼更小，跑得更慢。**無人介入 benchmark：通過 152–154／154（單純代理：153–154），程式碼只有四分之一到三分之一，代價約 3 倍 token、4 倍時間。[表格](benchmarks/README.zh-TW.md)
+- **角色合不合，比模型強不強重要。**全用 Claude：檢查角色抓到真缺口，產出角色把規格寫太重。[詳細](docs/models.zh-TW.md)
+- **還沒證明：**十萬行以上、別人能重現、比手動快、長期可維護性。
 
 ---
 
