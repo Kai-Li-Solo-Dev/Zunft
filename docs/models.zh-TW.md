@@ -24,7 +24,7 @@ zunft models use claude-cli                         # architect、auditor、buil
 zunft models use openai --model <模型名>             # 三個都換成 OpenAI（再 export OPENAI_API_KEY）
 zunft models use ollama --model <模型名> --slot builder   # 只把 Builder 換成本機 Ollama
 zunft models use custom --url <https://.../v1/chat/completions> --model <模型名> --key-env MY_KEY
-zunft models use claude-cli --slot gate             # 選用的整體稽核（Overall Auditor）
+zunft models use claude-cli --slot gate             # 選用的 Overall Auditor（整體審查）
 ```
 
 每個角色都可以用不同家。用 `--slot` 一個一個設，或用 `角色=預設[:模型]` 一行設完：
@@ -33,7 +33,7 @@ zunft models use claude-cli --slot gate             # 選用的整體稽核（Ov
 zunft models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
 ```
 
-角色：`architect`（Architect）、`builder`（Code Builder）、`auditor`（KP2b 規格稽核）、`gate`（整體稽核 Overall Auditor）。
+角色：`architect`（Architect）、`builder`（Code Builder）、`auditor`（KP2b 規格稽核）、`gate`（Overall Auditor 整體審查）。
 寫入前會先檢查每一個角色，任何一項有錯就什麼都不改。要用 `--url` / `--key-env` 請用單一角色寫法。
 slot 有指定 key（`api_key_env`）時，只會用那個 key，不會拿別家的 key。
 
@@ -85,7 +85,7 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 | **Architect** | 高性價比推理 API（例如 DeepSeek） | 需要乾淨的拆解能力與 JSON 測試案例設計，不需要長對話紀錄。 |
 | **Auditor（KP2b）** | 本機 Gemma 4 12B CPT-LoRA，或另一個雲端模型 | 必須冷啟動且獨立（沒有對話紀錄），不需要旗艦模型。見 [12B 原版 vs CPT 實測筆記](../benchmarks/cpt-auditor-ab/README.zh-TW.md)。 |
 | **Builder（KP3）** | 本機 Gemma 4 E4B CPT-LoRA，或 DeepSeek 備援 | 範圍很窄的單一函式盲建，不需要旗艦模型。 |
-| **系統級總審查（`[models.gate]`）** | 唯讀無狀態前沿 CLI（例如 `claude -p --tools ""`） | 在進 KP1 前跑 `zunft gate map`（`PASS / BLOCK`，次要提醒不擋）、開 PR 前跑 `zunft gate diff`（`PASS / FAIL / UNSURE`）；無對話紀錄、不給改寫方案，只看整體合不合與重大問題。 |
+| **Overall Auditor（整體審查，`[models.gate]`）** | 唯讀無狀態前沿 CLI（例如 `claude -p --tools ""`） | 在進 KP1 前跑 `zunft gate map`（`PASS / BLOCK`，次要提醒不擋）、開 PR 前跑 `zunft gate diff`（`PASS / FAIL / UNSURE`）；無對話紀錄、不給改寫方案，只看整體合不合與重大問題。 |
 | **Scout / Log 濾網** | 本機 12B 或便宜快速的雲端模型 | 機械式 AST 壓縮與失敗日誌過濾（`zunft gate log`），讓 Maintainer 的上下文保持精簡。 |
 
 ## 作者日常配置
@@ -97,9 +97,9 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 | Lead / Maintainer | Gemini 4 Neon（Antigravity CLI） | 雲端訂閱 | 訂閱費 |
 | Architect | DeepSeek V4.1（`deepseek/deepseek-v4.1-flash-1017`） | OpenRouter | 每單元約 $0.004–$0.01 |
 | Cold Auditor | Gemma 4 12B CPT-LoRA（`Q4_K_M`） | RTX 3060，透過 `llama-server`（按需載入，閒置 5 分鐘卸載） | $0 |
-| Builder | Gemma 4 E4B CPT-LoRA（`Q4_K_M`） | RTX 2060，透過 `llama-server` | $0 |
-| Builder 備援 | DeepSeek V4.1 | OpenRouter | 每次幾美分 |
-| Scout / Gate | Gemma 4 12B（或 DeepSeek） | 本機 / 雲端 | $0 |
+| Builder | DeepSeek V4.1（或本機 RTX 2060 Gemma 4 E4B CPT-LoRA `Q4_K_M`） | OpenRouter／本機 `llama-server` | 每次幾美分／$0 |
+| Overall Auditor（`[models.gate]`） | Claude CLI（`claude -p --tools "" --setting-sources project`） | 雲端訂閱 | 訂閱費 |
+| Scout / Log 濾網 | Gemma 4 12B（或 DeepSeek） | 本機／雲端 | $0 |
 
 ### 也實測過：用 Claude Code 當 Maintainer（2026-12-10）
 
