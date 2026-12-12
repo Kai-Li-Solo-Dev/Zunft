@@ -13,6 +13,7 @@
 import ast
 import hashlib
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -25,11 +26,13 @@ from zunft import paths as zunft_paths   # noqa: E402
 from zunft.pipeline import function_list   # noqa: E402
 from zunft.pipeline import passed_functions   # noqa: E402
 from zunft import data_dir   # noqa: E402
+from zunft import config as zunft_config   # noqa: E402
 from zunft.config import msg   # noqa: E402
 from zunft.pipeline import exam   # noqa: E402
 from zunft.metrics import complexity   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
+DEFAULT_MAX_FUNCTIONS_PER_UNIT = 20
 _METRIC_EN = {"路數": "paths", "巢狀": "nesting", "行數": "lines"}   # simplicity-score names in English messages
 VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
 VALID_WRITERS = {"gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "config"}
@@ -333,6 +336,39 @@ def _check_requirement_traceability(folder, winfo, parsed, fn_names, upstream_na
     return errors
 
 
+def max_functions_per_unit() -> int:
+    """Return the hard cap on functions per unit (<= 0 disables the cap)."""
+    env_val = os.environ.get("ZUNFT_MAX_FUNCTIONS_PER_UNIT")
+    if env_val is not None and env_val.strip() != "":
+        try:
+            return int(env_val.strip())
+        except ValueError:
+            pass
+    try:
+        cfg = zunft_config.load_config()
+        val = (cfg.get("zunft") or {}).get("max_functions_per_unit")
+        if val is not None:
+            return int(val)
+    except Exception:
+        pass
+    return DEFAULT_MAX_FUNCTIONS_PER_UNIT
+
+
+def _check_max_functions(folder, fn_names, rec):
+    """Enforce the per-unit function cap unless disabled, legacy, or already locked unchanged."""
+    max_fns = max_functions_per_unit()
+    locked_unchanged = rec is not None and rec["函式"] == fn_names
+    if max_fns <= 0 or len(fn_names) <= max_fns or _is_legacy_pre_kp_unit(folder) or locked_unchanged:
+        return []
+    return [msg(
+        f"Too many functions in one unit: {len(fn_names)} > {max_fns} (sweet spot: 5–15). "
+        f"Large units overflow local 12B cold-auditor reasoning and degrade review accuracy. "
+        f"Remove trivial 1-line wrappers (e.g. enum constructors) or split this unit into two cohesive units in structure_map.md.",
+        f"單一單元函式數超線：{len(fn_names)} > {max_fns}（建議 5–15 個）。"
+        f"過大的單元會撐爆本地 12B 冷審 reasoning 並稀釋審查正確率；請刪除無意義的單行 wrapper（如 enum constructor），或在 structure_map.md 拆成兩個單一職責單元。",
+    )]
+
+
 def check_design(folder):
     """第 2 站檢查點（Architect → Code Builder）：連帶先驗第 1 站 check-prep，再驗單一解析、法、需求覆蓋、compare 門檻、標準 Prompt、三語言 precheck。"""
     folder = Path(folder).expanduser().resolve()
@@ -359,6 +395,9 @@ def check_design(folder):
             f"Breaks the Law: the locked function list is {rec['函式']}, but design.md now has {fn_names}\n{function_list.law()}",
             f"違反那條法：已鎖定的函式清單為 {rec['函式']}，但目前 設計.md 為 {fn_names}\n{function_list.law()}",
         ))
+
+    # 1b. 單一單元函式數上限（對齊業界模組粒度與本地 12B 冷審注意力區間；已鎖定且未變更的歷史單元不溯及既往）
+    errors.extend(_check_max_functions(folder, fn_names, rec))
 
     # 2. 公開入口與需求可追溯性檢查（spec.md 編號需求 → design.md 函式對照 → cases_<fn>.json 覆蓋）
     words_path = zunft_paths.find_spec(folder)

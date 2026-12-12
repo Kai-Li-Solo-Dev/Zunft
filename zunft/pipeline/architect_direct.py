@@ -29,6 +29,7 @@ from zunft import paths as zunft_paths  # noqa: E402
 from zunft.pipeline import function_list  # noqa: E402
 from zunft.pipeline import passed_functions  # noqa: E402
 from zunft.pipeline import keypoints as KP  # noqa: E402
+from zunft.pipeline import kp_precheck  # noqa: E402
 
 BACKENDS = {
     "deepseek": ("http://127.0.0.1:8789/api/v1/chat/completions", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek 1017 (direct)"),
@@ -369,6 +370,7 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             f"Output ONLY file blocks formatted as:\n===FILE: {shared_file}===\n...\n===FILE: {design_fname}===\n...\n===END===\n"
             "Critical downstream facts:\n"
             f"- `{shared_file}` MUST contain ONLY shared structs/enums/traits/imports — NEVER define functions in `{shared_file}`.\n"
+            f"- Unit size cap: design AT MOST {kp_precheck.max_functions_per_unit() if kp_precheck.max_functions_per_unit() > 0 else 20} functions for this unit (sweet spot: 5–15). NEVER create trivial 1-line wrapper functions (such as enum variant constructors); `check-design` will reject units exceeding the cap.\n"
             f"- Code Builder ONLY sees `{shared_file}` and `prompt_<fn>.txt` (compiled from `{design_fname}`). It NEVER sees `cases_<fn>.json`.\n"
             f"- The test runner checks exact equality (`got == expected`). Any exact string (including `Err(...)` text or output format) you plan to assert in cases MUST be written explicitly in `{design_fname}`.\n"
             "- Each `### <fn>` is compiled and tested in isolation — there is no hidden helper file; list EVERY function you plan to call as its own `### <fn>` with exact single-line headers `- 拿到：...`, `- 交出：...`, `- 要做的事：...`, `- 例子：...`. Always mark nullable params explicitly (e.g. `list | None`) in `- 拿到：` and include None/edge examples in `- 例子：`. Every function (including private helpers) MUST accept and return JSON-serializable values only (use `list` instead of `set`/`tuple`) so `cases_*.json` can verify them. Keep each function small and simple (Rust: <=40 lines, <=10 branches; Python: <=25 lines, <=6 branches).\n"
