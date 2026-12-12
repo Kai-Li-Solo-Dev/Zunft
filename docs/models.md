@@ -100,9 +100,9 @@ Hardware: AMD Ryzen 5 3500X (6-core), 32 GB RAM, RTX 3060 (12 GB) + RTX 2060 (6 
 | Lead / Maintainer | Gemini 4 Neon (Antigravity CLI) | Cloud subscription | Subscription |
 | Architect | DeepSeek V4.1 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter | ~$0.004–$0.01 / unit |
 | Cold Auditor | Gemma 4 12B CPT-LoRA (`Q4_K_M`) | RTX 3060 via `llama-server` (on demand, 5 min idle unload) | $0 |
-| Builder | Gemma 4 E4B CPT-LoRA (`Q4_K_M`) | RTX 2060 via `llama-server` | $0 |
-| Builder fallback | DeepSeek V4.1 | OpenRouter | Cents per run |
-| Scout / Gate | Gemma 4 12B (or DeepSeek) | Local / cloud | $0 |
+| Builder | DeepSeek V4.1 (or Gemma 4 E4B CPT-LoRA `Q4_K_M` on RTX 2060) | OpenRouter / local `llama-server` | Cents per run / $0 |
+| Overall Auditor (`[models.gate]`) | Claude CLI (`claude -p --tools "" --setting-sources project`) | Cloud subscription | Subscription |
+| Scout / Log Gate | Gemma 4 12B (or DeepSeek) | Local / cloud | $0 |
 
 ### Also tested: Claude Code as Maintainer (2026-12-10)
 
