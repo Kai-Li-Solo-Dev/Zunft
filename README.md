@@ -22,7 +22,7 @@ Works with Claude Code, Cursor, Codex, Antigravity, OpenCode or any agent that c
 | Product | What it is | Size | Links |
 |---|---|---|---|
 | **Zunftlink** | Zero-LLM Spec ↔ Code drift checker (Apache-2.0) | 7 units · 106 functions · 697 tests | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
-| **Zunenv** | Zero-LLM env & deployment config auditor (Apache-2.0) | 9 units · 166 functions · 1,549 tests | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) |
+| **Zunenv** | Zero-LLM env & deployment config auditor (Apache-2.0) | 9 units · 176 functions · 1,572 tests | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) |
 
 - **The person cuts, the gates hold.** Rebuilding its own most complex function (`precheck_all`, CC 59), the AI Maintainer first tried to split it and lock in the old behaviour. The human stopped it and asked what it was really for: "language knowledge does not belong in the harness". The gates then held that cut — the cold audit caught three spec problems, one an old bug — and it came out at CC 4. [Full record](docs/case-studies/two-maintainers.md)
 - **The pipeline alone keeps code small.** On an app-sized benchmark with no human in the loop: 152–154 of 154 checks (plain agents: 153–154) with a quarter to a third of the code, at roughly 3× the tokens and 4× the time. [Tables, including losses](benchmarks/)

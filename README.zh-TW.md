@@ -22,7 +22,7 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | 產品 | 簡介 | 規模 | 連結 |
 |---|---|---|---|
 | **Zunftlink** | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Apache-2.0） | 7 單元 · 106 函式 · 697 測試 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
-| **Zunenv** | 零 LLM 的環境變數與部署設定檢查工具（Apache-2.0） | 9 單元 · 166 函式 · 1,549 測試 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) |
+| **Zunenv** | 零 LLM 的環境變數與部署設定檢查工具（Apache-2.0） | 9 單元 · 176 函式 · 1,572 測試 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) |
 
 - **人來切，關卡來守。**重建自己最複雜的函式（`precheck_all`，複雜度 59）時，AI Maintainer 先想把它拆開、把舊行為鎖成標準。人把它停下來，追問這個函式到底是做什麼的，答案是「語言知識不該放在 harness 裡」。之後關卡守住了這個切法：冷審核抓到三個 spec 問題（其中一個是舊 bug），最後降到複雜度 4。[完整紀錄](docs/case-studies/two-maintainers.md)
 - **只有產線也能讓程式碼精簡。**在沒有人類參與的 app 等級 benchmark 上：檢查通過 152–154／154（單純代理：153–154），程式碼只有它們的四分之一到三分之一，代價是大約 3 倍的 token 和 4 倍的時間。[完整表格，含輸掉的場次](benchmarks/README.zh-TW.md)
