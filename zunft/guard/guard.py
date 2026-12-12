@@ -172,6 +172,18 @@ def _tree_file_hashes(tree, paths_list):
     return hashes
 
 
+def _classify_for_guard(tree, touched, paths):
+    from zunft.guard import guard_proof_core
+    verified_hashes = guard_proof_core.collect_verified_hashes(_read_tree_manifests(tree))
+    file_hashes = _tree_file_hashes(tree, [p for p in touched if not guard_proof_core.is_exempt_from_addon_limit(p)])
+    classified = guard_proof_core.classify_touched_files(touched, file_hashes, verified_hashes)
+    verified_set = set(classified["verified"])
+    unverified_set = set(classified["unverified"])
+    verified_gids = set().union(*(paths.get(p, set()) for p in verified_set))
+    unverified_gids = set().union(*(paths.get(p, set()) for p in unverified_set))
+    return verified_gids, unverified_gids, unverified_set
+
+
 def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=DEFAULT_GUARDED_LIMIT):
     parent = parents[0] if parents else empty_tree()
     paths, flags = {}, {}
@@ -218,15 +230,7 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
                 paths[dst] = {gid}
                 newly_created.add(gid)
         group_ids.update(paths[dst])
-    from zunft.guard import guard_proof_core
-    verified_hashes = guard_proof_core.collect_verified_hashes(_read_tree_manifests(tree))
-    file_hashes = _tree_file_hashes(tree, [p for p in touched if not guard_proof_core.is_exempt_from_addon_limit(p)])
-    classified = guard_proof_core.classify_touched_files(touched, file_hashes, verified_hashes)
-    verified_set = set(classified["verified"])
-    exempt_set = set(classified["exempt"])
-    unverified_set = set(classified["unverified"])
-    verified_gids = set().union(*(paths.get(p, set()) for p in verified_set))
-    unverified_gids = set().union(*(paths.get(p, set()) for p in unverified_set))
+    verified_gids, unverified_gids, unverified_set = _classify_for_guard(tree, touched, paths)
     if protected and not verified and any(p in unverified_set for p in protected):
         raise ValueError(_msg("Core changes need a structure review first: " + ", ".join(protected),
                               "核心變更需先做結構驗證：" + "、".join(protected)))
