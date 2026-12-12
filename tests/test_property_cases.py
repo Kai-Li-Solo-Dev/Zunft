@@ -94,8 +94,8 @@ def test_case_contract_and_ts_typecheck_and_kp2b_prompt():
     assert CCC.check_spec_key_coverage("split", "returns { pos_x }", cases)
 
     lines = TS.case_lines("split", 1, cases[0], typed=True)
-    assert any("((__zunft_got_1)![0])!.radius;" in ln for ln in lines)
-    assert any("((__zunft_got_1)![0])!.pos_x;" in ln for ln in lines)
+    assert any('__zunft_prop(__zunft_idx(__zunft_got_1, 0 as number), "radius");' in ln for ln in lines)
+    assert any('__zunft_prop(__zunft_idx(__zunft_got_1, 0 as number), "pos_x");' in ln for ln in lines)
 
     sys_en, _ = kp_audit_pack.build_audit_messages("u", "", "", "", lang="en")
     sys_zh, _ = kp_audit_pack.build_audit_messages("u", "", "", "", lang="zh-TW")
@@ -185,3 +185,81 @@ def test_bad_property_case_and_typo_field_fail_check_design(tmp_path, monkeypatc
     unit3, _ = _ts_unit(tmp_path, monkeypatch, [good, _case([["*.r", "<", {"參數": "0.*.r"}]])])
     with pytest.raises(ValueError, match="no `\\*`"):
         KP.check_design(unit3)
+
+
+def _union_ts_unit(tmp_path, monkeypatch, cases):
+    monkeypatch.setenv("ZUNFT_LANG", "en")
+    prod = tmp_path / "union_app"
+    unit = prod / "units" / "encounter_core"
+    zunft_init.init_product(str(prod))
+    zunft_init.init_unit(str(unit), language="typescript")
+    (prod / "structure_map.md").write_text(
+        "# union_app Structure Map\n\n## 1. Reference Structure\n- Peer.\n\n"
+        "## 2. Current Structure\n- Fresh.\n\n## 3. Target Structure\n- Pure.\n\n"
+        "## 4. Units\n1. encounter_core (lang: typescript | deps: none): Step encounter\n",
+        encoding="utf-8",
+    )
+    (unit / "types.ts").write_text(
+        'export type PopEvent = { type: "pop"; id: number };\n'
+        'export type WashEvent = { type: "wash"; zone: number; meta: { alpha: number } };\n'
+        'export type VictoryEvent = { type: "victory"; score: number };\n'
+        "export type GameEvent = PopEvent | WashEvent | VictoryEvent;\n"
+        "export type StepResult = { events: GameEvent[] };\n",
+        encoding="utf-8",
+    )
+    (unit / "design.md").write_text(
+        "# encounter_core Design\n\n## Functions\n\n### step\n"
+        "- 拿到：zone: number\n"
+        "- 交出：StepResult\n"
+        "- 要做的事：Return { events } with a wash event (fields type, zone, meta, alpha) or empty list.\n"
+        "- 例子：step(0) -> wash event in zone 0\n\n"
+        "## Requirement Coverage\n- 1: step\n",
+        encoding="utf-8",
+    )
+    (unit / "spec.md").write_text(
+        "# encounter_core Specification\n\n## Goal\n- Step encounter.\n\n"
+        "## Requirements\n1. step returns events.\n\n"
+        "## Scope & Boundaries\n- Pure logic only.\n",
+        encoding="utf-8",
+    )
+    path = unit / "cases_step.json"
+    path.write_text(json.dumps({"函式": "step", "題": cases}), encoding="utf-8")
+    KP.scaffold_prompts(unit, overwrite=True)
+    return unit, path
+
+
+def test_property_cases_support_discriminated_union_events(tmp_path, monkeypatch):
+    valid_cases = [
+        {"名字": "wash_event", "reqs": [1], "參數": [0],
+         "預期": {"性質": [["events", "len", 1], ["events.0.type", "==", "wash"], ["events.0.zone", "==", 0], ["events.0.meta.alpha", ">", 0]]}},
+        {"名字": "empty", "reqs": [1], "參數": [-1], "預期": {"events": []}},
+    ]
+    unit, path = _union_ts_unit(tmp_path / "ok", monkeypatch, valid_cases)
+    if not (shutil.which("node") and shutil.which("bwrap")):
+        pytest.skip("node or bwrap missing")
+    try:
+        assert "PASS check-design" in KP.check_design(unit)
+    except ValueError as exc:
+        if "Creating new namespace failed" in str(exc):
+            pytest.skip("bwrap nested namespace unavailable in current sandbox")
+        raise
+
+    code = (
+        "export function step(zone: number): StepResult {\n"
+        "  if (zone < 0) return { events: [] };\n"
+        '  return { events: [{ type: "wash", zone, meta: { alpha: 0.5 } }] };\n'
+        "}\n"
+    )
+    res = exam.check(code, str(path))
+    if "Creating new namespace failed" in res.get("載入", ""):
+        pytest.skip("bwrap nested namespace unavailable in current sandbox")
+    assert res["題數"] == 2 and res["過了"] == 2, res
+
+    typo_cases = [
+        {"名字": "bad_field", "reqs": [1], "參數": [0],
+         "預期": {"性質": [["events.0.nope", "==", 0]]}},
+        {"名字": "empty", "reqs": [1], "參數": [-1], "預期": {"events": []}},
+    ]
+    unit_bad, _ = _union_ts_unit(tmp_path / "typo", monkeypatch, typo_cases)
+    with pytest.raises(ValueError, match="nope"):
+        KP.check_design(unit_bad)

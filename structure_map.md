@@ -36,3 +36,4 @@
 2. architect_guards (lang: python | deps: none): Pure preflight, truncation, usage-detail, and case-file validation helpers for `architect_direct.py`
 3. product_audit_core (lang: python | deps: none): Pure cross-unit contract drift, classification end-to-end flow, E2E coverage/isolation audit, and audit summary formatting for `zunft/pipeline/product_audit.py`
 4. guard_proof_core (lang: python | deps: none): Pure single-source-of-proof manifest hash verification, test/meta exemption, touched-file classification, and remote-sync detection for `zunft/guard/guard.py`
+5. ts_typecheck_program (lang: python | deps: none): Pure TypeScript typecheck program generator supporting exact cases, throw cases, and union-aware property checks (性質) for `exam.py`
