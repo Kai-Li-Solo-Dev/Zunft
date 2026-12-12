@@ -172,7 +172,7 @@ def _tree_file_hashes(tree, paths_list):
     return hashes
 
 
-def _classify_for_guard(tree, touched, paths, protected, verified, flags):
+def _classify_for_guard(tree, touched, paths, protected, verified, flags, group_ids):
     from zunft.guard import guard_proof_core
     verified_hashes = guard_proof_core.collect_verified_hashes(_read_tree_manifests(tree))
     file_hashes = _tree_file_hashes(tree, [p for p in touched if not guard_proof_core.is_exempt_from_addon_limit(p)])
@@ -184,7 +184,8 @@ def _classify_for_guard(tree, touched, paths, protected, verified, flags):
     for gid in verified_gids - unverified_gids:
         flags.pop(gid, None)
     unverified_protected = [p for p in protected if p in unverified_set] if not verified else []
-    return unverified_gids, unverified_protected
+    target_gids = group_ids if verified else (group_ids & unverified_gids)
+    return target_gids, unverified_protected
 
 
 def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=DEFAULT_GUARDED_LIMIT):
@@ -233,12 +234,11 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
                 paths[dst] = {gid}
                 newly_created.add(gid)
         group_ids.update(paths[dst])
-    unverified_gids, unverified_protected = _classify_for_guard(tree, touched, paths, protected, verified, flags)
+    target_gids, unverified_protected = _classify_for_guard(tree, touched, paths, protected, verified, flags, group_ids)
     if unverified_protected:
         raise ValueError(_msg("Core changes need a structure review first: " + ", ".join(unverified_protected),
                               "核心變更需先做結構驗證：" + "、".join(unverified_protected)))
     messages = []
-    target_gids = group_ids if verified else (group_ids & unverified_gids)
     for gid in sorted(target_gids):
         if verified:
             flags.pop(gid, None)
