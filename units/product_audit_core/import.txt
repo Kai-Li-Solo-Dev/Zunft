@@ -1,0 +1,3 @@
+import re
+
+IGNORED_FIELDS = frozenset({"raw", "service_owners", "mismatch_rules", "env", "kwargs"})

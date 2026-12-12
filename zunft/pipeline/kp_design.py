@@ -277,11 +277,33 @@ def _canonical_def_sig(fn_info, lang):
         return f"export function {name}({params}): {ret}" if ret else f"export function {name}({params})"
     if lang == "go":
         return f"func {name}({params}) {ret}" if ret else f"func {name}({params})"
-    # python: strip type annotations like `x: list[str]` -> `x`
+    # python: strip type annotations like `x: dict[str, list[str]]` -> `x`
     py_names = []
     if params:
-        for chunk in params.split(","):
-            arg = chunk.split(":", 1)[0].split("=", 1)[0].strip()
+        try:
+            fn_ast = ast.parse(f"def _f({params}):\n    pass\n").body[0]
+            py_names = [a.arg for a in fn_ast.args.args]
+            if fn_ast.args.vararg:
+                py_names.append(f"*{fn_ast.args.vararg.arg}")
+            py_names.extend(a.arg for a in fn_ast.args.kwonlyargs)
+            if fn_ast.args.kwarg:
+                py_names.append(f"**{fn_ast.args.kwarg.arg}")
+        except SyntaxError:
+            depth = 0
+            cur = []
+            for ch in params:
+                if ch in "([{":
+                    depth += 1
+                elif ch in ")]}":
+                    depth = max(0, depth - 1)
+                if ch == "," and depth == 0:
+                    arg = "".join(cur).split(":", 1)[0].split("=", 1)[0].strip()
+                    if arg:
+                        py_names.append(arg)
+                    cur = []
+                else:
+                    cur.append(ch)
+            arg = "".join(cur).split(":", 1)[0].split("=", 1)[0].strip()
             if arg:
                 py_names.append(arg)
     return f"def {name}({', '.join(py_names)})"
