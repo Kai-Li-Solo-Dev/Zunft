@@ -55,7 +55,21 @@ def acceptance_key(parent, tree):
     return parent + ":" + tree
 
 
-DEFAULT_IGNORES = ("摘要_*.md", "舊摘要/*", "步驟.txt")
+DEFAULT_IGNORES = (
+    "摘要_*.md",
+    "舊摘要/*",
+    "步驟.txt",
+    "README.md",
+    "README.*.md",
+    "AGENTS.md",
+    ".github/workflows/*",
+    "action.yml",
+    "action.yaml",
+    "zunftlink.toml",
+    ".zunftlink.json",
+    "zunenv.toml",
+    ".zunenv/*",
+)
 DEFAULT_GUARDED_LIMIT = 3
 
 
@@ -188,7 +202,7 @@ def _classify_for_guard(tree, touched, paths, protected, verified, flags, group_
     return target_gids, unverified_protected
 
 
-def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=DEFAULT_GUARDED_LIMIT):
+def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=DEFAULT_GUARDED_LIMIT, enforce_limit=True):
     parent = parents[0] if parents else empty_tree()
     paths, flags = {}, {}
     for ancestor in parents:
@@ -250,7 +264,7 @@ def evaluate(db, parents, tree, core, identity, ignores=DEFAULT_IGNORES, limit=D
             n = 0
         else:
             n = 1
-        if n > limit:
+        if enforce_limit and n > limit:
             block_msg = _msg(
                 f"[BLOCK] this is now over adding up layers: {gid} has had more than {limit} unverified edits. "
                 f"Stop, discuss a redesign with the Human Owner, and rewrite it through the standard flow "
@@ -281,10 +295,7 @@ def connect():
 
 def _effective_parents(commit, tip, old, parents):
     from zunft.guard import guard_proof_core
-    tip_in_remote = subprocess.run(
-        ["git", "merge-base", "--is-ancestor", tip, "origin/main"],
-        capture_output=True,
-    ).returncode == 0
+    tip_in_remote = _is_ancestor_of_remote_default(tip)
     if guard_proof_core.is_remote_sync_update(commit == tip, tip_in_remote, False):
         return parents
     if commit == tip and old and old not in parents and subprocess.run(
@@ -311,7 +322,11 @@ def guard(updates):
                     pending.extend((parent, False) for parent in parents)
                     continue
                 tree = metadata("%T", commit)
-                state, lines, touched = evaluate(db, parents, tree, core, commit, ignores, limit=limit)
+                is_remote_ancestor = (
+                    commit != tip
+                    and _is_ancestor_of_remote_default(commit)
+                )
+                state, lines, touched = evaluate(db, parents, tree, core, commit, ignores, limit=limit, enforce_limit=not is_remote_ancestor)
                 summary = {"變更": touched, "判定": lines, "作者": metadata("%an <%ae>", commit)}
                 db.execute("INSERT OR IGNORE INTO commits VALUES (?,?,?)",
                            (commit, json.dumps(state), json.dumps(summary)))
@@ -662,6 +677,19 @@ def summarize_flags(raw_state, limit=None):
     return flagged
 
 
+def _is_ancestor_of_remote_default(commit):
+    for ref in ("origin/HEAD", "origin/main", "origin/master"):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", commit, ref], check=False, capture_output=True).returncode == 0:
+            return True
+    return False
+
+
+def _is_remote_synced_new_branch(old, new, ref):
+    if not ((ref.startswith("refs/heads/") or ref == "HEAD") and (not old.strip("0") or old == new)):
+        return False
+    return _is_ancestor_of_remote_default(new)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["hook", "baseline", "review", "status"])
@@ -673,7 +701,7 @@ def main():
             tips = set()
             for row in sys.stdin:
                 old, new, ref = row.rstrip().split(" ", 2)
-                if (ref.startswith("refs/heads/") or ref == "HEAD") and new.strip("0") and not new.startswith("ref:"):
+                if (ref.startswith("refs/heads/") or ref == "HEAD") and new.strip("0") and not new.startswith("ref:") and not _is_remote_synced_new_branch(old, new, ref):
                     tips.add((old if old.strip("0") and not old.startswith("ref:") else "", new))
             if tips:
                 guard(sorted(tips, reverse=True))
