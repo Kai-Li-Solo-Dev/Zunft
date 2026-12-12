@@ -19,14 +19,15 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 
 ## 它做出了什麼
 
-| 產品 | 簡介 | 規模 | 連結 |
+| 產品 | 簡介 | 規模與產線 API 費用 | 連結 |
 |---|---|---|---|
-| **Zunftlink** | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Apache-2.0） | 10 單元 · 129 函式 · 1,737 測試 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
-| **Zunenv** | 零 LLM 的環境變數與部署設定檢查工具（Apache-2.0） | 9 單元 · 166 函式 · 1,549 測試 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) |
+| **Zunftlink**（`v0.2.0`） | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Rust，Apache-2.0） | 7 單元 · 105 函式 · 約 3.4k 行 · 4 Cargo 依賴 · 約 $2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
+| **Zunenv**（`v0.2.1`） | 零 LLM 的環境變數與部署設定檢查工具（Python，Apache-2.0） | 9 單元 · 327 函式 · 約 4.2k 行 · 0 執行期依賴 · 1,572 案例 · 約 $3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) · [PyPI](https://pypi.org/project/zunenv/) |
 
-- **人來切，關卡來守。**重建自己最複雜的函式（`precheck_all`，複雜度 59）時，AI Maintainer 先想把它拆開、把舊行為鎖成標準。人把它停下來，追問這個函式到底是做什麼的，答案是「語言知識不該放在 harness 裡」。之後關卡守住了這個切法：冷審核抓到三個 spec 問題（其中一個是舊 bug），最後降到複雜度 4。[完整紀錄](docs/case-studies/two-maintainers.md)
-- **只有產線也能讓程式碼精簡。**在沒有人類參與的 app 等級 benchmark 上：檢查通過 152–154／154（單純代理：153–154），程式碼只有它們的四分之一到三分之一，代價是大約 3 倍的 token 和 4 倍的時間。[完整表格，含輸掉的場次](benchmarks/README.zh-TW.md)
-- **還沒有證明的：**別人能得到同樣的結果、比手動更快，或重建能讓產品在多次修改後依然好維護。
+- **兩個獨立工具，在同一套 harness 上並行建置與迭代。**兩者都在 1–2 個重疊天內完成（產線 API 合計約 $6.35，加上依 $300/月 Google／Claude 訂閱分攤約 $10–20，AI 總支出約 $16–26，不含人類時間）。Zunftlink 從 Python v0.1.0 重建為 v0.2.0 單一 Rust 執行檔；Zunenv 經外部實測抓出 4 個漏報後，修完 4 個問題並將 1,572 個單元案例接進 `pytest`，核心程式碼只淨增約 39 行、0 新增依賴。過程中暴露的成本飆升與流程摩擦，也直接回饋修正回 Zunft 本身。
+- **人來切，關卡來守。**重建自己最複雜的函式（`precheck_all`，複雜度 59）時，AI Maintainer 先想把它拆開、鎖住舊行為。人把它停下來（「語言知識不該放在 harness 裡」），之後關卡守住了這個切法：冷審核抓到三個 spec 問題（含一個舊 bug），最後降到複雜度 4。[完整紀錄](docs/case-studies/two-maintainers.md)
+- **只有產線也能讓程式碼精簡。**無人介入的 app 等級 benchmark：檢查通過 152–154／154（單純代理：153–154），程式碼只有它們的四分之一到三分之一，代價約 3 倍 token 與 4 倍時間。[完整表格，含輸掉的場次](benchmarks/README.zh-TW.md)
+- **還沒有證明的：**十萬行以上的大型專案、別人能得到同樣結果、比手動更快，或多次修改後的長期可維護性。
 
 ---
 
@@ -76,14 +77,7 @@ zunft doctor                            # 檢查環境
 
 ## Zunft 適合你嗎？
 
-Zunft 不是自動駕駛。它假設迴圈裡的人有：
-
-- **能從根本拆解結構的批判性思考**：問問題到底是什麼，而不是處理表面症狀。
-- **程式感**：知道什麼會長大、哪裡是邊界、什麼不該混在一起。不一定要自己會寫。
-
-兩樣都有，Zunft 會把你的判斷變成每個 AI 步驟都必須通過的關卡。缺了任何一樣，它會把錯誤的結構圖建得很整齊：測試全綠，但切錯了地方。綠燈代表通過了這些關卡，不代表沒有錯。
-
-**前期成本比較高**，比直接叫模型貴。我們賭的是（還沒量過）：透過 Zunft 建置和重建的程式碼，能一直維持在人管得動的大小。
+Zunft 假設迴圈裡的人具備**從根本拆解結構的批判性思考**（問問題到底是什麼，而不是補表面症狀）與**程式感**（知道邊界在哪裡，不一定要自己會寫）。缺了任何一樣，它會把錯誤的結構圖建得很整齊：測試全綠，但切錯了地方。前期成本比直接叫模型高；我們賭的是（還沒量過）重建出來的程式碼能一直維持在人管得動的大小。
 
 > **關於作者：**我是 2026 年 9 月才開始學程式的。我帶進來的是拆解問題的能力和對結構的感覺；程式碼交給模型和關卡，我負責在 AI 走偏時喊停。這是一個人的經驗，不代表誰都能做到。
 
@@ -91,13 +85,7 @@ Zunft 不是自動駕駛。它假設迴圈裡的人有：
 
 ## 現況與已知缺口
 
-Zunft 目前是 **v0.1**。
-
-- **Benchmark 還很薄：**一次性建置、沒有人類參與、每組 1 到 2 輪。最主要的主張需要「修改需求」的 benchmark 來驗證，目前還沒做。
-- **Zunft 不會自己擋下偏離**，要靠你來喊停。
-- **Harness 自己還沒過關：**`zunft/` 裡仍有 41 個函式超過複雜度 10。CI 有一道棘輪（[#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)）擋住情況變差。
-
-歡迎開 issue，也歡迎重現 benchmark。
+Zunft 目前是 **v0.1**：benchmark 仍偏薄（一次性建置、無人類參與、每組 1–2 輪，尚未做修改需求 benchmark）、偏離仍靠你喊停，且 `zunft/` 自己還有 41 個函式超過複雜度 10，目前由 CI 棘輪（[#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)）擋住變差。歡迎開 issue 或重現 benchmark。
 
 ---
 

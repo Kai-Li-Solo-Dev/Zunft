@@ -19,14 +19,15 @@ Works with Claude Code, Cursor, Codex, Antigravity, OpenCode or any agent that c
 
 ## What it has produced
 
-| Product | What it is | Size | Links |
+| Product | What it is | Size & pipeline API | Links |
 |---|---|---|---|
-| **Zunftlink** | Zero-LLM Spec ↔ Code drift checker (Apache-2.0) | 10 units · 129 functions · 1,737 tests | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
-| **Zunenv** | Zero-LLM env & deployment config auditor (Apache-2.0) | 9 units · 166 functions · 1,549 tests | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) |
+| **Zunftlink** (`v0.2.0`) | Zero-LLM Spec ↔ Code drift checker (Rust, Apache-2.0) | 7 units · 105 functions · ~3.4k LOC · 4 Cargo deps · ~$2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunftlink) · [PyPI](https://pypi.org/project/zunftlink/) |
+| **Zunenv** (`v0.2.1`) | Zero-LLM env & deployment config auditor (Python, Apache-2.0) | 9 units · 327 functions · ~4.2k LOC · 0 runtime deps · 1,572 cases · ~$3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zunenv) · [PyPI](https://pypi.org/project/zunenv/) |
 
-- **The person cuts, the gates hold.** Rebuilding its own most complex function (`precheck_all`, CC 59), the AI Maintainer first tried to split it and lock in the old behaviour. The human stopped it and asked what it was really for: "language knowledge does not belong in the harness". The gates then held that cut — the cold audit caught three spec problems, one an old bug — and it came out at CC 4. [Full record](docs/case-studies/two-maintainers.md)
-- **The pipeline alone keeps code small.** On an app-sized benchmark with no human in the loop: 152–154 of 154 checks (plain agents: 153–154) with a quarter to a third of the code, at roughly 3× the tokens and 4× the time. [Tables, including losses](benchmarks/)
-- **Not shown yet:** that others get the same results, that it beats working by hand, or that rebuilding keeps a product maintainable over many changes.
+- **Two standalone tools, built and iterated through the same harness.** Both shipped in 1–2 overlapping days (~$6.35 combined pipeline API + ~$10–20 prorated Maintainer share from $300/mo Google/Claude subscriptions; ~$16–26 total AI spend, excluding human time). Zunftlink was rebuilt from Python v0.1.0 into a single Rust binary for v0.2.0; when outside testing caught 4 false-clean gaps in Zunenv, fixing all four and wiring all 1,572 unit cases into `pytest` added ~39 net lines to core code and 0 dependencies. Cost spikes and friction found along the way fed directly back into Zunft.
+- **The person cuts, the gates hold.** Rebuilding its own hardest function (`precheck_all`, CC 59), the AI Maintainer first tried to split it and lock in the old behaviour. The human stopped it ("language knowledge does not belong in the harness"); the gates held that cut — cold audit caught three spec problems, one an old bug — and it came out at CC 4. [Full record](docs/case-studies/two-maintainers.md)
+- **The pipeline alone keeps code small.** Unattended app-sized benchmark: 152–154 of 154 checks (plain agents: 153–154) in a quarter to a third of the code, at ~3× tokens and ~4× time. [Tables, including losses](benchmarks/)
+- **Not shown yet:** 100k+ LOC codebases, that others get the same results, that it beats working by hand, or long-term maintainability over many changes.
 
 ---
 
@@ -75,28 +76,15 @@ First unit: [`docs/quickstart.md`](docs/quickstart.md). All presets and per-role
 
 ## Is Zunft for you?
 
-Zunft is not an autopilot. It assumes the person in the loop brings:
+Zunft assumes the human in the loop brings **structural critical thinking** (asking what a problem really is, not patching symptoms) and **programming sense** (where boundaries belong, even if you don't write the code yourself). Without both, it builds a wrong map very neatly: every test green, cut in the wrong place. It costs more up front than prompting directly; the unmeasured bet is that rebuilt code stays small enough to manage.
 
-- **Structural critical thinking** — asking what a problem really is, not treating the symptom.
-- **Programming sense** — knowing what grows, where boundaries are, what should not mix. Not necessarily writing code.
-
-With both, Zunft turns your judgment into gates every AI step must pass. Without them, it builds a wrong map very neatly: every test green, cut in the wrong place. A green run means it passed these gates, not that nothing is wrong.
-
-**It costs more up front** than asking a model directly. The bet — not yet measured — is that code built and rebuilt through Zunft stays small enough for a person to manage.
-
-> **About the author:** I started learning programming in September 2026. I bring problem-cutting and a sense for structure; the code comes from the models and the gates, and I stop the AI when it drifts. One person's experience, not evidence anyone can do the same.
+> **About the author:** I started learning programming in September 2026. I bring problem-cutting and a sense for structure; models and gates write the code, and I stop the AI when it drifts. One person's experience, not proof anyone can do the same.
 
 ---
 
 ## Status and Known Gaps
 
-Zunft is at **v0.1**.
-
-- **Benchmarks are thin:** one-shot builds, no human in the loop, 1–2 runs each. The main claim needs change-request benchmarks that are not done yet.
-- **Zunft does not stop drift on its own;** it relies on you.
-- **The harness has not passed its own gate:** 41 functions in `zunft/` are still over CC 10. A CI ratchet ([#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)) keeps it from getting worse.
-
-Issues and benchmark reproductions are welcome.
+Zunft is at **v0.1**: one-shot unattended benchmarks only (1–2 runs each; change-request benchmarks not done yet), drift still relies on you to stop it, and `zunft/` itself still has 41 functions over CC 10 under a CI ratchet ([#30](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/30)). Issues and benchmark reproductions are welcome.
 
 ---
 
