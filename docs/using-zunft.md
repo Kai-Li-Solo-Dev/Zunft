@@ -2,6 +2,21 @@
 
 > **English** | [繁體中文](using-zunft.zh-TW.md)
 
+## Before the prototype: work out the problem you are solving
+
+Zunft aims to bring software development back to the traditional engineering process, while still using AI as a tool. Put AI in the right place, inside the right structure, and it is fast. Before any of that, though, comes a step that has nothing to do with Zunft itself and matters most: working out what problem you are solving.
+
+Zunenv and Zunftlink both started this way: find an engineering problem worth solving, one whose solution would help other people, then break it down step by step.
+
+1. **Start from the current state and the pain points.** How do people handle this today? Where does it hurt?
+2. **Ask why existing tools cannot do it.** Where is the hardest part? It is normal not to understand it the first time an AI explains it to you. Your job is to ask the right questions.
+3. **A hard part usually means there is a trade-off to make.** Zunenv's trade-off, for example, was not to insist on catching every variable in fine detail, but to hold the boundaries, and to hand what it cannot decide back to the human and the AI rather than pretend to decide it.
+4. **Decide that point, and the architecture follows.** Once the trade-off is settled, the structure map has its basic shape.
+5. **Fill the gap; you do not have to replace anything.** Existing services and tools provide what they provide. Find the gap they leave, then think through the new problems that filling it will create.
+6. **If it feels too hard, shrink the goal.** Make the problem small enough to understand, then look again: is there a more fundamental cause, or are several different states fighting each other? Work out what each of those states actually is.
+
+This thinking is not only for new products. It applies just as much before fixing a bug or reworking an existing architecture.
+
 ## Prototype first, then hand it to Zunft
 
 Zunft is not for trying ideas quickly. Build the first version as a prototype, the way you normally work, and bring Zunft in once you know where you are going.
@@ -48,6 +63,14 @@ Zunft is designed to sit **underneath** your existing AI tools and repositories,
 - **Add a stateless system-level Overall Auditor at two high-leverage checkpoints** via `[models.gate]` (e.g. read-only Claude in `command` mode — checks overall fit and major problems, never rewrite proposals):
   - **`zunft gate map <product_dir>`** before KP1 (`PASS / BLOCK`, optional non-blocking notes) to check whether `structure_map.md` fits its Usage without major structural problems.
   - **`zunft gate diff <product_dir>`** before PR/wrap-up (`PASS / FAIL / UNSURE`) to check cross-file changes against `structure_map.md`, `[guard]` (`strict`/`shell`) layers, and active `scope` rules.
+
+## What Zunft can and cannot guarantee
+
+Zunft hands control of development back to the engineer. For an ordinary small problem, fixing a bug with or without Zunft costs about the same in time and money; the difference is that every step stays understandable, traceable and changeable.
+
+But Zunft cannot guarantee that you will not pay a high price later. How the product grows, how new features attach, where its core lies: these are product architecture decisions, and no harness can make them for you. Hand everything to Zunft without thinking about the overall architecture, and you will likely get a structure where every function is clean and the whole is still a mess.
+
+Only you can guarantee that. What Zunft gives you is a process that keeps that thinking and judgement in your hands.
 
 ## More Tools
 
