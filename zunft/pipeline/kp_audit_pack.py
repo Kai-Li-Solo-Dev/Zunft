@@ -36,7 +36,8 @@ def build_audit_messages(unit_name, structure_md, words_md, design_md, reqs=None
             "1. Field / Naming / Spec Drift\n"
             "2. Redundancy or Over-Engineering\n"
             "3. Business Logic / Mutual-Exclusion Bugs (especially loop termination, cross-function reuse, rounding rules)\n"
-            "4. Missing Critical Edge-Case Tests (verify every validation rule, boundary value, and error branch has a corresponding test case)"
+            "4. Missing Critical Edge-Case Tests (verify every validation rule, boundary value, and error branch has a corresponding test case)\n"
+            "   Note: for TypeScript units, expected values may use `{\"性質\": [[path, op, operand], ...]}` (property checks: dot path with `*` for every array element, op in `== != < <= > >= len`, operand is a JSON value or `{\"參數\": \"<idx>[.path]\"}`) when exact values cannot be hand-computed (floats, trig, PRNG). Treat this format as valid and audit whether the properties actually enforce the spec."
             + req_rule
             + "\nEnd with a standalone final line: `VERDICT: PASS` or `VERDICT: FLAG`."
         )
@@ -58,7 +59,8 @@ def build_audit_messages(unit_name, structure_md, words_md, design_md, reqs=None
             "1. 欄位／命名／規格漂移\n"
             "2. 冗餘或過度設計\n"
             "3. 商業邏輯／互斥漏洞（特別注意迴圈終止條件、跨函式重用一致性、四捨五入規則）\n"
-            "4. 現場關鍵反例缺口（檢查每條驗證規則、每個邊界值與錯誤分支是否都有對應測資）"
+            "4. 現場關鍵反例缺口（檢查每條驗證規則、每個邊界值與錯誤分支是否都有對應測資）\n"
+            "   註：TypeScript 單元若預期值無法手算精確值（浮點數、三角函數、PRNG），合法支援 `{\"性質\": [[路徑, 運算, 對象], ...]}`（路徑以 `.` 分段、`*` 代表陣列每個元素，運算為 `== != < <= > >= len`，對象為 JSON 值或 `{\"參數\": \"<索引>[.路徑]\"}`）。請將此格式視為合法，專注審查這些性質是否真的覆蓋規格要求。"
             + req_rule
             + "\n最後必須獨立一行輸出 VERDICT: PASS 或 VERDICT: FLAG。"
         )
