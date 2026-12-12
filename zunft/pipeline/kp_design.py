@@ -277,14 +277,51 @@ def _canonical_def_sig(fn_info, lang):
         return f"export function {name}({params}): {ret}" if ret else f"export function {name}({params})"
     if lang == "go":
         return f"func {name}({params}) {ret}" if ret else f"func {name}({params})"
-    # python: strip type annotations like `x: list[str]` -> `x`
-    py_names = []
-    if params:
-        for chunk in params.split(","):
-            arg = chunk.split(":", 1)[0].split("=", 1)[0].strip()
-            if arg:
-                py_names.append(arg)
-    return f"def {name}({', '.join(py_names)})"
+    # python: strip type annotations like `x: dict[str, list[str]]` -> `x`
+    return f"def {name}({', '.join(_python_param_names(params))})"
+
+
+def _python_param_names(params):
+    """Parameter names of a Python signature, annotations and defaults dropped (AST first, bracket-aware split as fallback)."""
+    if not params:
+        return []
+    try:
+        fn_args = ast.parse(f"def _f({params}):\n    pass\n").body[0].args
+    except SyntaxError:
+        return _split_param_names(params)
+    names = [a.arg for a in fn_args.args]
+    if fn_args.vararg:
+        names.append(f"*{fn_args.vararg.arg}")
+    names.extend(a.arg for a in fn_args.kwonlyargs)
+    if fn_args.kwarg:
+        names.append(f"**{fn_args.kwarg.arg}")
+    return names
+
+
+def _split_param_names(params):
+    names = []
+    for chunk in _split_top_level_commas(params):
+        arg = chunk.split(":", 1)[0].split("=", 1)[0].strip()
+        if arg:
+            names.append(arg)
+    return names
+
+
+def _split_top_level_commas(text):
+    """Split on commas outside (), [] and {}."""
+    depth, cur, chunks = 0, [], []
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        if ch == "," and depth == 0:
+            chunks.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    chunks.append("".join(cur))
+    return chunks
 
 
 def _is_legacy_pre_kp_unit(folder):

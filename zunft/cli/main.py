@@ -41,6 +41,7 @@ EN_HELP = {
     "architect": "Run Architect slot to generate design.md and cases (supports `--only fn1,fn2` partial update)",
     "check-design": "KP2: Validate design.md, function cards, and test cases",
     "audit": "KP2b: Run cold cross-doc audit (local 12B CPT or cloud Auditor slot)",
+    "audit-product": "Product-level zero-LLM audit: cross-unit contracts, classification flow, and E2E coverage",
     "build-unit": "KP3: Build all unit functions via Code Builder and verify all cases",
     "build": "KP4: Assemble and verify a unit into its final product module",
     "scout": "Scout slot: Scan codebase for a question and return concise pointers",
@@ -62,13 +63,13 @@ EN_HELP = {
 
 GROUPS = [
     ("Setup & Overview", "初始化與檢視", ["doctor", "models", "lang", "rules", "scope", "init-product", "init-unit", "board", "status"]),
-    ("Core Pipeline (KP1 -> KP4)", "核心開發管線（KP1 -> KP4）", ["check-prep", "architect", "check-design", "audit", "build-unit", "build"]),
+    ("Core Pipeline (KP1 -> KP4)", "核心開發管線（KP1 -> KP4）", ["check-prep", "architect", "check-design", "audit", "build-unit", "build", "audit-product"]),
     ("Scout, Gate & Reports", "探路、門禁與報告", ["scout", "compress", "gate", "product-status", "product-review", "py", "cost", "report"]),
 ]
 
 LOW_LEVEL = ["compare", "compare-save", "design", "precheck", "scaffold-prompts", "send", "try"]
 
-OPTIONAL_ARG_CMDS = {"status", "board", "doctor", "models", "lang", "rules", "scope", "cost"}
+OPTIONAL_ARG_CMDS = {"status", "board", "doctor", "models", "lang", "rules", "scope", "cost", "audit-product"}
 
 
 def _prog() -> str:
@@ -90,7 +91,7 @@ def _arg_usage(tool: dict, lang: str) -> str:
     if tool["name"] == "architect":
         return "<folder> [--only fn1,fn2] [notes...]" if lang == "en" else "<單元資料夾> [--only fn1,fn2] [說明...]"
     if tool["name"] == "build":
-        return "<folder> [target_file]" if lang == "en" else "<單元資料夾> [目標檔]"
+        return "<folder> [start_line]" if lang == "en" else "<單元資料夾> [啟動行]"
     if tool["name"] == "scope":
         return (
             "<set|check|show|clear> [--allow p1,p2] [--forbid p3] [--repo path] [--json]"

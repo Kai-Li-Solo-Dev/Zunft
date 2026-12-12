@@ -592,6 +592,13 @@ def run_audit(arguments):
     return out
 
 
+def run_audit_product(arguments):
+    repo = arguments.get("repo") or "."
+    from zunft.pipeline import product_audit
+    report = product_audit.run_product_audit(repo)
+    return json.dumps(report, ensure_ascii=False, indent=2)
+
+
 def run_scout_tool(arguments):
     """呼叫本機 Gemma 4 12B Scout 探勘副手：隨叫隨開、閒置自動歸還 3060、逐字驗收行號。"""
     query = arguments.get("query")
@@ -1047,6 +1054,20 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
             "required": ["folder"],
         },
         "function": run_audit,
+    },
+    {
+        "name": "audit-product",
+        "參數": ["repo"],
+        "一句": "全產品跨單元契約、分類流向與 E2E 隔離／狀態轉換靜態稽核（零 LLM）",
+        "description": "跨單元檢查 cases_*.json 與 AST 契約漂移、核心引擎分類流向死碼／單向 boundary、以及 E2E 測試隔離性與生命週期缺口。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "description": "產品資料夾路徑（預設目前目錄）"},
+            },
+            "required": [],
+        },
+        "function": run_audit_product,
     },
     {
         "name": "cost",
